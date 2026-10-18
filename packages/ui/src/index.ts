@@ -147,7 +147,7 @@ export * from './lib/template-engine';
 
 export * from './lib/textarea';
 
-// @slot timeline
+export * from './lib/timeline';
 
 export * from './lib/toast';
 

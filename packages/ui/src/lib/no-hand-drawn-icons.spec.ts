@@ -33,6 +33,8 @@ const ILLUSTRATIONS: readonly string[] = [
   'spinner/spinner.html',
   // The ring and dashboard gauge of Progress: arcs computed from the value, not an icon.
   'progress/progress.html',
+  // The 403 / 404 / 500 scenes of Result: full-page illustrations with no lucide equivalent.
+  'result/result.html',
 ];
 
 /** What drawing an SVG by hand looks like: in a template, through `Renderer2`, or as a mask. */

@@ -1,0 +1,42 @@
+/*
+ * Custom properties (all optional):
+ *   --andes-markdown-gap                 space between blocks
+ *   --andes-markdown-content-width       set by `contentWidth`
+ *   --andes-markdown-link-color / -link-hover-color
+ *   --andes-markdown-heading-color
+ *   --andes-markdown-quote-border / -quote-color
+ *   --andes-markdown-code-background / -code-border / -code-color / -code-radius / -code-font-size
+ *   --andes-markdown-token-comment / -string / -number / -keyword / -literal / -tag
+ *   --andes-markdown-table-header-background
+ *   --andes-markdown-cell-padding-block / -cell-padding-inline
+ *   --andes-markdown-scroll-margin       space kept above a heading that is scrolled to
+ */
+:host {
+  --andes-markdown-gap-base: 1em;
+
+  display: block;
+  min-inline-size: 0;
+  color: var(--andes-color-foreground, #0f172a);
+  font-family: var(--andes-font-family), sans-serif;
+  font-size: var(--andes-font-size-md, 1rem);
+  line-height: var(--andes-line-height-md, 1.5rem);
+  overflow-wrap: break-word;
+}
+
+:host([data-size='sm']) {
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+}
+
+:host([data-size='lg']) {
+  font-size: var(--andes-font-size-lg, 1.125rem);
+  line-height: var(--andes-line-height-lg, 1.75rem);
+}
+
+:host([data-density='compact']) {
+  --andes-markdown-gap-base: 0.5em;
+}
+
+:host([data-display='inline']) {
+  display: inline;
+}

@@ -1,0 +1,5 @@
+@if (display() === 'inline') {
+<andes-markdown-inlines [nodes]="inlineNodes()" />
+} @else {
+<andes-markdown-blocks [blocks]="blocks()" />
+}

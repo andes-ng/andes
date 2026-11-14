@@ -81,6 +81,8 @@ export * from './lib/kbd';
 
 // @slot masonry
 
+export * from './lib/markdown';
+
 export * from './lib/mentions';
 
 // @slot menu

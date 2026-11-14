@@ -1,0 +1,83 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+  type TemplateRef,
+} from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideExternalLink } from '@ng-icons/lucide';
+
+import { AndesImage } from '../image/image';
+import { AndesTag } from '../tag/tag';
+import { ANDES_MARKDOWN } from './markdown-context';
+import type {
+  AndesMarkdownInline,
+  AndesMarkdownRendererName,
+  AndesMarkdownSource,
+} from './markdown-types';
+import { isExternalUrl, sanitizeMarkdownUrl } from './markdown-url';
+
+/**
+ * Draws a list of inline nodes (text, emphasis, code, links, images, citations). Used by
+ * `andes-markdown`, and by a renderer template to draw the children of its node.
+ *
+ * Every address is checked again here: a link or image whose address is not a plain web, mail,
+ * phone or relative one is written as its text. Text is only ever written as text.
+ */
+@Component({
+  selector: 'andes-markdown-inlines',
+  imports: [AndesImage, AndesTag, NgIcon, NgTemplateOutlet],
+  viewProviders: [provideIcons({ lucideExternalLink })],
+  templateUrl: './markdown-inlines.html',
+  styleUrl: './markdown-inlines.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { 'data-slot': 'markdown-inlines' },
+})
+export class AndesMarkdownInlines {
+  protected readonly context = inject(ANDES_MARKDOWN);
+  private readonly host =
+    inject(DOCUMENT).defaultView?.location?.host?.toLowerCase() ?? null;
+
+  /** The nodes to draw. */
+  readonly nodes = input.required<readonly AndesMarkdownInline[]>();
+
+  protected renderer(
+    name: AndesMarkdownRendererName,
+  ): TemplateRef<unknown> | null {
+    return this.context.renderers().get(name) ?? null;
+  }
+
+  protected safe(href: string, kind: 'link' | 'image'): string | null {
+    return sanitizeMarkdownUrl(href, kind);
+  }
+
+  protected external(href: string): boolean {
+    return isExternalUrl(href, this.context.externalLinks(), this.host);
+  }
+
+  protected source(id: string): AndesMarkdownSource | null {
+    const sources = this.context.sources();
+    return Object.hasOwn(sources, id) ? sources[id] : null;
+  }
+
+  protected citationIndex(id: string): number {
+    return this.context.citationOrder().indexOf(id) + 1;
+  }
+
+  protected citationName(id: string): string {
+    const source = this.source(id);
+    return (
+      source?.title ||
+      this.context
+        .resolvedLabels()
+        .citation.replace('{index}', String(this.citationIndex(id)))
+    );
+  }
+
+  protected click(href: string, external: boolean, event: MouseEvent): void {
+    this.context.linkClicked({ href, external, event });
+  }
+}

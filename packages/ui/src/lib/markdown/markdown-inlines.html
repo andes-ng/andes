@@ -1,0 +1,91 @@
+@for (node of nodes(); track $index) { @switch (node.type) { @case ('text') {{{
+node.value }}} @case ('softbreak') { @if (context.hardBreaks()) {<br />} @else
+{{{ ' ' }}} } @case ('break') {<br />} @case ('em') {<em
+  class="andes-markdown__em"
+  ><andes-markdown-inlines [nodes]="node.children"
+/></em>
+} @case ('strong') {<strong class="andes-markdown__strong"
+  ><andes-markdown-inlines [nodes]="node.children"
+/></strong>
+} @case ('del') {<del class="andes-markdown__del"
+  ><andes-markdown-inlines [nodes]="node.children"
+/></del>
+} @case ('code') { @if (renderer('inlineCode'); as custom) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="{ $implicit: node }"
+/>
+} @else {<code class="andes-markdown__inline-code">{{ node.value }}</code>} }
+@case ('link') { @let href = safe(node.href, 'link'); @if (!href) {
+<andes-markdown-inlines [nodes]="node.children" />
+} @else { @let isExternal = external(href); @if (renderer('link'); as custom) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="{
+    $implicit: node,
+    external: isExternal,
+    click: click.bind(this, href, isExternal)
+  }"
+/>
+} @else {<a
+  class="andes-markdown__link"
+  [attr.href]="href"
+  [attr.title]="node.title"
+  [attr.target]="isExternal ? '_blank' : null"
+  [attr.rel]="isExternal ? 'noopener noreferrer' : null"
+  (click)="click(href, isExternal, $event)"
+  ><andes-markdown-inlines [nodes]="node.children" />@if (isExternal) {<ng-icon
+    class="andes-markdown__external"
+    name="lucideExternalLink"
+    aria-hidden="true"
+  /><span class="andes-markdown__sr"
+    >{{ ' ' + context.resolvedLabels().externalLink }}</span
+  >}</a
+>} } } @case ('image') { @let src = safe(node.src, 'image'); @if
+(renderer('image'); as custom) { @if (src) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="{ $implicit: node }"
+/>
+} } @else if (src && context.allowImages()) {<andes-image
+  class="andes-markdown__image"
+  loading="lazy"
+  referrerPolicy="no-referrer"
+  [src]="src"
+  [alt]="node.alt"
+  [preview]="context.imagePreview()"
+  [attr.title]="node.title"
+/>} @else {{{ node.alt }}} } @case ('citation') { @let source =
+this.source(node.id); @let index = citationIndex(node.id); @if (!source) {[{{
+node.id }}]} @else if (renderer('citation'); as custom) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="{ $implicit: node, source: source, index: index }"
+/>
+} @else { @let url = source.url ? safe(source.url, 'link') : null; @if (url) {
+<a
+  class="andes-markdown__citation"
+  target="_blank"
+  rel="noopener noreferrer"
+  [attr.href]="url"
+  [attr.aria-label]="citationName(node.id)"
+  (click)="click(url, true, $event)"
+  ><ng-container
+    [ngTemplateOutlet]="chip"
+    [ngTemplateOutletContext]="{ source: source, index: index }"
+/></a>
+} @else {<span class="andes-markdown__citation"
+  ><ng-container
+    [ngTemplateOutlet]="chip"
+    [ngTemplateOutletContext]="{ source: source, index: index }"
+  />@if (context.citationStyle() === 'number') {<span class="andes-markdown__sr"
+    >{{ ' ' + source.title }}</span
+  >}</span
+>
+} } } } }
+<ng-template #chip let-source="source" let-index="index"
+  ><andes-tag class="andes-markdown__chip"
+    >{{ context.citationStyle() === 'number' ? index : source.title
+    }}</andes-tag
+  ></ng-template
+>

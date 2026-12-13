@@ -153,6 +153,28 @@ describe('AndesDivider', () => {
     expect(host.style.getPropertyValue('--andes-divider-offset')).toBe('');
   });
 
+  it('reads only plain decimal text as pixels', () => {
+    const { fixture, host } = create();
+    const offset = () => host.style.getPropertyValue('--andes-divider-offset');
+    const cases: [string, string][] = [
+      ['40', '40px'],
+      [' 12 ', '12px'],
+      ['-4.5', '-4.5px'],
+      ['2.50', '2.50px'],
+      ['4.', '4.'],
+      ['.5', '.5'],
+      ['1.2.3', '1.2.3'],
+      ['1e3', '1e3'],
+      ['-', '-'],
+      ['2rem', '2rem'],
+    ];
+    for (const [input, expected] of cases) {
+      fixture.componentInstance.margin.set(input);
+      fixture.detectChanges();
+      expect(offset()).toBe(expected);
+    }
+  });
+
   it('marks plain text', () => {
     const { fixture, host } = create();
     expect(host.hasAttribute('data-plain')).toBe(false);

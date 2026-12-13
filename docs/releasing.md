@@ -147,15 +147,15 @@ The GitHub pre-release `vX.Y.Z-rc.N` carries a JSON block in its body: version, 
 
 ## Configuration
 
-These are settings, not code. The values marked _placeholder_ must be replaced with the real ones.
+These are settings, not code. `scripts/setup-github.sh` applies them.
 
 ### Environments
 
-| Environment    | Used by                                 | Deployment branches | Protection                                           | Secrets                     |
-| -------------- | --------------------------------------- | ------------------- | ---------------------------------------------------- | --------------------------- |
-| `npm-rc`       | `cd` job `candidate`                    | `main`, `hotfix/**` | none (automatic)                                     | `NPM_TOKEN` _(placeholder)_ |
-| `npm`          | `release` job `promote`, and `rollback` | `main`              | required reviewer: `jhosepmyr` (self-review allowed) | `NPM_TOKEN` _(placeholder)_ |
-| `github-pages` | `storybook`                             | `main`              | none                                                 |                             |
+| Environment    | Used by                                 | Deployment branches | Protection                                           | Secrets     |
+| -------------- | --------------------------------------- | ------------------- | ---------------------------------------------------- | ----------- |
+| `npm-rc`       | `cd` job `candidate`                    | `main`, `hotfix/**` | none (automatic)                                     | `NPM_TOKEN` |
+| `npm`          | `release` job `promote`, and `rollback` | `main`              | required reviewer: `jhosepmyr` (self-review allowed) | `NPM_TOKEN` |
+| `github-pages` | `storybook`                             | `main`              | none                                                 |             |
 
 ### Variables and secrets (repository)
 

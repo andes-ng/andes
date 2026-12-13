@@ -130,6 +130,14 @@ describe('andesSpaceGaps', () => {
     });
   });
 
+  it('adds px to a decimal string and leaves malformed numbers as written', () => {
+    expect(andesSpaceGaps(' 1.5 ').horizontal).toBe('1.5px');
+    expect(andesSpaceGaps('1.').horizontal).toBe('1.');
+    expect(andesSpaceGaps('.5').horizontal).toBe('.5');
+    expect(andesSpaceGaps('1.2.3').horizontal).toBe('1.2.3');
+    expect(andesSpaceGaps('').horizontal).toBe('');
+  });
+
   it('takes a [horizontal, vertical] pair', () => {
     expect(andesSpaceGaps([16, 'sm'])).toEqual({
       horizontal: '16px',

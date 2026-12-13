@@ -1,9 +1,9 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
-import { AndesInputNumber } from '../input-number/input-number';
-import { AndesSelect } from '../select/select';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
+import { AndesInputNumber } from '../input-number';
+import { AndesSelect } from '../select';
 import { AndesSpace } from './space';
 import { AndesSpaceCompact } from './space-compact';
 

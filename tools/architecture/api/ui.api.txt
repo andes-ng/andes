@@ -4681,6 +4681,24 @@ interface AndesSortState
   .columnId
   .direction
 type AndesSortValue
+class AndesSpace
+  .align
+  .direction
+  .separatorAfter
+  .size
+  .split
+  .wrap
+type AndesSpaceAlign
+class AndesSpaceCompact
+  .block
+  .direction
+type AndesSpaceCompactDirection
+type AndesSpaceDirection
+function andesSpaceGaps
+class AndesSpaceItem
+type AndesSpaceSize
+type AndesSpaceSizePreset
+type AndesSpaceSizeValue
 class AndesStep
   .description
   .descriptionText

@@ -3,9 +3,6 @@ name: plan-task
 description: Turn a task into a reviewed plan with phases and the public contracts each phase creates or changes, saved before any code is written. Use for any task bigger than one commit, after the open questions are settled.
 ---
 
-<!-- Phase-by-phase planning adapted from the `create-plan` skill of Codely's agent harness
-     (https://github.com/CodelyTV/agent-harness), MIT License. -->
-
 # Plan a task
 
 A plan is the point where the user can still change direction cheaply. Do not write code in this skill.

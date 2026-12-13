@@ -31,7 +31,7 @@ import {
   addDecimals,
   clampDecimal,
   compareDecimals,
-  type DecimalInput,
+  type AndesDecimalInput,
   decimalToNumber,
   isDecimal,
   normalizeDecimal,
@@ -102,7 +102,7 @@ const REPEAT_START_INTERVAL = 160;
 const REPEAT_MIN_INTERVAL = 35;
 const REPEAT_ACCELERATION = 0.85;
 
-function optionalDecimal(value: unknown): DecimalInput | undefined {
+function optionalDecimal(value: unknown): AndesDecimalInput | undefined {
   return isDecimal(value) ? value : undefined;
 }
 
@@ -158,14 +158,14 @@ export class AndesInputNumber implements ControlValueAccessor {
   readonly readOnly = input(false, { transform: booleanAttribute });
 
   /** Lowest allowed value. Typing past it is pulled back on blur; the stepper stops at it. */
-  readonly min = input<DecimalInput | undefined, unknown>(undefined, {
+  readonly min = input<AndesDecimalInput | undefined, unknown>(undefined, {
     transform: optionalDecimal,
   });
-  readonly max = input<DecimalInput | undefined, unknown>(undefined, {
+  readonly max = input<AndesDecimalInput | undefined, unknown>(undefined, {
     transform: optionalDecimal,
   });
   /** How much one step adds. Shift multiplies it by 10, Alt by 0.1. */
-  readonly step = input<DecimalInput, unknown>(1, {
+  readonly step = input<AndesDecimalInput, unknown>(1, {
     transform: (value: unknown) => (isDecimal(value) ? value : 1),
   });
   /** Fixed number of fraction digits: values are rounded to it and always shown with it. */
@@ -828,7 +828,7 @@ export class AndesInputNumber implements ControlValueAccessor {
     return this.outputOf(normalizeDecimal(value));
   }
 
-  private numericBound(bound: DecimalInput | undefined): number | null {
+  private numericBound(bound: AndesDecimalInput | undefined): number | null {
     return bound === undefined ? null : decimalToNumber(bound);
   }
 }

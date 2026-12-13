@@ -1,5 +1,5 @@
 /**
- * Pure rendering helpers for a `QrMatrix`: the SVG path and layout shared by the component's
+ * Pure rendering helpers for a `AndesQrMatrix`: the SVG path and layout shared by the component's
  * template, a standalone SVG serialiser, and a canvas painter. Nothing here touches the DOM
  * except `drawQrToCanvas`, which only calls the 2D context it is given.
  */
@@ -7,17 +7,17 @@ import {
   encodeQr,
   encodeQrSegments,
   QrEncodeOptions,
-  QrErrorLevel,
-  QrMatrix,
+  AndesQrErrorLevel,
+  AndesQrMatrix,
   QrSegment,
   raiseQrErrorLevel,
 } from './qr-encoder';
 
 /** How each data module is drawn. */
-export type QrModuleShape = 'square' | 'rounded' | 'dots';
+export type AndesQrModuleShape = 'square' | 'rounded' | 'dots';
 
 /** How the three corner (finder) patterns are drawn. */
-export type QrFinderShape = 'square' | 'rounded' | 'circle';
+export type AndesQrFinderShape = 'square' | 'rounded' | 'circle';
 
 /** A rectangle in module units (one unit = one QR module), origin top-left of the symbol. */
 export interface QrRect {
@@ -52,9 +52,9 @@ export interface QrLayoutOptions {
   readonly quietZone: number;
   readonly icon?: QrIconSpec | null;
   /** Shape of the data modules. Default `square`. */
-  readonly shape?: QrModuleShape;
+  readonly shape?: AndesQrModuleShape;
   /** Shape of the corner patterns. Default `square`. */
-  readonly finderShape?: QrFinderShape;
+  readonly finderShape?: AndesQrFinderShape;
   /** Draw the corner patterns as their own path, so they can take their own colour. */
   readonly separateFinders?: boolean;
 }
@@ -74,8 +74,8 @@ export interface QrLayout {
    * string when they are part of `path`.
    */
   readonly finderPath: string;
-  readonly shape: QrModuleShape;
-  readonly finderShape: QrFinderShape;
+  readonly shape: AndesQrModuleShape;
+  readonly finderShape: AndesQrFinderShape;
   /** The module-aligned area the logo takes, or `null` without one. */
   readonly knockout: QrRect | null;
   /** The part of `knockout` whose modules are left out of the drawing (`null` if none). */
@@ -164,7 +164,7 @@ function inFinder(size: number, x: number, y: number): boolean {
 
 /** Dark runs per row as `[x, y, length]`, skipping `cleared` and, if asked, the corners. */
 function darkRuns(
-  matrix: QrMatrix,
+  matrix: AndesQrMatrix,
   quietZone: number,
   cleared: QrRect | null,
   skipFinders: boolean,
@@ -224,14 +224,18 @@ function circlePath(cx: number, cy: number, radius: number): string {
 const ROUNDED_MODULE_RADIUS = 0.3;
 const DOT_RADIUS = 0.45;
 
-function modulePath(shape: QrModuleShape, x: number, y: number): string {
+function modulePath(shape: AndesQrModuleShape, x: number, y: number): string {
   return shape === 'dots'
     ? circlePath(x + 0.5, y + 0.5, DOT_RADIUS)
     : roundedRectPath(x, y, 1, 1, ROUNDED_MODULE_RADIUS);
 }
 
 /** The outer ring and the eye of one corner pattern, `evenodd`-ready. */
-function finderPattern(shape: QrFinderShape, x: number, y: number): string {
+function finderPattern(
+  shape: AndesQrFinderShape,
+  x: number,
+  y: number,
+): string {
   switch (shape) {
     case 'circle':
       return (
@@ -265,7 +269,7 @@ function drawsFindersApart(options: QrLayoutOptions): boolean {
 
 /** Everything needed to paint `matrix` at `options.size`. */
 export function buildQrLayout(
-  matrix: QrMatrix,
+  matrix: AndesQrMatrix,
   options: QrLayoutOptions,
 ): QrLayout {
   const quietZone = Math.max(0, Math.floor(options.quietZone));
@@ -335,8 +339,8 @@ export interface QrIconEncodeOptions extends QrEncodeOptions {
   readonly size: number;
   readonly quietZone: number;
   readonly icon?: QrIconSpec | null;
-  readonly shape?: QrModuleShape;
-  readonly finderShape?: QrFinderShape;
+  readonly shape?: AndesQrModuleShape;
+  readonly finderShape?: AndesQrFinderShape;
   readonly separateFinders?: boolean;
 }
 
@@ -349,8 +353,8 @@ export interface QrIconEncodeOptions extends QrEncodeOptions {
 export function encodeQrForLayout(
   text: string | readonly QrSegment[],
   options: QrIconEncodeOptions,
-): { matrix: QrMatrix; layout: QrLayout } {
-  let level: QrErrorLevel = options.errorLevel ?? 'M';
+): { matrix: AndesQrMatrix; layout: QrLayout } {
+  let level: AndesQrErrorLevel = options.errorLevel ?? 'M';
   const layoutOptions: QrLayoutOptions = {
     size: options.size,
     quietZone: options.quietZone,
@@ -440,7 +444,7 @@ export type QrCanvasContext = Pick<
  */
 export function drawQrToCanvas(
   context: QrCanvasContext,
-  matrix: QrMatrix,
+  matrix: AndesQrMatrix,
   layout: QrLayout,
   options: QrColors & {
     readonly pixels: number;

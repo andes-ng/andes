@@ -1,5 +1,5 @@
-import type { QrErrorLevel, QrMode } from './qr-encoder';
-import type { QrFinderShape, QrModuleShape } from './qr-render';
+import type { AndesQrErrorLevel, QrMode } from './qr-encoder';
+import type { AndesQrFinderShape, AndesQrModuleShape } from './qr-render';
 
 /**
  * The parts of a QR code that can be styled one by one:
@@ -37,10 +37,10 @@ export interface AndesQrCodeStyleInfo {
     readonly status: 'active' | 'loading' | 'expired' | 'scanned';
     readonly size: number;
     readonly bordered: boolean;
-    readonly shape: QrModuleShape;
-    readonly finderShape: QrFinderShape;
+    readonly shape: AndesQrModuleShape;
+    readonly finderShape: AndesQrFinderShape;
     /** The level in use, after the logo and `boostLevel` adjustments; `null` without a code. */
-    readonly errorLevel: QrErrorLevel | null;
+    readonly errorLevel: AndesQrErrorLevel | null;
     readonly hasIcon: boolean;
     readonly hasCode: boolean;
   };

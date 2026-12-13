@@ -52,6 +52,5 @@ already makes it the default.
 
 ## Sources
 
-- Codely's agent harness, the `create-rule` and `deterministify` skills this method adapts: <https://github.com/CodelyTV/agent-harness>
 - [typescript-eslint](https://typescript-eslint.io) · [angular-eslint](https://github.com/angular-eslint/angular-eslint) · [eslint-plugin-import-x](https://github.com/un-ts/eslint-plugin-import-x) · [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) · [knip](https://knip.dev)
 - [Angular: change detection defaults to OnPush](https://angular.dev/guide/components/advanced-configuration)

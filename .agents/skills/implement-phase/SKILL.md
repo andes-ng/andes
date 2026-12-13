@@ -3,9 +3,6 @@ name: implement-phase
 description: Implement exactly one phase of an approved plan, then stop for review and suggest commit messages. Never commits on its own. Use with a plan file made by plan-task.
 ---
 
-<!-- Adapted from the `implement-plan-phase` skill of Codely's agent harness
-     (https://github.com/CodelyTV/agent-harness), MIT License. -->
-
 # Implement one phase
 
 **Implement only one phase per invocation, then stop.** Never start the next phase without the user's

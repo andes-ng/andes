@@ -10,7 +10,7 @@
  */
 
 /** Error correction level: roughly 7 % (L), 15 % (M), 25 % (Q) or 30 % (H) of codewords. */
-export type QrErrorLevel = 'L' | 'M' | 'Q' | 'H';
+export type AndesQrErrorLevel = 'L' | 'M' | 'Q' | 'H';
 
 /** The three data encodings the encoder produces. */
 export type QrMode = 'numeric' | 'alphanumeric' | 'byte';
@@ -19,7 +19,12 @@ export const QR_MIN_VERSION = 1;
 export const QR_MAX_VERSION = 40;
 
 /** Weakest to strongest; the order `boostErrorLevel` and `raiseQrErrorLevel` walk. */
-export const QR_ERROR_LEVELS: readonly QrErrorLevel[] = ['L', 'M', 'Q', 'H'];
+export const QR_ERROR_LEVELS: readonly AndesQrErrorLevel[] = [
+  'L',
+  'M',
+  'Q',
+  'H',
+];
 
 /** A run of data in a single mode. `bits` is the data field only (no mode/count header). */
 export interface QrSegment {
@@ -31,7 +36,7 @@ export interface QrSegment {
 
 export interface QrEncodeOptions {
   /** Requested correction level. Default `M`. */
-  readonly errorLevel?: QrErrorLevel;
+  readonly errorLevel?: AndesQrErrorLevel;
   /** Smallest version to consider. Default 1. */
   readonly minVersion?: number;
   /** Largest version to consider. Default 40. */
@@ -42,13 +47,13 @@ export interface QrEncodeOptions {
   readonly boostErrorLevel?: boolean;
 }
 
-export interface QrMatrix {
+export interface AndesQrMatrix {
   /** 1-40. */
   readonly version: number;
   /** Modules per side: `version * 4 + 17`. */
   readonly size: number;
   /** The level actually used (may be above the requested one when boosted). */
-  readonly errorLevel: QrErrorLevel;
+  readonly errorLevel: AndesQrErrorLevel;
   /** The mask (0-7) that was applied. */
   readonly mask: number;
   /** Row-major: `modules[y][x]`. */
@@ -70,14 +75,14 @@ const NUMERIC_REGEX = /^[0-9]*$/;
 const ALPHANUMERIC_REGEX = /^[A-Z0-9 $%*+\-./:]*$/;
 
 /** Two-bit value written into the format information for each level. */
-const FORMAT_BITS: Readonly<Record<QrErrorLevel, number>> = {
+const FORMAT_BITS: Readonly<Record<AndesQrErrorLevel, number>> = {
   L: 1,
   M: 0,
   Q: 3,
   H: 2,
 };
 
-const LEVEL_INDEX: Readonly<Record<QrErrorLevel, number>> = {
+const LEVEL_INDEX: Readonly<Record<AndesQrErrorLevel, number>> = {
   L: 0,
   M: 1,
   Q: 2,
@@ -284,7 +289,7 @@ function rawDataModules(version: number): number {
 /** Data (non-correction) codewords at a version and level. */
 export function qrDataCodewords(
   version: number,
-  errorLevel: QrErrorLevel,
+  errorLevel: AndesQrErrorLevel,
 ): number {
   const level = LEVEL_INDEX[errorLevel];
   return (
@@ -317,7 +322,7 @@ export function qrAlignmentPositions(version: number): number[] {
  * Fraction of the data capacity (in whole codewords) that the `errorLevel` can lose and still
  * be decoded. Used to size a centre logo - see `raiseQrErrorLevel`.
  */
-export function qrRecoveryCapacity(errorLevel: QrErrorLevel): number {
+export function qrRecoveryCapacity(errorLevel: AndesQrErrorLevel): number {
   return { L: 0.07, M: 0.15, Q: 0.25, H: 0.3 }[errorLevel];
 }
 
@@ -328,9 +333,9 @@ export function qrRecoveryCapacity(errorLevel: QrErrorLevel): number {
  * Never lowers the requested level; saturates at `H`.
  */
 export function raiseQrErrorLevel(
-  requested: QrErrorLevel,
+  requested: AndesQrErrorLevel,
   coverage: number,
-): QrErrorLevel {
+): AndesQrErrorLevel {
   const required = Math.max(0, coverage) * 2;
   for (const level of QR_ERROR_LEVELS.slice(LEVEL_INDEX[requested])) {
     if (qrRecoveryCapacity(level) >= required) {
@@ -418,7 +423,7 @@ export function qrReedSolomonRemainder(
 export function qrBuildDataCodewords(
   segments: readonly QrSegment[],
   version: number,
-  errorLevel: QrErrorLevel,
+  errorLevel: AndesQrErrorLevel,
 ): number[] {
   const capacityBits = qrDataCodewords(version, errorLevel) * 8;
   const bits: number[] = [];
@@ -460,7 +465,7 @@ export interface QrBlockLayout {
 
 export function qrBlockLayout(
   version: number,
-  errorLevel: QrErrorLevel,
+  errorLevel: AndesQrErrorLevel,
 ): QrBlockLayout {
   const level = LEVEL_INDEX[errorLevel];
   const blockCount = levelEntry(BLOCK_COUNT, level, version);
@@ -478,7 +483,7 @@ export function qrBlockLayout(
 export function qrInterleaveCodewords(
   data: readonly number[],
   version: number,
-  errorLevel: QrErrorLevel,
+  errorLevel: AndesQrErrorLevel,
 ): number[] {
   const {
     blockCount,
@@ -637,7 +642,7 @@ class Grid {
     }
   }
 
-  drawFormat(errorLevel: QrErrorLevel, mask: number): void {
+  drawFormat(errorLevel: AndesQrErrorLevel, mask: number): void {
     const bits = qrFormatBits(errorLevel, mask);
     const { size } = this;
     for (let i = 0; i <= 5; i++) {
@@ -839,7 +844,10 @@ function endRunAndCount(
 }
 
 /** The 15 format bits (level + mask, BCH(15,5), XOR-masked), as written to the symbol. */
-export function qrFormatBits(errorLevel: QrErrorLevel, mask: number): number {
+export function qrFormatBits(
+  errorLevel: AndesQrErrorLevel,
+  mask: number,
+): number {
   const data = (FORMAT_BITS[errorLevel] << 3) | mask;
   let remainder = data;
   for (let i = 0; i < 10; i++) {
@@ -875,7 +883,7 @@ function assertVersionRange(min: number, max: number): void {
 export function encodeQrSegments(
   segments: readonly QrSegment[],
   options: QrEncodeOptions = {},
-): QrMatrix {
+): AndesQrMatrix {
   const minVersion = options.minVersion ?? QR_MIN_VERSION;
   const maxVersion = options.maxVersion ?? QR_MAX_VERSION;
   assertVersionRange(minVersion, maxVersion);
@@ -952,6 +960,6 @@ export function encodeQrSegments(
 export function encodeQr(
   text: string,
   options: QrEncodeOptions = {},
-): QrMatrix {
+): AndesQrMatrix {
   return encodeQrSegments(makeQrSegments(text), options);
 }

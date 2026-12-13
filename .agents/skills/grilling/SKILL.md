@@ -3,9 +3,6 @@ name: grilling
 description: Interview the user relentlessly about a plan, decision or idea until every branch has an answer. Use before a new bounded context or use case whose rules are not fully specified, when choosing between designs, or when the user says "grill me".
 ---
 
-<!-- Adapted from the `grilling` skill of Matt Pocock's skills (https://github.com/mattpocock/skills),
-     MIT License, Copyright (c) 2026 Matt Pocock. Tool-specific wording was made neutral. -->
-
 # Grilling
 
 Interview the user relentlessly until you reach a shared understanding. Map the plan as a **design

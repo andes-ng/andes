@@ -256,11 +256,12 @@ fi
 
 # ── 2 ─────────────────────────────────────────────────────────────────────
 stage "Repository settings"
-say "main is the default branch, pull requests are squashed, merged branches are deleted and"
-say "auto-merge is allowed (the changelog pull request of a release needs it)."
+say "main is the default branch, pull requests are squashed (the squash commit takes the pull request title and"
+say "description, not every commit message), merged branches are deleted and auto-merge is allowed."
 if confirm "Apply these settings?"; then
   gh api -X PATCH "repos/$REPO" -f default_branch=main -F allow_squash_merge=true -F allow_merge_commit=false \
-    -F allow_rebase_merge=false -F delete_branch_on_merge=true -F allow_auto_merge=true >/dev/null
+    -F allow_rebase_merge=false -F delete_branch_on_merge=true -F allow_auto_merge=true \
+    -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY >/dev/null
   printf '  %s✓ settings applied%s\n' "$GREEN" "$RESET"
 else
   SKIPPED+=("repository settings")

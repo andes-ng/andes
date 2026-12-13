@@ -4,12 +4,12 @@ import {
   encodeQrSegments,
   makeQrSegmentList,
   QR_ERROR_LEVELS,
-  type QrErrorLevel,
+  type AndesQrErrorLevel,
 } from './qr-encoder';
 import {
   buildQrLayout,
-  type QrFinderShape,
-  type QrModuleShape,
+  type AndesQrFinderShape,
+  type AndesQrModuleShape,
 } from './qr-render';
 import { must } from '../../testing/must';
 
@@ -39,7 +39,7 @@ function gridFromPath(
   path: string,
   size: number,
   quietZone: number,
-  shape: QrModuleShape,
+  shape: AndesQrModuleShape,
 ): boolean[][] {
   const grid = Array.from({ length: size }, () =>
     new Array<boolean>(size).fill(false),
@@ -97,7 +97,7 @@ describe('QR round trip through an independent reader', () => {
   describe.each(Object.entries(SAMPLES))('%s', (_name, text) => {
     it.each(QR_ERROR_LEVELS)(
       'reads back at level %s',
-      (level: QrErrorLevel) => {
+      (level: AndesQrErrorLevel) => {
         const matrix = encodeQr(text, {
           errorLevel: level,
           boostErrorLevel: false,
@@ -226,7 +226,7 @@ describe('QR round trip through an independent reader', () => {
       ['rounded', 'square'],
       ['square', 'circle'],
       ['square', 'rounded'],
-    ] as [QrModuleShape, QrFinderShape][])(
+    ] as [AndesQrModuleShape, AndesQrFinderShape][])(
       'reads %s modules with %s corners back, the corners drawn apart',
       (shape, finderShape) => {
         const layout = buildQrLayout(matrix, {

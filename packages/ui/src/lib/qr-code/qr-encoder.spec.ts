@@ -19,8 +19,8 @@ import {
   qrReedSolomonRemainder,
   qrVersionBits,
   raiseQrErrorLevel,
-  type QrErrorLevel,
-  type QrMatrix,
+  type AndesQrErrorLevel,
+  type AndesQrMatrix,
 } from './qr-encoder';
 import { must } from '../../testing/must';
 
@@ -113,13 +113,13 @@ function functionModules(version: number): boolean[][] {
 }
 
 interface Decoded {
-  errorLevel: QrErrorLevel;
+  errorLevel: AndesQrErrorLevel;
   mask: number;
   text: string;
   codewords: number[];
 }
 
-function decodeMatrix(matrix: QrMatrix): Decoded {
+function decodeMatrix(matrix: AndesQrMatrix): Decoded {
   const { size, version } = matrix;
   const at = (x: number, y: number) =>
     must(matrix.modules[y], 'matrix.modules[y]')[x];
@@ -137,7 +137,7 @@ function decodeMatrix(matrix: QrMatrix): Decoded {
     }
   });
   let best: {
-    errorLevel: QrErrorLevel;
+    errorLevel: AndesQrErrorLevel;
     mask: number;
     distance: number;
   } | null = null;
@@ -281,7 +281,7 @@ function decodeMatrix(matrix: QrMatrix): Decoded {
   return { errorLevel, mask, text, codewords };
 }
 
-function rows(matrix: QrMatrix): string[] {
+function rows(matrix: AndesQrMatrix): string[] {
   return matrix.modules.map((row) => row.map((m) => (m ? '#' : '.')).join(''));
 }
 
@@ -665,7 +665,7 @@ describe('QR encoder', () => {
 
   describe('capacity', () => {
     it('fills version 40 to the published limits and refuses one more', () => {
-      const limits: [string, QrErrorLevel, number][] = [
+      const limits: [string, AndesQrErrorLevel, number][] = [
         ['9', 'L', 7089],
         ['A', 'L', 4296],
         ['x', 'L', 2953],
@@ -756,7 +756,7 @@ describe('QR encoder', () => {
       // Flip a run of data modules: the syndrome check must now fail, which proves the
       // checks above are not vacuous.
       const matrix = encodeQr('integrity', { errorLevel: 'L' });
-      const damaged: QrMatrix = {
+      const damaged: AndesQrMatrix = {
         ...matrix,
         modules: matrix.modules.map((row, y) =>
           row.map((module, x) =>

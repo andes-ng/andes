@@ -1,23 +1,10 @@
 export { AndesUpload, AndesUploadDragger } from './upload';
 export { AndesUploadBase } from './upload-base';
 export { andesUploadMaxFiles, andesUploadSettled } from './upload-forms';
-export {
-  createUploadUid,
-  filterAcceptedFiles,
-  formatFileSize,
-  getFileExtension,
-  isFileAccepted,
-  isFileSizeValid,
-  isImageFile,
-  parseAccept,
-  readDroppedFiles,
-  validateUploadFile,
-} from './upload-files';
 export type {
   AndesUploadFileLike,
   AndesUploadValidationOptions,
 } from './upload-files';
-export { xhrUploadRequest } from './upload-request';
 export {
   AndesUploadCancelledError,
   AndesUploadHttpError,

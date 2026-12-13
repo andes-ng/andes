@@ -13,7 +13,7 @@ import type {
   AndesQrCodeSegment,
   AndesQrCodeStylesInput,
 } from './qr-code-semantic';
-import type { QrFinderShape, QrModuleShape } from './qr-render';
+import type { AndesQrFinderShape, AndesQrModuleShape } from './qr-render';
 import { must } from '../../testing/must';
 
 const LOGO =
@@ -60,8 +60,8 @@ class Host {
   readonly size = signal(160);
   readonly fluid = signal(false);
   readonly type = signal<'svg' | 'canvas'>('svg');
-  readonly shape = signal<QrModuleShape>('square');
-  readonly finderShape = signal<QrFinderShape>('square');
+  readonly shape = signal<AndesQrModuleShape>('square');
+  readonly finderShape = signal<AndesQrFinderShape>('square');
   readonly finderColor = signal<string | undefined>(undefined);
   readonly quietZoneColor = signal<string | undefined>(undefined);
   readonly bgColor = signal<string | undefined>(undefined);

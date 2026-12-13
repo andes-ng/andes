@@ -3,10 +3,6 @@ name: create-rule
 description: Turn one convention into a check that fails in seconds (an ESLint rule, a source check, or a compiler flag) so an agent corrects itself. If no check can verify it exactly, record it in INVARIANTS with the reason. Use after a correction on a convention, or when the user wants a rule enforced.
 ---
 
-<!-- Adapted from the `create-rule` skill of Codely's agent harness
-     (https://github.com/CodelyTV/agent-harness), MIT License. Rewritten for this
-     Angular and Nx repository. -->
-
 # Create rule
 
 A written convention holds only if an agent loads it, reads it the way the team does, and a reviewer catches the miss.

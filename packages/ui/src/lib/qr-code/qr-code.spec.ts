@@ -5,7 +5,7 @@ import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AndesQrCode, AndesQrCodeStatus, AndesQrCodeType } from './qr-code';
-import { encodeQr, QrErrorLevel } from './qr-encoder';
+import { encodeQr, AndesQrErrorLevel } from './qr-encoder';
 import { must } from '../../testing/must';
 
 const LOGO =
@@ -47,7 +47,7 @@ class HostComponent {
   readonly color = signal<string | undefined>(undefined);
   readonly bgColor = signal<string | undefined>(undefined);
   readonly bordered = signal(true);
-  readonly errorLevel = signal<QrErrorLevel>('M');
+  readonly errorLevel = signal<AndesQrErrorLevel>('M');
   readonly boostLevel = signal(true);
   readonly icon = signal<string | undefined>(undefined);
   readonly iconSize = signal<

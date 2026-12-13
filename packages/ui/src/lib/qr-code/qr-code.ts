@@ -33,8 +33,8 @@ import { AndesButton } from '../button';
 import {
   makeQrSegmentList,
   QrCapacityError,
-  type QrErrorLevel,
-  type QrMatrix,
+  type AndesQrErrorLevel,
+  type AndesQrMatrix,
   type QrSegment,
 } from './qr-encoder';
 import {
@@ -55,10 +55,10 @@ import {
   encodeQrForLayout,
   QR_MAX_ICON_COVERAGE,
   QrColors,
-  QrFinderShape,
+  AndesQrFinderShape,
   QrIconSpec,
   QrLayout,
-  QrModuleShape,
+  AndesQrModuleShape,
   qrSvgMarkup,
 } from './qr-render';
 
@@ -158,7 +158,7 @@ function loadImage(doc: Document, src: string): Promise<HTMLImageElement> {
   });
 }
 
-type Encoded = { matrix: QrMatrix; layout: QrLayout };
+type Encoded = { matrix: AndesQrMatrix; layout: QrLayout };
 
 type Outcome =
   | { readonly encoded: Encoded; readonly error: null }
@@ -265,13 +265,13 @@ export class AndesQrCode {
   /** Colour behind the symbol, quiet zone included. Default: `bgColor`. */
   readonly quietZoneColor = input<string | undefined>(undefined);
   /** Shape of the data modules. */
-  readonly shape = input<QrModuleShape>('square');
+  readonly shape = input<AndesQrModuleShape>('square');
   /** Shape of the three corner patterns. */
-  readonly finderShape = input<QrFinderShape>('square');
+  readonly finderShape = input<AndesQrFinderShape>('square');
   /** Draws a border and padding around the symbol. */
   readonly bordered = input(true, { transform: booleanAttribute });
   /** Requested error correction level; a logo or `boostLevel` may raise it. */
-  readonly errorLevel = input<QrErrorLevel>('M');
+  readonly errorLevel = input<AndesQrErrorLevel>('M');
   /** Raise the level when it does not make the symbol bigger. */
   readonly boostLevel = input(true, { transform: booleanAttribute });
   /** Empty modules around the symbol, in modules. The specification asks for 4. */

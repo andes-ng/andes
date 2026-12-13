@@ -10,7 +10,7 @@
  */
 
 /** A number or a decimal string (`"1.50"`, `"-0.001"`, `"1e-7"`). */
-export type DecimalInput = number | string;
+export type AndesDecimalInput = number | string;
 
 /** Parsed form of a decimal: `int` has no leading zeros (but is never empty), `frac` may be empty. */
 interface ParsedDecimal {
@@ -69,7 +69,9 @@ function make(negative: boolean, int: string, frac: string): ParsedDecimal {
   return isZero(normalized) ? { ...normalized, negative: false } : normalized;
 }
 
-function parse(input: DecimalInput | null | undefined): ParsedDecimal | null {
+function parse(
+  input: AndesDecimalInput | null | undefined,
+): ParsedDecimal | null {
   if (input == null) {
     return null;
   }
@@ -110,7 +112,7 @@ function stringify(parsed: ParsedDecimal): string {
   return parsed.negative ? `-${body}` : body;
 }
 
-function must(input: DecimalInput, name: string): ParsedDecimal {
+function must(input: AndesDecimalInput, name: string): ParsedDecimal {
   const parsed = parse(input);
   if (!parsed) {
     throw new RangeError(
@@ -200,7 +202,7 @@ function addParsed(x: ParsedDecimal, y: ParsedDecimal): ParsedDecimal {
 }
 
 /** Whether `input` is a finite number or a well-formed decimal string. */
-export function isDecimal(input: unknown): input is DecimalInput {
+export function isDecimal(input: unknown): input is AndesDecimalInput {
   return (
     (typeof input === 'number' || typeof input === 'string') &&
     parse(input) !== null
@@ -212,12 +214,12 @@ export function isDecimal(input: unknown): input is DecimalInput {
  * fraction zeros are kept (`"1.50"` stays `"1.50"`) because they carry the precision the author
  * wrote; use {@link trimDecimal} to drop them.
  */
-export function normalizeDecimal(input: DecimalInput): string {
+export function normalizeDecimal(input: AndesDecimalInput): string {
   return stringify(must(input, 'normalizeDecimal'));
 }
 
 /** Like {@link normalizeDecimal} but also drops trailing fraction zeros (`"1.50"` -> `"1.5"`). */
-export function trimDecimal(input: DecimalInput): string {
+export function trimDecimal(input: AndesDecimalInput): string {
   const parsed = must(input, 'trimDecimal');
   return stringify(
     make(parsed.negative, parsed.int, stripTrailingZeros(parsed.frac)),
@@ -225,17 +227,23 @@ export function trimDecimal(input: DecimalInput): string {
 }
 
 /** The number of fraction digits as written (`1.50` -> 2; a number is measured through its shortest text). */
-export function decimalPrecision(input: DecimalInput): number {
+export function decimalPrecision(input: AndesDecimalInput): number {
   return must(input, 'decimalPrecision').frac.length;
 }
 
 /** `a + b`, exactly. `addDecimals(0.1, 0.2)` is `"0.3"`. */
-export function addDecimals(a: DecimalInput, b: DecimalInput): string {
+export function addDecimals(
+  a: AndesDecimalInput,
+  b: AndesDecimalInput,
+): string {
   return stringify(addParsed(must(a, 'a'), must(b, 'b')));
 }
 
 /** `a - b`, exactly. */
-export function subtractDecimals(a: DecimalInput, b: DecimalInput): string {
+export function subtractDecimals(
+  a: AndesDecimalInput,
+  b: AndesDecimalInput,
+): string {
   const y = must(b, 'b');
   return stringify(
     addParsed(must(a, 'a'), isZero(y) ? y : { ...y, negative: !y.negative }),
@@ -243,7 +251,10 @@ export function subtractDecimals(a: DecimalInput, b: DecimalInput): string {
 }
 
 /** `-1`, `0` or `1` as `a` is less than, equal to or greater than `b`. */
-export function compareDecimals(a: DecimalInput, b: DecimalInput): -1 | 0 | 1 {
+export function compareDecimals(
+  a: AndesDecimalInput,
+  b: AndesDecimalInput,
+): -1 | 0 | 1 {
   const x = must(a, 'a');
   const y = must(b, 'b');
   if (x.negative !== y.negative) {
@@ -256,9 +267,9 @@ export function compareDecimals(a: DecimalInput, b: DecimalInput): -1 | 0 | 1 {
 
 /** `value` pulled into `[min, max]`; either bound may be `null`/`undefined` for "no limit". */
 export function clampDecimal(
-  value: DecimalInput,
-  min?: DecimalInput | null,
-  max?: DecimalInput | null,
+  value: AndesDecimalInput,
+  min?: AndesDecimalInput | null,
+  max?: AndesDecimalInput | null,
 ): string {
   let result = normalizeDecimal(value);
   if (min != null && compareDecimals(result, min) < 0) {
@@ -271,7 +282,7 @@ export function clampDecimal(
 }
 
 /** Multiplies by `10 ** places` (negative `places` divides) by moving the decimal point. */
-export function shiftDecimal(input: DecimalInput, places: number): string {
+export function shiftDecimal(input: AndesDecimalInput, places: number): string {
   const parsed = must(input, 'shiftDecimal');
   if (places === 0) {
     return stringify(parsed);
@@ -294,7 +305,10 @@ export function shiftDecimal(input: DecimalInput, places: number): string {
  * Rounds half away from zero to exactly `precision` fraction digits, padding with zeros
  * (`roundDecimal("1.005", 2)` is `"1.01"`, `roundDecimal(2, 2)` is `"2.00"`).
  */
-export function roundDecimal(input: DecimalInput, precision: number): string {
+export function roundDecimal(
+  input: AndesDecimalInput,
+  precision: number,
+): string {
   const parsed = must(input, 'roundDecimal');
   const digits = Math.max(0, Math.trunc(precision));
   if (parsed.frac.length <= digits) {
@@ -311,6 +325,6 @@ export function roundDecimal(input: DecimalInput, precision: number): string {
 }
 
 /** `Number(...)` of a decimal string; precise only within the double range. */
-export function decimalToNumber(input: DecimalInput): number {
+export function decimalToNumber(input: AndesDecimalInput): number {
   return Number(normalizeDecimal(input));
 }

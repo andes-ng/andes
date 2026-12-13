@@ -2,7 +2,7 @@ import {
   qrAlignmentPositions,
   qrBlockLayout,
   qrReedSolomonRemainder,
-  type QrErrorLevel,
+  type AndesQrErrorLevel,
 } from '../lib/qr-code/qr-encoder';
 
 /*
@@ -16,7 +16,7 @@ import {
 
 export interface DecodedQr {
   readonly version: number;
-  readonly errorLevel: QrErrorLevel;
+  readonly errorLevel: AndesQrErrorLevel;
   readonly mask: number;
   readonly text: string;
   /** The modes of the segments, in order. */
@@ -25,7 +25,7 @@ export interface DecodedQr {
   readonly eccValid: boolean;
 }
 
-const LEVEL_FROM_BITS: Record<number, QrErrorLevel> = {
+const LEVEL_FROM_BITS: Record<number, AndesQrErrorLevel> = {
   1: 'L',
   0: 'M',
   3: 'Q',

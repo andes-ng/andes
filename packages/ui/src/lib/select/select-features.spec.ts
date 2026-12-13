@@ -14,6 +14,7 @@ import type {
   AndesSelectMode,
   AndesSelectPanelContext,
 } from './select-state';
+import { must } from '../../testing/must';
 
 /** See `select.spec.ts`: the CDK's key manager reads `keyCode`, which jsdom leaves at 0. */
 const KEY_CODES: Record<string, number> = {
@@ -202,7 +203,7 @@ describe('AndesSelect data options', () => {
       document.querySelector('[data-slot="select-label"]')?.textContent?.trim(),
     ).toBe('Team');
 
-    options()[1].click();
+    must(options()[1], 'options()[1]').click();
     detect();
 
     expect(host.value()).toBe(2);
@@ -239,8 +240,12 @@ describe('AndesSelect data options', () => {
     const { openPanel } = setup();
     openPanel();
 
-    expect(options()[0].getAttribute('title')).toBe('A red fruit');
-    expect(options()[1].hasAttribute('title')).toBe(false);
+    expect(must(options()[0], 'options()[0]').getAttribute('title')).toBe(
+      'A red fruit',
+    );
+    expect(must(options()[1], 'options()[1]').hasAttribute('title')).toBe(
+      false,
+    );
     expect(
       document
         .querySelector('[data-slot="select-group"]')
@@ -277,7 +282,9 @@ describe('AndesSelect projected item title', () => {
     ).click();
     fixture.detectChanges();
 
-    expect(options()[0].getAttribute('title')).toBe('Full name');
+    expect(must(options()[0], 'options()[0]').getAttribute('title')).toBe(
+      'Full name',
+    );
     expect(
       document.querySelector('andes-select-item')?.hasAttribute('title'),
     ).toBe(false);

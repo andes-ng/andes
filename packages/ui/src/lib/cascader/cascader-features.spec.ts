@@ -8,6 +8,7 @@ import type {
   AndesCascaderOptionContext,
   AndesCascaderSearch,
 } from './cascader-types';
+import { must } from '../../testing/must';
 
 const PLACES: AndesCascaderOption[] = [
   {
@@ -368,13 +369,15 @@ describe('AndesCascader features', () => {
         document.querySelectorAll<HTMLElement>('[data-slot="cascader-result"]'),
       );
 
-      pointerMove(results[2], 30, 40);
+      pointerMove(must(results[2], 'results[2]'), 30, 40);
       detect();
 
       expect(marked('data-highlighted')).toEqual([
-        results[2].textContent?.trim(),
+        must(results[2], 'results[2]').textContent?.trim(),
       ]);
-      expect(marked('data-active')).toEqual([results[2].textContent?.trim()]);
+      expect(marked('data-active')).toEqual([
+        must(results[2], 'results[2]').textContent?.trim(),
+      ]);
     });
   });
 
@@ -541,7 +544,9 @@ describe('AndesCascader features', () => {
         ),
       );
       expect(rendered.map((el) => el.textContent)).toEqual(['2:Wanchaq']);
-      expect(rendered[0].getAttribute('data-search')).toBe('wanch');
+      expect(must(rendered[0], 'rendered[0]').getAttribute('data-search')).toBe(
+        'wanch',
+      );
       expect(
         document.querySelector('[data-slot="cascader-result"] mark'),
       ).toBeNull();
@@ -710,7 +715,7 @@ describe('AndesCascader features', () => {
       detect();
 
       expect(host.scrolls).toHaveLength(1);
-      expect(host.scrolls[0].target).toBe(column);
+      expect(must(host.scrolls[0], 'host.scrolls[0]').target).toBe(column);
     });
 
     it('emits for the list of search results too', () => {
@@ -839,7 +844,7 @@ describe('AndesCascader features', () => {
         document.querySelectorAll<HTMLElement>('[data-slot="cascader-option"]'),
       ).filter((el) => el.textContent?.trim() === 'Lima');
       // The second-level "Lima" opens a third column.
-      lima[lima.length - 1].click();
+      must(lima[lima.length - 1], 'lima[lima.length - 1]').click();
       detect();
       detect();
       expect(entering()).toEqual(['Level 3']);
@@ -926,8 +931,10 @@ describe('AndesCascader features', () => {
         h.withTemplates.set(true);
         h.value.set([['callao']]);
       });
-      const cascader = fixture.debugElement.children[0]
-        .componentInstance as AndesCascader;
+      const cascader = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as AndesCascader;
       cascader.setDisabledState(true);
       detect();
 

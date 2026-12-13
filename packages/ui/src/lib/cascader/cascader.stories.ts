@@ -16,6 +16,7 @@ import { AndesButton } from '../button/button';
 import { AndesInput } from '../input/input';
 import { AndesCascader } from './cascader';
 import type { AndesCascaderOption } from './cascader-types';
+import { must } from '../../testing/must';
 
 const IMPORTS = [AndesCascader, JsonPipe, ReactiveFormsModule];
 
@@ -410,12 +411,12 @@ export const Search: Story = {
       search: {
         // Matches only the last label, and lists the shortest labels first.
         filter: (text: string, path: AndesCascaderOption[]) =>
-          String(path[path.length - 1]['label'])
+          String(must(path[path.length - 1], 'path[path.length - 1]')['label'])
             .toLowerCase()
             .startsWith(text.toLowerCase()),
         sort: (a: AndesCascaderOption[], b: AndesCascaderOption[]) =>
-          String(a[a.length - 1]['label']).length -
-          String(b[b.length - 1]['label']).length,
+          String(must(a[a.length - 1], 'a[a.length - 1]')['label']).length -
+          String(must(b[b.length - 1], 'b[b.length - 1]')['label']).length,
         limit: 5,
       },
     },
@@ -540,7 +541,10 @@ export const AsyncLoading: Story = {
       ] as AndesCascaderOption[],
       picked: null,
       loadData: async (selected: AndesCascaderOption[]) => {
-        const target = selected[selected.length - 1];
+        const target = must(
+          selected[selected.length - 1],
+          'selected[selected.length - 1]',
+        );
         await new Promise((resolve) => setTimeout(resolve, 700));
         const prefix = String(target['value']);
         target.children = [1, 2, 3].map((n) => ({

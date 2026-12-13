@@ -7,6 +7,7 @@ import type {
   AndesTreeSelectMaxTagCount,
   AndesTreeSelectModel,
 } from './tree-select-types';
+import { must } from '../../testing/must';
 
 function cities(): AndesTreeNode[] {
   return [
@@ -193,7 +194,10 @@ describe('AndesTreeSelect tags', () => {
         host.maxTagTextLength.set(4);
       });
       expect(tagTexts()).toEqual(['Lima', 'Cusc...', 'Areq...', 'Truj...']);
-      const tag = field().querySelectorAll('[data-slot="tree-select-tag"]')[1];
+      const tag = must(
+        field().querySelectorAll('[data-slot="tree-select-tag"]')[1],
+        'field().querySelectorAll("[data-slot="tree-select-tag"]")[1]',
+      );
       expect(tag.getAttribute('title')).toBe('Cusco');
     });
   });

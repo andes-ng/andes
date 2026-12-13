@@ -33,6 +33,7 @@ import {
   toOpenDateRange,
   weekdayNames,
 } from './date-utils';
+import { must } from '../../testing/must';
 
 /** Local-midnight constructor, so no test accidentally introduces a UTC date. */
 function d(year: number, month1: number, day: number): Date {
@@ -272,13 +273,13 @@ describe('date-utils', () => {
       expect(weeks).toHaveLength(5);
       expect(weeks.every((week) => week.days.length === 7)).toBe(true);
 
-      const firstRow = weeks[0].days;
+      const firstRow = must(weeks[0], 'weeks[0]').days;
       expect(firstRow.slice(0, 4).every((day) => day.outside)).toBe(true);
-      expect(firstRow[4].outside).toBe(false);
-      expect(firstRow[4].dayOfMonth).toBe(1);
-      expect(firstRow[4].key).toBe('2024-02-01');
+      expect(must(firstRow[4], 'firstRow[4]').outside).toBe(false);
+      expect(must(firstRow[4], 'firstRow[4]').dayOfMonth).toBe(1);
+      expect(must(firstRow[4], 'firstRow[4]').key).toBe('2024-02-01');
       // The 1st must land in the Thursday column.
-      expect(firstRow[4].date.getDay()).toBe(4);
+      expect(must(firstRow[4], 'firstRow[4]').date.getDay()).toBe(4);
 
       const inMonth = weeks
         .flatMap((week) => week.days)
@@ -305,16 +306,27 @@ describe('date-utils', () => {
       expect(
         weeks.flatMap((week) => week.days).some((day) => day.outside),
       ).toBe(false);
-      expect(weeks[0].days[0].key).toBe('2015-02-01');
-      expect(weeks[3].days[6].key).toBe('2015-02-28');
+      expect(
+        must(must(weeks[0], 'weeks[0]').days[0], 'weeks[0].days[0]').key,
+      ).toBe('2015-02-01');
+      expect(
+        must(must(weeks[3], 'weeks[3]').days[6], 'weeks[3].days[6]').key,
+      ).toBe('2015-02-28');
     });
 
     it('spills that same February onto an extra row in a Monday-first week', () => {
       const weeks = buildCalendarWeeks(d(2015, 2, 1), 1);
 
       expect(weeks).toHaveLength(5);
-      expect(weeks[0].days[0].date.getDay()).toBe(1);
-      expect(weeks[0].days[6].key).toBe('2015-02-01');
+      expect(
+        must(
+          must(weeks[0], 'weeks[0]').days[0],
+          'weeks[0].days[0]',
+        ).date.getDay(),
+      ).toBe(1);
+      expect(
+        must(must(weeks[0], 'weeks[0]').days[6], 'weeks[0].days[6]').key,
+      ).toBe('2015-02-01');
     });
 
     it('bridges the December to January rollover with the right outside days', () => {
@@ -322,8 +334,8 @@ describe('date-utils', () => {
       const days = weeks.flatMap((week) => week.days);
 
       // 2024-12-01 was a Sunday, so there are no leading outside days.
-      expect(days[0].key).toBe('2024-12-01');
-      expect(days[0].outside).toBe(false);
+      expect(must(days[0], 'days[0]').key).toBe('2024-12-01');
+      expect(must(days[0], 'days[0]').outside).toBe(false);
 
       const inMonth = days.filter((day) => !day.outside);
       expect(inMonth).toHaveLength(31);
@@ -335,7 +347,7 @@ describe('date-utils', () => {
       expect(trailing.every((day) => day.date.getFullYear() === 2025)).toBe(
         true,
       );
-      expect(trailing[0].key).toBe('2025-01-01');
+      expect(must(trailing[0], 'trailing[0]').key).toBe('2025-01-01');
     });
 
     it('bridges the January back to December rollover', () => {
@@ -355,9 +367,9 @@ describe('date-utils', () => {
       );
 
       for (let index = 1; index < days.length; index++) {
-        expect(toDateKey(addDays(days[index - 1].date, 1))).toBe(
-          days[index].key,
-        );
+        expect(
+          toDateKey(addDays(must(days[index - 1], 'days[index - 1]').date, 1)),
+        ).toBe(must(days[index], 'days[index]').key);
       }
     });
 
@@ -381,7 +393,10 @@ describe('date-utils', () => {
       for (const weekStartsOn of [0, 1, 6] as const) {
         const weeks = buildCalendarWeeks(d(2024, 5, 1), weekStartsOn);
         expect(
-          weeks.every((week) => week.days[0].date.getDay() === weekStartsOn),
+          weeks.every(
+            (week) =>
+              must(week.days[0], 'week.days[0]').date.getDay() === weekStartsOn,
+          ),
         ).toBe(true);
       }
     });
@@ -393,26 +408,34 @@ describe('date-utils', () => {
       const mondayFirst = weekdayNames('en-US', 1);
 
       expect(sundayFirst).toHaveLength(7);
-      expect(sundayFirst[0].long).toBe('Sunday');
-      expect(mondayFirst[0].long).toBe('Monday');
+      expect(must(sundayFirst[0], 'sundayFirst[0]').long).toBe('Sunday');
+      expect(must(mondayFirst[0], 'mondayFirst[0]').long).toBe('Monday');
       expect(mondayFirst.at(-1)?.long).toBe('Sunday');
     });
 
     it('localizes rather than hard-coding English', () => {
       const spanish = weekdayNames('es-ES', 1);
 
-      expect(spanish[0].long.toLowerCase()).toBe('lunes');
-      expect(spanish[0].long).not.toBe('Monday');
+      expect(must(spanish[0], 'spanish[0]').long.toLowerCase()).toBe('lunes');
+      expect(must(spanish[0], 'spanish[0]').long).not.toBe('Monday');
     });
 
     it('keeps the short names where they are abbreviations', () => {
-      expect(weekdayNames('en-US')[0].short).toBe('Sun');
-      expect(weekdayNames('fr-FR')[0].short).toBe('dim.');
+      expect(
+        must(weekdayNames('en-US')[0], 'weekdayNames("en-US")[0]').short,
+      ).toBe('Sun');
+      expect(
+        must(weekdayNames('fr-FR')[0], 'weekdayNames("fr-FR")[0]').short,
+      ).toBe('dim.');
     });
 
     it('takes the narrow names where the short ones are whole words', () => {
-      expect(weekdayNames('th-TH')[0].short).toBe('อา');
-      expect(weekdayNames('th-TH')[0].long).toBe('วันอาทิตย์');
+      expect(
+        must(weekdayNames('th-TH')[0], 'weekdayNames("th-TH")[0]').short,
+      ).toBe('อา');
+      expect(
+        must(weekdayNames('th-TH')[0], 'weekdayNames("th-TH")[0]').long,
+      ).toBe('วันอาทิตย์');
     });
   });
 
@@ -659,7 +682,7 @@ describe('date-utils', () => {
         null,
       ]);
       expect(list.map(toDateKey)).toEqual(['2024-02-01', '2024-02-09']);
-      expect(list[1].getHours()).toBe(0);
+      expect(must(list[1], 'list[1]').getHours()).toBe(0);
     });
 
     it('wraps a single value and treats nothing as empty', () => {

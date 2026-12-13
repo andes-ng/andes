@@ -40,6 +40,7 @@ import type {
   AndesUploadRequest,
   AndesUploadStyles,
 } from './upload-types';
+import { must } from '../../testing/must';
 
 /**
  * A stand-in server so the stories need no network: it reports progress on a timer, answers
@@ -75,7 +76,10 @@ const PALETTES = [
 ];
 
 function scene(index: number, width = 1200, height = 800): string {
-  const [skyTop, skyBottom, near, far] = PALETTES[index % PALETTES.length];
+  const [skyTop, skyBottom, near, far] = must(
+    PALETTES[index % PALETTES.length],
+    'the palette',
+  );
   const h = height;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
   <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skyTop}"/><stop offset="1" stop-color="${skyBottom}"/></linearGradient></defs>
@@ -884,7 +888,12 @@ class PreviewDemo {
   }
 
   private svgOf(index: number): string {
-    return decodeURIComponent(scene(index, 1200, 800).split(',')[1]);
+    return decodeURIComponent(
+      must(
+        scene(index, 1200, 800).split(',')[1],
+        'scene(index, 1200, 800).split(",")[1]',
+      ),
+    );
   }
 
   private blobUrl(content: string, type: string): string {

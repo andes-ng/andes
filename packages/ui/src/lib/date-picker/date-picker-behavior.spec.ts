@@ -9,6 +9,7 @@ import {
   type AndesDatePickerValue,
   type AndesTimeOptions,
 } from './date-picker';
+import { must } from '../../testing/must';
 
 function d(year: number, month1: number, day: number): Date {
   return new Date(year, month1 - 1, day);
@@ -338,7 +339,7 @@ describe('AndesDatePicker behavior options', () => {
         host.endYear.set(2030);
         host.defaultOpen.set(true);
       });
-      combobox('year').click();
+      must(combobox('year'), 'combobox("year")').click();
       view.detect();
       const years = listOptions().map((option) => option.textContent?.trim());
       expect(years[0]).toBe('2020');
@@ -360,7 +361,7 @@ describe('AndesDatePicker behavior options', () => {
         host.captionLayout.set('dropdown');
         host.defaultOpen.set(true);
       });
-      const month = combobox('month');
+      const month = must(combobox('month'), 'combobox("month")');
       // A press on the trigger keeps focus where it is; the click then focuses the
       // select and opens its list.
       const press = new MouseEvent('mousedown', {
@@ -425,7 +426,7 @@ describe('AndesDatePicker behavior options', () => {
       expect(
         view.panel()?.querySelectorAll('[data-slot="calendar-month-select"]'),
       ).toHaveLength(2);
-      combobox('year').click();
+      must(combobox('year'), 'combobox("year")').click();
       view.detect();
       expect(listOptions().map((option) => option.textContent?.trim())).toEqual(
         ['2024', '2025'],

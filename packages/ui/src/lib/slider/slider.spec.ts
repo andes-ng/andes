@@ -17,6 +17,7 @@ import {
   AndesSliderMarkTemplate,
   AndesSliderTooltipTemplate,
 } from './slider-templates';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesSlider],
@@ -152,7 +153,9 @@ describe('AndesSlider', () => {
       },
       valueNow(index = 0) {
         return Number(
-          this.thumbs[index].getAttribute('aria-valuenow') ?? Number.NaN,
+          must(this.thumbs[index], 'this.thumbs[index]').getAttribute(
+            'aria-valuenow',
+          ) ?? Number.NaN,
         );
       },
     };
@@ -222,10 +225,18 @@ describe('AndesSlider', () => {
 
     expect(view.slider.getAttribute('role')).toBe('group');
     expect(view.slider.getAttribute('aria-label')).toBe('Volume');
-    expect(view.thumbs[0].getAttribute('aria-label')).toBe('Minimum price');
-    expect(view.thumbs[1].getAttribute('aria-label')).toBe('Maximum price');
-    expect(view.thumbs[0].getAttribute('data-index')).toBe('0');
-    expect(view.thumbs[1].getAttribute('data-index')).toBe('1');
+    expect(
+      must(view.thumbs[0], 'view.thumbs[0]').getAttribute('aria-label'),
+    ).toBe('Minimum price');
+    expect(
+      must(view.thumbs[1], 'view.thumbs[1]').getAttribute('aria-label'),
+    ).toBe('Maximum price');
+    expect(
+      must(view.thumbs[0], 'view.thumbs[0]').getAttribute('data-index'),
+    ).toBe('0');
+    expect(
+      must(view.thumbs[1], 'view.thumbs[1]').getAttribute('data-index'),
+    ).toBe('1');
   });
 
   it('reflects orientation and disabled state as data attributes', () => {
@@ -380,7 +391,7 @@ describe('AndesSlider', () => {
     view.fixture.detectChanges();
 
     for (let i = 0; i < 40; i++) {
-      view.thumbs[0].dispatchEvent(key('ArrowRight'));
+      must(view.thumbs[0], 'view.thumbs[0]').dispatchEvent(key('ArrowRight'));
     }
     view.fixture.detectChanges();
 
@@ -395,7 +406,7 @@ describe('AndesSlider', () => {
     view.fixture.detectChanges();
 
     for (let i = 0; i < 40; i++) {
-      view.thumbs[1].dispatchEvent(key('ArrowLeft'));
+      must(view.thumbs[1], 'view.thumbs[1]').dispatchEvent(key('ArrowLeft'));
     }
     view.fixture.detectChanges();
 
@@ -424,7 +435,7 @@ describe('AndesSlider', () => {
     view.host.value.set([20, 40]);
     view.fixture.detectChanges();
 
-    view.thumbs[1].dispatchEvent(key('ArrowRight'));
+    must(view.thumbs[1], 'view.thumbs[1]').dispatchEvent(key('ArrowRight'));
     view.fixture.detectChanges();
 
     expect(view.host.changes.at(-1)).toEqual([20, 41]);
@@ -935,7 +946,9 @@ describe('AndesSlider', () => {
         'data-disabled',
       ),
     ).toBe(true);
-    expect(thumbs[0].getAttribute('aria-valuemax')).toBe('10');
+    expect(must(thumbs[0], 'thumbs[0]').getAttribute('aria-valuemax')).toBe(
+      '10',
+    );
   });
 
   // --- ControlValueAccessor -------------------------------------------------
@@ -994,17 +1007,25 @@ describe('AndesSlider', () => {
         '[data-slot="slider-thumb"]',
       ) as NodeListOf<HTMLElement>;
 
-      expect(thumbs[0].getAttribute('aria-valuenow')).toBe('25');
-      expect(thumbs[1].getAttribute('aria-valuenow')).toBe('75');
+      expect(must(thumbs[0], 'thumbs[0]').getAttribute('aria-valuenow')).toBe(
+        '25',
+      );
+      expect(must(thumbs[1], 'thumbs[1]').getAttribute('aria-valuenow')).toBe(
+        '75',
+      );
 
-      thumbs[0].dispatchEvent(key('ArrowLeft'));
+      must(thumbs[0], 'thumbs[0]').dispatchEvent(key('ArrowLeft'));
       fixture.detectChanges();
       expect(fixture.componentInstance.control.value).toEqual([24, 75]);
 
       fixture.componentInstance.control.setValue([10, 20]);
       fixture.detectChanges();
-      expect(thumbs[0].getAttribute('aria-valuenow')).toBe('10');
-      expect(thumbs[1].getAttribute('aria-valuenow')).toBe('20');
+      expect(must(thumbs[0], 'thumbs[0]').getAttribute('aria-valuenow')).toBe(
+        '10',
+      );
+      expect(must(thumbs[1], 'thumbs[1]').getAttribute('aria-valuenow')).toBe(
+        '20',
+      );
     });
 
     it('works with ngModel (template-driven forms)', async () => {
@@ -1251,11 +1272,15 @@ describe('AndesSlider', () => {
         '26°C',
         '100°C',
       ]);
-      expect(labels[1].classList.contains('warm')).toBe(true);
-      expect(labels[1].classList.contains('andes-slider__mark-label')).toBe(
+      expect(must(labels[1], 'labels[1]').classList.contains('warm')).toBe(
         true,
       );
-      expect(labels[2].style.color).toBe('rgb(255, 0, 0)');
+      expect(
+        must(labels[1], 'labels[1]').classList.contains(
+          'andes-slider__mark-label',
+        ),
+      ).toBe(true);
+      expect(must(labels[2], 'labels[2]').style.color).toBe('rgb(255, 0, 0)');
       expect(view.dots.length).toBe(3);
     });
 
@@ -1328,7 +1353,7 @@ describe('AndesSlider', () => {
         ]);
       });
 
-      view.markLabels[1].click();
+      must(view.markLabels[1], 'view.markLabels[1]').click();
       view.detect();
 
       expect(view.values()).toEqual([10, 70]);
@@ -1342,7 +1367,7 @@ describe('AndesSlider', () => {
         host.marks.set([{ value: 70, label: 'High' }]);
       });
 
-      view.markLabels[0].click();
+      must(view.markLabels[0], 'view.markLabels[0]').click();
       view.detect();
 
       expect(view.values()).toEqual([10]);
@@ -1384,7 +1409,9 @@ describe('AndesSlider', () => {
 
       expect(view.dots.length).toBe(11);
       expect(
-        view.dots[3].style.getPropertyValue('--andes-slider-dot-offset'),
+        must(view.dots[3], 'view.dots[3]').style.getPropertyValue(
+          '--andes-slider-dot-offset',
+        ),
       ).toBe('30%');
     });
 
@@ -1404,20 +1431,32 @@ describe('AndesSlider', () => {
 
     it('places the tooltip on top by default and at the inline end when vertical', () => {
       const view = mount((host) => host.value.set(30));
-      expect(view.tooltips[0].getAttribute('data-placement')).toBe('top');
+      expect(
+        must(view.tooltips[0], 'view.tooltips[0]').getAttribute(
+          'data-placement',
+        ),
+      ).toBe('top');
 
       view.host.orientation.set('vertical');
       view.detect();
-      expect(view.tooltips[0].getAttribute('data-placement')).toBe('end');
+      expect(
+        must(view.tooltips[0], 'view.tooltips[0]').getAttribute(
+          'data-placement',
+        ),
+      ).toBe('end');
 
       view.host.placement.set('left');
       view.detect();
-      expect(view.tooltips[0].getAttribute('data-placement')).toBe('left');
+      expect(
+        must(view.tooltips[0], 'view.tooltips[0]').getAttribute(
+          'data-placement',
+        ),
+      ).toBe('left');
     });
 
     it('fades the value bubble in gently and sets it as a 12px caption', () => {
       const view = mount((host) => host.value.set(30));
-      const tooltip = view.tooltips[0];
+      const tooltip = must(view.tooltips[0], 'view.tooltips[0]');
       const bubble = tooltip.querySelector(
         '.andes-slider__tooltip-bubble',
       ) as HTMLElement;
@@ -1435,7 +1474,7 @@ describe('AndesSlider', () => {
         host.value.set(30);
         host.tooltip.set('hover');
       });
-      const tooltip = view.tooltips[0];
+      const tooltip = must(view.tooltips[0], 'view.tooltips[0]');
 
       expect(getComputedStyle(tooltip).opacity).toBe('0');
       const transition = getComputedStyle(tooltip).transition;
@@ -1450,8 +1489,12 @@ describe('AndesSlider', () => {
         host.tooltipFormatter.set((value) => `${value}%`);
       });
 
-      expect(view.tooltips[0].textContent?.trim()).toBe('30%');
-      expect(view.thumbs[0].getAttribute('aria-valuetext')).toBe('30 percent');
+      expect(
+        must(view.tooltips[0], 'view.tooltips[0]').textContent?.trim(),
+      ).toBe('30%');
+      expect(
+        must(view.thumbs[0], 'view.thumbs[0]').getAttribute('aria-valuetext'),
+      ).toBe('30 percent');
     });
 
     it('hides a tooltip whose formatter returns null, and all of them for a null formatter', () => {
@@ -1461,9 +1504,13 @@ describe('AndesSlider', () => {
         host.tooltipFormatter.set((value) => (value > 50 ? `${value}` : null));
       });
 
-      expect(view.thumbs[0].querySelector('.andes-slider__tooltip')).toBeNull();
       expect(
-        view.thumbs[1]
+        must(view.thumbs[0], 'view.thumbs[0]').querySelector(
+          '.andes-slider__tooltip',
+        ),
+      ).toBeNull();
+      expect(
+        must(view.thumbs[1], 'view.thumbs[1]')
           .querySelector('.andes-slider__tooltip')
           ?.textContent?.trim(),
       ).toBe('80');
@@ -1511,13 +1558,15 @@ describe('AndesSlider', () => {
       });
 
       expect(view.values()).toEqual([10, 40, 70]);
-      expect(view.thumbs[1].getAttribute('aria-label')).toBe('Handle 2 of 3');
+      expect(
+        must(view.thumbs[1], 'view.thumbs[1]').getAttribute('aria-label'),
+      ).toBe('Handle 2 of 3');
 
-      view.thumbs[1].dispatchEvent(key('End'));
+      must(view.thumbs[1], 'view.thumbs[1]').dispatchEvent(key('End'));
       view.detect();
       expect(view.values()).toEqual([10, 70, 70]);
 
-      view.thumbs[1].dispatchEvent(key('Home'));
+      must(view.thumbs[1], 'view.thumbs[1]').dispatchEvent(key('Home'));
       view.detect();
       expect(view.values()).toEqual([10, 10, 70]);
     });
@@ -1525,7 +1574,7 @@ describe('AndesSlider', () => {
     it('writes the value back into the model on interaction', () => {
       const view = mount((host) => host.value.set(20));
 
-      view.thumbs[0].dispatchEvent(key('ArrowRight'));
+      must(view.thumbs[0], 'view.thumbs[0]').dispatchEvent(key('ArrowRight'));
       view.detect();
 
       expect(view.host.slider().value()).toBe(21);
@@ -1613,7 +1662,9 @@ describe('AndesSlider', () => {
       });
       stubRect(view.track, { left: 0, width: 100 });
 
-      view.thumbs[0].dispatchEvent(pointer('pointerdown', 20, 0));
+      must(view.thumbs[0], 'view.thumbs[0]').dispatchEvent(
+        pointer('pointerdown', 20, 0),
+      );
       view.control.dispatchEvent(pointer('pointerup', 20, 0));
       view.detect();
 
@@ -1626,14 +1677,14 @@ describe('AndesSlider', () => {
         host.value.set([10, 50, 90]);
       });
 
-      view.thumbs[1].dispatchEvent(key('Delete'));
+      must(view.thumbs[1], 'view.thumbs[1]').dispatchEvent(key('Delete'));
       view.detect();
       await view.fixture.whenStable();
       expect(view.values()).toEqual([10, 90]);
       expect(view.host.commits).toEqual([[10, 90]]);
       expect(document.activeElement).toBe(view.thumbs[1]);
 
-      view.thumbs[0].dispatchEvent(key('Backspace'));
+      must(view.thumbs[0], 'view.thumbs[0]').dispatchEvent(key('Backspace'));
       view.detect();
       expect(view.values()).toEqual([10, 90]);
     });
@@ -1644,7 +1695,7 @@ describe('AndesSlider', () => {
         host.value.set([10, 90]);
       });
 
-      view.thumbs[0].dispatchEvent(key('Delete'));
+      must(view.thumbs[0], 'view.thumbs[0]').dispatchEvent(key('Delete'));
       view.detect();
 
       expect(view.values()).toEqual([10, 90]);
@@ -1662,10 +1713,14 @@ describe('AndesSlider', () => {
         height: 4,
       });
 
-      view.thumbs[1].dispatchEvent(pointer('pointerdown', 50, 102));
+      must(view.thumbs[1], 'view.thumbs[1]').dispatchEvent(
+        pointer('pointerdown', 50, 102),
+      );
       view.control.dispatchEvent(pointer('pointermove', 50, 102 + 200));
       view.detect();
-      expect(view.thumbs[1].hasAttribute('data-removing')).toBe(true);
+      expect(
+        must(view.thumbs[1], 'view.thumbs[1]').hasAttribute('data-removing'),
+      ).toBe(true);
       expect(view.values()).toEqual([10, 50, 90]);
 
       view.control.dispatchEvent(pointer('pointerup', 50, rect.bottom + 200));
@@ -1681,7 +1736,9 @@ describe('AndesSlider', () => {
       });
       stubRect(view.track, { left: 0, top: 100, width: 100, height: 4 });
 
-      view.thumbs[1].dispatchEvent(pointer('pointerdown', 50, 102));
+      must(view.thumbs[1], 'view.thumbs[1]').dispatchEvent(
+        pointer('pointerdown', 50, 102),
+      );
       view.control.dispatchEvent(pointer('pointermove', 50, 400));
       view.control.dispatchEvent(pointer('pointermove', 60, 110));
       view.control.dispatchEvent(pointer('pointerup', 60, 110));
@@ -1723,11 +1780,17 @@ describe('AndesSlider', () => {
       const rect = stubRect(view.track, { left: 0, width: 100 });
 
       expect(view.slider.hasAttribute('data-disabled')).toBe(false);
-      expect(view.thumbs[0].getAttribute('tabindex')).toBe('-1');
-      expect(view.thumbs[0].getAttribute('aria-disabled')).toBe('true');
-      expect(view.thumbs[1].getAttribute('tabindex')).toBe('0');
+      expect(
+        must(view.thumbs[0], 'view.thumbs[0]').getAttribute('tabindex'),
+      ).toBe('-1');
+      expect(
+        must(view.thumbs[0], 'view.thumbs[0]').getAttribute('aria-disabled'),
+      ).toBe('true');
+      expect(
+        must(view.thumbs[1], 'view.thumbs[1]').getAttribute('tabindex'),
+      ).toBe('0');
 
-      view.thumbs[0].dispatchEvent(key('ArrowRight'));
+      must(view.thumbs[0], 'view.thumbs[0]').dispatchEvent(key('ArrowRight'));
       // Nearer to the disabled handle, but only the enabled one may move.
       view.control.dispatchEvent(pointer('pointerdown', rect.left + 25, 0));
       view.control.dispatchEvent(pointer('pointerup', rect.left + 25, 0));

@@ -14,6 +14,7 @@ import {
   AndesRadioOptionType,
   AndesRadioSize,
 } from './radio-group';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesRadioGroup, AndesRadio],
@@ -239,7 +240,9 @@ describe('AndesRadioGroup / AndesRadio', () => {
     const first = createPlainHost();
     const second = createPlainHost();
 
-    expect(first.inputs[0].name).not.toBe(second.inputs[0].name);
+    expect(must(first.inputs[0], 'first.inputs[0]').name).not.toBe(
+      must(second.inputs[0], 'second.inputs[0]').name,
+    );
   });
 
   it('uses an explicit name when one is provided', () => {
@@ -252,7 +255,10 @@ describe('AndesRadioGroup / AndesRadio', () => {
 
   it('propagates selection between items through the shared group state', () => {
     const { inputs } = createPlainHost();
-    const [a, b, c] = inputs;
+    const aItems = inputs;
+    const a = must(aItems[0], 'a');
+    const b = must(aItems[1], 'b');
+    const c = must(aItems[2], 'c');
 
     a.click();
     expect(a.checked).toBe(true);
@@ -267,7 +273,7 @@ describe('AndesRadioGroup / AndesRadio', () => {
 
   it('reflects the checked item with data-checked on the andes-radio host', () => {
     const { fixture, inputs } = createPlainHost();
-    inputs[0].click();
+    must(inputs[0], 'inputs[0]').click();
     fixture.detectChanges();
 
     const items = fixture.nativeElement.querySelectorAll('andes-radio');
@@ -294,7 +300,10 @@ describe('AndesRadioGroup / AndesRadio', () => {
     fixture.componentInstance.itemADisabled.set(true);
     fixture.detectChanges();
 
-    const [a, b, c] = inputs;
+    const aItems = inputs;
+    const a = must(aItems[0], 'a');
+    const b = must(aItems[1], 'b');
+    const c = must(aItems[2], 'c');
     expect(a.disabled).toBe(true);
     expect(b.disabled).toBe(false);
     expect(c.disabled).toBe(false);
@@ -304,7 +313,8 @@ describe('AndesRadioGroup / AndesRadio', () => {
     const { fixture, inputs } = createPlainHost();
     fixture.componentInstance.itemADisabled.set(true);
     fixture.detectChanges();
-    const [a] = inputs;
+    const aItems = inputs;
+    const a = must(aItems[0], 'a');
 
     // A disabled native input cannot be checked via a user click; jsdom mirrors this.
     a.click();
@@ -353,7 +363,9 @@ describe('AndesRadioGroup / AndesRadio', () => {
     fixture.componentInstance.invalid.set(false);
     fixture.detectChanges();
     expect(group.hasAttribute('aria-invalid')).toBe(false);
-    expect(items[0].classList).not.toContain('andes-radio--invalid');
+    expect(must(items[0], 'items[0]').classList).not.toContain(
+      'andes-radio--invalid',
+    );
   });
 
   it('accepts aria-invalid as a static attribute', () => {
@@ -385,9 +397,9 @@ describe('AndesRadioGroup / AndesRadio', () => {
     for (const id of ['static-radio', 'bound-radio']) {
       const matches = root.querySelectorAll(`#${id}`);
       expect(matches).toHaveLength(1);
-      expect(matches[0].tagName).toBe('INPUT');
+      expect(must(matches[0], 'matches[0]').tagName).toBe('INPUT');
       const label = root.querySelector(`label[for="${id}"]`);
-      expect(label?.contains(matches[0])).toBe(true);
+      expect(label?.contains(must(matches[0], 'matches[0]'))).toBe(true);
     }
     expect(
       Array.from(root.querySelectorAll('andes-radio')).every(
@@ -405,8 +417,8 @@ describe('AndesRadioGroup / AndesRadio', () => {
       const inputs = fixture.nativeElement.querySelectorAll(
         'input[type=radio]',
       ) as NodeListOf<HTMLInputElement>;
-      expect(inputs[0].checked).toBe(false);
-      expect(inputs[1].checked).toBe(true);
+      expect(must(inputs[0], 'inputs[0]').checked).toBe(false);
+      expect(must(inputs[1], 'inputs[1]').checked).toBe(true);
     });
 
     it('updates the FormControl value when the user selects an item', () => {
@@ -416,7 +428,7 @@ describe('AndesRadioGroup / AndesRadio', () => {
       const inputs = fixture.nativeElement.querySelectorAll(
         'input[type=radio]',
       ) as NodeListOf<HTMLInputElement>;
-      inputs[1].click();
+      must(inputs[1], 'inputs[1]').click();
 
       expect(fixture.componentInstance.control.value).toBe('b');
     });
@@ -429,7 +441,7 @@ describe('AndesRadioGroup / AndesRadio', () => {
       const inputs = fixture.nativeElement.querySelectorAll(
         'input[type=radio]',
       ) as NodeListOf<HTMLInputElement>;
-      inputs[0].click();
+      must(inputs[0], 'inputs[0]').click();
 
       expect(fixture.componentInstance.control.touched).toBe(true);
     });
@@ -452,7 +464,7 @@ describe('AndesRadioGroup / AndesRadio', () => {
       const inputs = fixture.nativeElement.querySelectorAll(
         'input[type=radio]',
       ) as NodeListOf<HTMLInputElement>;
-      inputs[1].click();
+      must(inputs[1], 'inputs[1]').click();
       fixture.detectChanges();
 
       expect(fixture.componentInstance.value).toBe('b');
@@ -468,7 +480,7 @@ describe('AndesRadioGroup / AndesRadio', () => {
       const inputs = fixture.nativeElement.querySelectorAll(
         'input[type=radio]',
       ) as NodeListOf<HTMLInputElement>;
-      expect(inputs[0].checked).toBe(true);
+      expect(must(inputs[0], 'inputs[0]').checked).toBe(true);
     });
   });
 
@@ -495,8 +507,8 @@ describe('AndesRadioGroup / AndesRadio', () => {
 
       // A native `disabled` input is unfocusable and skipped by the browser's own Tab/arrow
       // handling - no explicit tabindex management is needed on our part.
-      expect(inputs[0].disabled).toBe(true);
-      expect(inputs[1].disabled).toBe(false);
+      expect(must(inputs[0], 'inputs[0]').disabled).toBe(true);
+      expect(must(inputs[1], 'inputs[1]').disabled).toBe(false);
     });
   });
 
@@ -518,7 +530,7 @@ describe('AndesRadioGroup / AndesRadio', () => {
 
     it('writes the user selection back through [(value)]', () => {
       const { fixture, inputs } = createStyledHost();
-      inputs[1].click();
+      must(inputs[1], 'inputs[1]').click();
       fixture.detectChanges();
 
       expect(fixture.componentInstance.value()).toBe('b');
@@ -529,19 +541,19 @@ describe('AndesRadioGroup / AndesRadio', () => {
       fixture.componentInstance.value.set('c');
       fixture.detectChanges();
 
-      expect(inputs[2].checked).toBe(true);
-      expect(inputs[0].checked).toBe(false);
+      expect(must(inputs[2], 'inputs[2]').checked).toBe(true);
+      expect(must(inputs[0], 'inputs[0]').checked).toBe(false);
     });
 
     it('emits selectionChange with the value and the native event on user selection', () => {
       const { fixture, inputs } = createStyledHost();
-      inputs[0].click();
+      must(inputs[0], 'inputs[0]').click();
 
       const { changes } = fixture.componentInstance;
       expect(changes).toHaveLength(1);
-      expect(changes[0].value).toBe('a');
-      expect(changes[0].event.type).toBe('change');
-      expect(changes[0].event.target).toBe(inputs[0]);
+      expect(must(changes[0], 'changes[0]').value).toBe('a');
+      expect(must(changes[0], 'changes[0]').event.type).toBe('change');
+      expect(must(changes[0], 'changes[0]').event.target).toBe(inputs[0]);
     });
 
     it('does not emit selectionChange for programmatic value writes', () => {
@@ -554,8 +566,8 @@ describe('AndesRadioGroup / AndesRadio', () => {
 
     it('does not emit selectionChange when re-clicking the already-checked item', () => {
       const { fixture, inputs } = createStyledHost();
-      inputs[0].click();
-      inputs[0].click();
+      must(inputs[0], 'inputs[0]').click();
+      must(inputs[0], 'inputs[0]').click();
 
       expect(fixture.componentInstance.changes).toHaveLength(1);
     });
@@ -564,7 +576,7 @@ describe('AndesRadioGroup / AndesRadio', () => {
       const { fixture, inputs } = createStyledHost();
       fixture.componentInstance.itemCDisabled.set(true);
       fixture.detectChanges();
-      inputs[2].click();
+      must(inputs[2], 'inputs[2]').click();
 
       expect(fixture.componentInstance.changes).toHaveLength(0);
     });
@@ -576,10 +588,10 @@ describe('AndesRadioGroup / AndesRadio', () => {
         'input[type=radio]',
       ) as NodeListOf<HTMLInputElement>;
 
-      expect(inputs[1].checked).toBe(true);
-      expect(inputs[1].value).toBe('2');
+      expect(must(inputs[1], 'inputs[1]').checked).toBe(true);
+      expect(must(inputs[1], 'inputs[1]').value).toBe('2');
 
-      inputs[0].click();
+      must(inputs[0], 'inputs[0]').click();
       fixture.detectChanges();
       expect(fixture.componentInstance.value()).toBe(1);
     });
@@ -589,8 +601,12 @@ describe('AndesRadioGroup / AndesRadio', () => {
         const { group, items } = createStyledHost();
 
         expect(group.getAttribute('data-option-type')).toBe('default');
-        expect(items[0].querySelector('.andes-radio__control')).not.toBeNull();
-        expect(items[0].classList).not.toContain('andes-radio--button');
+        expect(
+          must(items[0], 'items[0]').querySelector('.andes-radio__control'),
+        ).not.toBeNull();
+        expect(must(items[0], 'items[0]').classList).not.toContain(
+          'andes-radio--button',
+        );
       });
 
       it('renders segment buttons without the circle control, still backed by native radios', () => {
@@ -600,8 +616,12 @@ describe('AndesRadioGroup / AndesRadio', () => {
 
         expect(group.getAttribute('data-option-type')).toBe('button');
         expect(group.classList).toContain('andes-radio-group--button');
-        expect(items[0].classList).toContain('andes-radio--button');
-        expect(items[0].querySelector('.andes-radio__control')).toBeNull();
+        expect(must(items[0], 'items[0]').classList).toContain(
+          'andes-radio--button',
+        );
+        expect(
+          must(items[0], 'items[0]').querySelector('.andes-radio__control'),
+        ).toBeNull();
         expect(inputs).toHaveLength(3);
         expect(new Set(inputs.map((input) => input.name)).size).toBe(1);
       });
@@ -611,8 +631,12 @@ describe('AndesRadioGroup / AndesRadio', () => {
         fixture.componentInstance.optionType.set('button');
         fixture.detectChanges();
 
-        expect(items[0].classList).toContain('andes-radio--outline');
-        expect(items[0].classList).toContain('andes-radio--md');
+        expect(must(items[0], 'items[0]').classList).toContain(
+          'andes-radio--outline',
+        );
+        expect(must(items[0], 'items[0]').classList).toContain(
+          'andes-radio--md',
+        );
 
         fixture.componentInstance.buttonStyle.set('solid');
         fixture.componentInstance.size.set('lg');
@@ -623,7 +647,9 @@ describe('AndesRadioGroup / AndesRadio', () => {
         expect(
           items.every((item) => item.classList.contains('andes-radio--lg')),
         ).toBe(true);
-        expect(items[0].classList).not.toContain('andes-radio--md');
+        expect(must(items[0], 'items[0]').classList).not.toContain(
+          'andes-radio--md',
+        );
       });
 
       it('does not apply button-only modifiers in the classic style', () => {
@@ -632,20 +658,28 @@ describe('AndesRadioGroup / AndesRadio', () => {
         fixture.componentInstance.size.set('lg');
         fixture.detectChanges();
 
-        expect(items[0].classList).not.toContain('andes-radio--solid');
-        expect(items[0].classList).not.toContain('andes-radio--lg');
+        expect(must(items[0], 'items[0]').classList).not.toContain(
+          'andes-radio--solid',
+        );
+        expect(must(items[0], 'items[0]').classList).not.toContain(
+          'andes-radio--lg',
+        );
       });
 
       it('selects a segment on click like any radio', () => {
         const { fixture, items, inputs } = createStyledHost();
         fixture.componentInstance.optionType.set('button');
         fixture.detectChanges();
-        inputs[1].click();
+        must(inputs[1], 'inputs[1]').click();
         fixture.detectChanges();
 
         expect(fixture.componentInstance.value()).toBe('b');
-        expect(items[1].classList).toContain('andes-radio--checked');
-        expect(items[0].classList).not.toContain('andes-radio--checked');
+        expect(must(items[1], 'items[1]').classList).toContain(
+          'andes-radio--checked',
+        );
+        expect(must(items[0], 'items[0]').classList).not.toContain(
+          'andes-radio--checked',
+        );
       });
     });
 
@@ -653,12 +687,16 @@ describe('AndesRadioGroup / AndesRadio', () => {
       it('defaults to vertical for the classic style and horizontal for buttons', () => {
         const { fixture, group, items } = createStyledHost();
         expect(group.getAttribute('data-orientation')).toBe('vertical');
-        expect(items[0].classList).toContain('andes-radio--vertical');
+        expect(must(items[0], 'items[0]').classList).toContain(
+          'andes-radio--vertical',
+        );
 
         fixture.componentInstance.optionType.set('button');
         fixture.detectChanges();
         expect(group.getAttribute('data-orientation')).toBe('horizontal');
-        expect(items[0].classList).toContain('andes-radio--horizontal');
+        expect(must(items[0], 'items[0]').classList).toContain(
+          'andes-radio--horizontal',
+        );
       });
 
       it('lets an explicit orientation override the option-type default', () => {
@@ -685,11 +723,15 @@ describe('AndesRadioGroup / AndesRadio', () => {
 
     it('places the label before the control with labelPlacement="start"', () => {
       const { fixture, items } = createStyledHost();
-      expect(items[0].classList).not.toContain('andes-radio--label-start');
+      expect(must(items[0], 'items[0]').classList).not.toContain(
+        'andes-radio--label-start',
+      );
 
       fixture.componentInstance.labelPlacement.set('start');
       fixture.detectChanges();
-      expect(items[0].classList).toContain('andes-radio--label-start');
+      expect(must(items[0], 'items[0]').classList).toContain(
+        'andes-radio--label-start',
+      );
     });
   });
 
@@ -697,9 +739,11 @@ describe('AndesRadioGroup / AndesRadio', () => {
     function createOptionsHost() {
       const fixture = TestBed.createComponent(OptionsHostComponent);
       fixture.detectChanges();
-      const [plain, templated] = Array.from(
+      const groups = Array.from(
         fixture.nativeElement.querySelectorAll('andes-radio-group'),
       ) as HTMLElement[];
+      const plain = must(groups[0], 'the plain group');
+      const templated = must(groups[1], 'the templated group');
       const inputsOf = (group: HTMLElement) =>
         Array.from(
           group.querySelectorAll('input[type=radio]'),
@@ -728,15 +772,15 @@ describe('AndesRadioGroup / AndesRadio', () => {
       const inputs = inputsOf(plain);
       const items = plain.querySelectorAll('andes-radio');
 
-      expect(inputs[2].disabled).toBe(true);
-      expect(inputs[1].disabled).toBe(false);
-      expect(items[1].getAttribute('title')).toBe('A pear');
-      expect(inputs[1].id).toBe('pear-radio');
+      expect(must(inputs[2], 'inputs[2]').disabled).toBe(true);
+      expect(must(inputs[1], 'inputs[1]').disabled).toBe(false);
+      expect(must(items[1], 'items[1]').getAttribute('title')).toBe('A pear');
+      expect(must(inputs[1], 'inputs[1]').id).toBe('pear-radio');
     });
 
     it('selects generated options and reports the option value', () => {
       const { fixture, plain, inputsOf } = createOptionsHost();
-      inputsOf(plain)[0].click();
+      must(inputsOf(plain)[0], 'inputsOf(plain)[0]').click();
       fixture.detectChanges();
 
       expect(fixture.componentInstance.value()).toBe('Apple');
@@ -756,7 +800,7 @@ describe('AndesRadioGroup / AndesRadio', () => {
         '2:Orange:false',
       ]);
 
-      inputsOf(templated)[1].click();
+      must(inputsOf(templated)[1], 'inputsOf(templated)[1]').click();
       fixture.detectChanges();
       expect(labels()).toEqual([
         '0:Apple:false',
@@ -839,13 +883,20 @@ describe('AndesRadioGroup / AndesRadio', () => {
       const inputs =
         fixture.nativeElement.querySelectorAll('input[type=radio]');
 
-      const group = fixture.debugElement.children[0]
-        .componentInstance as AndesRadioGroup;
+      const group = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as AndesRadioGroup;
       group.focus();
       expect(document.activeElement).toBe(inputs[0]);
 
-      const radio = fixture.debugElement.children[0].children[1]
-        .componentInstance as AndesRadio;
+      const radio = must(
+        must(
+          fixture.debugElement.children[0],
+          'fixture.debugElement.children[0]',
+        ).children[1],
+        'fixture.debugElement.children[0].children[1]',
+      ).componentInstance as AndesRadio;
       radio.focus();
       expect(document.activeElement).toBe(inputs[1]);
       radio.blur();
@@ -881,43 +932,47 @@ describe('AndesRadioGroup / AndesRadio', () => {
     it('renders outside a group without a name, required flag or group modifiers', () => {
       const { items, inputs } = createStandaloneHost();
 
-      expect(inputs[0].hasAttribute('name')).toBe(false);
-      expect(inputs[0].required).toBe(false);
-      expect(inputs[0].value).toBe('on');
-      expect(inputs[1].value).toBe('seeded');
-      expect(items[0].className.trim()).toBe('andes-radio');
+      expect(must(inputs[0], 'inputs[0]').hasAttribute('name')).toBe(false);
+      expect(must(inputs[0], 'inputs[0]').required).toBe(false);
+      expect(must(inputs[0], 'inputs[0]').value).toBe('on');
+      expect(must(inputs[1], 'inputs[1]').value).toBe('seeded');
+      expect(must(items[0], 'items[0]').className.trim()).toBe('andes-radio');
     });
 
     it('reflects [checked] onto the native input and the host', () => {
       const { fixture, items, inputs } = createStandaloneHost();
 
-      expect(inputs[0].checked).toBe(false);
-      expect(inputs[1].checked).toBe(true);
-      expect(items[1].hasAttribute('data-checked')).toBe(true);
+      expect(must(inputs[0], 'inputs[0]').checked).toBe(false);
+      expect(must(inputs[1], 'inputs[1]').checked).toBe(true);
+      expect(must(items[1], 'items[1]').hasAttribute('data-checked')).toBe(
+        true,
+      );
 
       fixture.componentInstance.checked.set(true);
       fixture.detectChanges();
-      expect(inputs[0].checked).toBe(true);
-      expect(items[0].classList).toContain('andes-radio--checked');
+      expect(must(inputs[0], 'inputs[0]').checked).toBe(true);
+      expect(must(items[0], 'items[0]').classList).toContain(
+        'andes-radio--checked',
+      );
     });
 
     it('writes a user selection back through [(checked)]', () => {
       const { fixture, inputs } = createStandaloneHost();
-      inputs[0].click();
+      must(inputs[0], 'inputs[0]').click();
       fixture.detectChanges();
 
       expect(fixture.componentInstance.checked()).toBe(true);
-      expect(inputs[0].checked).toBe(true);
+      expect(must(inputs[0], 'inputs[0]').checked).toBe(true);
     });
 
     it('can be unchecked again from the parent', () => {
       const { fixture, inputs } = createStandaloneHost();
-      inputs[0].click();
+      must(inputs[0], 'inputs[0]').click();
       fixture.detectChanges();
 
       fixture.componentInstance.checked.set(false);
       fixture.detectChanges();
-      expect(inputs[0].checked).toBe(false);
+      expect(must(inputs[0], 'inputs[0]').checked).toBe(false);
     });
 
     it('cannot be selected while disabled', () => {
@@ -925,9 +980,11 @@ describe('AndesRadioGroup / AndesRadio', () => {
       fixture.componentInstance.disabled.set(true);
       fixture.detectChanges();
 
-      expect(inputs[0].disabled).toBe(true);
-      expect(items[0].hasAttribute('data-disabled')).toBe(true);
-      inputs[0].click();
+      expect(must(inputs[0], 'inputs[0]').disabled).toBe(true);
+      expect(must(items[0], 'items[0]').hasAttribute('data-disabled')).toBe(
+        true,
+      );
+      must(inputs[0], 'inputs[0]').click();
       fixture.detectChanges();
       expect(fixture.componentInstance.checked()).toBe(false);
     });
@@ -937,8 +994,10 @@ describe('AndesRadioGroup / AndesRadio', () => {
       document.body.appendChild(fixture.nativeElement);
       fixture.detectChanges();
       const input = fixture.nativeElement.querySelector('input[type=radio]');
-      const radio = fixture.debugElement.children[0]
-        .componentInstance as AndesRadio;
+      const radio = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as AndesRadio;
 
       radio.focus();
       expect(document.activeElement).toBe(input);
@@ -955,11 +1014,11 @@ describe('AndesRadioGroup / AndesRadio', () => {
       'andes-radio',
     ) as NodeListOf<HTMLElement>;
 
-    expect(items[1].classList).toContain('option-extra');
-    expect(items[1].classList).toContain('andes-radio');
-    expect(items[1].style.marginInlineStart).toBe('12px');
-    expect(items[0].classList).not.toContain('option-extra');
-    expect(items[0].classList).toContain('andes-radio');
+    expect(must(items[1], 'items[1]').classList).toContain('option-extra');
+    expect(must(items[1], 'items[1]').classList).toContain('andes-radio');
+    expect(must(items[1], 'items[1]').style.marginInlineStart).toBe('12px');
+    expect(must(items[0], 'items[0]').classList).not.toContain('option-extra');
+    expect(must(items[0], 'items[0]').classList).toContain('andes-radio');
   });
 
   it('blur() on the group removes focus from its focused item', () => {
@@ -967,8 +1026,10 @@ describe('AndesRadioGroup / AndesRadio', () => {
     document.body.appendChild(fixture.nativeElement);
     fixture.detectChanges();
     const inputs = fixture.nativeElement.querySelectorAll('input[type=radio]');
-    const group = fixture.debugElement.children[0]
-      .componentInstance as AndesRadioGroup;
+    const group = must(
+      fixture.debugElement.children[0],
+      'fixture.debugElement.children[0]',
+    ).componentInstance as AndesRadioGroup;
 
     group.focus();
     expect(document.activeElement).toBe(inputs[0]);

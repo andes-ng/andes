@@ -21,6 +21,7 @@ import type {
   AndesColorPreset,
 } from './color-picker-types';
 import { AndesGradient } from './gradient';
+import { must } from '../../testing/must';
 
 const read = (file: string) =>
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), file), 'utf-8')
@@ -573,7 +574,10 @@ describe('AndesColorPicker features', () => {
       expect(
         (q('[data-slot="color-picker-clear"]') as HTMLButtonElement).disabled,
       ).toBe(true);
-      const preset = all('[data-slot="color-picker-preset"]')[0];
+      const preset = must(
+        all('[data-slot="color-picker-preset"]')[0],
+        'all("[data-slot="color-picker-preset"]")[0]',
+      );
       expect(preset.getAttribute('aria-disabled')).toBe('true');
       preset.click();
 
@@ -625,7 +629,7 @@ describe('AndesColorPicker features', () => {
           el.getAttribute('style') ?? '',
         );
         if (match) {
-          return match[1];
+          return must(match[1], 'the layer token');
         }
       }
       return null;
@@ -657,7 +661,9 @@ describe('AndesColorPicker features', () => {
       expect(list()).not.toBeNull();
 
       for (const type of ['pointerdown', 'mousedown', 'mouseup', 'click']) {
-        options()[1].dispatchEvent(new MouseEvent(type, { bubbles: true }));
+        must(options()[1], 'options()[1]').dispatchEvent(
+          new MouseEvent(type, { bubbles: true }),
+        );
       }
       detect();
       await fixture.whenStable();
@@ -895,7 +901,10 @@ describe('AndesColorPicker features', () => {
         'aaa-large': true,
       });
       expect(
-        all('[data-slot="color-picker-contrast-badge"]')[1].textContent,
+        must(
+          all('[data-slot="color-picker-contrast-badge"]')[1],
+          'all("[data-slot="color-picker-contrast-badge"]")[1]',
+        ).textContent,
       ).toContain('fail');
 
       host.value.set('#777777');
@@ -983,7 +992,10 @@ describe('AndesColorPicker features', () => {
       expect(toggle?.textContent?.trim()).toBe('Recent');
 
       // Picking a recent colour moves it to the front.
-      all('[data-group="recent"] [data-slot="color-picker-preset"]')[1].click();
+      must(
+        all('[data-group="recent"] [data-slot="color-picker-preset"]')[1],
+        'the second recent color preset',
+      ).click();
       expect(host.recent()).toEqual(['#00ff00', '#0000ff']);
     });
 
@@ -1262,29 +1274,39 @@ describe('AndesColorPicker features', () => {
         'slider',
         'slider',
       ]);
-      expect(stops()[0].getAttribute('aria-valuenow')).toBe('0');
-      expect(stops()[0].getAttribute('aria-valuemax')).toBe('100');
-      expect(stops()[1].getAttribute('aria-valuetext')).toBe(
-        'Stop 2 of 2, #0000ff at 100%',
+      expect(must(stops()[0], 'stops()[0]').getAttribute('aria-valuenow')).toBe(
+        '0',
       );
-      expect(stops()[0].hasAttribute('data-active')).toBe(true);
+      expect(must(stops()[0], 'stops()[0]').getAttribute('aria-valuemax')).toBe(
+        '100',
+      );
+      expect(
+        must(stops()[1], 'stops()[1]').getAttribute('aria-valuetext'),
+      ).toBe('Stop 2 of 2, #0000ff at 100%');
+      expect(must(stops()[0], 'stops()[0]').hasAttribute('data-active')).toBe(
+        true,
+      );
     });
 
     it('moves a stop with the keyboard and reports the gradient', async () => {
       const { stops, host } = await gradientSetup();
-      press(stops()[0], 'ArrowRight');
+      press(must(stops()[0], 'stops()[0]'), 'ArrowRight');
       expect(host.value()).toBe(
         'linear-gradient(90deg, #ff0000 1%, #0000ff 100%)',
       );
-      press(stops()[0], 'ArrowRight', { shiftKey: true });
-      press(stops()[0], 'PageUp');
-      expect(stops()[0].getAttribute('aria-valuenow')).toBe('21');
-      press(stops()[0], 'End');
-      press(stops()[0], 'Home');
-      press(stops()[0], 'ArrowLeft');
-      expect(stops()[0].getAttribute('aria-valuenow')).toBe('0');
+      press(must(stops()[0], 'stops()[0]'), 'ArrowRight', { shiftKey: true });
+      press(must(stops()[0], 'stops()[0]'), 'PageUp');
+      expect(must(stops()[0], 'stops()[0]').getAttribute('aria-valuenow')).toBe(
+        '21',
+      );
+      press(must(stops()[0], 'stops()[0]'), 'End');
+      press(must(stops()[0], 'stops()[0]'), 'Home');
+      press(must(stops()[0], 'stops()[0]'), 'ArrowLeft');
+      expect(must(stops()[0], 'stops()[0]').getAttribute('aria-valuenow')).toBe(
+        '0',
+      );
 
-      const event = host.completes[0];
+      const event = must(host.completes[0], 'host.completes[0]');
       expect(event.color.toHex()).toBe('#ff0000');
       expect(event.value).toBe('#ff0000');
       expect(event.gradient?.stop).toBe(0);
@@ -1297,9 +1319,11 @@ describe('AndesColorPicker features', () => {
     it('selects a stop on focus and edits its colour with the panel controls', async () => {
       const { stops, field, type, commit, host, fixture } =
         await gradientSetup();
-      stops()[1].focus();
+      must(stops()[1], 'stops()[1]').focus();
       fixture.detectChanges();
-      expect(stops()[1].hasAttribute('data-active')).toBe(true);
+      expect(must(stops()[1], 'stops()[1]').hasAttribute('data-active')).toBe(
+        true,
+      );
       expect(field('Hex color').value).toBe('0000FF');
       type(field('Hex color'), '00ff00');
       commit(field('Hex color'));
@@ -1312,13 +1336,16 @@ describe('AndesColorPicker features', () => {
       const { q, stops, host } = await gradientSetup();
       const bar = q('andes-color-gradient-bar') as HTMLElement;
       bar.getBoundingClientRect = () => rect(0, 0, 216, 20);
-      stops()[0].getBoundingClientRect = () => rect(0, 2, 16, 16);
+      must(stops()[0], 'stops()[0]').getBoundingClientRect = () =>
+        rect(0, 2, 16, 16);
       // Grabbed 4px right of its centre.
-      pointer(stops()[0], 'pointerdown', { x: 12 });
+      pointer(must(stops()[0], 'stops()[0]'), 'pointerdown', { x: 12 });
       expect(host.changes.length).toBe(0);
-      pointer(stops()[0], 'pointermove', { x: 112 });
-      expect(stops()[0].getAttribute('aria-valuenow')).toBe('50');
-      pointer(stops()[0], 'pointerup', { x: 112 });
+      pointer(must(stops()[0], 'stops()[0]'), 'pointermove', { x: 112 });
+      expect(must(stops()[0], 'stops()[0]').getAttribute('aria-valuenow')).toBe(
+        '50',
+      );
+      pointer(must(stops()[0], 'stops()[0]'), 'pointerup', { x: 112 });
       expect(host.completes.length).toBe(1);
       expect(host.value()).toBe(
         'linear-gradient(90deg, #ff0000 50%, #0000ff 100%)',
@@ -1335,7 +1362,9 @@ describe('AndesColorPicker features', () => {
       expect(host.value()).toBe(
         'linear-gradient(90deg, #ff0000 0%, #800080 50%, #0000ff 100%)',
       );
-      expect(stops()[2].hasAttribute('data-active')).toBe(true);
+      expect(must(stops()[2], 'stops()[2]').hasAttribute('data-active')).toBe(
+        true,
+      );
       expect(host.completes.length).toBe(1);
     });
 
@@ -1346,7 +1375,7 @@ describe('AndesColorPicker features', () => {
       ) as HTMLButtonElement;
       expect(remove.disabled).toBe(true);
       expect(remove.getAttribute('aria-label')).toBe('Remove stop');
-      press(stops()[0], 'Delete');
+      press(must(stops()[0], 'stops()[0]'), 'Delete');
       expect(stops().length).toBe(2);
 
       q<HTMLButtonElement>(
@@ -1354,13 +1383,15 @@ describe('AndesColorPicker features', () => {
       )?.click();
       detect();
       expect(stops().length).toBe(3);
-      expect(stops()[2].getAttribute('aria-valuenow')).toBe('50');
+      expect(must(stops()[2], 'stops()[2]').getAttribute('aria-valuenow')).toBe(
+        '50',
+      );
       expect(remove.disabled).toBe(false);
 
       remove.click();
       detect();
       expect(stops().length).toBe(2);
-      press(stops()[1], 'Backspace');
+      press(must(stops()[1], 'stops()[1]'), 'Backspace');
       expect(stops().length).toBe(2);
       expect(host.value()).toBe(
         'linear-gradient(90deg, #ff0000 0%, #0000ff 100%)',
@@ -1460,20 +1491,25 @@ describe('AndesColorPicker features', () => {
       const gradients = all('[data-slot="color-picker-gradient-preset"]');
       expect(gradients.length).toBe(2);
       expect(
-        gradients[0].style.getPropertyValue(
+        must(gradients[0], 'gradients[0]').style.getPropertyValue(
           '--andes-color-picker-preset-gradient',
         ),
       ).toContain('linear-gradient(0deg');
-      gradients[0].click();
+      must(gradients[0], 'gradients[0]').click();
       fixture.detectChanges();
       expect(host.value()).toBe(
         'linear-gradient(0deg, #000000 0%, #ffffff 100%)',
       );
-      expect(gradients[0].getAttribute('aria-selected')).toBe('true');
+      expect(
+        must(gradients[0], 'gradients[0]').getAttribute('aria-selected'),
+      ).toBe('true');
 
-      stops()[1].focus();
+      must(stops()[1], 'stops()[1]').focus();
       fixture.detectChanges();
-      all('[data-slot="color-picker-preset"]')[0].click();
+      must(
+        all('[data-slot="color-picker-preset"]')[0],
+        'all("[data-slot="color-picker-preset"]")[0]',
+      ).click();
       fixture.detectChanges();
       expect(host.value()).toBe(
         'linear-gradient(0deg, #000000 0%, #ffff00 100%)',
@@ -1488,12 +1524,16 @@ describe('AndesColorPicker features', () => {
           { color: '#0000ff', position: 100 },
         ],
       });
-      press(stops()[1], 'ArrowLeft');
+      press(must(stops()[1], 'stops()[1]'), 'ArrowLeft');
       const value = host.value() as AndesGradient;
       expect(value).toBeInstanceOf(AndesGradient);
-      expect(value.stops[1].position).toBe(99);
-      expect(host.completes[0].value).toBeInstanceOf(AndesColor);
-      expect(host.completes[0].gradient?.value).toBe(value);
+      expect(must(value.stops[1], 'value.stops[1]').position).toBe(99);
+      expect(must(host.completes[0], 'host.completes[0]').value).toBeInstanceOf(
+        AndesColor,
+      );
+      expect(must(host.completes[0], 'host.completes[0]').gradient?.value).toBe(
+        value,
+      );
     });
 
     it('reads a plain colour as a flat gradient, and a gradient in single mode as its first stop', async () => {
@@ -1516,7 +1556,7 @@ describe('AndesColorPicker features', () => {
 
     it('starts an empty gradient from a default and leaves read-only stops alone', async () => {
       const empty = await gradientSetup(null);
-      press(empty.stops()[0], 'ArrowRight');
+      press(must(empty.stops()[0], 'empty.stops()[0]'), 'ArrowRight');
       expect(empty.host.value()).toMatch(
         /^linear-gradient\(90deg, #[0-9a-f]{6} 1%/,
       );
@@ -1526,9 +1566,13 @@ describe('AndesColorPicker features', () => {
       const locked = await gradientSetup(undefined, (h) =>
         h.readOnly.set(true),
       );
-      press(locked.stops()[0], 'ArrowRight');
-      press(locked.stops()[0], 'Delete');
-      expect(locked.stops()[0].getAttribute('aria-readonly')).toBe('true');
+      press(must(locked.stops()[0], 'locked.stops()[0]'), 'ArrowRight');
+      press(must(locked.stops()[0], 'locked.stops()[0]'), 'Delete');
+      expect(
+        must(locked.stops()[0], 'locked.stops()[0]').getAttribute(
+          'aria-readonly',
+        ),
+      ).toBe('true');
       expect(
         locked.q<HTMLButtonElement>(
           '[data-slot="color-picker-add-stop"] button',

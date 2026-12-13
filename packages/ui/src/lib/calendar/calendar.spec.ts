@@ -24,6 +24,7 @@ import {
   type AndesCalendarView,
   type AndesWeekday,
 } from './date-utils';
+import { must } from '../../testing/must';
 
 /** Local-midnight constructor, with a human month number. */
 function d(year: number, month1: number, day: number): Date {
@@ -230,9 +231,15 @@ describe('AndesCalendar', () => {
       expect(rows()).toHaveLength(5);
       expect(day(d(2024, 2, 29))).toBeTruthy();
 
-      const firstRow = rows()[0].querySelectorAll('[role="gridcell"]');
-      expect(firstRow[4].getAttribute('data-date')).toBe('2024-02-01');
-      expect(firstRow[0].getAttribute('data-outside')).toBe('true');
+      const firstRow = must(rows()[0], 'rows()[0]').querySelectorAll(
+        '[role="gridcell"]',
+      );
+      expect(must(firstRow[4], 'firstRow[4]').getAttribute('data-date')).toBe(
+        '2024-02-01',
+      );
+      expect(
+        must(firstRow[0], 'firstRow[0]').getAttribute('data-outside'),
+      ).toBe('true');
 
       const inMonth = days().filter((cell) => !cell.dataset['outside']);
       expect(inMonth).toHaveLength(29);
@@ -292,7 +299,9 @@ describe('AndesCalendar', () => {
         expect(row.querySelectorAll('[role="gridcell"]')).toHaveLength(7);
       }
       expect(
-        rows()[0].querySelectorAll('.andes-calendar__day-placeholder'),
+        must(rows()[0], 'rows()[0]').querySelectorAll(
+          '.andes-calendar__day-placeholder',
+        ),
       ).toHaveLength(4);
     });
 
@@ -324,13 +333,19 @@ describe('AndesCalendar', () => {
       const { fixture, host, weekdayHeaders } = createHost();
 
       expect(weekdayHeaders()).toHaveLength(7);
-      expect(weekdayHeaders()[0].getAttribute('aria-label')).toBe('Sunday');
+      expect(
+        must(weekdayHeaders()[0], 'weekdayHeaders()[0]').getAttribute(
+          'aria-label',
+        ),
+      ).toBe('Sunday');
 
       host.locale.set('es-ES');
       host.weekStartsOn.set(1);
       fixture.detectChanges();
       expect(
-        weekdayHeaders()[0].getAttribute('aria-label')?.toLowerCase(),
+        must(weekdayHeaders()[0], 'weekdayHeaders()[0]')
+          .getAttribute('aria-label')
+          ?.toLowerCase(),
       ).toBe('lunes');
     });
 
@@ -347,7 +362,9 @@ describe('AndesCalendar', () => {
 
       // Regression guard: aria-hiding the abbreviation leaves the header with no
       // text content, which axe reports as `empty-table-header`.
-      expect(weekdayHeaders()[0].textContent?.trim()).toBe('Sun');
+      expect(
+        must(weekdayHeaders()[0], 'weekdayHeaders()[0]').textContent?.trim(),
+      ).toBe('Sun');
       expect(
         weekdayHeaders().every(
           (header) => (header.textContent?.trim().length ?? 0) > 0,
@@ -609,7 +626,9 @@ describe('AndesCalendar', () => {
         (cell) => cell.getAttribute('aria-current') === 'date',
       );
       expect(current).toHaveLength(1);
-      expect(current[0].getAttribute('data-date')).toBe(toDateKey(now));
+      expect(must(current[0], 'current[0]').getAttribute('data-date')).toBe(
+        toDateKey(now),
+      );
     });
 
     it('marks no day when today is outside the visible month', () => {
@@ -1127,7 +1146,9 @@ describe('AndesCalendar', () => {
         root.querySelectorAll<HTMLElement>('[role="columnheader"]'),
       );
       expect(headers).toHaveLength(7);
-      expect(headers[0].getAttribute('aria-label')).toBe('Sunday');
+      expect(must(headers[0], 'headers[0]').getAttribute('aria-label')).toBe(
+        'Sunday',
+      );
     });
 
     it('falls back to 0 (Sunday) for a non-numeric bare weekStartsOn attribute', () => {
@@ -1149,7 +1170,9 @@ describe('AndesCalendar', () => {
       const headers = Array.from(
         root.querySelectorAll<HTMLElement>('[role="columnheader"]'),
       );
-      expect(headers[0].getAttribute('aria-label')).toBe('Sunday');
+      expect(must(headers[0], 'headers[0]').getAttribute('aria-label')).toBe(
+        'Sunday',
+      );
     });
   });
 
@@ -1200,7 +1223,9 @@ describe('AndesCalendar', () => {
         expect(caption()?.textContent?.trim()).toBe('2024');
         const rows = root.querySelectorAll('.andes-calendar__period-row');
         expect(rows).toHaveLength(4);
-        expect(rows[0].querySelectorAll('[role="gridcell"]')).toHaveLength(3);
+        expect(
+          must(rows[0], 'rows[0]').querySelectorAll('[role="gridcell"]'),
+        ).toHaveLength(3);
         expect(
           root
             .querySelector('[data-date="2024-02-01"]')
@@ -1308,9 +1333,11 @@ describe('AndesCalendar', () => {
           root.querySelectorAll<HTMLElement>('[role="gridcell"]'),
         );
         expect(cells).toHaveLength(12);
-        expect(cells[0].textContent?.trim()).toBe('2019');
-        expect(cells[0].hasAttribute('data-outside')).toBe(true);
-        expect(cells[11].textContent?.trim()).toBe('2030');
+        expect(must(cells[0], 'cells[0]').textContent?.trim()).toBe('2019');
+        expect(must(cells[0], 'cells[0]').hasAttribute('data-outside')).toBe(
+          true,
+        );
+        expect(must(cells[11], 'cells[11]').textContent?.trim()).toBe('2030');
       });
 
       it('selects January 1st of the clicked year', () => {
@@ -1486,13 +1513,19 @@ describe('AndesCalendar', () => {
         expect(root.querySelectorAll('[role="grid"]')).toHaveLength(2);
         const panels = root.querySelectorAll('[data-slot="calendar-panel"]');
         expect(
-          panels[0].querySelector('[data-slot="calendar-previous"]'),
+          must(panels[0], 'panels[0]').querySelector(
+            '[data-slot="calendar-previous"]',
+          ),
         ).toBeTruthy();
         expect(
-          panels[0].querySelector('[data-slot="calendar-next"]'),
+          must(panels[0], 'panels[0]').querySelector(
+            '[data-slot="calendar-next"]',
+          ),
         ).toBeNull();
         expect(
-          panels[1].querySelector('[data-slot="calendar-next"]'),
+          must(panels[1], 'panels[1]').querySelector(
+            '[data-slot="calendar-next"]',
+          ),
         ).toBeTruthy();
       });
 

@@ -21,6 +21,7 @@ import {
   AndesInputVariant,
 } from './input';
 import { AndesInputSearch } from './input-search';
+import { must } from '../../testing/must';
 
 const inputCss = () =>
   readFileSync(
@@ -966,7 +967,12 @@ describe('AndesInput', () => {
       input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 
       expect(fixture.componentInstance.events).toHaveLength(1);
-      expect(fixture.componentInstance.events[0].key).toBe('Enter');
+      expect(
+        must(
+          fixture.componentInstance.events[0],
+          'fixture.componentInstance.events[0]',
+        ).key,
+      ).toBe('Enter');
     });
 
     it('does not emit for an Enter that commits an IME composition', () => {

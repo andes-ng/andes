@@ -8,6 +8,7 @@ import {
   type AndesComboboxOptionEntry,
   type AndesComboboxPlacement,
 } from './combobox';
+import { must } from '../../testing/must';
 
 /** jsdom leaves `keyCode` at 0 on synthetic events; CDK's key manager reads that field. */
 const KEY_CODES: Record<string, number> = {
@@ -204,7 +205,7 @@ describe('AndesCombobox option states', () => {
       clickField(120, 30);
 
       // The list appearing under the stationary pointer.
-      pointerMove(options()[1], 120, 30);
+      pointerMove(must(options()[1], 'options()[1]'), 120, 30);
 
       expect(painted()).toEqual([]);
     });
@@ -214,7 +215,7 @@ describe('AndesCombobox option states', () => {
         setup();
       clickField(120, 30);
 
-      pointerMove(options()[1], 120, 34);
+      pointerMove(must(options()[1], 'options()[1]'), 120, 34);
 
       expect(painted()).toEqual(['Apricot']);
       expect(activeLabel()).toBe('Apricot');
@@ -224,7 +225,7 @@ describe('AndesCombobox option states', () => {
       const { clickField, options, pointerMove, painted } = setup();
       clickField();
 
-      pointerMove(options()[1], 5, 5, 'touch');
+      pointerMove(must(options()[1], 'options()[1]'), 5, 5, 'touch');
 
       expect(painted()).toEqual([]);
     });
@@ -233,7 +234,7 @@ describe('AndesCombobox option states', () => {
       const { clickField, options, pointerMove, painted, panel, detect } =
         setup();
       clickField();
-      pointerMove(options()[1], 1, 1);
+      pointerMove(must(options()[1], 'options()[1]'), 1, 1);
       expect(painted()).toEqual(['Apricot']);
 
       panel()?.dispatchEvent(new PointerEvent('pointerleave'));
@@ -246,7 +247,7 @@ describe('AndesCombobox option states', () => {
       const { clickField, options, pointerMove, painted, activeLabel } =
         setup();
       clickField();
-      pointerMove(options()[1], 1, 1);
+      pointerMove(must(options()[1], 'options()[1]'), 1, 1);
 
       pointerMove(
         options().find((el) => el.textContent?.trim() === 'Cherry') as Element,
@@ -333,11 +334,11 @@ describe('AndesCombobox option states', () => {
     it('keeps the cursor on the first match when the list re-filters under a resting pointer', () => {
       const { clickField, type, options, pointerMove, painted } = setup();
       clickField(50, 50);
-      pointerMove(options()[0], 50, 50);
+      pointerMove(must(options()[0], 'options()[0]'), 50, 50);
 
       type('ap');
       // The re-filtered rows report a move at the very same spot.
-      pointerMove(options()[1], 50, 50);
+      pointerMove(must(options()[1], 'options()[1]'), 50, 50);
 
       expect(painted()).toEqual(['Apple']);
     });
@@ -347,7 +348,7 @@ describe('AndesCombobox option states', () => {
         setup();
       focus();
       type('ap');
-      pointerMove(options()[2], 10, 10);
+      pointerMove(must(options()[2], 'options()[2]'), 10, 10);
       expect(painted()).toEqual(['Grape']);
 
       panel()?.dispatchEvent(new PointerEvent('pointerleave'));
@@ -414,7 +415,7 @@ describe('AndesCombobox option states', () => {
     it('carries on from the hovered option', () => {
       const { clickField, options, pointerMove, press, painted } = setup();
       clickField();
-      pointerMove(options()[3], 9, 9);
+      pointerMove(must(options()[3], 'options()[3]'), 9, 9);
 
       press('ArrowDown');
 

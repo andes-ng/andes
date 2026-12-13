@@ -15,6 +15,7 @@ import { AndesForm } from './form';
 import { AndesFormControl } from './form-control';
 import { AndesFormField } from './form-field';
 import type { AndesFormInvalidSubmit } from './form-field-tokens';
+import { must } from '../../testing/must';
 
 async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
   fixture.detectChanges();
@@ -108,15 +109,21 @@ describe('AndesForm - signal forms', () => {
     const { invalid } = fixture.componentInstance;
 
     expect(invalid).toHaveLength(1);
-    expect(invalid[0].errors.map((error) => error.path)).toEqual([
-      ['name'],
-      ['handle'],
-      ['nickname'],
-    ]);
-    expect(Object.keys(invalid[0].errors[0].errors)).toEqual(['required']);
+    expect(
+      must(invalid[0], 'invalid[0]').errors.map((error) => error.path),
+    ).toEqual([['name'], ['handle'], ['nickname']]);
+    expect(
+      Object.keys(
+        must(must(invalid[0], 'invalid[0]').errors[0], 'invalid[0].errors[0]')
+          .errors,
+      ),
+    ).toEqual(['required']);
     expect(fixture.componentInstance.form().submitted()).toBe(true);
 
-    const [name, handle, nickname] = fields(fixture);
+    const nameItems = fields(fixture);
+    const name = must(nameItems[0], 'name');
+    const handle = must(nameItems[1], 'handle');
+    const nickname = must(nameItems[2], 'nickname');
     expect(name.textContent).toContain('This field is required.');
     expect(handle.textContent).toContain('Enter at least 3 characters.');
     // A rule's own message wins over any built-in default.
@@ -129,7 +136,9 @@ describe('AndesForm - signal forms', () => {
   it('marks the label of a required() field and paths each field from the root', async () => {
     const fixture = TestBed.createComponent(SignalFormHost);
     await settle(fixture);
-    const [name, handle] = fields(fixture);
+    const nameItems = fields(fixture);
+    const name = must(nameItems[0], 'name');
+    const handle = must(nameItems[1], 'handle');
 
     expect(name.querySelector('.andes-form-label__required')).not.toBeNull();
     expect(handle.querySelector('.andes-form-label__required')).toBeNull();
@@ -161,7 +170,7 @@ describe('AndesForm - signal forms', () => {
   it('hides a field its schema hides, keeping it in the model', async () => {
     const fixture = TestBed.createComponent(SignalFormHost);
     await settle(fixture);
-    const company = fields(fixture)[3];
+    const company = must(fields(fixture)[3], 'fields(fixture)[3]');
 
     expect(company.hasAttribute('hidden')).toBe(false);
 

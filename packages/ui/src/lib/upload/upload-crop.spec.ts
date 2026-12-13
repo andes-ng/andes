@@ -169,7 +169,7 @@ describe('upload crop maths', () => {
           [-23, -41],
           [999, 999],
           [-999, -999],
-        ]) {
+        ] as const) {
           const rect = resizeFrame(frame, handle, dx, dy, stage, ratio);
           expect(rect.width / rect.height).toBeCloseTo(ratio);
           expect(Math.min(rect.width, rect.height)).toBeGreaterThanOrEqual(

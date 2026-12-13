@@ -2,6 +2,7 @@ import { Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { UploadCropDialog } from './upload-crop-demo';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [UploadCropDialog],
@@ -93,7 +94,7 @@ describe('UploadCropDialog (story helper)', () => {
     // A 1:1 frame to begin with.
     expect(frame()?.style.width).toBe(frame()?.style.height);
     // The on-screen copy is drawn once, scaled down from 4000px.
-    expect(canvas.canvases[0].width).toBe(2048);
+    expect(must(canvas.canvases[0], 'canvas.canvases[0]').width).toBe(2048);
   });
 
   it('moves the frame with the arrow keys and resizes it with Shift', async () => {
@@ -289,7 +290,7 @@ describe('UploadCropDialog (story helper)', () => {
     expect(checked()).toEqual(['false', 'true', 'false', 'false']);
     expect(aspects().map((radio) => radio.tabIndex)).toEqual([-1, 0, -1, -1]);
 
-    aspects()[2].click();
+    must(aspects()[2], 'aspects()[2]').click();
     await settle();
     expect(checked()).toEqual(['false', 'false', 'true', 'false']);
     expect(
@@ -297,16 +298,16 @@ describe('UploadCropDialog (story helper)', () => {
         parseFloat(frame()?.style.height ?? ''),
     ).toBeCloseTo(4 / 3, 1);
 
-    aspects()[2].dispatchEvent(
+    must(aspects()[2], 'aspects()[2]').dispatchEvent(
       new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
     );
     await settle();
     expect(checked()).toEqual(['false', 'false', 'false', 'true']);
 
-    aspects()[3].dispatchEvent(
+    must(aspects()[3], 'aspects()[3]').dispatchEvent(
       new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }),
     );
-    aspects()[2].dispatchEvent(
+    must(aspects()[2], 'aspects()[2]').dispatchEvent(
       new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }),
     );
     await settle();

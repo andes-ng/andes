@@ -18,6 +18,7 @@ import { AndesInput } from '../input/input';
 import { AndesForm } from './form';
 import { AndesFormControl } from './form-control';
 import { AndesFormField } from './form-field';
+import { must } from '../../testing/must';
 
 async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
   fixture.detectChanges();
@@ -230,7 +231,9 @@ describe('AndesFormControl - regressions', () => {
       await settle(fixture);
       const input = fixture.nativeElement.querySelector('input');
 
-      expect(fieldOf(fixture).dataset['status']).toBeUndefined();
+      expect(
+        must(fieldOf(fixture), 'fieldOf(fixture)').dataset['status'],
+      ).toBeUndefined();
       expect(
         fixture.nativeElement.querySelector('.andes-form-label__required'),
       ).not.toBeNull();
@@ -238,14 +241,20 @@ describe('AndesFormControl - regressions', () => {
       blur(input);
       await settle(fixture);
 
-      expect(fieldOf(fixture).dataset['status']).toBe('error');
+      expect(must(fieldOf(fixture), 'fieldOf(fixture)').dataset['status']).toBe(
+        'error',
+      );
       expect(input.getAttribute('aria-invalid')).toBe('true');
-      expect(fieldOf(fixture).textContent).toContain('This field is required.');
+      expect(must(fieldOf(fixture), 'fieldOf(fixture)').textContent).toContain(
+        'This field is required.',
+      );
 
       fixture.componentInstance.model.set({ name: 'Ada' });
       await settle(fixture);
 
-      expect(fieldOf(fixture).dataset['status']).toBe('success');
+      expect(must(fieldOf(fixture), 'fieldOf(fixture)').dataset['status']).toBe(
+        'success',
+      );
     });
 
     it('binds [formField] on a library control inside a field without throwing', async () => {
@@ -256,7 +265,9 @@ describe('AndesFormControl - regressions', () => {
       blur(input);
       await settle(fixture);
 
-      expect(fieldOf(fixture).dataset['status']).toBe('error');
+      expect(must(fieldOf(fixture), 'fieldOf(fixture)').dataset['status']).toBe(
+        'error',
+      );
     });
   });
 
@@ -275,7 +286,7 @@ describe('AndesFormControl - regressions', () => {
           );
         await settle(fixture);
 
-        expect(fieldOf(fixture).classList).toContain(
+        expect(must(fieldOf(fixture), 'fieldOf(fixture)').classList).toContain(
           'andes-form-field--invalid',
         );
 
@@ -285,10 +296,12 @@ describe('AndesFormControl - regressions', () => {
           .resetForm();
         await settle(fixture);
 
-        expect(fieldOf(fixture).classList).not.toContain(
-          'andes-form-field--invalid',
-        );
-        expect(fieldOf(fixture).dataset['status']).toBeUndefined();
+        expect(
+          must(fieldOf(fixture), 'fieldOf(fixture)').classList,
+        ).not.toContain('andes-form-field--invalid');
+        expect(
+          must(fieldOf(fixture), 'fieldOf(fixture)').dataset['status'],
+        ).toBeUndefined();
       });
     }
   });
@@ -299,20 +312,26 @@ describe('AndesFormControl - regressions', () => {
     blur(fixture.nativeElement.querySelector('input'));
     await settle(fixture);
 
-    expect(fieldOf(fixture).dataset['status']).toBe('error');
+    expect(must(fieldOf(fixture), 'fieldOf(fixture)').dataset['status']).toBe(
+      'error',
+    );
 
     fixture.componentInstance.second.markAsTouched();
     fixture.componentInstance.current.set(fixture.componentInstance.second);
     await settle(fixture);
 
-    expect(fieldOf(fixture).dataset['status']).toBe('success');
+    expect(must(fieldOf(fixture), 'fieldOf(fixture)').dataset['status']).toBe(
+      'success',
+    );
 
     // The old control no longer drives the field.
     fixture.componentInstance.first.setValue('changed');
     fixture.componentInstance.second.setValue('');
     await settle(fixture);
 
-    expect(fieldOf(fixture).dataset['status']).toBe('error');
+    expect(must(fieldOf(fixture), 'fieldOf(fixture)').dataset['status']).toBe(
+      'error',
+    );
   });
 
   describe('group validator errors', () => {
@@ -320,11 +339,13 @@ describe('AndesFormControl - regressions', () => {
       const fixture = TestBed.createComponent(GroupErrorHost);
       await settle(fixture);
 
-      expect(fieldOf(fixture, 1).dataset['status']).toBeUndefined();
+      expect(
+        must(fieldOf(fixture, 1), 'fieldOf(fixture, 1)').dataset['status'],
+      ).toBeUndefined();
 
       blur(fixture.nativeElement.querySelectorAll('input')[1]);
       await settle(fixture);
-      const confirm = fieldOf(fixture, 1);
+      const confirm = must(fieldOf(fixture, 1), 'fieldOf(fixture, 1)');
 
       expect(confirm.classList).toContain('andes-form-field--invalid');
       expect(confirm.textContent).toContain('The passwords do not match.');
@@ -334,9 +355,9 @@ describe('AndesFormControl - regressions', () => {
           .getAttribute('aria-invalid'),
       ).toBe('true');
       // The field that does not adopt the key stays out of it.
-      expect(fieldOf(fixture, 0).classList).not.toContain(
-        'andes-form-field--invalid',
-      );
+      expect(
+        must(fieldOf(fixture, 0), 'fieldOf(fixture, 0)').classList,
+      ).not.toContain('andes-form-field--invalid');
     });
 
     it('clears once the group validator passes after a change to the other control', async () => {
@@ -348,7 +369,9 @@ describe('AndesFormControl - regressions', () => {
       fixture.componentInstance.group.controls.password.setValue('xyz');
       await settle(fixture);
 
-      expect(fieldOf(fixture, 1).dataset['status']).toBe('success');
+      expect(
+        must(fieldOf(fixture, 1), 'fieldOf(fixture, 1)').dataset['status'],
+      ).toBe('success');
     });
   });
 

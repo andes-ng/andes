@@ -12,6 +12,7 @@ import {
   AndesToggleSize,
   AndesToggleVariant,
 } from './toggle-types';
+import { must } from '../../testing/must';
 
 function key(target: HTMLElement, name: string, init: KeyboardEventInit = {}) {
   const event = new KeyboardEvent('keydown', {
@@ -227,11 +228,11 @@ describe('AndesToggleGroup', () => {
   describe('type single', () => {
     it('presses one toggle at a time', () => {
       const { fixture, host, buttons } = setup();
-      buttons()[0].click();
+      must(buttons()[0], 'buttons()[0]').click();
       fixture.detectChanges();
       expect(host.value()).toBe('bold');
 
-      buttons()[1].click();
+      must(buttons()[1], 'buttons()[1]').click();
       fixture.detectChanges();
       expect(host.value()).toBe('italic');
       expect(buttons().map((b) => b.getAttribute('aria-pressed'))).toEqual([
@@ -244,8 +245,8 @@ describe('AndesToggleGroup', () => {
 
     it('clears the value when the pressed toggle is pressed again', () => {
       const { fixture, host, buttons } = setup();
-      buttons()[0].click();
-      buttons()[0].click();
+      must(buttons()[0], 'buttons()[0]').click();
+      must(buttons()[0], 'buttons()[0]').click();
       fixture.detectChanges();
       expect(host.value()).toBeNull();
     });
@@ -254,8 +255,8 @@ describe('AndesToggleGroup', () => {
       const { fixture, host, buttons } = setup();
       host.allowEmpty.set(false);
       fixture.detectChanges();
-      buttons()[0].click();
-      buttons()[0].click();
+      must(buttons()[0], 'buttons()[0]').click();
+      must(buttons()[0], 'buttons()[0]').click();
       fixture.detectChanges();
       expect(host.value()).toBe('bold');
     });
@@ -268,14 +269,18 @@ describe('AndesToggleGroup', () => {
       host.value.set([]);
       fixture.detectChanges();
 
-      buttons()[0].click();
-      buttons()[2].click();
+      must(buttons()[0], 'buttons()[0]').click();
+      must(buttons()[2], 'buttons()[2]').click();
       fixture.detectChanges();
       expect(host.value()).toEqual(['bold', 'strike']);
-      expect(buttons()[0].getAttribute('aria-pressed')).toBe('true');
-      expect(buttons()[2].getAttribute('aria-pressed')).toBe('true');
+      expect(
+        must(buttons()[0], 'buttons()[0]').getAttribute('aria-pressed'),
+      ).toBe('true');
+      expect(
+        must(buttons()[2], 'buttons()[2]').getAttribute('aria-pressed'),
+      ).toBe('true');
 
-      buttons()[0].click();
+      must(buttons()[0], 'buttons()[0]').click();
       fixture.detectChanges();
       expect(host.value()).toEqual(['strike']);
     });
@@ -289,10 +294,14 @@ describe('AndesToggleGroup', () => {
     const toggles = Array.from(
       group.querySelectorAll('andes-toggle'),
     ) as HTMLElement[];
-    expect(toggles[0].getAttribute('data-variant')).toBe('outline');
-    expect(toggles[0].getAttribute('data-size')).toBe('lg');
-    expect(toggles[3].getAttribute('data-size')).toBe('sm');
-    expect(toggles[3].getAttribute('data-variant')).toBe('outline');
+    expect(must(toggles[0], 'toggles[0]').getAttribute('data-variant')).toBe(
+      'outline',
+    );
+    expect(must(toggles[0], 'toggles[0]').getAttribute('data-size')).toBe('lg');
+    expect(must(toggles[3], 'toggles[3]').getAttribute('data-size')).toBe('sm');
+    expect(must(toggles[3], 'toggles[3]').getAttribute('data-variant')).toBe(
+      'outline',
+    );
   });
 
   it('disables every toggle with the group', () => {
@@ -336,18 +345,18 @@ describe('AndesToggleGroup', () => {
       host.strikeDisabled.set(true);
       fixture.detectChanges();
 
-      buttons()[0].focus();
-      const event = key(buttons()[0], 'ArrowRight');
+      must(buttons()[0], 'buttons()[0]').focus();
+      const event = key(must(buttons()[0], 'buttons()[0]'), 'ArrowRight');
       expect(event.defaultPrevented).toBe(true);
       expect(document.activeElement).toBe(buttons()[1]);
 
-      key(buttons()[1], 'ArrowRight');
+      key(must(buttons()[1], 'buttons()[1]'), 'ArrowRight');
       expect(document.activeElement).toBe(buttons()[3]);
 
-      key(buttons()[3], 'ArrowRight');
+      key(must(buttons()[3], 'buttons()[3]'), 'ArrowRight');
       expect(document.activeElement).toBe(buttons()[0]);
 
-      key(buttons()[0], 'ArrowLeft');
+      key(must(buttons()[0], 'buttons()[0]'), 'ArrowLeft');
       expect(document.activeElement).toBe(buttons()[3]);
 
       expect(host.value()).toBeNull();
@@ -355,10 +364,10 @@ describe('AndesToggleGroup', () => {
 
     it('jumps with Home and End', () => {
       const { buttons } = setup();
-      buttons()[1].focus();
-      key(buttons()[1], 'End');
+      must(buttons()[1], 'buttons()[1]').focus();
+      key(must(buttons()[1], 'buttons()[1]'), 'End');
       expect(document.activeElement).toBe(buttons()[3]);
-      key(buttons()[3], 'Home');
+      key(must(buttons()[3], 'buttons()[3]'), 'Home');
       expect(document.activeElement).toBe(buttons()[0]);
     });
 
@@ -366,11 +375,13 @@ describe('AndesToggleGroup', () => {
       const { fixture, host, buttons } = setup();
       host.orientation.set('vertical');
       fixture.detectChanges();
-      buttons()[0].focus();
-      expect(key(buttons()[0], 'ArrowRight').defaultPrevented).toBe(false);
-      key(buttons()[0], 'ArrowDown');
+      must(buttons()[0], 'buttons()[0]').focus();
+      expect(
+        key(must(buttons()[0], 'buttons()[0]'), 'ArrowRight').defaultPrevented,
+      ).toBe(false);
+      key(must(buttons()[0], 'buttons()[0]'), 'ArrowDown');
       expect(document.activeElement).toBe(buttons()[1]);
-      key(buttons()[1], 'ArrowUp');
+      key(must(buttons()[1], 'buttons()[1]'), 'ArrowUp');
       expect(document.activeElement).toBe(buttons()[0]);
     });
 
@@ -382,15 +393,15 @@ describe('AndesToggleGroup', () => {
         },
       });
       const { buttons } = setup();
-      buttons()[0].focus();
-      key(buttons()[0], 'ArrowLeft');
+      must(buttons()[0], 'buttons()[0]').focus();
+      key(must(buttons()[0], 'buttons()[0]'), 'ArrowLeft');
       expect(document.activeElement).toBe(buttons()[1]);
     });
 
     it('presses the focused toggle with a native click (Space/Enter)', () => {
       const { fixture, host, buttons } = setup();
-      buttons()[1].focus();
-      buttons()[1].click();
+      must(buttons()[1], 'buttons()[1]').focus();
+      must(buttons()[1], 'buttons()[1]').click();
       fixture.detectChanges();
       expect(host.value()).toBe('italic');
     });
@@ -402,9 +413,11 @@ describe('AndesToggleGroup forms integration', () => {
     const fixture = TestBed.createComponent(GroupFormHostComponent);
     fixture.detectChanges();
     const buttons = buttonsOf(fixture.nativeElement);
-    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+    expect(must(buttons[0], 'buttons[0]').getAttribute('aria-pressed')).toBe(
+      'true',
+    );
 
-    buttons[1].click();
+    must(buttons[1], 'buttons[1]').click();
     fixture.detectChanges();
     expect(fixture.componentInstance.control.value).toEqual(['a', 'b']);
 

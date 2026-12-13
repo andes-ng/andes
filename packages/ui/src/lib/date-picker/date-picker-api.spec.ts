@@ -14,6 +14,7 @@ import {
   type AndesTimeDisabledFn,
   type AndesTimeOptions,
 } from './date-picker';
+import { must } from '../../testing/must';
 
 function d(year: number, month1: number, day: number): Date {
   return new Date(year, month1 - 1, day);
@@ -331,12 +332,19 @@ describe('AndesDatePicker time options', () => {
       const view = create();
 
       const hours = view.options('hours');
-      expect(hours[0].textContent?.trim()).toBe('hour:12');
-      expect(hours[2].textContent?.trim()).toBe('hour:2');
+      expect(must(hours[0], 'hours[0]').textContent?.trim()).toBe('hour:12');
+      expect(must(hours[2], 'hours[2]').textContent?.trim()).toBe('hour:2');
       expect(
-        hours[2].querySelector('.time-cell')?.getAttribute('data-selected'),
+        must(hours[2], 'hours[2]')
+          .querySelector('.time-cell')
+          ?.getAttribute('data-selected'),
       ).toBe('true');
-      expect(view.options('minutes')[5].textContent?.trim()).toBe('minute:5');
+      expect(
+        must(
+          view.options('minutes')[5],
+          'view.options("minutes")[5]',
+        ).textContent?.trim(),
+      ).toBe('minute:5');
       expect(
         view.options('meridiem').map((option) => option.textContent?.trim()),
       ).toEqual(['meridiem:0', 'meridiem:12']);
@@ -371,7 +379,7 @@ describe('AndesDatePicker time options', () => {
       });
       expect(view.input.value).toBe('14:05');
 
-      hover(view, view.options('hours')[9]);
+      hover(view, must(view.options('hours')[9], 'view.options("hours")[9]'));
       expect(view.input.value).toBe('09:05');
 
       view.column('hours').dispatchEvent(new MouseEvent('mouseleave'));
@@ -385,9 +393,12 @@ describe('AndesDatePicker time options', () => {
         host.showTime.set({});
         host.rules.set(() => ({ disabledHours: () => [9] }));
       });
-      hover(view, view.options('hours')[9]);
+      hover(view, must(view.options('hours')[9], 'view.options("hours")[9]'));
       expect(view.input.value).toBe('14:05');
-      hover(view, view.options('minutes')[30]);
+      hover(
+        view,
+        must(view.options('minutes')[30], 'view.options("minutes")[30]'),
+      );
       expect(view.input.value).toBe('14:30');
     });
   });
@@ -421,9 +432,12 @@ describe('AndesDatePicker time options', () => {
       view.detect();
 
       expect(view.input.value).toBe('14:20');
-      expect(view.options('minutes')[20].getAttribute('aria-selected')).toBe(
-        'true',
-      );
+      expect(
+        must(
+          view.options('minutes')[20],
+          'view.options("minutes")[20]',
+        ).getAttribute('aria-selected'),
+      ).toBe('true');
     });
 
     it('leaves the value alone without changeOnScroll', async () => {
@@ -555,7 +569,10 @@ describe('AndesDatePicker field slots', () => {
 
     it("removes the tag's date through the context's remove", () => {
       const view = createMultiple();
-      view.root.querySelectorAll<HTMLElement>('.my-remove')[1].click();
+      must(
+        view.root.querySelectorAll<HTMLElement>('.my-remove')[1],
+        'view.root.querySelectorAll<HTMLElement>(".my-remove")[1]',
+      ).click();
       view.detect();
 
       expect(
@@ -627,8 +644,8 @@ describe('AndesDatePicker events', () => {
       inputs,
       detect,
       open: (index = 0) => {
-        inputs()[index].focus();
-        inputs()[index].click();
+        must(inputs()[index], 'inputs()[index]').focus();
+        must(inputs()[index], 'inputs()[index]').click();
         detect();
       },
       clickDay: (key: string) => {
@@ -720,7 +737,9 @@ describe('AndesDatePicker events', () => {
   describe('focused and blurred', () => {
     it('reports focus entering, moving between the inputs, and leaving', () => {
       const view = create((host) => host.mode.set('range'));
-      const [start, end] = view.inputs();
+      const startItems = view.inputs();
+      const start = must(startItems[0], 'start');
+      const end = must(startItems[1], 'end');
 
       start.focus();
       view.detect();
@@ -737,7 +756,8 @@ describe('AndesDatePicker events', () => {
 
     it('does not report a blur while focus stays in the picker', () => {
       const view = create();
-      const [input] = view.inputs();
+      const inputItems = view.inputs();
+      const input = must(inputItems[0], 'input');
       input.focus();
       view.detect();
 

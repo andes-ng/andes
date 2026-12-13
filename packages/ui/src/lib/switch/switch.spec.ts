@@ -4,6 +4,7 @@ import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { expectLength } from '../../testing/computed-style';
 import { AndesSwitch, AndesSwitchChangeEvent, AndesSwitchSize } from './switch';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesSwitch],
@@ -337,9 +338,12 @@ describe('AndesSwitch', () => {
     const labels = Array.from(button.labels ?? []);
     expect(labels).toHaveLength(2);
     expect(labels).toContain(label);
-    expect(labels.filter((item) => item !== label)[0].textContent?.trim()).toBe(
-      '',
-    );
+    expect(
+      must(
+        labels.filter((item) => item !== label)[0],
+        'labels.filter((item) => item !== label)[0]',
+      ).textContent?.trim(),
+    ).toBe('');
 
     label.click();
     fixture.detectChanges();
@@ -562,9 +566,11 @@ describe('AndesSwitch', () => {
       fixture.detectChanges();
 
       expect(host.changes).toHaveLength(1);
-      expect(host.changes[0].checked).toBe(true);
-      expect(host.changes[0].event).toBeInstanceOf(MouseEvent);
-      expect(host.changes[0].event.type).toBe('click');
+      expect(must(host.changes[0], 'host.changes[0]').checked).toBe(true);
+      expect(must(host.changes[0], 'host.changes[0]').event).toBeInstanceOf(
+        MouseEvent,
+      );
+      expect(must(host.changes[0], 'host.changes[0]').event.type).toBe('click');
       expect(host.clicks).toEqual([host.changes[0]]);
 
       button.click();
@@ -593,7 +599,7 @@ describe('AndesSwitch', () => {
 
       expect(host.changes).toHaveLength(0);
       expect(host.clicks).toHaveLength(1);
-      expect(host.clicks[0].checked).toBe(false);
+      expect(must(host.clicks[0], 'host.clicks[0]').checked).toBe(false);
     });
 
     it('emits nothing when disabled', () => {

@@ -30,6 +30,7 @@ import {
   type AndesTimeDisabledFn,
   type AndesTimeOptions,
 } from './date-picker';
+import { must } from '../../testing/must';
 
 function d(year: number, month1: number, day: number): Date {
   return new Date(year, month1 - 1, day);
@@ -486,7 +487,9 @@ describe('AndesDatePicker', () => {
 
     it('puts the id on the start input only and describes both range inputs', () => {
       const { inputs } = createLabelled('range');
-      const [start, end] = inputs();
+      const startItems = inputs();
+      const start = must(startItems[0], 'start');
+      const end = must(startItems[1], 'end');
 
       expect(start.id).toBe('due');
       expect(end.hasAttribute('id')).toBe(false);
@@ -992,7 +995,9 @@ describe('AndesDatePicker', () => {
           [],
       );
       expect(headers).toHaveLength(7);
-      expect(headers[0].getAttribute('aria-label')).toBe('Sunday');
+      expect(must(headers[0], 'headers[0]').getAttribute('aria-label')).toBe(
+        'Sunday',
+      );
     });
   });
 
@@ -1413,7 +1418,9 @@ describe('AndesDatePicker', () => {
         );
 
         expect(view.field().getAttribute('role')).toBe('group');
-        const [start, end] = view.inputs();
+        const startItems = view.inputs();
+        const start = must(startItems[0], 'start');
+        const end = must(startItems[1], 'end');
         expect(start.getAttribute('aria-label')).toBe('Start date');
         expect(end.getAttribute('aria-label')).toBe('End date');
         expect(start.placeholder).toBe('From');
@@ -1457,7 +1464,9 @@ describe('AndesDatePicker', () => {
 
       it('accepts typed boundaries, moving from start to end on Enter', () => {
         const view = createRange();
-        const [start, end] = view.inputs();
+        const startItems = view.inputs();
+        const start = must(startItems[0], 'start');
+        const end = must(startItems[1], 'end');
 
         view.typeInto(start, '2024-02-10');
         view.keydown(start, 'Enter');
@@ -1474,7 +1483,9 @@ describe('AndesDatePicker', () => {
         const view = createRange();
         view.host.control.setValue([d(2024, 2, 10), d(2024, 2, 20)]);
         view.fixture.detectChanges();
-        const [start, end] = view.inputs();
+        const startItems = view.inputs();
+        const start = must(startItems[0], 'start');
+        const end = must(startItems[1], 'end');
 
         // Emptying the end leaves the start selected: the value is incomplete
         // (null), but the picker was not cleared.
@@ -1789,7 +1800,9 @@ describe('AndesDatePicker', () => {
 
         view.clickDay(d(2024, 2, 10));
         expect(view.host.value()).toBeNull();
-        expect(view.inputs()[0].value).toBe('Feb 10, 2024');
+        expect(must(view.inputs()[0], 'view.inputs()[0]').value).toBe(
+          'Feb 10, 2024',
+        );
 
         view.clickDay(d(2024, 2, 14));
         expect((view.host.value() as readonly Date[]).map(toDateKey)).toEqual([
@@ -1865,10 +1878,10 @@ describe('AndesDatePicker', () => {
           });
         });
 
-        view.typeInto(view.inputs()[0], '2024-02-10');
-        view.keydown(view.inputs()[0], 'Enter');
-        view.typeInto(view.inputs()[1], '2024-02-25');
-        view.keydown(view.inputs()[1], 'Enter');
+        view.typeInto(must(view.inputs()[0], 'view.inputs()[0]'), '2024-02-10');
+        view.keydown(must(view.inputs()[0], 'view.inputs()[0]'), 'Enter');
+        view.typeInto(must(view.inputs()[1], 'view.inputs()[1]'), '2024-02-25');
+        view.keydown(must(view.inputs()[1], 'view.inputs()[1]'), 'Enter');
 
         expect(froms).toContain('2024-02-10');
         // Too far from the start: rejected, so the range is still open.
@@ -2072,7 +2085,11 @@ describe('AndesDatePicker', () => {
         view.clickOk();
         // The first OK moves on to the end instead of closing.
         expect(view.panel()).toBeTruthy();
-        expect(view.inputs()[1].hasAttribute('data-active')).toBe(true);
+        expect(
+          must(view.inputs()[1], 'view.inputs()[1]').hasAttribute(
+            'data-active',
+          ),
+        ).toBe(true);
 
         view.press('[data-unit="hours"] [id$="-hours-17"]');
         view.clickOk();
@@ -2097,8 +2114,8 @@ describe('AndesDatePicker', () => {
           '06:00',
         ]);
 
-        view.typeInto(view.inputs()[1], '05:00');
-        view.keydown(view.inputs()[1], 'Enter');
+        view.typeInto(must(view.inputs()[1], 'view.inputs()[1]'), '05:00');
+        view.keydown(must(view.inputs()[1], 'view.inputs()[1]'), 'Enter');
 
         expect((view.host.value() as readonly Date[]).map(hm)).toEqual([
           [22, 0],
@@ -2163,11 +2180,17 @@ describe('AndesDatePicker', () => {
         view.openPanel();
 
         view.hover(view.day(d(2024, 2, 9)));
-        expect(view.inputs()[0].value).toBe('Feb 9, 2024');
-        expect(view.inputs()[0].hasAttribute('data-preview')).toBe(true);
+        expect(must(view.inputs()[0], 'view.inputs()[0]').value).toBe(
+          'Feb 9, 2024',
+        );
+        expect(
+          must(view.inputs()[0], 'view.inputs()[0]').hasAttribute(
+            'data-preview',
+          ),
+        ).toBe(true);
 
         view.hover(view.panelQuery('[role="grid"]'), 'mouseleave');
-        expect(view.inputs()[0].value).toBe('');
+        expect(must(view.inputs()[0], 'view.inputs()[0]').value).toBe('');
 
         const preset = view.panelQuery('.andes-date-picker__preset');
         view.hover(preset);

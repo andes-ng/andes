@@ -16,6 +16,7 @@ import type {
   AndesMentionOption,
   AndesMentionValidateSearch,
 } from './mentions-context';
+import { must } from '../../testing/must';
 
 /**
  * jsdom reports zero geometry for every element, which makes the overlay's flexible
@@ -475,8 +476,12 @@ describe('AndesMentions', () => {
       expect(rows.every((row) => row.getAttribute('role') === 'option')).toBe(
         true,
       );
-      expect(rows[2].getAttribute('aria-disabled')).toBe('true');
-      expect(rows[0].hasAttribute('aria-disabled')).toBe(false);
+      expect(must(rows[2], 'rows[2]').getAttribute('aria-disabled')).toBe(
+        'true',
+      );
+      expect(must(rows[0], 'rows[0]').hasAttribute('aria-disabled')).toBe(
+        false,
+      );
     });
 
     it('points aria-activedescendant at the highlighted row, starting with the first', () => {
@@ -484,8 +489,12 @@ describe('AndesMentions', () => {
       type(ctx, '@');
 
       expect(activeLabel(ctx)).toBe('Ana Torres');
-      expect(ctx.rows()[0].getAttribute('aria-selected')).toBe('true');
-      expect(ctx.rows()[1].getAttribute('aria-selected')).toBe('false');
+      expect(
+        must(ctx.rows()[0], 'ctx.rows()[0]').getAttribute('aria-selected'),
+      ).toBe('true');
+      expect(
+        must(ctx.rows()[1], 'ctx.rows()[1]').getAttribute('aria-selected'),
+      ).toBe('false');
     });
 
     it('keeps focus in the field the whole time', () => {
@@ -677,7 +686,7 @@ describe('AndesMentions', () => {
     it('picks with the mouse without taking focus from the field', () => {
       const ctx = createHost();
       type(ctx, 'see @mar');
-      const row = ctx.rows()[0];
+      const row = must(ctx.rows()[0], 'ctx.rows()[0]');
 
       const down = new MouseEvent('mousedown', {
         bubbles: true,
@@ -694,9 +703,9 @@ describe('AndesMentions', () => {
     it('highlights the row under the pointer', () => {
       const ctx = createHost();
       type(ctx, '@');
-      ctx
-        .rows()[3]
-        .dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      must(ctx.rows()[3], 'ctx .rows()[3]').dispatchEvent(
+        new MouseEvent('mousemove', { bubbles: true }),
+      );
       ctx.fixture.detectChanges();
 
       expect(activeLabel(ctx)).toBe('Maria Soto');
@@ -705,11 +714,9 @@ describe('AndesMentions', () => {
     it('does nothing when a disabled row is pressed', () => {
       const ctx = createHost();
       type(ctx, '@');
-      ctx
-        .rows()[2]
-        .dispatchEvent(
-          new MouseEvent('mousedown', { bubbles: true, cancelable: true }),
-        );
+      must(ctx.rows()[2], 'ctx .rows()[2]').dispatchEvent(
+        new MouseEvent('mousedown', { bubbles: true, cancelable: true }),
+      );
       ctx.fixture.detectChanges();
 
       expect(ctx.host.text()).toBe('@');
@@ -761,7 +768,7 @@ describe('AndesMentions', () => {
       key(ctx, 'Enter');
 
       expect(ctx.host.text()).toBe('tag #urgent ');
-      expect(ctx.host.picks[0].prefix).toBe('#');
+      expect(must(ctx.host.picks[0], 'ctx.host.picks[0]').prefix).toBe('#');
     });
 
     it('uses the editing pipeline where the browser offers it, so Undo keeps working', () => {

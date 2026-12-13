@@ -36,6 +36,8 @@ describe('andesAspectRatioToCss', () => {
     ['4:3', '4 / 3'],
     [' 2.5 : 1 ', '2.5 / 1'],
     ['1.25', '1.25'],
+    ['.5/2', '0.5 / 2'],
+    ['16.0/9.50', '16 / 9.5'],
   ])('converts %j to %s', (input, expected) => {
     expect(andesAspectRatioToCss(input)).toBe(expected);
   });
@@ -50,10 +52,23 @@ describe('andesAspectRatioToCss', () => {
     '16/0',
     '0/9',
     '-1/2',
+    '1./2',
+    '1/2.',
+    '1/2/3',
     null,
     undefined,
   ])('falls back to a square for %j', (input) => {
     expect(andesAspectRatioToCss(input as never)).toBe('1');
+  });
+
+  it('answers a long run of digits that does not fit without slowing down', () => {
+    const started = performance.now();
+
+    expect(andesAspectRatioToCss(`${'0'.repeat(50_000)}x`)).toBe('1');
+    expect(
+      andesAspectRatioToCss(`${'1'.repeat(50_000)}/${'2'.repeat(50_000)}x`),
+    ).toBe('1');
+    expect(performance.now() - started).toBeLessThan(500);
   });
 });
 

@@ -30,7 +30,7 @@ import { AndesInputPassword } from '../input';
 import { AndesInputNumber } from '../input-number';
 import { AndesRadio } from '../radio-group';
 import { AndesRadioGroup } from '../radio-group';
-import { AndesRate } from '../rate/rate';
+import { AndesRate } from '../rate';
 import { AndesSegmented } from '../segmented';
 import { AndesSelect } from '../select';
 import { AndesSlider } from '../slider';

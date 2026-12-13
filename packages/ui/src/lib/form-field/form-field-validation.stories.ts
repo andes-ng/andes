@@ -16,7 +16,7 @@ import { AndesInputOtp } from '../input';
 import { AndesInputPassword } from '../input';
 import { AndesRadio } from '../radio-group';
 import { AndesRadioGroup } from '../radio-group';
-import { AndesRate } from '../rate/rate';
+import { AndesRate } from '../rate';
 import { AndesSegmented } from '../segmented';
 import { AndesSlider } from '../slider';
 import { AndesSwitch } from '../switch';

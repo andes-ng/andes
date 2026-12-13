@@ -20,8 +20,8 @@ import {
 import type { Meta, StoryObj } from '@storybook/angular';
 
 import { AndesButton } from '../button';
-import { AndesCheckbox } from '../checkbox/checkbox';
-import { AndesCheckboxGroup } from '../checkbox/checkbox-group';
+import { AndesCheckbox } from '../checkbox';
+import { AndesCheckboxGroup } from '../checkbox';
 import { AndesColorPicker } from '../color-picker/color-picker';
 import { AndesCombobox } from '../combobox/combobox';
 import { AndesInput } from '../input';

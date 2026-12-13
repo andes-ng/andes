@@ -9,7 +9,7 @@ import {
 } from '@angular/forms';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesCheckboxGroup } from '../checkbox/checkbox-group';
+import { AndesCheckboxGroup } from '../checkbox';
 import { AndesColorPicker } from '../color-picker/color-picker';
 import { AndesCombobox } from '../combobox/combobox';
 import { AndesInputOtp } from '../input';

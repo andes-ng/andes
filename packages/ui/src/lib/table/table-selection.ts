@@ -11,7 +11,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
 
 import { AndesButton } from '../button';
-import { AndesCheckbox } from '../checkbox/checkbox';
+import { AndesCheckbox } from '../checkbox';
 import { AndesDropdownMenu } from '../dropdown-menu';
 import { AndesDropdownMenuTrigger } from '../dropdown-menu';
 import type { AndesDropdownMenuClickEvent } from '../dropdown-menu';

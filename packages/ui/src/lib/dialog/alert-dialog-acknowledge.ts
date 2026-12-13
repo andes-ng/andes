@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 
-import { AndesCheckbox } from '../checkbox/checkbox';
+import { AndesCheckbox } from '../checkbox';
 import { AndesAlertDialogState } from './alert-dialog-state';
 import { AndesDialogRoot } from './dialog-base';
 

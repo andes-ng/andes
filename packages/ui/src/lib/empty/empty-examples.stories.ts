@@ -14,7 +14,7 @@ import {
 } from '../../testing/empty-story-layout';
 import { AndesButton } from '../button';
 import { AndesCascader } from '../cascader/cascader';
-import { AndesCheckbox } from '../checkbox/checkbox';
+import { AndesCheckbox } from '../checkbox';
 import { AndesSelect } from '../select';
 import { AndesTreeSelect } from '../tree-select/tree-select';
 import { AndesEmpty } from './empty';

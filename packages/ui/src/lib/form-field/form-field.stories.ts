@@ -10,7 +10,7 @@ import {
 import type { Meta, StoryObj } from '@storybook/angular';
 
 import { AndesButton } from '../button';
-import { AndesCheckbox } from '../checkbox/checkbox';
+import { AndesCheckbox } from '../checkbox';
 import { AndesInput } from '../input';
 import { AndesInputNumber } from '../input-number/input-number';
 import { AndesSelect } from '../select';

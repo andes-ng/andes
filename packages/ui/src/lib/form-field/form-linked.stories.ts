@@ -11,7 +11,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { startWith } from 'rxjs';
 
 import { AndesButton } from '../button';
-import { AndesCheckbox } from '../checkbox/checkbox';
+import { AndesCheckbox } from '../checkbox';
 import { ANDES_DIALOG_IMPORTS } from '../dialog/dialog';
 import { AndesInput } from '../input';
 import { AndesSelect } from '../select';

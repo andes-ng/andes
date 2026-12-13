@@ -27,7 +27,7 @@ import {
 } from '@ng-icons/lucide';
 
 import { AndesButton } from '../button';
-import { AndesCheckbox } from '../checkbox/checkbox';
+import { AndesCheckbox } from '../checkbox';
 import { AndesInput } from '../input';
 import { AndesPopover } from '../popover';
 import { AndesPopoverContent } from '../popover';

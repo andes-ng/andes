@@ -102,9 +102,10 @@ export class AndesCheckableTagGroup {
   );
 
   /** The tag-level classes shared by every option (`item`). */
-  protected readonly itemClassNames = computed(() => ({
-    root: this.semanticClasses().item,
-  }));
+  protected readonly itemClassNames = computed(() => {
+    const root = this.semanticClasses().item;
+    return root === undefined ? {} : { root };
+  });
 
   /** Each option with the styles of its tag, merged from `item` and the option's own `style`. */
   protected readonly items = computed(() =>

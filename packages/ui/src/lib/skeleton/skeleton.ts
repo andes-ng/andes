@@ -415,7 +415,7 @@ export class AndesSkeleton {
     const hasTitle = !!this.title();
     const config: AndesSkeletonParagraphConfig = {
       rows: !hasAvatar && hasTitle ? 3 : 2,
-      width: !hasAvatar || !hasTitle ? '61%' : undefined,
+      ...(!hasAvatar || !hasTitle ? { width: '61%' } : {}),
       ...(paragraph === true ? {} : definedOnly(paragraph)),
     };
     return rowWidths(config.rows ?? 0, config.width);
@@ -487,8 +487,10 @@ export class AndesSkeleton {
         paragraph: toStyleMap(styles.paragraph),
       },
       // The avatar is a placeholder element of its own: its parts are `root` and `content`.
-      avatarClassNames: { content: classNames.avatar },
-      avatarStyles: { content: styles.avatar },
+      avatarClassNames:
+        classNames.avatar === undefined ? {} : { content: classNames.avatar },
+      avatarStyles:
+        styles.avatar === undefined ? {} : { content: styles.avatar },
     };
   });
 

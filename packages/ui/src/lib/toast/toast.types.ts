@@ -100,12 +100,12 @@ export type AndesToastStyle = Readonly<
 /** Options accepted by `AndesToastService.show()` and its convenience methods. */
 export interface AndesToastConfig {
   /** Optional heading, shown above `message` in a stronger weight. */
-  readonly title?: string;
+  readonly title?: string | undefined;
   /**
    * Rich heading content, rendered instead of the plain `title` text. Set `title` too: it
    * stays the text screen readers announce.
    */
-  readonly titleTemplate?: TemplateRef<AndesToastTemplateContext>;
+  readonly titleTemplate?: TemplateRef<AndesToastTemplateContext> | undefined;
   /**
    * The toast's body text. The only required field - it is also what screen readers
    * announce, even when `messageTemplate` renders richer content in its place.
@@ -115,103 +115,105 @@ export interface AndesToastConfig {
    * Rich body content (links, formatted values, a list...) rendered instead of the plain
    * `message` text. The template receives the toast as `$implicit`.
    */
-  readonly messageTemplate?: TemplateRef<AndesToastTemplateContext>;
+  readonly messageTemplate?: TemplateRef<AndesToastTemplateContext> | undefined;
   /** Status styling, default icon, and (unless `role` is set) ARIA urgency. Default `'neutral'`. */
-  readonly severity?: AndesToastSeverity;
+  readonly severity?: AndesToastSeverity | undefined;
   /**
    * Auto-dismiss delay in milliseconds. `false` (or `0`/a negative number) disables
    * auto-dismiss entirely, requiring the user or caller to dismiss it. Default `5000`
    * (overridable globally via `provideAndesToastConfig()`).
    */
-  readonly duration?: number | false;
+  readonly duration?: number | false | undefined;
   /**
    * Identity for update-in-place: showing a toast whose `key` matches one still open
    * replaces that toast's content (same slot, fresh timer, re-announced) instead of adding
    * a second one. `dismiss()`/`destroy()` also accept a key.
    */
-  readonly key?: string;
+  readonly key?: string | undefined;
   /** Where this toast renders. Default: the viewport's `position`, then the global `placement`. */
-  readonly placement?: AndesToastPosition;
+  readonly placement?: AndesToastPosition | undefined;
   /**
    * A single compact action, rendered as a small solid button at the toast's inline end.
    * Clicking it closes the toast (unless `dismissOnClick: false`).
    */
-  readonly action?: AndesToastAction;
+  readonly action?: AndesToastAction | undefined;
   /**
    * A secondary compact button rendered before `action` in a quieter, tinted style - e.g.
    * "Cancel" next to "Confirm". Clicking it closes the toast (unless `dismissOnClick: false`).
    */
-  readonly cancel?: AndesToastAction;
+  readonly cancel?: AndesToastAction | undefined;
   /** An action button group, rendered under the message. */
-  readonly actions?: readonly AndesToastAction[];
+  readonly actions?: readonly AndesToastAction[] | undefined;
   /**
    * Custom content for the row under the message, rendered instead of the `actions` group
    * (any buttons or links; call the context's `close()` to dismiss). Right-aligned like the group.
    */
-  readonly actionsTemplate?: TemplateRef<AndesToastTemplateContext>;
+  readonly actionsTemplate?: TemplateRef<AndesToastTemplateContext> | undefined;
   /**
    * Replaces the toast's whole content (icon, title, message, buttons, close button) with
    * your own. The card, its placement, motion, swiping and timer stay; `message` is still what
    * screen readers announce. Call the context's `close()` to dismiss.
    */
-  readonly headless?: TemplateRef<AndesToastTemplateContext>;
+  readonly headless?: TemplateRef<AndesToastTemplateContext> | undefined;
   /** Whether a close button is rendered. Default `true`. */
-  readonly dismissible?: boolean;
+  readonly dismissible?: boolean | undefined;
   /**
    * Custom leading icon. `undefined` uses the severity's built-in icon; `null` hides the
    * icon entirely. The template receives the toast as `$implicit`.
    */
-  readonly icon?: TemplateRef<AndesToastTemplateContext> | null;
+  readonly icon?: TemplateRef<AndesToastTemplateContext> | null | undefined;
   /**
    * Custom glyph for the close button (its accessible name stays "Dismiss ..."). `null`
    * hides the close button, same as `dismissible: false`.
    */
-  readonly closeIcon?: TemplateRef<AndesToastTemplateContext> | null;
+  readonly closeIcon?:
+    TemplateRef<AndesToastTemplateContext> | null | undefined;
   /**
    * Pause the auto-dismiss countdown while the pointer is over the toast's stack. Default
    * `true`.
    */
-  readonly pauseOnHover?: boolean;
+  readonly pauseOnHover?: boolean | undefined;
   /**
    * Draws a thin bar along the bottom edge that drains over the auto-dismiss countdown and
    * pauses with it. Only for toasts that auto-dismiss. Default: the flavor's global
    * `showProgress` (built-in `false`).
    */
-  readonly showProgress?: boolean;
+  readonly showProgress?: boolean | undefined;
   /**
    * Tints the whole toast with its severity colour (background and border), instead of the
    * default neutral card where only the icon carries the colour. No effect on `neutral` and
    * `loading`. Default: the flavor's global `richColors` (built-in `false`).
    */
-  readonly richColors?: boolean;
+  readonly richColors?: boolean | undefined;
   /**
    * Whether a pointer drag (mouse, pen or touch) can fling the toast off screen to dismiss it
    * (closes with reason `'swipe'`). `false` turns the default swiping off; an explicit
    * `swipeDirections` still opts in. Default: on for dismissible toasts.
    */
-  readonly swipeToDismiss?: boolean;
+  readonly swipeToDismiss?: boolean | undefined;
   /**
    * Directions the toast can be dragged off screen in. Default: towards the edges it is
    * anchored to (e.g. `['bottom', 'right']` for `bottom-right`) when it is dismissible, none
    * otherwise. `[]` turns swiping off.
    */
-  readonly swipeDirections?: readonly AndesToastSwipeDirection[];
+  readonly swipeDirections?: readonly AndesToastSwipeDirection[] | undefined;
   /** Announcement urgency. Default: `'alert'` for `error`, `'status'` for everything else. */
-  readonly role?: AndesToastRole;
+  readonly role?: AndesToastRole | undefined;
   /** Extra CSS class(es) for the toast's root element. */
-  readonly className?: string;
+  readonly className?: string | undefined;
   /** Inline styles for the toast's root element, e.g. `{ width: '30rem' }`. */
-  readonly style?: AndesToastStyle;
+  readonly style?: AndesToastStyle | undefined;
   /** Extra CSS class(es) for individual parts of the toast (the icon, the title, the close button...). */
-  readonly classNames?: AndesToastClassNames;
+  readonly classNames?: AndesToastClassNames | undefined;
   /** Inline styles for individual parts of the toast. */
-  readonly styles?: AndesToastStyles;
+  readonly styles?: AndesToastStyles | undefined;
   /** Extra `data-*`/`aria-*` attributes for the toast's root element. */
-  readonly attributes?: AndesToastAttributes;
+  readonly attributes?: AndesToastAttributes | undefined;
   /** Called when the toast body is clicked (not its buttons). Pointer-only. */
-  readonly onClick?: (ref: AndesToastRef<AndesToastConfig>) => void;
+  readonly onClick?:
+    ((ref: AndesToastRef<AndesToastConfig>) => void) | undefined;
   /** Called once when the toast closes, for any reason. Not called on a key-based update. */
-  readonly onClose?: (reason: AndesToastCloseReason) => void;
+  readonly onClose?: ((reason: AndesToastCloseReason) => void) | undefined;
 }
 
 /** Options accepted by `AndesMessageService.open()` and its convenience methods. */
@@ -222,42 +224,45 @@ export interface AndesMessageConfig {
    * Rich content rendered instead of the plain `content` text. The template receives the
    * message as `$implicit`.
    */
-  readonly contentTemplate?: TemplateRef<AndesToastTemplateContext>;
+  readonly contentTemplate?: TemplateRef<AndesToastTemplateContext> | undefined;
   /** Status styling and icon. Default `'info'`. */
-  readonly type?: Exclude<AndesToastSeverity, 'neutral'>;
+  readonly type?: Exclude<AndesToastSeverity, 'neutral'> | undefined;
   /** Auto-dismiss delay in ms; `false`/`0` = persistent. Default `3000`. */
-  readonly duration?: number | false;
-  readonly key?: string;
-  readonly icon?: TemplateRef<AndesToastTemplateContext> | null;
-  readonly pauseOnHover?: boolean;
+  readonly duration?: number | false | undefined;
+  readonly key?: string | undefined;
+  readonly icon?: TemplateRef<AndesToastTemplateContext> | null | undefined;
+  readonly pauseOnHover?: boolean | undefined;
   /** Messages have no close button unless this is `true`. Default `false`. */
-  readonly dismissible?: boolean;
+  readonly dismissible?: boolean | undefined;
   /** Custom close glyph; `null` hides the close button. */
-  readonly closeIcon?: TemplateRef<AndesToastTemplateContext> | null;
+  readonly closeIcon?:
+    TemplateRef<AndesToastTemplateContext> | null | undefined;
   /** Tints the message with its type colour. Default: the global `richColors` (`false`). */
-  readonly richColors?: boolean;
+  readonly richColors?: boolean | undefined;
   /** Whether the message can be dragged away to dismiss it. Default `false` (set `swipeDirections` to opt in). */
-  readonly swipeToDismiss?: boolean;
+  readonly swipeToDismiss?: boolean | undefined;
   /** Directions the message can be dragged away in. Default: none, unless `dismissible`. */
-  readonly swipeDirections?: readonly AndesToastSwipeDirection[];
-  readonly role?: AndesToastRole;
-  readonly className?: string;
+  readonly swipeDirections?: readonly AndesToastSwipeDirection[] | undefined;
+  readonly role?: AndesToastRole | undefined;
+  readonly className?: string | undefined;
   /** Inline styles for the message's root element. */
-  readonly style?: AndesToastStyle;
+  readonly style?: AndesToastStyle | undefined;
   /** Extra CSS class(es) per part of the message: `root`, `wrapper`, `icon`, `title` (the text) and `close`. */
-  readonly classNames?: Pick<
-    AndesToastClassNames,
-    'root' | 'wrapper' | 'icon' | 'title' | 'close'
-  >;
+  readonly classNames?:
+    | Pick<
+        AndesToastClassNames,
+        'root' | 'wrapper' | 'icon' | 'title' | 'close'
+      >
+    | undefined;
   /** Inline styles per part of the message: `root`, `wrapper`, `icon`, `title` (the text) and `close`. */
-  readonly styles?: Pick<
-    AndesToastStyles,
-    'root' | 'wrapper' | 'icon' | 'title' | 'close'
-  >;
+  readonly styles?:
+    | Pick<AndesToastStyles, 'root' | 'wrapper' | 'icon' | 'title' | 'close'>
+    | undefined;
   /** Extra `data-*`/`aria-*` attributes for the message's root element. */
-  readonly attributes?: AndesToastAttributes;
-  readonly onClick?: (ref: AndesToastRef<AndesMessageConfig>) => void;
-  readonly onClose?: (reason: AndesToastCloseReason) => void;
+  readonly attributes?: AndesToastAttributes | undefined;
+  readonly onClick?:
+    ((ref: AndesToastRef<AndesMessageConfig>) => void) | undefined;
+  readonly onClose?: ((reason: AndesToastCloseReason) => void) | undefined;
 }
 
 /**
@@ -266,40 +271,40 @@ export interface AndesMessageConfig {
  */
 export interface AndesToast {
   readonly id: string;
-  readonly key?: string;
+  readonly key?: string | undefined;
   readonly flavor: AndesToastFlavor;
-  readonly title?: string;
-  readonly titleTemplate?: TemplateRef<AndesToastTemplateContext>;
+  readonly title?: string | undefined;
+  readonly titleTemplate?: TemplateRef<AndesToastTemplateContext> | undefined;
   readonly message: string;
-  readonly messageTemplate?: TemplateRef<AndesToastTemplateContext>;
+  readonly messageTemplate?: TemplateRef<AndesToastTemplateContext> | undefined;
   readonly severity: AndesToastSeverity;
   readonly duration: number | false;
   /** Unresolved - `undefined` means "the viewport's default placement". */
-  readonly placement?: AndesToastPosition;
-  readonly action?: AndesToastAction;
-  readonly cancel?: AndesToastAction;
+  readonly placement?: AndesToastPosition | undefined;
+  readonly action?: AndesToastAction | undefined;
+  readonly cancel?: AndesToastAction | undefined;
   readonly actions: readonly AndesToastAction[];
-  readonly actionsTemplate?: TemplateRef<AndesToastTemplateContext>;
-  readonly headless?: TemplateRef<AndesToastTemplateContext>;
+  readonly actionsTemplate?: TemplateRef<AndesToastTemplateContext> | undefined;
+  readonly headless?: TemplateRef<AndesToastTemplateContext> | undefined;
   readonly dismissible: boolean;
-  readonly icon?: TemplateRef<AndesToastTemplateContext> | null;
-  readonly closeIcon?: TemplateRef<AndesToastTemplateContext>;
+  readonly icon?: TemplateRef<AndesToastTemplateContext> | null | undefined;
+  readonly closeIcon?: TemplateRef<AndesToastTemplateContext> | undefined;
   readonly pauseOnHover: boolean;
   readonly showProgress: boolean;
   readonly richColors: boolean;
   /** `false` turns the default swiping off; an explicit `swipeDirections` still opts in. */
-  readonly swipeToDismiss?: boolean;
+  readonly swipeToDismiss?: boolean | undefined;
   /** Unresolved - `undefined` means "towards the placement's edges, if dismissible". */
-  readonly swipeDirections?: readonly AndesToastSwipeDirection[];
+  readonly swipeDirections?: readonly AndesToastSwipeDirection[] | undefined;
   readonly role: AndesToastRole;
-  readonly className?: string;
-  readonly style?: AndesToastStyle;
-  readonly classNames?: AndesToastClassNames;
-  readonly styles?: AndesToastStyles;
-  readonly attributes?: AndesToastAttributes;
+  readonly className?: string | undefined;
+  readonly style?: AndesToastStyle | undefined;
+  readonly classNames?: AndesToastClassNames | undefined;
+  readonly styles?: AndesToastStyles | undefined;
+  readonly attributes?: AndesToastAttributes | undefined;
   /** Typed loosely because a message's handle speaks `AndesMessageConfig`, a notification's `AndesToastConfig`. */
-  readonly onClick?: (ref: AndesToastRef<never>) => void;
-  readonly onClose?: (reason: AndesToastCloseReason) => void;
+  readonly onClick?: ((ref: AndesToastRef<never>) => void) | undefined;
+  readonly onClose?: ((reason: AndesToastCloseReason) => void) | undefined;
   readonly createdAt: number;
   /** Counts key-based updates, so the progress bar can restart with the fresh countdown. */
   readonly revision: number;
@@ -313,7 +318,7 @@ export interface AndesToast {
  */
 export interface AndesToastRef<TConfig = AndesToastConfig> {
   readonly id: string;
-  readonly key?: string;
+  readonly key?: string | undefined;
   /** Resolves once, with the reason, when the toast closes. */
   readonly afterClosed: Promise<AndesToastCloseReason>;
   /** Closes the toast (reason `'dismissed'`). A no-op once closed. */

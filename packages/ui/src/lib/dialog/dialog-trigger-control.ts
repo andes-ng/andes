@@ -62,7 +62,7 @@ export function useDialogTriggerControl(): { isDisabled: () => boolean } {
         // here, after render, keeps the roleless host free of attributes it may not carry.
         host.removeAttribute(name);
         const value = aria[name];
-        if (value === null) {
+        if (value === null || value === undefined) {
           target.removeAttribute(name);
         } else {
           target.setAttribute(name, value);

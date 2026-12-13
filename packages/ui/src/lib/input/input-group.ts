@@ -61,7 +61,7 @@ export class AndesInputGroup {
   /** The fields' common size, which sets the row's corner radius; `md` when they differ. */
   protected readonly fieldSize = computed<AndesInputSize>(() => {
     const sizes = new Set(this.fields().map((field) => field.resolvedSize()));
-    return sizes.size === 1 ? [...sizes][0] : 'md';
+    return (sizes.size === 1 ? [...sizes][0] : undefined) ?? 'md';
   });
 
   protected readonly hasInvalid = computed(() =>

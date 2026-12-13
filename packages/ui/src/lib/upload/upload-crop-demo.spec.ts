@@ -27,7 +27,7 @@ function stubCanvas() {
   );
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(
     (callback: BlobCallback, type?: string) =>
-      callback(new Blob(['pixels'], { type })),
+      callback(new Blob(['pixels'], type === undefined ? {} : { type })),
   );
   return { canvases, context };
 }

@@ -121,6 +121,10 @@ export class AndesInputSearch extends AndesInputBase {
     if (this.loading() || this.isDisabled()) {
       return;
     }
-    this.searched.emit({ value: this.value(), source, event });
+    this.searched.emit({
+      value: this.value(),
+      source,
+      ...(event === undefined ? {} : { event }),
+    });
   }
 }

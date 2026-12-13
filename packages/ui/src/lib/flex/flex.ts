@@ -38,7 +38,17 @@ const GAP_PRESETS: Record<AndesFlexGapSize, string> = {
   lg: 'var(--andes-space-6, 1.5rem)',
 };
 
-const PLAIN_NUMBER = /^\d+(\.\d+)?$/;
+const isDigits = (text: string): boolean =>
+  text !== '' && [...text].every((char) => char >= '0' && char <= '9');
+
+/** Digits, optionally followed by a dot and more digits: `12`, `1.5`; not `.5`, `1.`, `1e3`. */
+function isPlainNumber(text: string): boolean {
+  const [whole, fraction, ...rest] = text.split('.');
+  if (rest.length > 0 || whole === undefined || !isDigits(whole)) {
+    return false;
+  }
+  return fraction === undefined || isDigits(fraction);
+}
 
 /**
  * Turns the `gap` input into a CSS length: `'sm' | 'md' | 'lg'` become spacing tokens, a number
@@ -57,7 +67,8 @@ export function andesFlexGap(
   if (value in GAP_PRESETS) {
     return GAP_PRESETS[value as AndesFlexGapSize];
   }
-  return PLAIN_NUMBER.test(value.trim()) ? `${value.trim()}px` : value;
+  const trimmed = value.trim();
+  return isPlainNumber(trimmed) ? `${trimmed}px` : value;
 }
 
 function toWrap(

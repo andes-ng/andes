@@ -56,12 +56,18 @@ describe('andesFlexGap', () => {
     expect(andesFlexGap(12)).toBe('12px');
     expect(andesFlexGap('12')).toBe('12px');
     expect(andesFlexGap('1.5')).toBe('1.5px');
+    expect(andesFlexGap(' 12 ')).toBe('12px');
   });
 
   it('passes any other CSS length through', () => {
     expect(andesFlexGap('1.5rem')).toBe('1.5rem');
     expect(andesFlexGap('var(--andes-space-3)')).toBe('var(--andes-space-3)');
     expect(andesFlexGap('8px 16px')).toBe('8px 16px');
+    expect(andesFlexGap('1.')).toBe('1.');
+    expect(andesFlexGap('.5')).toBe('.5');
+    expect(andesFlexGap('1.2.3')).toBe('1.2.3');
+    expect(andesFlexGap('1e3')).toBe('1e3');
+    expect(andesFlexGap('-4')).toBe('-4');
   });
 
   it('returns nothing for empty values', () => {

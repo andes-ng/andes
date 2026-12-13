@@ -28,8 +28,8 @@ import { AndesButton } from '../button';
 import { ANDES_DIALOG_IMPORTS } from '../dialog';
 import { AndesSegmented } from '../segmented';
 import type { AndesSegmentedOptionInput } from '../segmented';
-import { AndesSlider } from '../slider/slider';
-import type { AndesSliderValue } from '../slider/slider';
+import { AndesSlider } from '../slider';
+import type { AndesSliderValue } from '../slider';
 import {
   aspectRatio,
   clampRect,

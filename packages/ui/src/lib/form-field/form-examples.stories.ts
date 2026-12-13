@@ -33,7 +33,7 @@ import { AndesRadioGroup } from '../radio-group';
 import { AndesRate } from '../rate/rate';
 import { AndesSegmented } from '../segmented';
 import { AndesSelect } from '../select';
-import { AndesSlider } from '../slider/slider';
+import { AndesSlider } from '../slider';
 import { AndesSwitch } from '../switch';
 import { AndesTextarea } from '../textarea/textarea';
 import { AndesToggle } from '../toggle';

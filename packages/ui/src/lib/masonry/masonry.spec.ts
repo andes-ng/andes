@@ -16,6 +16,7 @@ import {
   type AndesMasonryResponsive,
   type AndesMasonryGutter,
 } from './masonry';
+import { must } from '../../testing/must';
 import { AndesMasonryItem } from './masonry-item';
 import {
   andesMasonryBreakpoint,
@@ -598,7 +599,7 @@ describe('AndesMasonry', () => {
         previous: new Map([['x', 5]]),
       });
 
-      expect(result.placements[0].column).toBe(0);
+      expect(must(result.placements[0], 'the first placement').column).toBe(0);
     });
   });
 
@@ -620,6 +621,20 @@ describe('AndesMasonry', () => {
 
     it('never lets a selector continue on a line that starts with a combinator', () => {
       expect(css).not.toMatch(/^\s*[>+~]/m);
+    });
+
+    it('spaces item hosts with padding that the measured layout turns off', () => {
+      const item = readFileSync(
+        'packages/ui/src/lib/masonry/masonry-item.css',
+        'utf8',
+      );
+      expect(item).not.toMatch(/margin/);
+      expect(item).toMatch(
+        /:host\s*\{[^}]*padding-block-end: var\(--andes-masonry-gutter-y, 16px\)/,
+      );
+      expect(item).toMatch(
+        /:host\(\[data-layout='js'\]\)\s*\{[^}]*padding-block-end: 0/,
+      );
     });
 
     it('has a reduced-motion rule', () => {

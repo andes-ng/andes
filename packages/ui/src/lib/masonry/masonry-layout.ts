@@ -52,14 +52,10 @@ export function andesMasonryResolve<T>(
     return value as T;
   }
   const index = ANDES_MASONRY_BREAKPOINT_ORDER.indexOf(breakpoint);
-  for (let i = index; i >= 0; i--) {
-    const found = value[ANDES_MASONRY_BREAKPOINT_ORDER[i]];
-    if (found !== undefined) {
-      return found;
-    }
-  }
-  for (let i = index + 1; i < ANDES_MASONRY_BREAKPOINT_ORDER.length; i++) {
-    const found = value[ANDES_MASONRY_BREAKPOINT_ORDER[i]];
+  const smaller = ANDES_MASONRY_BREAKPOINT_ORDER.slice(0, index + 1).reverse();
+  const larger = ANDES_MASONRY_BREAKPOINT_ORDER.slice(index + 1);
+  for (const name of [...smaller, ...larger]) {
+    const found = value[name];
     if (found !== undefined) {
       return found;
     }
@@ -146,13 +142,14 @@ export function andesMasonryLayout(
     if (column === undefined) {
       column = shortest(heights);
     }
+    const top = heights[column] ?? 0;
     placements.push({
       column,
       x: column * (columnWidth + options.gutterX),
-      y: heights[column],
+      y: top,
       width: columnWidth,
     });
-    heights[column] += Math.max(0, entry.height) + options.gutterY;
+    heights[column] = top + Math.max(0, entry.height) + options.gutterY;
     assignments.set(entry.id, column);
   }
 
@@ -165,7 +162,13 @@ export function andesMasonryLayout(
 function shortest(heights: readonly number[]): number {
   let index = 0;
   for (let i = 1; i < heights.length; i++) {
-    if (heights[i] < heights[index] - 0.01) {
+    const candidate = heights[i];
+    const best = heights[index];
+    if (
+      candidate !== undefined &&
+      best !== undefined &&
+      candidate < best - 0.01
+    ) {
       index = i;
     }
   }

@@ -77,7 +77,7 @@ describe('docs/INVARIANTS.md matches the checks', () => {
           (m) => m[1] as string,
         );
         const external =
-          /`(nx typecheck|@nx\/enforce-module-boundaries|tsconfig\.base\.json|\.dependency-cruiser\.cjs)/.test(
+          /`(nx typecheck|@nx\/enforce-module-boundaries|tsconfig\.base\.json|\.dependency-cruiser\.cjs|scripts\/package-check\.sh)/.test(
             row.check,
           );
         return (

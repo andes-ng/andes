@@ -77,9 +77,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
-        if: inputs.affected
-
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           runtime: node@22
@@ -87,15 +84,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Build
-        env:
-          AFFECTED: ${{ inputs.affected }}
-        run: |
-          if [ "$AFFECTED" = true ]; then
-            pnpm exec nx affected -t build
-          else
-            pnpm build
-          fi
+      # Always the whole build: it takes seconds, and the package checks read every package's output.
+      - run: pnpm build
+
+      - name: Check what a consumer would install
+        run: scripts/package-check.sh
 
       - run: pnpm build:storybook
 

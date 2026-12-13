@@ -22,16 +22,17 @@ Dependencies point one way: `tokens` ← `primitives` ← `ui` ← `testing`, an
 
 ### Code
 
-| #   | Invariant                                                                                                                                                                                    | Enforced by                                              |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| F11 | No `Manager`, `Helper`, `Util` or `Impl` in a name.                                                                                                                                          | `proofs.ts` F11 · `@typescript-eslint/naming-convention` |
-| F16 | A failure is handled or rethrown; never an empty `catch`.                                                                                                                                    | `proofs.ts` F16 · `no-empty`                             |
-| F17 | No `@ts-ignore`; `@ts-expect-error` needs a description.                                                                                                                                     | `proofs.ts` F17 · `@typescript-eslint/ban-ts-comment`    |
-| F19 | No `any`, no non-null assertion, no object-literal type assertion.                                                                                                                           | `proofs.ts` F19                                          |
-| F20 | No `bypassSecurityTrust*`, `innerHTML`, `eval`, `new Function`, implied eval, unsafe or dynamic regex: a component that renders unsafe markup is an XSS in every application that uses it.   | `proofs.ts` F20                                          |
-| N1  | A component never opts out of OnPush, is standalone, injects with `inject()`, uses signals for inputs and outputs, and a service says where it is provided.                                  | `proofs.ts` N1                                           |
-| N2  | A template uses control flow (`@if`, `@for`), no inline style and no `$any`.                                                                                                                 | `proofs.ts` N2                                           |
-| X1  | The compiler is a gate: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `noUnusedParameters` and the rest of `tsconfig.base.json`. | `nx typecheck` (`tsconfig.base.json`)                    |
+| #   | Invariant                                                                                                                                                                                    | Enforced by                                                   |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| F11 | No `Manager`, `Helper`, `Util` or `Impl` in a name.                                                                                                                                          | `proofs.ts` F11 · `@typescript-eslint/naming-convention`      |
+| F16 | A failure is handled or rethrown; never an empty `catch`.                                                                                                                                    | `proofs.ts` F16 · `no-empty`                                  |
+| F17 | No `@ts-ignore`; `@ts-expect-error` needs a description.                                                                                                                                     | `proofs.ts` F17 · `@typescript-eslint/ban-ts-comment`         |
+| F19 | No `any`, no non-null assertion, no object-literal type assertion.                                                                                                                           | `proofs.ts` F19                                               |
+| F20 | No `bypassSecurityTrust*`, `innerHTML`, `eval`, `new Function`, implied eval, unsafe or dynamic regex: a component that renders unsafe markup is an XSS in every application that uses it.   | `proofs.ts` F20                                               |
+| N1  | A component never opts out of OnPush, is standalone, injects with `inject()`, uses signals for inputs and outputs, and a service says where it is provided.                                  | `proofs.ts` N1                                                |
+| N2  | A template uses control flow (`@if`, `@for`), no inline style and no `$any`.                                                                                                                 | `proofs.ts` N2                                                |
+| X1  | The compiler is a gate: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `noUnusedParameters` and the rest of `tsconfig.base.json`. | `nx typecheck` (`tsconfig.base.json`)                         |
+| P2  | The published packages resolve their types and exports, checked on the build output.                                                                                                         | `scripts/package-check.sh` (`publint`, `are-the-types-wrong`) |
 
 ### Language and comments
 
@@ -52,12 +53,11 @@ Dependencies point one way: `tokens` ← `primitives` ← `ui` ← `testing`, an
 
 ## Not enforced yet
 
-| #   | Convention                                                                                 | Why no check is exact yet                                                                                                |
-| --- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| T1  | Templates follow the accessibility rules of `angular-eslint`.                              | To be measured against the current templates before it is turned on.                                                     |
-| R1  | A component reads `document` and `window` only in the browser.                             | Telling a guarded read from an unguarded one needs the control flow; a syntax rule would flag the guarded ones.          |
-| P1  | A change to the public API carries a version plan, and the API surface is snapshotted.     | The snapshot is planned; the version plan is checked by `nx release plan:check` in the pull request.                     |
-| P2  | The published packages resolve their types and exports (`publint`, `are-the-types-wrong`). | Planned; they run on the build output.                                                                                   |
-| X2  | A coverage floor over every package.                                                       | Measure first; the floor is set a little below what the suite reaches.                                                   |
-| Q6  | A spec sits next to the file it tests and shares its name.                                 | Many specs cover a feature of a component (`avatar-extended.spec.ts`) rather than one file; renaming them gains nothing. |
-| F12 | Comments are in English and explain why, not what.                                         | No exact check exists for natural language.                                                                              |
+| #   | Convention                                                                             | Why no check is exact yet                                                                                                |
+| --- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| T1  | Templates follow the accessibility rules of `angular-eslint`.                          | To be measured against the current templates before it is turned on.                                                     |
+| R1  | A component reads `document` and `window` only in the browser.                         | Telling a guarded read from an unguarded one needs the control flow; a syntax rule would flag the guarded ones.          |
+| P1  | A change to the public API carries a version plan, and the API surface is snapshotted. | The snapshot is planned; the version plan is checked by `nx release plan:check` in the pull request.                     |
+| X2  | A coverage floor over every package.                                                   | Measure first; the floor is set a little below what the suite reaches.                                                   |
+| Q6  | A spec sits next to the file it tests and shares its name.                             | Many specs cover a feature of a component (`avatar-extended.spec.ts`) rather than one file; renaming them gains nothing. |
+| F12 | Comments are in English and explain why, not what.                                     | No exact check exists for natural language.                                                                              |

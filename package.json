@@ -15,6 +15,7 @@
     "format": "nx format:write",
     "format:check": "nx format:check",
     "lint": "nx run-many -t lint",
+    "package:check": "scripts/package-check.sh",
     "playground": "nx serve playground",
     "release:changelog": "nx release changelog",
     "release:publish": "nx release publish",

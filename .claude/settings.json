@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.*.local)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.jks)",
+      "Read(./**/*.keystore)",
+      "Read(./**/*secret*.json)",
+      "Read(./**/*secret*.yml)",
+      "Read(./**/*secret*.yaml)",
+      "Read(./**/*secret*.properties)",
+      "Read(./**/*credential*.json)",
+      "Read(./**/*credential*.yml)",
+      "Read(./**/*credential*.yaml)"
+    ]
+  }
+}

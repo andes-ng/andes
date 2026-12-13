@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesTooltip, ANDES_TOOLTIP_HUE_COLORS } from './tooltip';
 import type { AndesTooltipArrowInput } from './tooltip-placement';
 import { AndesTooltipProvider } from './tooltip-provider';

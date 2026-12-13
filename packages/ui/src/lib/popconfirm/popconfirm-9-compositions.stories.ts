@@ -13,18 +13,15 @@ import {
   withDescription,
   withPopoverKit,
 } from '../../testing/popover-story-kit';
-import { AndesAvatar } from '../avatar/avatar';
-import { AndesAvatarFallback } from '../avatar/avatar-fallback';
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
-import { AndesPopover } from '../popover/popover';
-import { AndesPopoverContent } from '../popover/popover-content';
-import { AndesPopoverClose } from '../popover/popover-parts';
-import {
-  AndesPopconfirmTrigger,
-  AndesPopoverTrigger,
-} from '../popover/popover-trigger';
-import { AndesTag } from '../tag/tag';
+import { AndesAvatar } from '../avatar';
+import { AndesAvatarFallback } from '../avatar';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
+import { AndesPopover } from '../popover';
+import { AndesPopoverContent } from '../popover';
+import { AndesPopoverClose } from '../popover';
+import { AndesPopconfirmTrigger, AndesPopoverTrigger } from '../popover';
+import { AndesTag } from '../tag';
 import { AndesPopconfirm } from './popconfirm';
 
 const meta: Meta<AndesPopconfirm> = {

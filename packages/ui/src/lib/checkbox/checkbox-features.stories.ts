@@ -2,7 +2,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEllipsis, lucideHeart, lucideX } from '@ng-icons/lucide';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesCheckbox } from './checkbox';
 
 const meta: Meta<AndesCheckbox> = {

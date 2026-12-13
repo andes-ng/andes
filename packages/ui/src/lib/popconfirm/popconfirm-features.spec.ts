@@ -9,15 +9,15 @@ import { TestBed } from '@angular/core/testing';
 import { provideIcons } from '@ng-icons/core';
 import { lucideTrash2 } from '@ng-icons/lucide';
 
-import type { AndesPopoverContentInput } from '../popover/popover-types';
-import { AndesPopconfirmTrigger } from '../popover/popover-trigger';
+import type { AndesPopoverContentInput } from '../popover';
+import { AndesPopconfirmTrigger } from '../popover';
 import {
   AndesPopconfirm,
   type AndesPopconfirmButtonProps,
   type AndesPopconfirmHandler,
   type AndesPopconfirmInitialFocus,
 } from './popconfirm';
-import type { AndesButtonVariant } from '../button/button';
+import type { AndesButtonVariant } from '../button';
 
 /** jsdom has no layout, which makes CDK treat every element as untabbable (see popover.spec.ts). */
 function withElementGeometry() {

@@ -7,11 +7,11 @@ import {
   withDescription,
   withToastKit,
 } from '../../testing/toast-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesInputNumber } from '../input-number/input-number';
-import { AndesRadioGroup } from '../radio-group/radio-group';
-import { AndesSelect } from '../select/select';
-import { AndesSwitch } from '../switch/switch';
+import { AndesButton } from '../button';
+import { AndesInputNumber } from '../input-number';
+import { AndesRadioGroup } from '../radio-group';
+import { AndesSelect } from '../select';
+import { AndesSwitch } from '../switch';
 import type { AndesToastOverflow, AndesToastPosition } from './toast.types';
 import { AndesToastViewport } from './toast-viewport';
 

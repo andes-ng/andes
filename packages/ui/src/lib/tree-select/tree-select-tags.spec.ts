@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
-import type { AndesTreeKey, AndesTreeNode } from '../tree/tree-types';
+import type { AndesTreeKey, AndesTreeNode } from '../tree';
 import { AndesTreeSelect } from './tree-select';
 import type {
   AndesTreeSelectMaxTagCount,

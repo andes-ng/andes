@@ -27,7 +27,7 @@ import { andesSelectScrolledOutOfView } from './select-visibility';
 import {
   AndesTagOverflowHost,
   type AndesTagOverflowContext,
-} from './tag-overflow';
+} from '../tag-overflow';
 
 /** Delay, in ms, between the pointer arriving on the `+ N` tag and its popover opening. */
 export const ANDES_SELECT_OVERFLOW_OPEN_DELAY = 150;

@@ -23,10 +23,10 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideStar, lucideUpload } from '@ng-icons/lucide';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
-import { AndesImage } from '../image/image';
-import { AndesInput } from '../input/input';
-import { AndesSwitch } from '../switch/switch';
+import { AndesButton } from '../button';
+import { AndesImage } from '../image';
+import { AndesInput } from '../input';
+import { AndesSwitch } from '../switch';
 import { AndesUpload } from './upload';
 import { UploadCropDialog } from './upload-crop-demo';
 import { formatFileSize } from './upload-files';

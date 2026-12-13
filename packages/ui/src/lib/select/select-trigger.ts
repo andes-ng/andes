@@ -26,7 +26,7 @@ import {
   type AndesSelectTag,
   type AndesSelectTagContext,
 } from './select-state';
-import { andesMeasureTagFit } from './tag-overflow';
+import { andesMeasureTagFit } from '../tag-overflow';
 
 /** Room kept free for the search input when tags are fitted to one row, in px. */
 const RESPONSIVE_SEARCH_RESERVE = 20;

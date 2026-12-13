@@ -14,7 +14,7 @@ import {
 import { FormField, form, required } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { AndesForm } from './form';
 import { AndesFormControl } from './form-control';
 import { AndesFormField } from './form-field';

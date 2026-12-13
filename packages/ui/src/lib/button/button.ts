@@ -18,9 +18,9 @@ import {
 } from '@angular/core';
 import clsx from 'clsx';
 
-import { injectAndesFieldBinding } from '../form-field/field-binding';
+import { injectAndesFieldBinding } from '../form-field';
 import { ANDES_BUTTON_CONTEXT } from './button-context';
-import { ANDES_BUTTON_GROUP } from './button-group';
+import { ANDES_BUTTON_GROUP } from './button-group-context';
 
 export type AndesButtonVariant =
   | 'primary'

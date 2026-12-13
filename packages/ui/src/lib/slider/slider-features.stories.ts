@@ -1,6 +1,6 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesSlider } from './slider';
 import {
   AndesSliderMarkTemplate,

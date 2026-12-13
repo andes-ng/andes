@@ -12,7 +12,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBell, lucideHourglass, lucideX } from '@ng-icons/lucide';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesDatePicker, type AndesDisabledTime } from './date-picker';
 import { FIELD_ROW, fieldGrid } from '../../testing/story-layout';
 

@@ -34,10 +34,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 import { AndesSelectContent } from './select-content';
 import {
   AndesSelectState,
@@ -65,12 +62,12 @@ import {
   type AndesSelectTag,
   type AndesSelectTagContext,
   type AndesSelectVariant,
-  matchTriggerWidthAttribute,
 } from './select-state';
 import { AndesSelectTrigger } from './select-trigger';
 import { AndesSelectValue } from './select-value';
 import { andesSelectScrolledOutOfView } from './select-visibility';
-import { AndesTagOverflowHost } from './tag-overflow';
+import { matchTriggerWidthAttribute } from '../match-trigger-width';
+import { AndesTagOverflowHost } from '../tag-overflow';
 
 let nextUniqueId = 0;
 

@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
 import { AndesRadio } from './radio';
 import { AndesRadioGroup } from './radio-group';
 import type { Meta, StoryObj } from '@storybook/angular';

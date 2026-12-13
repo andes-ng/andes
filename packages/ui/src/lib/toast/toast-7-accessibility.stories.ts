@@ -9,11 +9,11 @@ import {
   withDescription,
   withToastKit,
 } from '../../testing/toast-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
-import { AndesSegmented } from '../segmented/segmented';
-import { AndesSwitch } from '../switch/switch';
-import { AndesTag } from '../tag/tag';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
+import { AndesSegmented } from '../segmented';
+import { AndesSwitch } from '../switch';
+import { AndesTag } from '../tag';
 import type { AndesToastRole, AndesToastSeverity } from './toast.types';
 import { AndesToastViewport } from './toast-viewport';
 

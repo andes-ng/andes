@@ -28,7 +28,7 @@ import {
   lucideChevronsRight,
 } from '@ng-icons/lucide';
 
-import { AndesSelect } from '../select/select';
+import { AndesSelect } from '../select';
 
 import {
   addDays,

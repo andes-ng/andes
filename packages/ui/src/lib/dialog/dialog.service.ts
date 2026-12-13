@@ -25,7 +25,7 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 
-import type { AndesButtonVariant } from '../button/button';
+import type { AndesButtonVariant } from '../button';
 import {
   ANDES_ALERT_DIALOG_OUTSIDE_CLICK,
   AndesAlertDialog,

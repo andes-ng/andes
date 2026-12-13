@@ -14,7 +14,7 @@ import {
   untracked,
 } from '@angular/core';
 
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { AndesAlertDialogState } from './alert-dialog-state';
 import { AndesDialogRoot } from './dialog-base';
 

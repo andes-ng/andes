@@ -14,7 +14,7 @@ import {
 } from '@ng-icons/lucide';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesDropdownMenu } from './dropdown-menu';
 import { AndesDropdownMenuSub } from './dropdown-menu-sub';
 import { AndesDropdownMenuSubContent } from './dropdown-menu-sub-content';

@@ -15,12 +15,12 @@ import {
   withDescription,
   withToastKit,
 } from '../../testing/toast-story-kit';
-import { AndesAvatar } from '../avatar/avatar';
-import { AndesAvatarFallback } from '../avatar/avatar-fallback';
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
-import { AndesSwitch } from '../switch/switch';
-import { AndesTag } from '../tag/tag';
+import { AndesAvatar } from '../avatar';
+import { AndesAvatarFallback } from '../avatar';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
+import { AndesSwitch } from '../switch';
+import { AndesTag } from '../tag';
 import type { AndesToastTemplateContext } from './toast.types';
 import { AndesToastViewport } from './toast-viewport';
 

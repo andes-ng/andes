@@ -1,4 +1,4 @@
-import type { AndesStyleMap } from '../tag/tag-semantic';
+import type { AndesStyleMap } from '../semantic-style';
 import type {
   AndesTabsOrientation,
   AndesTabsPosition,

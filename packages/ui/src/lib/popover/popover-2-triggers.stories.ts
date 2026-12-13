@@ -14,17 +14,17 @@ import {
   withPopoverKit,
   wideStage,
 } from '../../testing/popover-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesAvatar } from '../avatar/avatar';
-import { AndesAvatarFallback } from '../avatar/avatar-fallback';
-import { AndesInput } from '../input/input';
-import { AndesInputNumber } from '../input-number/input-number';
-import { AndesSelect } from '../select/select';
-import { AndesTextarea } from '../textarea/textarea';
-import { AndesSwitch } from '../switch/switch';
-import { AndesTag } from '../tag/tag';
-import { AndesTooltip } from '../tooltip/tooltip';
-import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
+import { AndesButton } from '../button';
+import { AndesAvatar } from '../avatar';
+import { AndesAvatarFallback } from '../avatar';
+import { AndesInput } from '../input';
+import { AndesInputNumber } from '../input-number';
+import { AndesSelect } from '../select';
+import { AndesTextarea } from '../textarea';
+import { AndesSwitch } from '../switch';
+import { AndesTag } from '../tag';
+import { AndesTooltip } from '../tooltip';
+import { AndesTooltipTrigger } from '../tooltip';
 import { AndesPopover } from './popover';
 import { AndesPopoverContent } from './popover-content';
 import { AndesPopoverTrigger } from './popover-trigger';

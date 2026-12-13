@@ -53,23 +53,23 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 
-import { AndesBreadcrumb } from '../breadcrumb/breadcrumb';
-import type { AndesBreadcrumbItemType } from '../breadcrumb/breadcrumb-items';
-import { AndesButton } from '../button/button';
-import { AndesCheckbox } from '../checkbox/checkbox';
-import { AndesDropdownMenu } from '../dropdown-menu/dropdown-menu';
-import { AndesDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu-trigger';
+import { AndesBreadcrumb } from '../breadcrumb';
+import type { AndesBreadcrumbItemType } from '../breadcrumb';
+import { AndesButton } from '../button';
+import { AndesCheckbox } from '../checkbox';
+import { AndesDropdownMenu } from '../dropdown-menu';
+import { AndesDropdownMenuTrigger } from '../dropdown-menu';
 import type {
   AndesDropdownMenuClickEvent,
   AndesDropdownMenuItemDef,
   AndesDropdownMenuItemOption,
   AndesDropdownMenuPlacement,
-} from '../dropdown-menu/dropdown-menu-types';
-import { AndesInput } from '../input/input';
-import { AndesPopoverOverlayContainer } from '../popover/popover-container';
-import { AndesTooltip } from '../tooltip/tooltip';
-import { AndesTooltipContent } from '../tooltip/tooltip-content';
-import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
+} from '../dropdown-menu';
+import { AndesInput } from '../input';
+import { AndesPopoverOverlayContainer } from '../popover';
+import { AndesTooltip } from '../tooltip';
+import { AndesTooltipContent } from '../tooltip';
+import { AndesTooltipTrigger } from '../tooltip';
 import {
   type AndesOrgChartExportFormat,
   type AndesOrgChartExportOptions,

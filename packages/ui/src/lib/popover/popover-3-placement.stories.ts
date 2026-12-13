@@ -13,10 +13,10 @@ import {
   withDescription,
   withPopoverKit,
 } from '../../testing/popover-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesInputNumber } from '../input-number/input-number';
-import { AndesSelect } from '../select/select';
-import { AndesSwitch } from '../switch/switch';
+import { AndesButton } from '../button';
+import { AndesInputNumber } from '../input-number';
+import { AndesSelect } from '../select';
+import { AndesSwitch } from '../switch';
 import { AndesPopover } from './popover';
 import { AndesPopoverContent } from './popover-content';
 import { AndesPopoverTrigger } from './popover-trigger';

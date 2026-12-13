@@ -12,8 +12,8 @@ import {
 } from '@angular/forms';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
 import { AndesUpload } from './upload';
 import { andesUploadSettled } from './upload-forms';
 import type {

@@ -1,7 +1,7 @@
 import { afterNextRender, Directive, ElementRef, inject } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesTooltip, ANDES_TOOLTIP_PRESET_COLORS } from './tooltip';
 import { AndesTooltipContent } from './tooltip-content';
 import { ANDES_TOOLTIP_PLACEMENTS } from './tooltip-placement';

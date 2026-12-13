@@ -11,7 +11,7 @@ import {
   AndesBadgeStatus,
   AndesBadgeVariant,
 } from './badge';
-import { ANDES_PALETTE_COLORS } from '../palette/palette';
+import { ANDES_PALETTE_COLORS } from '../palette';
 import { expectLength, px, toPx } from '../../testing/computed-style';
 import { must } from '../../testing/must';
 

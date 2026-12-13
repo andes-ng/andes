@@ -3717,6 +3717,13 @@ type AndesPopoverMode
 interface AndesPopoverOpenChange
   .open
   .source
+class AndesPopoverOutlet
+  .key
+  .template
+class AndesPopoverOverlayContainer
+  .getContainerElement
+  .ngOnDestroy
+  .setTarget
 type AndesPopoverPlacement
 type AndesPopoverPresetColor
 function andesPopoverRenderable
@@ -4272,6 +4279,20 @@ interface AndesSelectOptionGroup
   .options
   .title
 type AndesSelectOptions
+class AndesSelectOverflow
+  .closeNow
+  .context
+  .direction
+  .label
+  .onPanelFocusIn
+  .onPanelFocusOut
+  .onPanelKeydown
+  .onPanelPointerEnter
+  .onPanelPointerLeave
+  .openNow
+  .overlay
+  .panel
+  .remove
 type AndesSelectPanelClass
 interface AndesSelectPanelContext
   .$implicit

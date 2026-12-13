@@ -8,7 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 
-import { ANDES_DIALOG_IMPORTS } from '../dialog/dialog';
+import { ANDES_DIALOG_IMPORTS } from '../dialog';
 import { AndesForm } from './form';
 import { AndesFormControl } from './form-control';
 import { AndesFormField } from './form-field';

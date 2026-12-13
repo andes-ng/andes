@@ -29,7 +29,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import type { AndesButtonSize, AndesButtonVariant } from '../button/button';
+import type { AndesButtonSize, AndesButtonVariant } from '../button';
 
 /**
  * Max-width step of a dialog surface. A token-driven scale keeps consumers off magic

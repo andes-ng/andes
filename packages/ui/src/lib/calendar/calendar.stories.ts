@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesSelect } from '../select/select';
+import { AndesSelect } from '../select';
 import { AndesCalendar } from './calendar';
 
 /** Pinned so the docs render the same grid regardless of when they are built. */

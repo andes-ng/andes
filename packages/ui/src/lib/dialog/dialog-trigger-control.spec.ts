@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { ANDES_ALERT_DIALOG_IMPORTS } from './alert-dialog';
 import { ANDES_DIALOG_IMPORTS } from './dialog';
 

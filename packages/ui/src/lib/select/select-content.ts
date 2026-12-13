@@ -17,11 +17,12 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { AndesEmpty } from '../empty/empty';
+import { AndesEmpty } from '../empty';
 import { AndesSelectGroup } from './select-group';
 import { AndesSelectItem } from './select-item';
 import { AndesSelectLabel } from './select-label';
-import { AndesSelectState, matchTriggerWidthAttribute } from './select-state';
+import { matchTriggerWidthAttribute } from '../match-trigger-width';
+import { AndesSelectState } from './select-state';
 
 /**
  * The panel holding the options: a `role="listbox"` element, plus the loading and empty

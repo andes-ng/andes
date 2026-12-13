@@ -32,15 +32,15 @@ import {
   withDescription,
   withStepsKit,
 } from '../../testing/steps-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesCheckbox } from '../checkbox/checkbox';
-import { ANDES_DIALOG_IMPORTS } from '../dialog/dialog';
-import { AndesForm } from '../form-field/form';
-import { AndesFormField } from '../form-field/form-field';
-import { AndesInput } from '../input/input';
-import { AndesSelect } from '../select/select';
-import { AndesSwitch } from '../switch/switch';
-import { AndesTag } from '../tag/tag';
+import { AndesButton } from '../button';
+import { AndesCheckbox } from '../checkbox';
+import { ANDES_DIALOG_IMPORTS } from '../dialog';
+import { AndesForm } from '../form-field';
+import { AndesFormField } from '../form-field';
+import { AndesInput } from '../input';
+import { AndesSelect } from '../select';
+import { AndesSwitch } from '../switch';
+import { AndesTag } from '../tag';
 import { AndesStep } from './step';
 import { AndesStepPanel } from './step-panel';
 import { AndesSteps } from './steps';

@@ -26,16 +26,16 @@ import {
   lucidePlus,
 } from '@ng-icons/lucide';
 
-import { AndesButton, type AndesButtonSize } from '../button/button';
-import { provideAndesFieldBoundary } from '../form-field/field-binding';
-import { AndesInput } from '../input/input';
+import { AndesButton, type AndesButtonSize } from '../button';
+import { provideAndesFieldBoundary } from '../form-field';
+import { AndesInput } from '../input';
 import {
   AndesInputNumber,
   type AndesInputNumberSize,
   type AndesInputNumberValue,
-} from '../input-number/input-number';
-import { AndesSelect } from '../select/select';
-import type { AndesSelectSize } from '../select/select-state';
+} from '../input-number';
+import { AndesSelect } from '../select';
+import type { AndesSelectSize } from '../select';
 import { clamp, type AndesColorFormat } from './color-math';
 import { AndesColorAngle } from './color-picker-angle';
 import { AndesColorArea, type AndesColorAreaChange } from './color-picker-area';

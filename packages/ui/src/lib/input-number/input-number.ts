@@ -25,10 +25,7 @@ import {
   lucidePlus,
 } from '@ng-icons/lucide';
 
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 
 import {
   addDecimals,

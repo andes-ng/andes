@@ -8,8 +8,8 @@ import { lucideFile, lucideImage, lucidePaperclip } from '@ng-icons/lucide';
 
 import { declaredValue, toPx } from '../../testing/computed-style';
 import { lucideName } from '../../testing/lucide';
-import { AndesButton } from '../button/button';
-import type { AndesImagePreviewConfig } from '../image/image-types';
+import { AndesButton } from '../button';
+import type { AndesImagePreviewConfig } from '../image';
 import { AndesUpload, AndesUploadDragger } from './upload';
 import { andesUploadMaxFiles, andesUploadSettled } from './upload-forms';
 import {

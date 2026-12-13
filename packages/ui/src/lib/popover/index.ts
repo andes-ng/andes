@@ -8,6 +8,8 @@ export {
 } from './popover-parts';
 export { AndesPopconfirmTrigger, AndesPopoverTrigger } from './popover-trigger';
 export { AndesPopoverBase, andesPopoverRenderable } from './popover-base';
+export { AndesPopoverOutlet } from './popover-outlet';
+export { AndesPopoverOverlayContainer } from './popover-container';
 export {
   ANDES_POPOVER_PLACEMENTS,
   ANDES_POPOVER_PRESET_COLORS,

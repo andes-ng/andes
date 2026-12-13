@@ -30,11 +30,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import type { AndesButtonSize } from '../button/button';
-import {
-  ANDES_BUTTON_GROUP,
-  type AndesButtonGroupContext,
-} from '../button/button-group';
+import type { AndesButtonSize } from '../button';
+import { ANDES_BUTTON_GROUP, type AndesButtonGroupContext } from '../button';
 import { AndesAlertDialogAcknowledge } from './alert-dialog-acknowledge';
 import { AndesAlertDialogConfirmPhrase } from './alert-dialog-confirm-phrase';
 import { AndesAlertDialogCountdown } from './alert-dialog-countdown';

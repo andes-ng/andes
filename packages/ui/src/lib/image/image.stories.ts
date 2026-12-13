@@ -8,8 +8,8 @@ import {
 } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
-import { ANDES_DIALOG_IMPORTS } from '../dialog/dialog';
+import { AndesButton } from '../button';
+import { ANDES_DIALOG_IMPORTS } from '../dialog';
 import { AndesImage } from './image';
 import { AndesImageGroup } from './image-group';
 import { AndesImagePreview } from './image-preview';

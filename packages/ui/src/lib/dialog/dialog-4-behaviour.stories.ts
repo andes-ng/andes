@@ -16,9 +16,9 @@ import {
   withDescription,
   withDialogKit,
 } from '../../testing/dialog-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
-import { AndesSwitch } from '../switch/switch';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
+import { AndesSwitch } from '../switch';
 import { ANDES_DIALOG_IMPORTS, AndesDialog } from './dialog';
 
 /*

@@ -26,10 +26,7 @@ import {
 } from '@angular/forms';
 import clsx from 'clsx';
 
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 import { AndesCheckbox } from './checkbox';
 import {
   AndesCheckboxGroupState,

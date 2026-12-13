@@ -2,7 +2,7 @@ import { JsonPipe } from '@angular/common';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesSelect } from '../select/select';
+import { AndesSelect } from '../select';
 import { AndesDatePicker, type AndesDatePickerType } from './date-picker';
 
 const meta: Meta<AndesDatePicker> = {

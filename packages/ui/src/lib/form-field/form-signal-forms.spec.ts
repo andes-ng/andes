@@ -10,7 +10,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { AndesForm } from './form';
 import { AndesFormControl } from './form-control';
 import { AndesFormField } from './form-field';

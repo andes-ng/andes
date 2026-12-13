@@ -19,7 +19,7 @@ import {
   lucideChevronsUpDown,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesTable } from './table';
 import { AndesTableButtonAria } from './table-button-aria';
 import type { AndesTableRowKey } from './table-context';

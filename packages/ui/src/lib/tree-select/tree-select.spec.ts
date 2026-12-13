@@ -7,14 +7,14 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AndesOverlayPrimitive } from '@andes-ng/primitives';
 
 import { declaredValue } from '../../testing/computed-style';
-import { AndesTreeNodeTemplate } from '../tree/tree-node-template';
+import { AndesTreeNodeTemplate } from '../tree';
 import type {
   AndesTreeCheckedStrategy,
   AndesTreeFieldNames,
   AndesTreeKey,
   AndesTreeLoadData,
   AndesTreeNode,
-} from '../tree/tree-types';
+} from '../tree';
 import { AndesTreeSelect } from './tree-select';
 import type {
   AndesTreeSelectMaxTagPlaceholder,

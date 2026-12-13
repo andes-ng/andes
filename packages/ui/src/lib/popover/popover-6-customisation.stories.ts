@@ -13,7 +13,7 @@ import {
   withPopoverKit,
   wideStage,
 } from '../../testing/popover-story-kit';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesPopover } from './popover';
 import { AndesPopoverContent } from './popover-content';
 import { AndesPopoverTrigger } from './popover-trigger';

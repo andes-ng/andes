@@ -9,13 +9,12 @@ import {
 } from '@angular/core';
 
 import { AndesTag } from './tag';
+import { resolveSemantic, toStyleMap } from '../semantic-style';
+import type { AndesStyleMap } from '../semantic-style';
 import {
   AndesCheckableTagGroupClassNames,
   AndesCheckableTagGroupSemantic,
   AndesCheckableTagGroupStyles,
-  AndesStyleMap,
-  resolveSemantic,
-  toStyleMap,
 } from './tag-semantic';
 
 export type AndesCheckableTagValue = string | number;

@@ -4,29 +4,7 @@ import type {
   AndesOverlayPrimitive,
   AndesOverlaySide,
 } from '@andes-ng/primitives';
-import { booleanAttribute, type Signal, type TemplateRef } from '@angular/core';
-
-/**
- * Input transform for `matchTriggerWidth`: a number (or numeric string) is a panel width
- * in px, `undefined`/`null` stay unset, and anything else goes through `booleanAttribute`.
- */
-export function matchTriggerWidthAttribute(
-  value: unknown,
-): boolean | number | undefined {
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (typeof value === 'number') {
-    return value;
-  }
-  if (typeof value === 'string') {
-    const trimmed = value.trim();
-    if (/^\d+$/.test(trimmed) || /^\d+\.\d+$/.test(trimmed)) {
-      return Number(value);
-    }
-  }
-  return booleanAttribute(value);
-}
+import type { Signal, TemplateRef } from '@angular/core';
 
 /** Control height, matching the `sm`/`md`/`lg` steps used across andes-ng form controls. */
 export type AndesSelectSize = 'sm' | 'md' | 'lg';

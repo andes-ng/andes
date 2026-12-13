@@ -14,11 +14,8 @@ import {
 import { ControlValueAccessor } from '@angular/forms';
 import clsx from 'clsx';
 
-import type { AndesButtonSize } from '../button/button';
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import type { AndesButtonSize } from '../button';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 
 export type AndesInputSize = 'sm' | 'md' | 'lg';
 export type AndesInputVariant =

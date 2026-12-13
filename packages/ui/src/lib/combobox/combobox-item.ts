@@ -22,7 +22,7 @@ import { type NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck } from '@ng-icons/lucide';
 
 import type { AndesCombobox } from './combobox';
-import { renderAndesIcon } from '../icons/render-icon';
+import { renderAndesIcon } from '../icons';
 import { ANDES_COMBOBOX } from './combobox-token';
 
 let nextItemId = 0;

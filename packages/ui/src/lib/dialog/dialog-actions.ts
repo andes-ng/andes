@@ -16,7 +16,7 @@ import {
   AndesButton,
   type AndesButtonSize,
   type AndesButtonVariant,
-} from '../button/button';
+} from '../button';
 import type {
   AndesDialogAutoFocusButton,
   AndesDialogButtonProps,

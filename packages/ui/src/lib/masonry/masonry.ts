@@ -263,7 +263,7 @@ export class AndesMasonry implements AndesMasonryHost {
     const result = andesMasonryLayout({
       entries: entries.map((entry, i) => ({
         id: entry.id,
-        height: heights[i],
+        height: heights[i] ?? 0,
         column: entry.column,
       })),
       columns,
@@ -279,6 +279,9 @@ export class AndesMasonry implements AndesMasonryHost {
     const animate = this.animating && !this.prefersReducedMotion();
     entries.forEach((entry, i) => {
       const placement = result.placements[i];
+      if (placement === undefined) {
+        return;
+      }
       const el = entry.element;
       el.style.position = 'absolute';
       el.style.insetBlockStart = '0';
@@ -362,8 +365,9 @@ export class AndesMasonry implements AndesMasonryHost {
   ): void {
     const changed: AndesMasonryLayoutItem[] = [];
     entries.forEach((entry, i) => {
-      if (entry.key !== undefined) {
-        changed.push({ key: entry.key, column: columns[i] });
+      const column = columns[i];
+      if (entry.key !== undefined && column !== undefined) {
+        changed.push({ key: entry.key, column });
       }
     });
     const signature = JSON.stringify(changed);

@@ -1,4 +1,11 @@
 :host {
+  --andes-layout-footer-background: var(--andes-color-background, #ffffff);
+  --andes-layout-footer-border: var(--andes-color-border, #d1d5db);
+  --andes-layout-footer-foreground: var(
+    --andes-color-muted-foreground,
+    #64748b
+  );
+
   display: block;
   flex: none;
   min-height: var(--andes-layout-footer-height, 3rem);
@@ -12,9 +19,9 @@
   box-sizing: border-box;
   min-height: var(--andes-layout-footer-height, 3rem);
   padding: var(--andes-space-2, 0.5rem) var(--andes-layout-padding-x, 1rem);
-  background: var(--andes-color-background, #ffffff);
-  border-top: 1px solid var(--andes-color-border, #d1d5db);
-  color: var(--andes-color-muted-foreground, #64748b);
+  background: var(--andes-layout-footer-background);
+  border-top: 1px solid var(--andes-layout-footer-border);
+  color: var(--andes-layout-footer-foreground);
   font-size: var(--andes-text-font-size, 0.875rem);
   line-height: var(--andes-text-line-height, 1.375rem);
 }

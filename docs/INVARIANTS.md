@@ -3,7 +3,7 @@
 Rules that must hold in every change. Each one names what fails the build when it is broken. A rule with no check is listed at the bottom, so nobody mistakes a habit for a guarantee.
 
 Run every architecture check: `pnpm nx run architecture:architecture`. Run the linters: `pnpm nx run-many -t lint`.
-The ESLint rules live in `tools/architecture/eslint/*.mjs` and every package's `eslint.config.mjs` spreads them. The case that breaks each rule and the case that follows it live in `tools/architecture/fixtures/{bad,good}`, wired in `tools/architecture/src/proofs.ts`. How to add one: the `create-rule` skill in `.agents/skills/`.
+The ESLint rules live in `tools/eslint-rules/*.mjs` and every package's `eslint.config.mjs` spreads them. The case that breaks each rule and the case that follows it live in `tools/architecture/fixtures/{bad,good}`, wired in `tools/architecture/src/proofs.ts`. How to add one: the `create-rule` skill in `.agents/skills/`.
 
 ## Enforced
 
@@ -44,13 +44,13 @@ Dependencies point one way: `tokens` ← `primitives` ← `ui` ← `testing`, an
 
 ### Tests
 
-| #   | Invariant                                                                                                                             | Enforced by                             |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| Q1  | A test title states behavior: no `should`, no `test` prefix.                                                                          | `proofs.ts` Q1 · `vitest/valid-title`   |
-| Q2  | No `.only` and no `.skip`.                                                                                                            | `proofs.ts` Q2                          |
-| Q4  | No fixed `setTimeout` wait and no `Math.random` in a test.                                                                            | `proofs.ts` Q4 · `no-restricted-syntax` |
-| Q5  | Every test asserts, with a unique title, and no assertion hides in a branch.                                                          | `proofs.ts` Q5                          |
-| Q7  | Every rule of `tools/architecture/eslint/*.mjs` has a case that breaks it and one that follows it, and every invariant above is real. | `completeness.spec.ts`                  |
+| #   | Invariant                                                                                                                      | Enforced by                             |
+| --- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| Q1  | A test title states behavior: no `should`, no `test` prefix.                                                                   | `proofs.ts` Q1 · `vitest/valid-title`   |
+| Q2  | No `.only` and no `.skip`.                                                                                                     | `proofs.ts` Q2                          |
+| Q4  | No fixed `setTimeout` wait and no `Math.random` in a test.                                                                     | `proofs.ts` Q4 · `no-restricted-syntax` |
+| Q5  | Every test asserts, with a unique title, and no assertion hides in a branch.                                                   | `proofs.ts` Q5                          |
+| Q7  | Every rule of `tools/eslint-rules/*.mjs` has a case that breaks it and one that follows it, and every invariant above is real. | `completeness.spec.ts`                  |
 
 ## Not enforced yet
 

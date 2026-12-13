@@ -37,7 +37,7 @@ const MOTION_CSS = `
       <div style="${bar}">
         @for (index of indexes; track index) {
           <andes-popconfirm
-            [open]="states()[index]"
+            [open]="states()[index] ?? false"
             [trigger]="['hover']"
             [openDelay]="0"
             [closeDelay]="0"

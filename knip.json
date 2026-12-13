@@ -9,12 +9,12 @@
       "entry": [
         ".github/scripts/*.mjs",
         "tools/architecture/src/*.spec.ts",
-        "tools/architecture/eslint/index.mjs"
+        "tools/eslint-rules/index.mjs"
       ],
       "project": [
         ".github/scripts/*.mjs",
         "tools/architecture/src/**/*.ts",
-        "tools/architecture/eslint/**/*.mjs"
+        "tools/eslint-rules/**/*.mjs"
       ],
       "ignoreDependencies": [
         "@angular/language-service",

@@ -347,7 +347,12 @@ describe('reference names', () => {
     const hits: string[] = [];
     for (const path of scanned) {
       const absolute = join(root, path);
-      if (!existsSync(absolute) || statSync(absolute).size > MAX_FILE_BYTES) {
+      // A tracked symlink to a folder (.claude/skills) has no text of its own: its target is scanned directly.
+      if (
+        !existsSync(absolute) ||
+        !statSync(absolute).isFile() ||
+        statSync(absolute).size > MAX_FILE_BYTES
+      ) {
         continue;
       }
       const content = readFileSync(absolute, 'utf8');

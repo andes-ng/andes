@@ -28,7 +28,7 @@ when it cannot, it records the convention with the reason no rule checks it.
 
 1. **Pin down the convention.** One sentence each: what code must or must not do, its scope (package, component, test), its
    exceptions, why, one example that follows it and one that breaks it. Ask only if it can be read two ways.
-2. **Survey what already checks it.** Read `tools/architecture/eslint/*.mjs`, `tools/architecture/src/source-checks.ts`,
+2. **Survey what already checks it.** Read `tools/eslint-rules/*.mjs`, `tools/architecture/src/source-checks.ts`,
    `tsconfig.base.json` and `docs/INVARIANTS.md`. If a rule covers part of it, extend it. If it exists but stays green on
    a violation, repair it: a rule can be silent because a parser, a resolver or a global is missing.
 3. **Pick the first rung that covers it exactly:**

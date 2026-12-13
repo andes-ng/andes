@@ -19,7 +19,7 @@ already makes it the default.
 
 ## Decision
 
-- **The rules are code** in `tools/architecture/eslint/*.mjs` (`boundaries`, `code`, `security`, `tests`), and each
+- **The rules are code** in `tools/eslint-rules/*.mjs` (`boundaries`, `code`, `security`, `tests`), and each
   package's `eslint.config.mjs` spreads `andesArchitecture('<package>')`. The Nx presets stay.
 - **Each rule has a case that breaks it and one that follows it** in `tools/architecture/fixtures/{bad,good}`, in a throwaway
   tree shaped like the repository and outside every compiled and linted path. `proofs.ts` lists them; `rules.spec.ts` runs

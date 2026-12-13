@@ -1,7 +1,7 @@
 /**
  * One entry per invariant that an ESLint rule enforces. `bad/<case>` breaks the rule and must be
  * reported under every `ruleIds` entry; `good/<case>` follows it and must stay quiet.
- * A rule configured in `tools/architecture/eslint/*.mjs` with no entry here fails `completeness.spec.ts`.
+ * A rule configured in `tools/eslint-rules/*.mjs` with no entry here fails `completeness.spec.ts`.
  */
 export interface Proof {
   readonly invariant: string;

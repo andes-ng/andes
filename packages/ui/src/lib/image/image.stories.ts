@@ -81,7 +81,7 @@ const NAMES = [
 
 const GALLERY: readonly AndesImagePreviewItem[] = LARGE.map((src, i) => ({
   src,
-  alt: NAMES[i],
+  alt: must(NAMES[i], 'NAMES[i]'),
   name: `${must(NAMES[i], 'NAMES[i]').toLowerCase().replace(/\s+/g, '-')}.svg`,
 }));
 
@@ -113,8 +113,8 @@ const meta: Meta<AndesImage> = {
     labels: { control: false },
   },
   args: {
-    src: THUMBS[0],
-    alt: NAMES[0],
+    src: must(THUMBS[0], 'THUMBS[0]'),
+    alt: must(NAMES[0], 'NAMES[0]'),
     width: 240,
     height: 160,
     fit: 'cover',

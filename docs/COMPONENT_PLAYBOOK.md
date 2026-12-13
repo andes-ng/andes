@@ -21,16 +21,16 @@ packages/ui/src/index.ts    replace `// @slot <name>` with `export * from './lib
 
 ## Rules that shape the files
 
-| Rule                                                                        | Where it lives                             |
-| --------------------------------------------------------------------------- | ------------------------------------------ |
-| Every public name carries `Andes` (A3)                                      | `source-checks.spec.ts`                    |
-| Another component is reached through its barrel only (A2)                   | `source-checks.spec.ts`                    |
-| A folder has a barrel, a spec and a story (S1)                              | `source-checks.spec.ts`                    |
-| `ui` never imports `testing`; no package imports against its direction (A1) | `tools/architecture/eslint/boundaries.mjs` |
-| Standalone, OnPush, `inject()`, signal `input()`/`output()` (N1)            | `tools/architecture/eslint/code.mjs`       |
-| No `any`, no `!`, no `@ts-ignore` (F17, F19)                                | `tools/architecture/eslint/code.mjs`       |
-| No `innerHTML`, `eval` or sanitizer bypass (F20)                            | `tools/architecture/eslint/security.mjs`   |
-| A test title states behavior; nothing focused or skipped (Q1, Q2)           | `tools/architecture/eslint/tests.mjs`      |
+| Rule                                                                        | Where it lives                      |
+| --------------------------------------------------------------------------- | ----------------------------------- |
+| Every public name carries `Andes` (A3)                                      | `source-checks.spec.ts`             |
+| Another component is reached through its barrel only (A2)                   | `source-checks.spec.ts`             |
+| A folder has a barrel, a spec and a story (S1)                              | `source-checks.spec.ts`             |
+| `ui` never imports `testing`; no package imports against its direction (A1) | `tools/eslint-rules/boundaries.mjs` |
+| Standalone, OnPush, `inject()`, signal `input()`/`output()` (N1)            | `tools/eslint-rules/code.mjs`       |
+| No `any`, no `!`, no `@ts-ignore` (F17, F19)                                | `tools/eslint-rules/code.mjs`       |
+| No `innerHTML`, `eval` or sanitizer bypass (F20)                            | `tools/eslint-rules/security.mjs`   |
+| A test title states behavior; nothing focused or skipped (Q1, Q2)           | `tools/eslint-rules/tests.mjs`      |
 
 ## Sharing between components
 

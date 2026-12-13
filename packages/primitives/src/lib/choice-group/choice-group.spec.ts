@@ -756,7 +756,7 @@ describe('AndesChoiceGroup', () => {
       must(items()[1], 'items()[1]').dispatchEvent(
         new FocusEvent('focusout', {
           bubbles: true,
-          relatedTarget: items()[2],
+          relatedTarget: items()[2] ?? null,
         }),
       );
       fixture.detectChanges();

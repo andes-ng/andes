@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import tseslint from 'typescript-eslint';
-import { andesArchitecture } from '../eslint/index.mjs';
+import { andesArchitecture } from '../../eslint-rules/index.mjs';
 
 const ARCHITECTURE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const FIXTURES = join(ARCHITECTURE_DIR, 'fixtures');

@@ -1075,10 +1075,16 @@ describe('AndesRadioGroup focus', () => {
   it('treats a focus move inside the group as no entry or exit (relatedTarget)', () => {
     const { host, inputs } = create();
     must(inputs[1], 'inputs[1]').dispatchEvent(
-      new FocusEvent('focusin', { bubbles: true, relatedTarget: inputs[2] }),
+      new FocusEvent('focusin', {
+        bubbles: true,
+        relatedTarget: inputs[2] ?? null,
+      }),
     );
     must(inputs[1], 'inputs[1]').dispatchEvent(
-      new FocusEvent('focusout', { bubbles: true, relatedTarget: inputs[2] }),
+      new FocusEvent('focusout', {
+        bubbles: true,
+        relatedTarget: inputs[2] ?? null,
+      }),
     );
 
     expect(host.events).toEqual([]);

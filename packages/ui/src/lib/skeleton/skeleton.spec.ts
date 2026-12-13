@@ -333,9 +333,7 @@ describe('AndesSkeleton (composite)', () => {
   });
 
   it('keeps the default last-row width when only rows is given', () => {
-    const { rows } = createComposite((h) =>
-      h.paragraph.set({ rows: 2, width: undefined }),
-    );
+    const { rows } = createComposite((h) => h.paragraph.set({ rows: 2 }));
 
     expect(rows().map((row) => row.style.width)).toEqual(['', '61%']);
   });

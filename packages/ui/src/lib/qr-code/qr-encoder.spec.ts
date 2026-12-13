@@ -714,7 +714,7 @@ describe('QR encoder', () => {
       const random = rng(2026);
       const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 $%*+-./:';
       for (let run = 0; run < 72; run++) {
-        const level = QR_ERROR_LEVELS[run % 4];
+        const level = must(QR_ERROR_LEVELS[run % 4], 'level');
         const mode = Math.floor(run / 4) % 3;
         const length = 1 + Math.floor(random() * (run % 9 === 0 ? 1200 : 200));
         let text = '';

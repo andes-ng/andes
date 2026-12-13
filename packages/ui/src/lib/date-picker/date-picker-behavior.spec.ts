@@ -382,11 +382,12 @@ describe('AndesDatePicker behavior options', () => {
       const [january] = listOptions();
 
       // Focus moving into the list (keyboard navigation) is not leaving the picker.
-      view
-        .panel()
-        ?.dispatchEvent(
-          new FocusEvent('focusout', { bubbles: true, relatedTarget: january }),
-        );
+      view.panel()?.dispatchEvent(
+        new FocusEvent('focusout', {
+          bubbles: true,
+          relatedTarget: january ?? null,
+        }),
+      );
       view.detect();
       expect(view.panel()).toBeTruthy();
 

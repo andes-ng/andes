@@ -267,7 +267,10 @@ describe('AndesInputOtp', () => {
 
     // Moving between cells is not leaving the field.
     must(cells[2], 'cells[2]').dispatchEvent(
-      new FocusEvent('focusout', { bubbles: true, relatedTarget: cells[3] }),
+      new FocusEvent('focusout', {
+        bubbles: true,
+        relatedTarget: cells[3] ?? null,
+      }),
     );
     expect(control.touched).toBe(false);
     must(cells[3], 'cells[3]').dispatchEvent(

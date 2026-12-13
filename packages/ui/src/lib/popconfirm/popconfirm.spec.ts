@@ -9,8 +9,8 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import type { AndesButtonVariant } from '../button';
-import { AndesPopconfirmTrigger } from '../popover/popover-trigger';
-import type { AndesPopoverRenderable } from '../popover/popover-types';
+import { AndesPopconfirmTrigger } from '../popover';
+import type { AndesPopoverRenderable } from '../popover';
 import { AndesPopconfirm, type AndesPopconfirmHandler } from './popconfirm';
 
 /** See popover.spec.ts: jsdom geometry makes CDK treat everything as untabbable. */

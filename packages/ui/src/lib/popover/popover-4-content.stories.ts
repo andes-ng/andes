@@ -15,7 +15,7 @@ import { AndesAvatarFallback } from '../avatar/avatar-fallback';
 import { AndesButton } from '../button';
 import { AndesInput } from '../input/input';
 import { AndesSwitch } from '../switch/switch';
-import { AndesTag } from '../tag/tag';
+import { AndesTag } from '../tag';
 import { AndesPopover } from './popover';
 import { AndesPopoverContent } from './popover-content';
 import { AndesPopoverClose } from './popover-parts';

@@ -14,8 +14,8 @@ import {
 } from '../../testing/popover-story-kit';
 import { AndesButton } from '../button';
 import { AndesSwitch } from '../switch/switch';
-import { AndesPopconfirmTrigger } from '../popover/popover-trigger';
-import type { AndesPopoverOpenChange } from '../popover/popover-types';
+import { AndesPopconfirmTrigger } from '../popover';
+import type { AndesPopoverOpenChange } from '../popover';
 import { AndesPopconfirm } from './popconfirm';
 
 const meta: Meta<AndesPopconfirm> = {

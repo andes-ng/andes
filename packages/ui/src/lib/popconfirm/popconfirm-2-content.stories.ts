@@ -10,7 +10,7 @@ import {
 } from '../../testing/popover-story-kit';
 import { AndesButton } from '../button';
 import { AndesTag } from '../tag';
-import { AndesPopconfirmTrigger } from '../popover/popover-trigger';
+import { AndesPopconfirmTrigger } from '../popover';
 import { AndesPopconfirm } from './popconfirm';
 
 const meta: Meta<AndesPopconfirm> = {

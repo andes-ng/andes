@@ -16,7 +16,7 @@ import { AndesButton } from '../button';
 import { AndesSwitch } from '../switch/switch';
 import { AndesTooltip } from '../tooltip/tooltip';
 import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
-import { AndesPopconfirmTrigger } from '../popover/popover-trigger';
+import { AndesPopconfirmTrigger } from '../popover';
 import { AndesPopconfirm } from './popconfirm';
 
 /** A request that settles after a moment. */

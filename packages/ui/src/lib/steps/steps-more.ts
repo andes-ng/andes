@@ -8,8 +8,8 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideEllipsis, lucideX } from '@ng-icons/lucide';
 
-import { AndesPopover } from '../popover/popover';
-import { AndesPopoverTrigger } from '../popover/popover-trigger';
+import { AndesPopover } from '../popover';
+import { AndesPopoverTrigger } from '../popover';
 import { ANDES_STEPS, AndesStepStatus } from './steps-types';
 
 /**

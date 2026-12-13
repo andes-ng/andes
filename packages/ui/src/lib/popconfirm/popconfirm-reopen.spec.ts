@@ -7,7 +7,7 @@ import {
   withElementGeometry,
   withExitAnimations,
 } from '../../testing/overlay-exit';
-import { AndesPopconfirmTrigger } from '../popover/popover-trigger';
+import { AndesPopconfirmTrigger } from '../popover';
 import { AndesPopconfirm } from './popconfirm';
 
 @Component({

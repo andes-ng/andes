@@ -1,0 +1,2 @@
+# The architecture fixtures break the rules on purpose (eval, innerHTML, unsafe regex): only the rule proofs read them.
+tools/architecture/fixtures/

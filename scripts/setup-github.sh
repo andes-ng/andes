@@ -197,7 +197,7 @@ finish() {
 # ──────────────────────────────────────────────────────────────────────────
 
 REPO="${REPO:-andes-ng/andes}"
-CHECKS_PR='["verify / Verified","Version plan","Pull request title","Secrets scan (Gitleaks)","SAST scan (Semgrep)","Dependency scan (Trivy — filesystem)","Dependency scan (pnpm audit)","Dependency review"]'
+CHECKS_PR='["verify / Verified","Version plan","Pull request title","Secrets scan (Gitleaks)","SAST scan (Semgrep)","Dependency scan (Trivy — filesystem)","Dependency scan (pnpm audit)"]'
 
 # ruleset NAME JSON creates the ruleset, or replaces the one with that name.
 ruleset() {
@@ -274,6 +274,8 @@ ask BASE_VERSION "BASE_VERSION (X.Y.Z, the next version to ship):"
 set_var BASE_VERSION "$BASE_VERSION"
 set_var ENABLE_ANDES_PUBLISH "false"
 set_var CODEQL_ENABLED "true"
+say "The dependency review needs the dependency graph: Settings > Advanced Security > Dependency graph."
+if confirm "Is the dependency graph enabled (turn the dependency review on)?"; then set_var DEPENDENCY_REVIEW_ENABLED "true"; fi
 
 # ── 4 ─────────────────────────────────────────────────────────────────────
 stage "Environments"

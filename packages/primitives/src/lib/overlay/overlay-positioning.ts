@@ -39,6 +39,22 @@ const CROSS_SIDES: Readonly<
   right: ['bottom', 'top'],
 };
 
+/** Copies a CDK position pair into the plain shape the strategy accepts, leaving unset
+ *  optional fields out rather than carrying them as `undefined`. */
+function toConnectedPosition(pair: ConnectionPositionPair): ConnectedPosition {
+  const { originX, originY, overlayX, overlayY, offsetX, offsetY, panelClass } =
+    pair;
+  return {
+    originX,
+    originY,
+    overlayX,
+    overlayY,
+    ...(offsetX === undefined ? {} : { offsetX }),
+    ...(offsetY === undefined ? {} : { offsetY }),
+    ...(panelClass === undefined ? {} : { panelClass }),
+  };
+}
+
 /**
  * Translates one andes-ng `side`/`align` pair into a CDK `ConnectedPosition`.
  *
@@ -371,7 +387,7 @@ class AndesAnchoredPositionStrategy implements PositionStrategy {
     this.innerSubscription.unsubscribe();
     this.innerSubscription = strategy.positionChanges.subscribe((change) => {
       if (this.followsVisibility) {
-        this.lastPosition = change.connectionPair;
+        this.lastPosition = toConnectedPosition(change.connectionPair);
       }
       this.positionChanges.next(change);
     });

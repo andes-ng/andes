@@ -64,12 +64,14 @@ function isInOrder(
 function inDocumentOrder(
   items: readonly AndesTreeNavigationItemRef[],
 ): readonly AndesTreeNavigationItemRef[] {
-  for (let index = 1; index < items.length; index++) {
-    if (!isInOrder(items[index - 1], items[index])) {
+  let previous: AndesTreeNavigationItemRef | undefined;
+  for (const item of items) {
+    if (previous !== undefined && !isInOrder(previous, item)) {
       return [...items].sort((a, b) =>
         isInOrder(a, b) ? (isInOrder(b, a) ? 0 : -1) : 1,
       );
     }
+    previous = item;
   }
   return items;
 }
@@ -200,12 +202,15 @@ export class AndesTreeNavigation {
     if (source) {
       return source();
     }
-    return this.items().map((item) => ({
-      key: item.itemKey(),
-      parentKey: item.itemParentKey(),
-      disabled: item.isDisabled(),
-      expandable: item.isExpandable(),
-    }));
+    return this.items().map((item) => {
+      const expandable = item.isExpandable();
+      return {
+        key: item.itemKey(),
+        parentKey: item.itemParentKey(),
+        disabled: item.isDisabled(),
+        ...(expandable === undefined ? {} : { expandable }),
+      };
+    });
   });
 
   private readonly structure = computed(() => buildTreeStructure(this.nodes()));
@@ -881,8 +886,9 @@ export class AndesTreeNavigation {
         }
         index = ((index % count) + count) % count;
       }
-      if (!this.isSkipped(list[index])) {
-        return list[index];
+      const node = list[index];
+      if (node !== undefined && !this.isSkipped(node)) {
+        return node;
       }
     }
     return null;
@@ -896,8 +902,9 @@ export class AndesTreeNavigation {
       return list.find((node) => !this.isSkipped(node)) ?? null;
     }
     for (let index = list.length - 1; index >= 0; index--) {
-      if (!this.isSkipped(list[index])) {
-        return list[index];
+      const node = list[index];
+      if (node !== undefined && !this.isSkipped(node)) {
+        return node;
       }
     }
     return null;
@@ -1023,7 +1030,7 @@ export class AndesTreeNavigation {
       // through the "a" nodes.
       target =
         this.findByPrefix(list, buffer, Math.max(from, 0)) ??
-        this.findByPrefix(list, buffer[0], from + 1);
+        this.findByPrefix(list, buffer.charAt(0), from + 1);
     } else {
       // A single character searches from the *next* node so repeating it cycles; a longer
       // query refines from the current one, which may itself still match.
@@ -1047,6 +1054,7 @@ export class AndesTreeNavigation {
     for (let step = 0; step < list.length; step++) {
       const node = list[(start + step) % list.length];
       if (
+        node !== undefined &&
         !this.isSkipped(node) &&
         this.labelOf(node).trimStart().toLocaleLowerCase().startsWith(prefix)
       ) {

@@ -35,10 +35,11 @@ function bucketFor<K extends string>(
   width: number,
 ): K {
   const entries = Object.entries(buckets) as [K, number][];
-  if (entries.length === 0) {
+  const first = entries[0];
+  if (first === undefined) {
     throw new Error('andesContainerBreakpoint needs at least one bucket.');
   }
-  let smallest = entries[0];
+  let smallest = first;
   let best: [K, number] | null = null;
   for (const entry of entries) {
     if (entry[1] < smallest[1]) {
@@ -74,7 +75,7 @@ export function andesContainerBreakpoint<K extends string>(
   }
   const injector = options.injector ?? inject(Injector);
   const sizing = andesElementSize(element, {
-    box: options.box,
+    ...(options.box === undefined ? {} : { box: options.box }),
     injector,
   });
   const resolve = (): Readonly<Record<K, number>> =>

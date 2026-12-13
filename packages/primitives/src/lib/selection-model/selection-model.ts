@@ -342,6 +342,9 @@ export class AndesSelectionModel<T> {
         return false;
       }
       const target = items[end];
+      if (target === undefined) {
+        return false;
+      }
       if (!this.isDisabled(target)) {
         this.anchorItem.set(target);
       }

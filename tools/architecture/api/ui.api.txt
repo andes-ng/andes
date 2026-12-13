@@ -262,6 +262,13 @@ interface AndesAlertTemplateContext
   .$implicit
   .severity
 type AndesAlertVariant
+class AndesAspectRatio
+  .fill
+  .fit
+  .position
+  .ratio
+type AndesAspectRatioFit
+function andesAspectRatioToCss
 class AndesAvatar
   .accessibleName
   .face

@@ -12,7 +12,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox';
 import { AndesInput } from '../input';
-import { AndesInputNumber } from '../input-number/input-number';
+import { AndesInputNumber } from '../input-number';
 import { AndesSelect } from '../select';
 import { AndesTextarea } from '../textarea/textarea';
 import { AndesForm } from './form';

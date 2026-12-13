@@ -27,7 +27,7 @@ import { AndesCombobox } from '../combobox/combobox';
 import { AndesInput } from '../input';
 import { AndesInputOtp } from '../input';
 import { AndesInputPassword } from '../input';
-import { AndesInputNumber } from '../input-number/input-number';
+import { AndesInputNumber } from '../input-number';
 import { AndesRadio } from '../radio-group/radio';
 import { AndesRadioGroup } from '../radio-group/radio-group';
 import { AndesRate } from '../rate/rate';

@@ -33,7 +33,7 @@ import {
   AndesInputNumber,
   type AndesInputNumberSize,
   type AndesInputNumberValue,
-} from '../input-number/input-number';
+} from '../input-number';
 import { AndesSelect } from '../select';
 import type { AndesSelectSize } from '../select';
 import { clamp, type AndesColorFormat } from './color-math';

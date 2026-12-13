@@ -8,7 +8,7 @@ import {
   withToastKit,
 } from '../../testing/toast-story-kit';
 import { AndesButton } from '../button';
-import { AndesInputNumber } from '../input-number/input-number';
+import { AndesInputNumber } from '../input-number';
 import { AndesRadioGroup } from '../radio-group/radio-group';
 import { AndesSwitch } from '../switch';
 import { AndesTag } from '../tag';

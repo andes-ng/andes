@@ -21,7 +21,7 @@ import { lucideMinus, lucidePlus } from '@ng-icons/lucide';
 import type { Meta, StoryObj } from '@storybook/angular';
 
 import { AndesButton } from '../button';
-import { AndesInputNumber } from '../input-number/input-number';
+import { AndesInputNumber } from '../input-number';
 import { AndesForm } from './form';
 import { AndesFormControl } from './form-control';
 import { AndesFormField } from './form-field';

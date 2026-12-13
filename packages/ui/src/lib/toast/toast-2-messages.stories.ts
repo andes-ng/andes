@@ -15,7 +15,7 @@ import {
   withToastKit,
 } from '../../testing/toast-story-kit';
 import { AndesButton } from '../button';
-import { AndesInputNumber } from '../input-number/input-number';
+import { AndesInputNumber } from '../input-number';
 import { AndesSwitch } from '../switch';
 import type { AndesToastTemplateContext } from './toast.types';
 import { AndesToastViewport } from './toast-viewport';

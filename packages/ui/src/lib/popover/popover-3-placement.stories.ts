@@ -14,7 +14,7 @@ import {
   withPopoverKit,
 } from '../../testing/popover-story-kit';
 import { AndesButton } from '../button';
-import { AndesInputNumber } from '../input-number/input-number';
+import { AndesInputNumber } from '../input-number';
 import { AndesSelect } from '../select';
 import { AndesSwitch } from '../switch';
 import { AndesPopover } from './popover';

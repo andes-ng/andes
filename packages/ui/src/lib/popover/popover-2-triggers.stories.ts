@@ -18,7 +18,7 @@ import { AndesButton } from '../button';
 import { AndesAvatar } from '../avatar/avatar';
 import { AndesAvatarFallback } from '../avatar/avatar-fallback';
 import { AndesInput } from '../input';
-import { AndesInputNumber } from '../input-number/input-number';
+import { AndesInputNumber } from '../input-number';
 import { AndesSelect } from '../select';
 import { AndesTextarea } from '../textarea/textarea';
 import { AndesSwitch } from '../switch';

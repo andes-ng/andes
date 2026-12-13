@@ -180,6 +180,8 @@ These are settings, not code. The values marked _placeholder_ must be replaced w
 
 ## One-time setup you still have to do
 
+`scripts/setup-github.sh` walks through all of it (steps 1 to 6 below, the rulesets and the environments) and applies the GitHub settings with `gh` after each confirmation; run it as an organization admin with `gh auth login` done. It stops at the steps only a person can do on npmjs.com.
+
 1. **npm organization.** Create the `andes-ng` organization on npmjs.com (the scope must exist before the first publish).
 2. **Release GitHub App.** Create a GitHub App owned by the `andes-ng` organization with repository permissions _Contents: read & write_ and _Pull requests: read & write_; install it on this repository. Put its App ID in `RELEASE_APP_ID` and a generated private key in `RELEASE_APP_PRIVATE_KEY`.
 3. **npm token.** Create a granular access token that can publish `@andes-ng/*` and set `NPM_TOKEN` in **both** environments.

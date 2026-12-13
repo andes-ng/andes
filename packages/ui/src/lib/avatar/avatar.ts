@@ -140,11 +140,11 @@ export class AndesAvatar {
       style.getPropertyValue('--andes-avatar-foreground').trim() || undefined;
     return {
       name,
-      src,
-      text: text || undefined,
       icon: !text,
-      background,
-      foreground,
+      ...(src === undefined ? {} : { src }),
+      ...(text ? { text } : {}),
+      ...(background === undefined ? {} : { background }),
+      ...(foreground === undefined ? {} : { foreground }),
     };
   }
 }

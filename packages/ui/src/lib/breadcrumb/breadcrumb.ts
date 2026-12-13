@@ -1202,15 +1202,18 @@ export class AndesBreadcrumb implements AndesBreadcrumbContext {
           return {
             kind: 'ellipsis',
             key: node.key,
-            entries: node.hidden.map((crumb) => ({
-              key: crumb.key,
-              label: crumb.title || (crumb.item.ariaLabel ?? ''),
-              href: crumb.href,
-              target: crumb.item.target,
-              icon: crumb.item.icon,
-              disabled: crumb.item.disabled,
-              onClick: (event: MouseEvent) => this.onCrumbClick(crumb, event),
-            })),
+            entries: node.hidden.map((crumb) => {
+              const { target, icon, disabled } = crumb.item;
+              return {
+                key: crumb.key,
+                label: crumb.title || (crumb.item.ariaLabel ?? ''),
+                ...(crumb.href === undefined ? {} : { href: crumb.href }),
+                ...(target === undefined ? {} : { target }),
+                ...(icon === undefined ? {} : { icon }),
+                ...(disabled === undefined ? {} : { disabled }),
+                onClick: (event: MouseEvent) => this.onCrumbClick(crumb, event),
+              };
+            }),
           };
         default:
           return node;

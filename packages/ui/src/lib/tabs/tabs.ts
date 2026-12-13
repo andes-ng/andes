@@ -925,6 +925,9 @@ export class AndesTabs implements AndesTabsContext {
       return;
     }
     const trigger = sorted[previousIndex];
+    if (trigger === undefined) {
+      return;
+    }
     this.reorder.emit({ key: value, previousIndex, currentIndex });
     afterNextRender(() => trigger.navigationItem()?.focus(), {
       injector: this.injector,

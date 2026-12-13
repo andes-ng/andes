@@ -173,7 +173,10 @@ export class AndesAvatarFaceGrid {
       const cells: Cell[] = [];
       const first = r * perRow;
       for (let i = first; i < Math.min(faces.length, first + perRow); i++) {
-        cells.push({ index: i, col: i - first, face: faces[i] });
+        const face = faces[i];
+        if (face !== undefined) {
+          cells.push({ index: i, col: i - first, face });
+        }
       }
       rows.push({ index: r, cells });
     }

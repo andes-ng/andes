@@ -542,6 +542,9 @@ export class AndesSegmented<T = unknown>
       return;
     }
     const option = enabled[target];
+    if (option === undefined) {
+      return;
+    }
     // The browser's own scroll-into-view would leave the option under the edge fade.
     option.focus(this.scrollable() ? { preventScroll: true } : undefined);
     this.reveal(option, false);

@@ -36,10 +36,7 @@ import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleX, lucidePlus, lucideX } from '@ng-icons/lucide';
 
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 import { AndesComboboxContent } from './combobox-content';
 import { AndesComboboxEmpty } from './combobox-empty';
 import { AndesComboboxInput } from './combobox-input';

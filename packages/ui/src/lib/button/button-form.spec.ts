@@ -1,8 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { AndesForm } from '../form-field/form';
-import { AndesFormField } from '../form-field/form-field';
+import { AndesForm } from '../form-field';
+import { AndesFormField } from '../form-field';
 import { AndesButton } from './button';
 
 @Component({

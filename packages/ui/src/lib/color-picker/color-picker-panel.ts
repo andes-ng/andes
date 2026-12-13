@@ -27,7 +27,7 @@ import {
 } from '@ng-icons/lucide';
 
 import { AndesButton, type AndesButtonSize } from '../button';
-import { provideAndesFieldBoundary } from '../form-field/field-binding';
+import { provideAndesFieldBoundary } from '../form-field';
 import { AndesInput } from '../input/input';
 import {
   AndesInputNumber,

@@ -24,10 +24,7 @@ import {
   Validator,
 } from '@angular/forms';
 
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 import { AndesToggle } from './toggle';
 import {
   ANDES_TOGGLE_GROUP,

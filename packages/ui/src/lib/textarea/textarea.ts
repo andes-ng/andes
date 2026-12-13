@@ -22,10 +22,7 @@ import clsx from 'clsx';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleX } from '@ng-icons/lucide';
 
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 
 export type AndesTextareaSize = 'sm' | 'md' | 'lg';
 export type AndesTextareaResize = 'none' | 'vertical' | 'horizontal' | 'both';

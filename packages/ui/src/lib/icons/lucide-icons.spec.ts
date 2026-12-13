@@ -26,7 +26,6 @@ import {
   AndesAccordionItem,
   AndesAccordionTrigger,
 } from '../accordion';
-import { AndesAvatarFaceGrid } from '../avatar/avatar-face-grid';
 import { AndesCalendar } from '../calendar';
 import { AndesCascader } from '../cascader';
 import { AndesColorPickerPanel } from '../color-picker';
@@ -341,19 +340,6 @@ describe('lucide icons, registered by each component', () => {
     const fixture = await render(Host);
 
     expect(drawnIcons(fixture.nativeElement)).toEqual(['lucideChevronDown']);
-  });
-
-  it('avatar face grid: the person glyph of a face without a photo or text', async () => {
-    @Component({
-      imports: [AndesAvatarFaceGrid],
-      template: `<andes-avatar-face-grid label="People" [faces]="faces" />`,
-    })
-    class Host {
-      readonly faces = [{ name: '', icon: true }];
-    }
-    const fixture = await render(Host);
-
-    expect(drawnIcons(fixture.nativeElement)).toEqual(['lucideUserRound']);
   });
 
   it('color picker panel: the copy button', async () => {

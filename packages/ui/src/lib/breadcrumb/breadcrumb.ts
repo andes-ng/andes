@@ -38,7 +38,7 @@ import {
 } from '@ng-icons/lucide';
 
 import { AndesDropdownMenu } from '../dropdown-menu/dropdown-menu';
-import { renderAndesIcon } from '../icons/render-icon';
+import { renderAndesIcon } from '../icons';
 import { AndesDropdownMenuContent } from '../dropdown-menu/dropdown-menu-content';
 import { AndesDropdownMenuItem } from '../dropdown-menu/dropdown-menu-item';
 import { AndesDropdownMenuLabel } from '../dropdown-menu/dropdown-menu-label';

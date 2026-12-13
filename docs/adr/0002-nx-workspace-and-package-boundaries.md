@@ -10,7 +10,7 @@ The repository needs Angular 22 applications, Angular Package Format libraries, 
 
 ## Decision
 
-Use Nx 23 with pnpm and TypeScript project references. Create:
+Use Nx with pnpm (Nx 24 today) and TypeScript project references. Create:
 
 - `@andes-ng/tokens` as a framework-agnostic CSS/TypeScript package.
 - `@andes-ng/ui` as an Angular Package Format library with one root entry point.

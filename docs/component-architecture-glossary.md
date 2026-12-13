@@ -2,7 +2,7 @@
 
 This guide explains Andes NG's vocabulary and responsibility boundaries. It's a reference for anyone building, reviewing or consuming components.
 
-> Current state: the repository contains only the workspace setup. No component, product token or test helper exists yet. The boundaries described here are the contract the first component will have to respect.
+> Current state: `@andes-ng/ui` ships the components, `@andes-ng/primitives` the behavior they share, `@andes-ng/tokens` the `--andes-*` values and `@andes-ng/testing` the consumer test helpers. The boundaries below are enforced by checks listed in [INVARIANTS.md](INVARIANTS.md).
 
 ## Responsibilities per package
 
@@ -14,7 +14,7 @@ This guide explains Andes NG's vocabulary and responsibility boundaries. It's a 
 | `@andes-ng/testing`    | Stable test helpers built on Andes's public API and semantics.                                                                                | `@andes-ng/primitives`'s internal details.            |
 | `apps/playground`      | Non-publishable app for checking a real consumer's experience.                                                                                | Code meant to ship as a package.                      |
 
-These boundaries are enforced today: `@nx/enforce-module-boundaries` checks them on every `lint` via the `type:tokens`, `type:ui`, `type:testing` and `type:app` tags.
+These boundaries are enforced today: `@nx/enforce-module-boundaries` checks them on the project graph, and the rule `A1` reads each import (`tools/architecture`), so both fail the build.
 
 ## Tokens, component CSS and layout
 
@@ -26,7 +26,7 @@ The instinct to use `tokens` for visual identity is correct, with one important 
 
 This gets identity without coupling a component to a specific screen. Changing a semantic variable's value can adapt a visual family or a theme; renaming, removing tokens, or changing their meaning is a public API change and must be versioned.
 
-The token catalogue is still empty for exactly that reason: names are public API under semantic versioning, and will be defined alongside the first components rather than guessed ahead of them.
+Token names are public API under semantic versioning, so they are defined alongside the components that use them rather than guessed ahead of them.
 
 ## `clsx`, and why there's no Tailwind CSS or `tw-animate-css`
 

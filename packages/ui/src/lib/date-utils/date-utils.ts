@@ -328,15 +328,6 @@ export function formatDayLabel(date: Date, locale: string | undefined): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(date);
 }
 
-/** Localized display value for a selected date, honouring caller format options. */
-export function formatDate(
-  date: Date,
-  locale: string | undefined,
-  options: Intl.DateTimeFormatOptions = { dateStyle: 'medium' },
-): string {
-  return new Intl.DateTimeFormat(locale, options).format(date);
-}
-
 /**
  * Normalizes an unknown incoming value (a `ControlValueAccessor` gets whatever
  * the consumer's form holds) into a local-midnight `Date`, or `null`.
@@ -385,43 +376,13 @@ export function normalizeRange(range: AndesDateRange): AndesDateRange {
 }
 
 /**
- * Normalizes any of the accepted range shapes — a bare `Date`, a `[start, end]`
- * tuple, or `{ start, end }` — into an ordered `{ start, end }`, or `null`.
+ * Normalizes any of the accepted range shapes (a bare `Date`, a `[start, end]`
+ * tuple or `{ start, end }`) into an ordered range, keeping one whose *start* is
+ * empty: an open-ended range such as `[null, end]` ("anything up to the end").
+ * Returns `null` only when both sides are empty. Both sides set are put in order.
  *
- * Takes `unknown` because both the calendar's `value` input and the date picker's
- * `ControlValueAccessor` receive whatever shape the consumer's form happens to
- * hold, and neither should crash on a surprise.
- */
-export function toDateRange(value: unknown): AndesDateRange | null {
-  if (value == null || value === '') {
-    return null;
-  }
-  if (Array.isArray(value)) {
-    const start = coerceDate(value[0]);
-    return start ? normalizeRange({ start, end: coerceDate(value[1]) }) : null;
-  }
-  if (
-    value instanceof Date ||
-    typeof value === 'string' ||
-    typeof value === 'number'
-  ) {
-    const start = coerceDate(value);
-    return start ? { start, end: null } : null;
-  }
-  if (typeof value === 'object') {
-    const candidate = value as { start?: unknown; end?: unknown };
-    const start = coerceDate(candidate.start);
-    return start
-      ? normalizeRange({ start, end: coerceDate(candidate.end) })
-      : null;
-  }
-  return null;
-}
-
-/**
- * Like {@link toDateRange}, but keeps a range whose *start* is empty: an open-ended
- * range such as `[null, end]` ("anything up to the end"). Returns `null` only when
- * both sides are empty. Both sides set are put in order.
+ * Takes `unknown` because a `ControlValueAccessor` receives whatever shape the
+ * consumer's form happens to hold, and it should not crash on a surprise.
  */
 export function toOpenDateRange(value: unknown): AndesOpenDateRange | null {
   let start: unknown = value;

@@ -27,10 +27,6 @@ import {
 } from './toggle-types';
 
 export type {
-  AndesToggleGroupChange,
-  AndesToggleGroupLimit,
-  AndesToggleGroupOrientation,
-  AndesToggleGroupType,
   AndesToggleSize,
   AndesToggleStatus,
   AndesToggleVariant,

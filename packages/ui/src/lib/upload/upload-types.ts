@@ -332,6 +332,3 @@ export interface AndesUploadIconContext {
   status: AndesUploadStatus;
   thumbUrl: string | undefined;
 }
-
-export type AndesUploadItemTemplate = TemplateRef<AndesUploadItemContext>;
-export type AndesUploadIconTemplate = TemplateRef<AndesUploadIconContext>;

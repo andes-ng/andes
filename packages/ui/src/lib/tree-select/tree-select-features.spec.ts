@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
-import type { AndesTreeKey, AndesTreeNode } from '../tree/tree-types';
+import type { AndesTreeKey, AndesTreeNode } from '../tree';
 import { AndesTreeSelect } from './tree-select';
 import type {
   AndesTreeSelectLabeledValue,

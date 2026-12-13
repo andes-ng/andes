@@ -13,12 +13,8 @@ import type { Meta, StoryObj } from '@storybook/angular';
 
 import { AndesButton } from '../button';
 import { AndesInput } from '../input';
-import { AndesTreeNodeTemplate } from '../tree/tree-node-template';
-import type {
-  AndesTreeKey,
-  AndesTreeLoadData,
-  AndesTreeNode,
-} from '../tree/tree-types';
+import { AndesTreeNodeTemplate } from '../tree';
+import type { AndesTreeKey, AndesTreeLoadData, AndesTreeNode } from '../tree';
 import { AndesTreeSelect } from './tree-select';
 
 const IMPORTS = [

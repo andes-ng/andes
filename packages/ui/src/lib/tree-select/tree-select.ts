@@ -39,8 +39,8 @@ import { AndesEmpty } from '../empty/empty';
 import { AndesSelectOverflow } from '../select';
 import { matchTriggerWidthAttribute } from '../select/select-state';
 import { andesMeasureTagFit, AndesTagOverflowHost } from '../tag-overflow';
-import { AndesTree, type AndesTreeExpandAction } from '../tree/tree';
-import { AndesTreeNodeTemplate } from '../tree/tree-node-template';
+import { AndesTree, type AndesTreeExpandAction } from '../tree';
+import { AndesTreeNodeTemplate } from '../tree';
 import type {
   AndesTreeCheckedStrategy,
   AndesTreeCheckEvent,
@@ -51,14 +51,14 @@ import type {
   AndesTreeNodeContext,
   AndesTreeNodeEvent,
   AndesTreeSelectEvent,
-} from '../tree/tree-types';
+} from '../tree';
 import {
   andesCheckedKeysByStrategy,
   andesConductCheck,
   andesCreateTreeIndex,
   andesGetExpandableKeys,
   andesToggleCheck,
-} from '../tree/tree-utils';
+} from '../tree';
 import type {
   AndesTreeSelectLabeledValue,
   AndesTreeSelectLabels,

@@ -16,13 +16,15 @@ import type {
   AndesColorPreset,
 } from './color-picker-types';
 import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 const read = (file: string) =>
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), file), 'utf-8');
 const css = (file: string) =>
-  read(file)
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s+/g, ' ');
+  resolveLiteralVars(read(file).replace(/\/\*[\s\S]*?\*\//g, '')).replace(
+    /\s+/g,
+    ' ',
+  );
 
 const KEY_CODES: Record<string, number> = { Escape: 27, Tab: 9, Enter: 13 };
 

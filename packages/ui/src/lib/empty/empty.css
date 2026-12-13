@@ -79,7 +79,6 @@
 
   display: block;
   box-sizing: border-box;
-  margin: var(--andes-empty-margin, 0 0.5rem);
   padding: var(--andes-empty-padding, 0);
   text-align: center;
   font-family: var(--andes-font-family), sans-serif;
@@ -87,15 +86,28 @@
   line-height: var(--andes-text-line-height, 1.375rem);
 }
 
+/* The state's outer space is padding on the body that wraps its content, so the host itself
+   carries no margin: the screen decides the space around a component. */
+.andes-empty__body {
+  box-sizing: border-box;
+  padding: var(--andes-empty-margin, 0 0.5rem);
+}
+
 /* The simple illustration is the compact look: more air above and below, muted text. */
 :host([data-image='simple']) {
-  margin: var(--andes-empty-margin, 2rem 0.5rem);
   color: var(--andes-color-muted-foreground);
 }
 
+:host([data-image='simple']) .andes-empty__body {
+  padding: var(--andes-empty-margin, 2rem 0.5rem);
+}
+
 :host([data-size='small']) {
-  margin: var(--andes-empty-margin, 0.5rem);
   color: var(--andes-color-muted-foreground);
+}
+
+:host([data-size='small']) .andes-empty__body {
+  padding: var(--andes-empty-margin, 0.5rem);
 }
 
 .andes-empty__image {

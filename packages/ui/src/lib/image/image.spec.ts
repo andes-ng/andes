@@ -27,6 +27,7 @@ import type {
   AndesImagePreviewConfig,
   AndesImageStyles,
 } from './image-types';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 /**
  * jsdom reports zero geometry for every element, which makes CDK treat everything as
@@ -621,10 +622,11 @@ describe('AndesImage', () => {
   });
 
   describe('stylesheets', () => {
-    const css = readFileSync('packages/ui/src/lib/image/image.css', 'utf8');
-    const previewCss = readFileSync(
-      'packages/ui/src/lib/image/image-preview.css',
-      'utf8',
+    const css = resolveLiteralVars(
+      readFileSync('packages/ui/src/lib/image/image.css', 'utf8'),
+    );
+    const previewCss = resolveLiteralVars(
+      readFileSync('packages/ui/src/lib/image/image-preview.css', 'utf8'),
     );
 
     it('fits a phone: smaller controls, no zoom ratio and a toolbar that stays one pill', () => {
@@ -647,7 +649,7 @@ describe('AndesImage', () => {
         /\.andes-image__mask:hover,\s*\.andes-image__mask:focus-visible\s*\{[^}]*opacity: 1/,
       );
       expect(css).toMatch(
-        /\.andes-image__mask:focus-visible\s*\{[^}]*outline: 2px solid var\(--andes-color-focus-ring/,
+        /\.andes-image__mask:focus-visible\s*\{[^}]*outline: 2px solid\s+var\(--andes-color-focus-ring/,
       );
     });
 
@@ -748,13 +750,20 @@ describe('AndesImage', () => {
       expect(forced).toMatch(/GrayText/);
     });
 
-    it('keeps no hard-coded colour outside a token fallback', () => {
-      for (const source of [css, previewCss]) {
-        const withoutFallbacks = source.replace(
-          /var\([^()]*(?:\([^()]*\)[^()]*)*\)/g,
-          'var()',
+    it('keeps every literal colour inside the definition of a custom property', () => {
+      for (const file of ['image.css', 'image-preview.css']) {
+        const source = readFileSync(
+          `packages/ui/src/lib/image/${file}`,
+          'utf8',
         );
-        expect(withoutFallbacks).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i);
+        // A literal may sit in `--name: value;`; once those are cut out and every `var()` is
+        // emptied, no color is left written directly in a property.
+        let bare = source.replace(/--[\w-]+\s*:[^;]+;/g, '');
+        for (let before = ''; before !== bare;) {
+          before = bare;
+          bare = bare.replace(/var\([^()]*(?:\([^()]*\)[^()]*)*\)/g, 'var()');
+        }
+        expect(bare).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i);
       }
     });
   });

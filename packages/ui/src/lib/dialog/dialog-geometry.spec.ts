@@ -16,6 +16,7 @@ import { ANDES_DIALOG_IMPORTS } from './dialog';
 import type { AndesDialogWidth } from './dialog-base';
 import { AndesDialogService } from './dialog.service';
 import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 /**
  * The dialog's measurements: a 520px surface, 20px by 24px padding, an 8px
@@ -27,7 +28,7 @@ import { must } from '../../testing/must';
  */
 
 const read = (path: string) => readFileSync(path, 'utf8');
-const css = read('packages/ui/src/lib/dialog/dialog.css');
+const css = resolveLiteralVars(read('packages/ui/src/lib/dialog/dialog.css'));
 const buttonCss = read('packages/ui/src/lib/button/button.css');
 const inputCss = read('packages/ui/src/lib/input/input.css');
 const tokens = read('packages/tokens/src/theme.css');

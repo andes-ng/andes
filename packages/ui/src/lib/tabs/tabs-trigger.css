@@ -8,6 +8,10 @@
    with a 14px/20px label (16px/24px on large). `--_pad-y` is what each variant adds above and
    below the label to reach them, `--_pad-x` its inline padding. */
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-tabs-shadow:
+    0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -2px rgb(0 0 0 / 10%);
+
   --_pad-y: 0.25rem;
   --_pad-x: 0;
   --_font-size: var(--andes-text-font-size, 0.875rem);
@@ -344,9 +348,7 @@
     --andes-tabs-card-selected-background,
     var(--andes-color-background)
   );
-  box-shadow:
-    0 4px 6px -1px rgb(0 0 0 / 10%),
-    0 2px 4px -2px rgb(0 0 0 / 10%);
+  box-shadow: var(--andes-tabs-shadow);
   cursor: grabbing;
 }
 

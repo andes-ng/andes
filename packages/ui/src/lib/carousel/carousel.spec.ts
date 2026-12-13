@@ -2705,12 +2705,15 @@ describe('AndesCarousel stylesheet contract', () => {
     );
   });
 
-  it('keeps no hard-coded colour outside a token fallback', () => {
+  it('keeps every literal colour inside the definition of a custom property', () => {
     for (const source of [css, slideCss]) {
-      const bare = source.replace(
-        /var\([^()]*(?:\([^()]*\)[^()]*)*\)/g,
-        'var()',
-      );
+      // A literal may sit in `--name: value;`; once those are cut out and every `var()` is
+      // emptied, no color is left written directly in a property.
+      let bare = source.replace(/--[\w-]+\s*:[^;]+;/g, '');
+      for (let before = ''; before !== bare;) {
+        before = bare;
+        bare = bare.replace(/var\([^()]*(?:\([^()]*\)[^()]*)*\)/g, 'var()');
+      }
       expect(bare).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i);
     }
   });

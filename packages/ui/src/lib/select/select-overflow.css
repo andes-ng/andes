@@ -1,3 +1,12 @@
+:host {
+  /*
+  Default colors, used when no theme token supplies them; override per instance or per page.
+*/
+  --andes-select-shadow-popover-fallback:
+    0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
+    0 9px 28px 8px rgb(0 0 0 / 5%);
+}
+
 /*
   The popover of the "+ N" tag (AndesSelectOverflow), on its own so every field of the select
   family that shows tags lists its hidden ones on the same surface. A field lists this file in
@@ -27,9 +36,7 @@
   line-height: var(--andes-control-line-height, 1.375rem);
   box-shadow: var(
     --andes-shadow-popover,
-    0 6px 16px 0 rgb(0 0 0 / 8%),
-    0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 9px 28px 8px rgb(0 0 0 / 5%)
+    var(--andes-select-shadow-popover-fallback)
   );
 }
 

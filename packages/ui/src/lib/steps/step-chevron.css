@@ -34,7 +34,6 @@
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  margin-inline-start: calc(var(--_tip) * -1 + var(--_line));
 }
 
 :host([data-type='panel'][data-folded]) {
@@ -50,21 +49,11 @@
   --_dir: to left;
 }
 
-:host([data-type='panel'][data-first]) {
-  margin-inline-start: 0;
-}
-
 :host([data-type='panel'][data-orientation='vertical']) {
   --_dir: to bottom;
 
   flex: none;
-  margin-inline-start: 0;
-  margin-block-start: calc(var(--_tip-v) * -1 + var(--_line));
   padding-block-end: 0;
-}
-
-:host([data-type='panel'][data-orientation='vertical'][data-first]) {
-  margin-block-start: 0;
 }
 
 /* ------------------------------------------------------ Looks and statuses */

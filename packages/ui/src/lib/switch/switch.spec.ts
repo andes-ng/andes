@@ -164,8 +164,8 @@ describe('AndesSwitch', () => {
       expect(squash(getComputedStyle(button).backgroundColor)).toBe(
         'var(--andes-switch-track-color,var(--andes-color-input))',
       );
-      expect(getComputedStyle(thumb).boxShadow).toContain(
-        'var(--andes-switch-thumb-shadow,',
+      expect(squash(getComputedStyle(thumb).boxShadow)).toContain(
+        'var(--andes-switch-thumb-shadow,var(--andes-switch-thumb-shadow-fallback))',
       );
 
       fixture.componentInstance.checked.set(true);

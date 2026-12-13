@@ -4,6 +4,15 @@
    DOM. Sizes: a 24px marker (20px small), 14px/20px titles, 13px/20px muted descriptions, 12px
    between the marker and the title and around the connector. */
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-steps-focus-ring-fallback: #2563eb;
+  --andes-steps-muted-foreground-fallback: #64748b;
+  --andes-steps-tail-mask-opaque: #000;
+  --andes-steps-border-fallback: #d1d5db;
+  --andes-steps-muted-fallback: #f1f5f9;
+  --andes-steps-primary-fallback: #2563eb;
+  --andes-steps-danger-fallback: #dc2626;
+
   --_icon: 1.5rem;
   --_gap: 0.75rem;
   --_space: 0.75rem;
@@ -231,7 +240,8 @@ button.andes-step__trigger {
 }
 
 button.andes-step__trigger:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-steps-focus-ring-fallback));
   outline-offset: 2px;
 }
 
@@ -437,7 +447,10 @@ button.andes-step__trigger:disabled {
 
 .andes-step__subtitle,
 .andes-step__optional {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-steps-muted-foreground-fallback)
+  );
   font-size: 0.8125rem;
   font-weight: 400;
   line-height: 1.25rem;
@@ -446,7 +459,10 @@ button.andes-step__trigger:disabled {
 .andes-step__end {
   flex: none;
   margin-inline-start: auto;
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-steps-muted-foreground-fallback)
+  );
   font-size: 0.8125rem;
   font-weight: 400;
   line-height: 1.25rem;
@@ -456,7 +472,10 @@ button.andes-step__trigger:disabled {
   grid-area: description;
   min-width: 0;
   max-inline-size: var(--andes-steps-description-max-width, 10rem);
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-steps-muted-foreground-fallback)
+  );
   font-size: 0.8125rem;
   line-height: 1.25rem;
   overflow-wrap: break-word;
@@ -526,12 +545,12 @@ button.andes-step__trigger:disabled {
 :host([data-connector='dashed']) .andes-step__tail {
   -webkit-mask-image: repeating-linear-gradient(
     to right,
-    #000 0 6px,
+    var(--andes-steps-tail-mask-opaque) 0 6px,
     transparent 6px 10px
   );
   mask-image: repeating-linear-gradient(
     to right,
-    #000 0 6px,
+    var(--andes-steps-tail-mask-opaque) 0 6px,
     transparent 6px 10px
   );
 }
@@ -539,12 +558,12 @@ button.andes-step__trigger:disabled {
 :host([data-connector='dotted']) .andes-step__tail {
   -webkit-mask-image: repeating-linear-gradient(
     to right,
-    #000 0 2px,
+    var(--andes-steps-tail-mask-opaque) 0 2px,
     transparent 2px 6px
   );
   mask-image: repeating-linear-gradient(
     to right,
-    #000 0 2px,
+    var(--andes-steps-tail-mask-opaque) 0 2px,
     transparent 2px 6px
   );
 }
@@ -657,12 +676,12 @@ button.andes-step__trigger:disabled {
   .andes-step__tail {
   -webkit-mask-image: repeating-linear-gradient(
     to bottom,
-    #000 0 6px,
+    var(--andes-steps-tail-mask-opaque) 0 6px,
     transparent 6px 10px
   );
   mask-image: repeating-linear-gradient(
     to bottom,
-    #000 0 6px,
+    var(--andes-steps-tail-mask-opaque) 0 6px,
     transparent 6px 10px
   );
 }
@@ -671,12 +690,12 @@ button.andes-step__trigger:disabled {
   .andes-step__tail {
   -webkit-mask-image: repeating-linear-gradient(
     to bottom,
-    #000 0 2px,
+    var(--andes-steps-tail-mask-opaque) 0 2px,
     transparent 2px 6px
   );
   mask-image: repeating-linear-gradient(
     to bottom,
-    #000 0 2px,
+    var(--andes-steps-tail-mask-opaque) 0 2px,
     transparent 2px 6px
   );
 }
@@ -724,7 +743,8 @@ button.andes-step__trigger:disabled {
 /* ------------------------------------------------------ Navigation type */
 
 :host([data-type='navigation']) {
-  border-block-end: 1px solid var(--andes-color-border, #d1d5db);
+  border-block-end: 1px solid
+    var(--andes-color-border, var(--andes-steps-border-fallback));
 }
 
 :host([data-type='navigation']) .andes-step__trigger {
@@ -796,9 +816,15 @@ button.andes-step__trigger:disabled {
   inline-size: 0.5rem;
   block-size: 0.5rem;
   border-block-start: 1px solid
-    var(--andes-steps-nav-arrow-color, var(--andes-color-border, #d1d5db));
+    var(
+      --andes-steps-nav-arrow-color,
+      var(--andes-color-border, var(--andes-steps-border-fallback))
+    );
   border-inline-end: 1px solid
-    var(--andes-steps-nav-arrow-color, var(--andes-color-border, #d1d5db));
+    var(
+      --andes-steps-nav-arrow-color,
+      var(--andes-color-border, var(--andes-steps-border-fallback))
+    );
   transform: translateY(-50%) rotate(45deg);
 }
 
@@ -814,7 +840,8 @@ button.andes-step__trigger:disabled {
 :host([data-type='navigation'][data-orientation='vertical']) {
   padding-block-end: 0;
   border-block-end: 0;
-  border-inline-start: 1px solid var(--andes-color-border, #d1d5db);
+  border-inline-start: 1px solid
+    var(--andes-color-border, var(--andes-steps-border-fallback));
 }
 
 :host([data-type='navigation'][data-orientation='vertical'])
@@ -1001,7 +1028,7 @@ button.andes-step__more-entry {
 
 button.andes-step__more-entry:hover,
 button.andes-step__more-entry:focus-visible {
-  background-color: var(--andes-color-muted, #f1f5f9);
+  background-color: var(--andes-color-muted, var(--andes-steps-muted-fallback));
 }
 
 .andes-step__more-entry::before {
@@ -1010,26 +1037,45 @@ button.andes-step__more-entry:focus-visible {
   inline-size: 0.375rem;
   block-size: 0.375rem;
   border-radius: 9999px;
-  background-color: var(--andes-color-border, #d1d5db);
+  background-color: var(
+    --andes-color-border,
+    var(--andes-steps-border-fallback)
+  );
 }
 
 .andes-step__more-item[data-status='finish'] .andes-step__more-entry::before {
-  background-color: var(--andes-color-primary, #2563eb);
+  background-color: var(
+    --andes-color-primary,
+    var(--andes-steps-primary-fallback)
+  );
 }
 
 .andes-step__more-item[data-status='process'] .andes-step__more-entry::before,
 .andes-step__more-item[data-status='loading'] .andes-step__more-entry::before {
-  background-color: var(--andes-color-primary, #2563eb);
+  background-color: var(
+    --andes-color-primary,
+    var(--andes-steps-primary-fallback)
+  );
   box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--andes-color-primary, #2563eb) 22%, transparent);
+    color-mix(
+      in srgb,
+      var(--andes-color-primary, var(--andes-steps-primary-fallback)) 22%,
+      transparent
+    );
 }
 
 .andes-step__more-item[data-status='error'] .andes-step__more-entry::before {
-  background-color: var(--andes-color-danger, #dc2626);
+  background-color: var(
+    --andes-color-danger,
+    var(--andes-steps-danger-fallback)
+  );
 }
 
 .andes-step__more-item[data-status='wait'] .andes-step__more-title {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-steps-muted-foreground-fallback)
+  );
 }
 
 /* ------------------------------------------------------ Density */

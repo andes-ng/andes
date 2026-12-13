@@ -1,5 +1,15 @@
 /* Sizes are 24 / 32 / 40px tall; text is 14px (16px at lg). An icon-only toggle is square. */
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-toggle-foreground-fallback: #0f172a;
+  --andes-toggle-input-fallback: #d1d5db;
+  --andes-toggle-accent-fallback: #f3f4f6;
+  --andes-toggle-accent-hover-fallback: #e5e7eb;
+  --andes-toggle-accent-foreground-fallback: #111827;
+  --andes-toggle-focus-ring-fallback: #2563eb;
+  --andes-toggle-danger-fallback: #dc2626;
+  --andes-toggle-warning-hover-fallback: #d97706;
+
   --_h: 2rem;
   --_px: 0.6875rem;
   --_fs: 0.875rem;
@@ -52,7 +62,7 @@
   border: 1px solid transparent;
   border-radius: var(--andes-toggle-radius, var(--andes-radius-md, 0.375rem));
   background-color: transparent;
-  color: var(--andes-color-foreground, #0f172a);
+  color: var(--andes-color-foreground, var(--andes-toggle-foreground-fallback));
   font: inherit;
   font-size: var(--_fs);
   line-height: var(--_lh);
@@ -69,13 +79,16 @@
 }
 
 :host([data-variant='outline']) .andes-toggle__button {
-  border-color: var(--andes-color-input, #d1d5db);
+  border-color: var(--andes-color-input, var(--andes-toggle-input-fallback));
 }
 
 /* A read-only toggle will not change, so it neither lights up on hover nor shows a pointer. A
    disabled one gets no hover either. */
 :host(:not([data-readonly])) .andes-toggle__button:hover:not(:disabled) {
-  background-color: var(--andes-color-accent, #f3f4f6);
+  background-color: var(
+    --andes-color-accent,
+    var(--andes-toggle-accent-fallback)
+  );
 }
 
 :host([data-readonly]) .andes-toggle__button {
@@ -83,8 +96,14 @@
 }
 
 .andes-toggle__button[aria-pressed='true'] {
-  background-color: var(--andes-color-accent-hover, #e5e7eb);
-  color: var(--andes-color-accent-foreground, #111827);
+  background-color: var(
+    --andes-color-accent-hover,
+    var(--andes-toggle-accent-hover-fallback)
+  );
+  color: var(
+    --andes-color-accent-foreground,
+    var(--andes-toggle-accent-foreground-fallback)
+  );
 }
 
 :host(:not([data-readonly]))
@@ -94,7 +113,8 @@
      lightens the same way in the dark theme. */
   background-color: color-mix(
     in srgb,
-    var(--andes-color-accent-hover, #e5e7eb) 82%,
+    var(--andes-color-accent-hover, var(--andes-toggle-accent-hover-fallback))
+      82%,
     white
   );
 }
@@ -102,26 +122,33 @@
 .andes-toggle__button:focus-visible {
   position: relative;
   z-index: 1;
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-toggle-focus-ring-fallback));
   outline-offset: 2px;
 }
 
 /* Status: `error` and the softer warning tier (the same shade AndesInput uses) paint the border
    and the focus ring, on both variants and over the hover and pressed states. */
 :host([data-status='error']) .andes-toggle__button:focus-visible {
-  outline-color: var(--andes-color-danger, #dc2626);
+  outline-color: var(--andes-color-danger, var(--andes-toggle-danger-fallback));
 }
 
 :host([data-status='warning']) .andes-toggle__button:focus-visible {
-  outline-color: var(--andes-color-warning-hover, #d97706);
+  outline-color: var(
+    --andes-color-warning-hover,
+    var(--andes-toggle-warning-hover-fallback)
+  );
 }
 
 :host([data-status='error']) .andes-toggle__button {
-  border-color: var(--andes-color-danger, #dc2626);
+  border-color: var(--andes-color-danger, var(--andes-toggle-danger-fallback));
 }
 
 :host([data-status='warning']) .andes-toggle__button {
-  border-color: var(--andes-color-warning-hover, #d97706);
+  border-color: var(
+    --andes-color-warning-hover,
+    var(--andes-toggle-warning-hover-fallback)
+  );
 }
 
 .andes-toggle__button:disabled {
@@ -260,12 +287,18 @@
 
   :host([data-status='error']) .andes-toggle__button {
     forced-color-adjust: none;
-    border-color: var(--andes-color-danger, #dc2626);
+    border-color: var(
+      --andes-color-danger,
+      var(--andes-toggle-danger-fallback)
+    );
   }
 
   :host([data-status='warning']) .andes-toggle__button {
     forced-color-adjust: none;
-    border-color: var(--andes-color-warning-hover, #d97706);
+    border-color: var(
+      --andes-color-warning-hover,
+      var(--andes-toggle-warning-hover-fallback)
+    );
   }
 
   .andes-toggle__button:disabled {

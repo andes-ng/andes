@@ -1,3 +1,8 @@
+:host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-tag-fg: #fff;
+}
+
 .andes-tag {
   position: relative;
   display: inline-flex;
@@ -617,7 +622,7 @@ a.andes-tag:focus-visible {
 .andes-tag--color-custom.andes-tag--solid {
   background-color: var(--andes-tag-color);
   border-color: var(--andes-tag-color);
-  color: #fff;
+  color: var(--andes-tag-fg);
 }
 
 /* Selectors kept short enough to stay on one line - a compound selector split across lines

@@ -14,6 +14,11 @@
  */
 
 :host {
+  /*
+ Default colors, used when no theme token supplies them; override per instance or per page.
+ */
+  --andes-alert-shadow: 0 1px 2px 0 rgb(15 23 42 / 5%);
+
   display: block;
 }
 
@@ -587,7 +592,7 @@
     var(--andes-alert-accent) 30%,
     color-mix(in srgb, var(--andes-color-border) 65%, var(--andes-color-card))
   );
-  box-shadow: 0 1px 2px 0 rgb(15 23 42 / 5%);
+  box-shadow: var(--andes-alert-shadow);
 }
 
 /* Solid: the strong color is the surface, so the glyph, the text and the close button all take

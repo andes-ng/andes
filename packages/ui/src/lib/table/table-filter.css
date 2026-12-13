@@ -1,12 +1,16 @@
 :host {
   display: inline-flex;
   flex: none;
-  /* The 24px button is taller than the 22px header line; pulling it into the cell
-     padding keeps a filterable header exactly as tall as a plain one, and the end
-     margin tucks it toward the cell edge. */
+  vertical-align: middle;
+}
+
+/* The 24px button is taller than the 22px header line; pulling it into the cell padding keeps a
+   filterable header exactly as tall as a plain one, and the end margin tucks it toward the cell
+   edge. The pull is the button's own margin inside the host, which shrinks the host by the same
+   amount, so the host itself carries no margin. */
+.andes-table-filter__trigger {
   margin-block: calc((var(--andes-text-line-height, 1.375rem) - 1.5rem) / 2);
   margin-inline-end: calc(-1 * var(--andes-space-1));
-  vertical-align: middle;
 }
 
 /* The button is the library's ghost icon button; the filter only tints its icon. A filtered

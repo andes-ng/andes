@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 /**
  * CSS contract of the table's look. The rules cannot be measured in the unit-test DOM
@@ -15,7 +16,9 @@ function readStylesheet(name: string): string {
   ];
   for (const path of candidates) {
     try {
-      return readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      return resolveLiteralVars(
+        readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''),
+      );
     } catch {
       // Try the next location: the runner's working directory differs per setup.
     }

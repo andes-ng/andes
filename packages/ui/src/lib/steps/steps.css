@@ -1,4 +1,7 @@
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-steps-muted-foreground-fallback: #64748b;
+
   position: relative;
   display: block;
   font-family: var(--andes-font-family), sans-serif;
@@ -12,6 +15,19 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* The panel type interlocks its segments: each one after the first slides under the tip of the
+   one before by the tip's depth less the line. The container applies that overlap, from the
+   `--_tip`, `--_tip-v` and `--_line` each step publishes, so a step carries no margin of its own. */
+/* prettier-ignore */
+.andes-steps ::ng-deep andes-step[data-type='panel']:not([data-first], [data-orientation='vertical']) {
+  margin-inline-start: calc(var(--_tip) * -1 + var(--_line));
+}
+
+/* prettier-ignore */
+.andes-steps ::ng-deep andes-step[data-type='panel'][data-orientation='vertical']:not([data-first]) {
+  margin-block-start: calc(var(--_tip-v) * -1 + var(--_line));
 }
 
 :host([data-orientation='vertical']) .andes-steps {
@@ -107,7 +123,10 @@
 
 .andes-steps__summary-description,
 .andes-steps__summary-position {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-steps-muted-foreground-fallback)
+  );
   font-size: 0.8125rem;
 }
 

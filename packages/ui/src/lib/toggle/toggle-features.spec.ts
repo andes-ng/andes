@@ -13,6 +13,7 @@ import {
   AndesToggleStatus,
 } from './toggle-types';
 import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 function key(target: HTMLElement, name: string): KeyboardEvent {
   const event = new KeyboardEvent('keydown', {
@@ -796,10 +797,11 @@ describe('AndesToggleGroup minCount / maxCount', () => {
 });
 
 describe('toggle features stylesheet contract', () => {
-  const toggle = readFileSync('packages/ui/src/lib/toggle/toggle.css', 'utf8');
-  const group = readFileSync(
-    'packages/ui/src/lib/toggle/toggle-group.css',
-    'utf8',
+  const toggle = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/toggle/toggle.css', 'utf8'),
+  );
+  const group = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/toggle/toggle-group.css', 'utf8'),
   );
 
   it('paints the border and focus ring for each status', () => {

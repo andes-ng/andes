@@ -428,15 +428,15 @@ describe('AndesEmpty', () => {
     });
 
     it('has its margins: 8px sideways, 32px around the simple picture, 8px small', () => {
-      expect(rule(':host', 'margin')).toBe(
-        'var(--andes-empty-margin, 0 0.5rem)',
-      );
-      expect(rule(":host([data-image='simple'])", 'margin')).toBe(
+      const body = '.andes-empty__body';
+      expect(rule(body, 'padding')).toBe('var(--andes-empty-margin, 0 0.5rem)');
+      expect(rule(":host([data-image='simple']) " + body, 'padding')).toBe(
         'var(--andes-empty-margin, 2rem 0.5rem)',
       );
-      expect(rule(":host([data-size='small'])", 'margin')).toBe(
+      expect(rule(":host([data-size='small']) " + body, 'padding')).toBe(
         'var(--andes-empty-margin, 0.5rem)',
       );
+      expect(rule(':host', 'margin')).toBeUndefined();
     });
 
     it('sets the illustration size and tones per theme through light-dark()', () => {

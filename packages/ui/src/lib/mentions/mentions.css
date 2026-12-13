@@ -1,4 +1,14 @@
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-mentions-border-fallback: #e2e8f0;
+  --andes-mentions-popover-fallback: #fff;
+  --andes-mentions-popover-foreground-fallback: #0f172a;
+  --andes-mentions-shadow-md-fallback:
+    0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -2px rgb(0 0 0 / 10%);
+  --andes-mentions-accent-hover-fallback: #f1f5f9;
+  --andes-mentions-accent-foreground-fallback: #0f172a;
+  --andes-mentions-muted-foreground-fallback: #64748b;
+
   display: flex;
   flex-direction: column;
   gap: var(--andes-space-1);
@@ -463,15 +473,18 @@
   max-block-size: 16rem;
   overflow-y: auto;
   padding: var(--andes-space-1, 0.25rem);
-  border: 1px solid var(--andes-color-border, #e2e8f0);
+  border: 1px solid
+    var(--andes-color-border, var(--andes-mentions-border-fallback));
   border-radius: var(--andes-control-radius-lg, 0.5rem);
-  background-color: var(--andes-color-popover, #fff);
-  color: var(--andes-color-popover-foreground, #0f172a);
-  box-shadow: var(
-    --andes-shadow-md,
-    0 4px 6px -1px rgb(0 0 0 / 10%),
-    0 2px 4px -2px rgb(0 0 0 / 10%)
+  background-color: var(
+    --andes-color-popover,
+    var(--andes-mentions-popover-fallback)
   );
+  color: var(
+    --andes-color-popover-foreground,
+    var(--andes-mentions-popover-foreground-fallback)
+  );
+  box-shadow: var(--andes-shadow-md, var(--andes-mentions-shadow-md-fallback));
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-text-font-size, 0.875rem);
   line-height: var(--andes-text-line-height, 1.375rem);
@@ -560,8 +573,14 @@
    the field - so hovering a row moves the same active item and there is one highlight, one
    source of truth. */
 .andes-mentions-option[data-active] {
-  background-color: var(--andes-color-accent-hover, #f1f5f9);
-  color: var(--andes-color-accent-foreground, #0f172a);
+  background-color: var(
+    --andes-color-accent-hover,
+    var(--andes-mentions-accent-hover-fallback)
+  );
+  color: var(
+    --andes-color-accent-foreground,
+    var(--andes-mentions-accent-foreground-fallback)
+  );
   --andes-color-muted-foreground: color-mix(
     in srgb,
     var(--andes-color-accent-foreground, #0f172a) 70%,
@@ -585,7 +604,10 @@
   justify-content: center;
   gap: var(--andes-space-2, 0.5rem);
   padding: var(--andes-space-3, 0.75rem);
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-mentions-muted-foreground-fallback)
+  );
   text-align: center;
 }
 

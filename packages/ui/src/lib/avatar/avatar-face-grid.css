@@ -3,6 +3,9 @@
    component binds (face edge, gap, edge room, visible columns). */
 
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-avatar-shadow: 0 2px 8px rgb(15 23 42 / 18%);
+
   display: grid;
   font-family: var(--andes-font-family), sans-serif;
 }
@@ -157,7 +160,7 @@
   translate: -50% 0;
   border-radius: var(--andes-radius-md);
   background-color: var(--andes-color-foreground);
-  box-shadow: 0 2px 8px rgb(15 23 42 / 18%);
+  box-shadow: var(--andes-avatar-shadow);
   color: var(--andes-color-background);
   font-size: 0.75rem;
   line-height: 1.25rem;

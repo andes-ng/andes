@@ -1,3 +1,8 @@
+:host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-badge-fg: #fff;
+}
+
 .andes-badge-wrapper {
   position: relative;
   display: inline-flex;
@@ -314,7 +319,7 @@
    would not fall back to the earlier declaration - it would drop to `unset` instead. */
 .andes-badge--custom {
   background-color: var(--andes-badge-color);
-  color: #fff;
+  color: var(--andes-badge-fg);
 }
 
 @supports (color: lch(from red l c h)) {

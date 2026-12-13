@@ -33,6 +33,7 @@ import {
   type AndesUploadStyles,
 } from './upload-types';
 import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 /* ---------------------------------------------------------------- test hosts */
 
@@ -3238,9 +3239,11 @@ describe('AndesUpload', () => {
   });
 
   describe('stylesheet contract', () => {
-    const css = readFileSync(
-      join(process.cwd(), 'packages/ui/src/lib/upload/upload.css'),
-      'utf8',
+    const css = resolveLiteralVars(
+      readFileSync(
+        join(process.cwd(), 'packages/ui/src/lib/upload/upload.css'),
+        'utf8',
+      ),
     ).replace(/\s+/g, ' ');
 
     it('draws the progress as a thin 2px line that hangs under the row', () => {
@@ -3248,7 +3251,7 @@ describe('AndesUpload', () => {
         '.andes-upload__progress { position: absolute; inset-inline: 1.375rem 0; inset-block-start: 1.5625rem; block-size: var(--andes-upload-progress-size, 2px);',
       );
       expect(css).toContain(
-        'background-color: var( --andes-upload-progress-color, var(--andes-color-primary, #2563eb) );',
+        'background-color: var(--andes-upload-progress-color, var(--andes-color-primary, #2563eb));',
       );
     });
 
@@ -3391,7 +3394,7 @@ describe('AndesUpload', () => {
         declaredValue(css, '.andes-upload__progress-bar', 'background-image'),
       ).toBe('var(--andes-upload-progress-fill, none)');
       expect(css).toContain(
-        '.andes-upload__progress-bar:dir(rtl), .andes-upload__field-progress-bar:dir(rtl) { background-image: var( --andes-upload-progress-fill-rtl,',
+        '.andes-upload__progress-bar:dir(rtl), .andes-upload__field-progress-bar:dir(rtl) { background-image: var(--andes-upload-progress-fill-rtl,',
       );
     });
 

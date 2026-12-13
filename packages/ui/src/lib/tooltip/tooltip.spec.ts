@@ -46,6 +46,7 @@ import { AndesTooltipTrigger } from './tooltip-trigger';
 import { declaredValue, toPx } from '../../testing/computed-style';
 import { atRule } from '../../testing/at-rule';
 import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 const TOOLTIP_CSS = 'packages/ui/src/lib/tooltip/tooltip.css';
 
@@ -244,7 +245,7 @@ describe('AndesTooltip', () => {
     });
 
     it('lifts the tooltip with three soft drop shadows', () => {
-      const css = readFileSync(TOOLTIP_CSS, 'utf8');
+      const css = resolveLiteralVars(readFileSync(TOOLTIP_CSS, 'utf8'));
 
       expect(declaredValue(css, '.andes-tooltip', 'filter')).toBe(
         'drop-shadow(0 6px 16px rgb(0 0 0 / 8%)) drop-shadow(0 3px 6px rgb(0 0 0 / 12%)) drop-shadow(0 9px 28px rgb(0 0 0 / 5%))',

@@ -835,6 +835,11 @@ describe('AndesSteps features', () => {
       .replace(/\s+/g, ' ')
       .replace(/\( /g, '(')
       .replace(/ \)/g, ')');
+    // The overlap between segments is applied by the container, not by the step.
+    const stepsCss = readFileSync('packages/ui/src/lib/steps/steps.css', 'utf8')
+      .replace(/\s+/g, ' ')
+      .replace(/\( /g, '(')
+      .replace(/ \)/g, ')');
     /** The points of every polygon that follows `selector {` and `clip-path:`. */
     const polygons = (selector: string): string[][] => {
       const found: string[][] = [];
@@ -881,8 +886,12 @@ describe('AndesSteps features', () => {
       expect(middle).toContain('calc(100% - var(--_tip)) 0');
       expect(middle).toContain('calc(100% - var(--_tip)) 100%');
       expect(chevron).toContain('--_tip: 1.25rem;');
-      expect(chevron).toContain(
+      expect(chevron).not.toContain('margin-inline-start: calc(var(--_tip)');
+      expect(stepsCss).toContain(
         'margin-inline-start: calc(var(--_tip) * -1 + var(--_line))',
+      );
+      expect(stepsCss).toContain(
+        'margin-block-start: calc(var(--_tip-v) * -1 + var(--_line))',
       );
     });
 

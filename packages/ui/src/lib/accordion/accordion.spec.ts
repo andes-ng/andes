@@ -848,31 +848,36 @@ describe('AndesAccordion - extended features', () => {
     });
 
     it('keeps the arrow after the extra in every collapsible mode', () => {
-      for (const mode of ['header', 'icon', 'disabled'] as const) {
+      const parts = (mode: 'header' | 'icon' | 'disabled') => {
         const { headers } = createFeatureHost((h) => h.collapsible.set(mode));
         const header = must(headers()[0], 'headers()[0]');
-        const arrow = header.querySelector(
-          '.andes-accordion-trigger__icon',
-        ) as Element;
-        const extra = header.querySelector(
-          '.andes-accordion-trigger__extra',
-        ) as Element;
+        return {
+          header,
+          arrow: header.querySelector(
+            '.andes-accordion-trigger__icon',
+          ) as Element,
+          extra: header.querySelector(
+            '.andes-accordion-trigger__extra',
+          ) as Element,
+        };
+      };
 
-        if (mode === 'icon') {
-          // The button stays inside the heading (CSS pins it to the end inset).
-          expect(arrow.closest('h3')).not.toBeNull();
-          expect(
-            header
-              .querySelector('.andes-accordion-trigger__icon-button')
-              ?.getAttribute('data-icon-position'),
-          ).toBe('end');
-        } else {
-          expect(arrow.closest('h3')).toBeNull();
-          expect(
-            extra.compareDocumentPosition(arrow) &
-              Node.DOCUMENT_POSITION_FOLLOWING,
-          ).toBeTruthy();
-        }
+      // The button stays inside the heading (CSS pins it to the end inset).
+      const icon = parts('icon');
+      expect(icon.arrow.closest('h3')).not.toBeNull();
+      expect(
+        icon.header
+          .querySelector('.andes-accordion-trigger__icon-button')
+          ?.getAttribute('data-icon-position'),
+      ).toBe('end');
+
+      for (const mode of ['header', 'disabled'] as const) {
+        const { arrow, extra } = parts(mode);
+        expect(arrow.closest('h3')).toBeNull();
+        expect(
+          extra.compareDocumentPosition(arrow) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
       }
     });
 
@@ -1143,10 +1148,10 @@ describe('AndesAccordion - extended features', () => {
 
       click(must(buttons()[0], 'buttons()[0]'));
       click(must(buttons()[0], 'buttons()[0]'));
-      await new Promise((resolve) => setTimeout(resolve, 450));
-      fixture.detectChanges();
-
-      expect(root.querySelector('.lazy-a')).toBeNull();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(root.querySelector('.lazy-a')).toBeNull();
+      });
     });
 
     it('lets destroyOnHidden win over forceRender while closed', () => {
@@ -1696,7 +1701,15 @@ describe('accordion arrow column (CSS contract)', () => {
       rule('accordion-content.css', '.andes-accordion-content__body'),
     ).toMatch(/--andes-accordion-inset: var\(--_pad-x\);/);
     const accordion = css('accordion.css');
-    expect(accordion).toMatch(
+    // The panel that publishes the inset also cancels it on the nested accordion; the accordion
+    // itself carries no margin.
+    expect(accordion).not.toMatch(/margin/);
+    expect(
+      rule(
+        'accordion-content.css',
+        ".andes-accordion-content__body ::ng-deep andes-accordion:is([data-variant='default'], [data-variant='ghost'])",
+      ),
+    ).toMatch(
       /margin-inline: calc\(-1 \* var\(--andes-accordion-inset, 0px\)\);/,
     );
     expect(accordion).toMatch(

@@ -39,7 +39,7 @@ jobs:
           for _ in 1 2 3 4 5 6; do
             count="$(gh api "repos/${REPO}/commits/${AFTER}/pulls" --jq 'length')"
             if [ "$count" -gt 0 ]; then break; fi
-            sleep 10
+            sleep "${RETRY_SECONDS:-10}"
           done
           if [ "$count" -eq 0 ]; then
             echo "::error::The commit ${AFTER} reached ${BRANCH} without a pull request. Work on a feature/, bugfix/ or hotfix/ branch and merge by pull request."

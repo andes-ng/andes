@@ -207,6 +207,6 @@ Re-running failed jobs keeps the same candidate number (it is the run number) an
 ## How it was tested
 
 - **`actionlint` and `shellcheck`** over every workflow and script.
-- **`.github/scripts/tests/version.test.sh`** against a throwaway git repository: the base is built, a released base moves to the next patch, a hotfix builds the patch after the last release and refuses a branch that does not contain it, a malformed base is refused (8 checks). `verify` runs it on every pull request.
+- **`.github/scripts/tests/version.test.sh`** against a throwaway git repository: the base is built, a released base moves to the next patch, a hotfix builds the patch after the last release and refuses a branch that does not contain it, a malformed base is refused (8 checks), and `guards.test.sh` runs the scripts of `tag-guard` and `main-guard` against a throwaway repository and a fake `gh` (12 checks; moving a tag and a force push are refused). `verify` runs it on every pull request.
 
 Not covered, because they need the real services: the GitHub App token, publishing to npmjs.com (token, OIDC, provenance), `npm audit signatures` against npm's signatures, the environment approval, and the release and pull request API calls. The first real release is the final test: use a throwaway `BASE_VERSION` first.

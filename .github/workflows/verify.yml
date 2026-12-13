@@ -45,7 +45,9 @@ jobs:
         run: node .github/scripts/check-single-version.mjs
 
       - name: Test the pipeline scripts
-        run: bash .github/scripts/tests/version.test.sh
+        run: |
+          bash .github/scripts/tests/version.test.sh
+          bash .github/scripts/tests/guards.test.sh
 
       - run: pnpm format:check
 

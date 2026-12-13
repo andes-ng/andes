@@ -86,7 +86,8 @@ export function resolveAvatarSize(
 
   if (isResponsiveSize(size)) {
     for (let i = BREAKPOINT_ORDER.indexOf(breakpoint); i >= 0; i--) {
-      const candidate = size[BREAKPOINT_ORDER[i]];
+      const name = BREAKPOINT_ORDER[i];
+      const candidate = name === undefined ? undefined : size[name];
       if (candidate !== undefined) {
         resolved = candidate;
         break;
@@ -146,7 +147,10 @@ export function injectAvatarBreakpoint(
     }
     for (let i = BREAKPOINT_ORDER.length - 1; i > 0; i--) {
       const name = BREAKPOINT_ORDER[i];
-      if (matchMedia(`(min-width: ${BREAKPOINT_MIN_WIDTH[name]}px)`).matches) {
+      if (
+        name !== undefined &&
+        matchMedia(`(min-width: ${BREAKPOINT_MIN_WIDTH[name]}px)`).matches
+      ) {
         return name;
       }
     }

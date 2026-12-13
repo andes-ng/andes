@@ -1,10 +1,9 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "outDir": "../../dist/out-tsc",
+    "outDir": "../../dist/out-tsc/ui",
     "declaration": true,
     "declarationMap": true,
-    "inlineSources": true,
     "types": []
   },
   "include": ["src/**/*.ts"],
@@ -14,5 +13,13 @@
     "src/testing/**/*.ts",
     "**/*.stories.ts",
     "**/*.stories.js"
+  ],
+  "references": [
+    {
+      "path": "../tokens/tsconfig.lib.json"
+    },
+    {
+      "path": "../primitives/tsconfig.lib.json"
+    }
   ]
 }

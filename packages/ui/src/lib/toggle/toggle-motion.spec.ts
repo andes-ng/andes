@@ -3,8 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { readFileSync } from 'node:fs';
 
 import { declaredValue } from '../../testing/computed-style';
+import { must } from '../../testing/must';
 import { AndesToggle } from './toggle';
 import { AndesToggleGroup } from './toggle-group';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 @Component({
   imports: [AndesToggle, AndesToggleGroup],
@@ -60,9 +62,9 @@ async function mount(init?: (host: MotionHost) => void) {
   return {
     fixture,
     host: fixture.componentInstance,
-    solo: buttons[0],
-    a: buttons[1],
-    b: buttons[2],
+    solo: must(buttons[0], 'the solo button'),
+    a: must(buttons[1], 'the first grouped button'),
+    b: must(buttons[2], 'the second grouped button'),
     motion: (button: HTMLButtonElement) => button.getAttribute('data-motion'),
   };
 }
@@ -243,10 +245,11 @@ describe('AndesToggleGroup items ring', () => {
 });
 
 describe('toggle motion stylesheet contract', () => {
-  const toggle = readFileSync('packages/ui/src/lib/toggle/toggle.css', 'utf8');
-  const group = readFileSync(
-    'packages/ui/src/lib/toggle/toggle-group.css',
-    'utf8',
+  const toggle = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/toggle/toggle.css', 'utf8'),
+  );
+  const group = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/toggle/toggle-group.css', 'utf8'),
   );
   const MOTION_MEDIA =
     '@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {';

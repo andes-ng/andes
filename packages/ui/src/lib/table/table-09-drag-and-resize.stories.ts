@@ -15,6 +15,7 @@ import {
 import { AndesTable, type AndesTableColumnReorder } from './table';
 import type { AndesTablePinned } from './table-column-settings';
 import { andesOrderColumns } from './table-data';
+import { must } from '../../testing/must';
 
 /*
  * Moving and sizing: rows that drag (with a handle and with buttons), columns that drag,
@@ -156,7 +157,7 @@ export const KeyboardMove: Story = {
           if (target < 0 || target >= rows().length) {
             return;
           }
-          const title = rows()[index].title;
+          const title = must(rows()[index], 'rows()[index]').title;
           rows.update((current) => {
             const next = [...current];
             moveItemInArray(next, index, target);

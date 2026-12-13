@@ -22,8 +22,8 @@ import {
 } from '@ng-icons/lucide';
 import clsx from 'clsx';
 
-import { AndesTooltip } from '../tooltip/tooltip';
-import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
+import { AndesTooltip } from '../tooltip';
+import { AndesTooltipTrigger } from '../tooltip';
 import { AndesTable, type AndesTableAlign } from './table';
 import {
   andesCellModifiers,
@@ -619,7 +619,10 @@ export class AndesTableHead {
     ]
       // Rows that span columns (expanded details, empty states) do not line up.
       .filter((row) => row.cells.length === columns)
-      .map((row) => row.cells[index]);
+      .flatMap((row) => {
+        const cell = row.cells[index];
+        return cell === undefined ? [] : [cell];
+      });
 
     let widest = this.contentWidth(th, this.headContentWidth());
     for (const cell of cells) {

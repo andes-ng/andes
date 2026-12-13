@@ -16,6 +16,7 @@ import {
   withElementGeometry,
   withExitAnimations,
 } from './overlay-exit';
+import { must } from './must';
 
 @Component({
   imports: [
@@ -103,7 +104,7 @@ describe('fields opened by their trigger - pressed while the panel is leaving', 
       trigger.focus();
       trigger.click();
       await settle();
-      const pane = panes()[0];
+      const pane = must(panes()[0], 'panes()[0]');
       expect(pane).toBeTruthy();
 
       document.body.dispatchEvent(

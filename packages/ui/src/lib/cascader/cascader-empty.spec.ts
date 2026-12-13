@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { AndesEmptyProvider } from '../empty/empty-config';
+import { AndesEmptyProvider } from '../empty';
 import { AndesCascader } from './cascader';
 
 @Component({

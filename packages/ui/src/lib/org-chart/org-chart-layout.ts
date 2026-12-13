@@ -221,14 +221,19 @@ function combine(
   for (let k = 0; k < points.length - 1; k++) {
     const start = points[k];
     const end = points[k + 1];
-    while (i < a.length && a[i].end <= start) {
-      i++;
+    if (start === undefined || end === undefined) {
+      continue;
     }
-    while (j < b.length && b[j].end <= start) {
-      j++;
+    let stepA = a[i];
+    while (stepA !== undefined && stepA.end <= start) {
+      stepA = a[++i];
     }
-    const fromA = i < a.length && a[i].start <= start ? a[i] : null;
-    const fromB = j < b.length && b[j].start <= start ? b[j] : null;
+    let stepB = b[j];
+    while (stepB !== undefined && stepB.end <= start) {
+      stepB = b[++j];
+    }
+    const fromA = stepA !== undefined && stepA.start <= start ? stepA : null;
+    const fromB = stepB !== undefined && stepB.start <= start ? stepB : null;
     let value: number;
     let root: boolean;
     if (fromA && fromB) {
@@ -273,6 +278,9 @@ function separation(
   while (i < previousEnd.length && j < nextStart.length) {
     const a = previousEnd[i];
     const b = nextStart[j];
+    if (a === undefined || b === undefined) {
+      break;
+    }
     if (a.start < b.end && b.start < a.end) {
       const gap = a.root && b.root ? gaps.sibling : gaps.subtree;
       needed = Math.max(needed, a.value + gap - b.value);
@@ -300,7 +308,7 @@ function extreme(
   contour: Contour,
   pick: (a: number, b: number) => number,
 ): number {
-  let value = contour.length ? contour[0].value : 0;
+  let value = contour[0]?.value ?? 0;
   for (const step of contour) {
     value = pick(value, step.value);
   }
@@ -326,32 +334,46 @@ function packForward(shapes: readonly Shape[], gaps: Gaps): number[] {
   const widestGap = Math.max(gaps.sibling, gaps.subtree);
   // furthest[k]: how far towards the cross end any of the shapes 0..k reaches.
   const furthest = new Array<number>(count);
-  furthest[0] = reach[0];
+  furthest[0] = reach[0] ?? 0;
   for (let next = 1; next < count; next++) {
-    const left = shapes[next].left;
+    const shape = shapes[next];
+    const neighbour = shapes[next - 1];
+    if (shape === undefined || neighbour === undefined) {
+      continue;
+    }
+    const left = shape.left;
     let position =
-      positions[next - 1] + separation(shapes[next - 1].right, left, gaps);
+      (positions[next - 1] ?? 0) + separation(neighbour.right, left, gaps);
     for (let back = next - 2; back >= 0; back--) {
-      if (furthest[back] + widestGap - lowest[next] <= position) {
+      const earlier = shapes[back];
+      if (earlier === undefined) {
+        continue;
+      }
+      if ((furthest[back] ?? 0) + widestGap - (lowest[next] ?? 0) <= position) {
         break; // Nothing at or before `back` reaches far enough to matter.
       }
       const needed =
-        positions[back] + separation(shapes[back].right, left, gaps);
+        (positions[back] ?? 0) + separation(earlier.right, left, gaps);
       if (needed > position) {
         const push = needed - position;
         position = needed;
         const span = next - back;
         for (let between = back + 1; between < next; between++) {
-          positions[between] += (push * (between - back)) / span;
+          const moved =
+            (positions[between] ?? 0) + (push * (between - back)) / span;
+          positions[between] = moved;
           furthest[between] = Math.max(
-            furthest[between - 1],
-            positions[between] + reach[between],
+            furthest[between - 1] ?? 0,
+            moved + (reach[between] ?? 0),
           );
         }
       }
     }
     positions[next] = position;
-    furthest[next] = Math.max(furthest[next - 1], position + reach[next]);
+    furthest[next] = Math.max(
+      furthest[next - 1] ?? 0,
+      position + (reach[next] ?? 0),
+    );
   }
   return positions;
 }
@@ -374,9 +396,13 @@ function pack(shapes: readonly Shape[], gaps: Gaps): number[] {
     })),
     gaps,
   );
-  const backward = mirrored.map((_, index) => -mirrored[count - 1 - index]);
-  const offset = forward[0] - backward[0];
-  return forward.map((value, index) => (value + backward[index] + offset) / 2);
+  const backward = mirrored.map(
+    (_, index) => -(mirrored[count - 1 - index] ?? 0),
+  );
+  const offset = (forward[0] ?? 0) - (backward[0] ?? 0);
+  return forward.map(
+    (value, index) => (value + (backward[index] ?? 0) + offset) / 2,
+  );
 }
 
 /** Turns a start contour into an end contour of the mirrored shape, and back. */
@@ -510,13 +536,14 @@ function arrange(frame: Frame, options: Resolved): void {
     }
   } else {
     const positions = pack(regular, { sibling: nodeGap, subtree: subtreeGap });
-    const middle = (positions[0] + positions[positions.length - 1]) / 2;
+    const middle =
+      ((positions[0] ?? 0) + (positions[positions.length - 1] ?? 0)) / 2;
     let childLeft: Step[] = [];
     let childRight: Step[] = [];
     regular.forEach((child, index) => {
       child.kind = 'tree';
       child.offsetMain = next;
-      child.offsetCross = positions[index] - middle;
+      child.offsetCross = (positions[index] ?? 0) - middle;
       child.fork = next - levelGap / 2;
       childLeft = combine(
         childLeft,
@@ -559,8 +586,7 @@ function buildFrames(
     frame,
     visited: false,
   }));
-  while (stack.length) {
-    const entry = stack[stack.length - 1];
+  for (let entry = stack.at(-1); entry; entry = stack.at(-1)) {
     if (!entry.visited) {
       entry.visited = true;
       for (const child of entry.frame.node.children) {
@@ -617,10 +643,10 @@ export function andesOrgChartLayout(
   const crossOf = new Map<Frame, number>();
   const order: Frame[] = [];
   const queue: { frame: Frame; main: number; cross: number }[] = frames.map(
-    (frame, index) => ({ frame, main: 0, cross: rootPositions[index] }),
+    (frame, index) => ({ frame, main: 0, cross: rootPositions[index] ?? 0 }),
   );
-  for (let head = 0; head < queue.length; head++) {
-    const { frame, main, cross } = queue[head];
+  for (let head = 0, item = queue[0]; item; item = queue[++head]) {
+    const { frame, main, cross } = item;
     mainOf.set(frame, main);
     crossOf.set(frame, cross);
     order.push(frame);

@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 
 import {
   AndesCalendar,
-  coerceDisabledSides,
   type AndesCalendarCaptionLayout,
   type AndesCalendarMode,
   type AndesCalendarPanelChange,
@@ -14,7 +13,8 @@ import {
   toDateKey,
   type AndesOpenDateRange,
   type AndesPickerType,
-} from './date-utils';
+} from '../date-utils';
+import { must } from '../../testing/must';
 
 function d(year: number, month1: number, day: number): Date {
   return new Date(year, month1 - 1, day);
@@ -276,13 +276,6 @@ describe('AndesCalendar features', () => {
   });
 
   describe('range editing', () => {
-    it('reads a [start, end] pair for disabled, each side through booleanAttribute', () => {
-      expect(coerceDisabledSides(['true', ''])).toEqual([true, true]);
-      expect(coerceDisabledSides([false, 'false'])).toEqual([false, false]);
-      expect(coerceDisabledSides('')).toBe(true);
-      expect(coerceDisabledSides(null)).toBe(false);
-    });
-
     it('keeps a locked start and sets the end with every pick', () => {
       const view = create((host) => {
         host.mode.set('range');
@@ -466,8 +459,10 @@ describe('AndesCalendar features', () => {
 
     it('swaps the caption for the library select, labelled, small and not searchable', () => {
       const view = create((host) => host.captionLayout.set('dropdown'));
-      const [month] = view.selects('month');
-      const [year] = view.selects('year');
+      const monthItems = view.selects('month');
+      const month = must(monthItems[0], 'month');
+      const yearItems = view.selects('year');
+      const year = must(yearItems[0], 'year');
 
       expect(month.tagName).toBe('ANDES-SELECT');
       expect(month.querySelector('select')).toBeNull();
@@ -496,8 +491,13 @@ describe('AndesCalendar features', () => {
 
       // Unbounded: a hundred years either side of the opening month.
       const years = view.openList(year);
-      expect(years[0].textContent?.trim()).toBe('1924');
-      expect(years[years.length - 1].textContent?.trim()).toBe('2124');
+      expect(must(years[0], 'years[0]').textContent?.trim()).toBe('1924');
+      expect(
+        must(
+          years[years.length - 1],
+          'years[years.length - 1]',
+        ).textContent?.trim(),
+      ).toBe('2124');
     });
 
     it('drops the year arrows for a year select, keeping them otherwise', () => {
@@ -527,7 +527,7 @@ describe('AndesCalendar features', () => {
 
     it('opens its list on the popover layer, above a picker panel', () => {
       const view = create((host) => host.captionLayout.set('dropdown'));
-      view.openList(view.selects('month')[0]);
+      view.openList(must(view.selects('month')[0], 'view.selects("month")[0]'));
       const pane = document
         .querySelector('[data-slot="select-content"]')
         ?.closest('.cdk-overlay-pane')?.parentElement as HTMLElement;
@@ -538,18 +538,28 @@ describe('AndesCalendar features', () => {
 
     it('navigates on a month or year pick and reports it', () => {
       const view = create((host) => host.captionLayout.set('dropdown'));
-      view.choose(view.selects('month')[0], 'Jul');
+      view.choose(
+        must(view.selects('month')[0], 'view.selects("month")[0]'),
+        'Jul',
+      );
       expect(view.captions()).toEqual(['July 2024']);
       expect(toDateKey(view.host.months.at(-1) as Date)).toBe('2024-07-01');
       expect(view.host.panels.at(-1)?.view).toBe('date');
 
-      view.choose(view.selects('year')[0], '2030');
+      view.choose(
+        must(view.selects('year')[0], 'view.selects("year")[0]'),
+        '2030',
+      );
       expect(view.captions()).toEqual(['July 2030']);
       expect(toDateKey(view.host.panels.at(-1)?.date as Date)).toBe(
         '2030-07-01',
       );
-      expect(view.shown(view.selects('month')[0])).toBe('Jul');
-      expect(view.shown(view.selects('year')[0])).toBe('2030');
+      expect(
+        view.shown(must(view.selects('month')[0], 'view.selects("month")[0]')),
+      ).toBe('Jul');
+      expect(
+        view.shown(must(view.selects('year')[0], 'view.selects("year")[0]')),
+      ).toBe('2030');
     });
 
     it('follows the arrows: the selects show the month on screen', () => {
@@ -558,12 +568,17 @@ describe('AndesCalendar features', () => {
         .querySelector<HTMLButtonElement>('[data-slot="calendar-next"]')
         ?.click();
       view.fixture.detectChanges();
-      expect(view.shown(view.selects('month')[0])).toBe('Mar');
+      expect(
+        view.shown(must(view.selects('month')[0], 'view.selects("month")[0]')),
+      ).toBe('Mar');
     });
 
     it('does not report a pick of the month already shown', () => {
       const view = create((host) => host.captionLayout.set('dropdown'));
-      view.choose(view.selects('month')[0], 'Feb');
+      view.choose(
+        must(view.selects('month')[0], 'view.selects("month")[0]'),
+        'Feb',
+      );
       expect(view.host.months).toHaveLength(0);
       expect(view.host.panels).toHaveLength(0);
     });
@@ -575,27 +590,40 @@ describe('AndesCalendar features', () => {
         host.max.set(d(2025, 10, 2));
         host.defaultMonth.set(d(2023, 5, 1));
       });
-      expect(texts(view.openList(view.selects('year')[0]))).toEqual([
-        '2023',
-        '2024',
-        '2025',
-      ]);
+      expect(
+        texts(
+          view.openList(
+            must(view.selects('year')[0], 'view.selects("year")[0]'),
+          ),
+        ),
+      ).toEqual(['2023', '2024', '2025']);
       view.closeList();
       // March 2023 holds min: it stays enabled.
-      expect(disabledTexts(view.openList(view.selects('month')[0]))).toEqual([
-        'Jan',
-        'Feb',
-      ]);
+      expect(
+        disabledTexts(
+          view.openList(
+            must(view.selects('month')[0], 'view.selects("month")[0]'),
+          ),
+        ),
+      ).toEqual(['Jan', 'Feb']);
       view.closeList();
-      expect(view.shown(view.selects('month')[0])).toBe('May');
+      expect(
+        view.shown(must(view.selects('month')[0], 'view.selects("month")[0]')),
+      ).toBe('May');
 
       // May 2025 is in bounds; in 2025 the months after October are disabled.
-      view.choose(view.selects('year')[0], '2025');
+      view.choose(
+        must(view.selects('year')[0], 'view.selects("year")[0]'),
+        '2025',
+      );
       expect(view.captions()).toEqual(['May 2025']);
-      expect(disabledTexts(view.openList(view.selects('month')[0]))).toEqual([
-        'Nov',
-        'Dec',
-      ]);
+      expect(
+        disabledTexts(
+          view.openList(
+            must(view.selects('month')[0], 'view.selects("month")[0]'),
+          ),
+        ),
+      ).toEqual(['Nov', 'Dec']);
     });
 
     it('clamps a year pick into min/max when the month falls outside them', () => {
@@ -605,12 +633,23 @@ describe('AndesCalendar features', () => {
         host.max.set(d(2025, 10, 2));
         host.defaultMonth.set(d(2024, 1, 1));
       });
-      view.choose(view.selects('year')[0], '2023');
+      view.choose(
+        must(view.selects('year')[0], 'view.selects("year")[0]'),
+        '2023',
+      );
       expect(view.captions()).toEqual(['March 2023']);
-      view.choose(view.selects('month')[0], 'Dec');
-      view.choose(view.selects('year')[0], '2025');
+      view.choose(
+        must(view.selects('month')[0], 'view.selects("month")[0]'),
+        'Dec',
+      );
+      view.choose(
+        must(view.selects('year')[0], 'view.selects("year")[0]'),
+        '2025',
+      );
       expect(view.captions()).toEqual(['October 2025']);
-      expect(view.shown(view.selects('month')[0])).toBe('Oct');
+      expect(
+        view.shown(must(view.selects('month')[0], 'view.selects("month")[0]')),
+      ).toBe('Oct');
     });
 
     it('lists startYear to endYear, disabling years outside min/max, and always the shown year', () => {
@@ -621,7 +660,8 @@ describe('AndesCalendar features', () => {
         host.min.set(d(2021, 1, 1));
         host.defaultMonth.set(d(2024, 2, 1));
       });
-      const [year] = view.selects('year');
+      const yearItems = view.selects('year');
+      const year = must(yearItems[0], 'year');
       const options = view.openList(year);
       expect(texts(options)).toEqual(['2020', '2021', '2022', '2023', '2024']);
       expect(disabledTexts(options)).toEqual(['2020']);
@@ -663,12 +703,15 @@ describe('AndesCalendar features', () => {
       ]);
 
       // Picking June in the second panel shows May and June.
-      view.choose(months[1], 'Jun');
+      view.choose(must(months[1], 'months[1]'), 'Jun');
       expect(view.captions()).toEqual(['May 2024', 'June 2024']);
       expect(toDateKey(view.host.months.at(-1) as Date)).toBe('2024-05-01');
 
       // A year in the second panel keeps that panel's month.
-      view.choose(view.selects('year')[1], '2026');
+      view.choose(
+        must(view.selects('year')[1], 'view.selects("year")[1]'),
+        '2026',
+      );
       expect(view.captions()).toEqual(['May 2026', 'June 2026']);
     });
 
@@ -678,7 +721,10 @@ describe('AndesCalendar features', () => {
         host.picker.set('month');
       });
       expect(view.selects('month')).toHaveLength(0);
-      view.choose(view.selects('year')[0], '2027');
+      view.choose(
+        must(view.selects('year')[0], 'view.selects("year")[0]'),
+        '2027',
+      );
       expect(
         view.root.querySelector('[role="grid"]')?.getAttribute('aria-label'),
       ).toBe('2027');
@@ -699,13 +745,22 @@ describe('AndesCalendar features', () => {
         host.captionLayout.set('dropdown');
         host.locale.set('es-PE');
       });
-      expect(view.shown(view.selects('month')[0]).toLowerCase()).toContain(
-        'feb',
-      );
+      expect(
+        view
+          .shown(must(view.selects('month')[0], 'view.selects("month")[0]'))
+          .toLowerCase(),
+      ).toContain('feb');
       view.host.disabled.set(true);
       view.fixture.detectChanges();
-      expect(view.combobox(view.selects('month')[0]).disabled).toBe(true);
-      expect(view.combobox(view.selects('year')[0]).disabled).toBe(true);
+      expect(
+        view.combobox(
+          must(view.selects('month')[0], 'view.selects("month")[0]'),
+        ).disabled,
+      ).toBe(true);
+      expect(
+        view.combobox(must(view.selects('year')[0], 'view.selects("year")[0]'))
+          .disabled,
+      ).toBe(true);
     });
 
     it('reports its list as its own, for a host overlay', () => {
@@ -713,7 +768,10 @@ describe('AndesCalendar features', () => {
       const calendar = view.fixture.debugElement.query(
         (element) => element.name === 'andes-calendar',
       ).componentInstance as AndesCalendar;
-      const [option] = view.openList(view.selects('month')[0]);
+      const optionItems = view.openList(
+        must(view.selects('month')[0], 'view.selects("month")[0]'),
+      );
+      const option = must(optionItems[0], 'option');
       expect(calendar.containsPanelNode(option)).toBe(true);
       expect(calendar.containsPanelNode(document.body)).toBe(false);
       expect(calendar.containsPanelNode(null)).toBe(false);

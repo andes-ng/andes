@@ -201,11 +201,10 @@ describe.each(modules)('Pagination stories: %s', (_, module) => {
       };
       await settle();
 
-      if (!NO_PAGINATION.has((story as AnyStory).name ?? '')) {
-        expect(
-          root.querySelectorAll('andes-pagination').length,
-        ).toBeGreaterThan(0);
-      }
+      expect(
+        NO_PAGINATION.has((story as AnyStory).name ?? '') ||
+          root.querySelectorAll('andes-pagination').length > 0,
+      ).toBe(true);
 
       // The demo's own buttons and switches, then every item of the control.
       for (const control of Array.from(root.querySelectorAll(CONTROLS))) {

@@ -195,7 +195,15 @@ export const PEOPLE: readonly Person[] = [
   },
 ];
 
-const FIRST = [
+/** A list known to hold at least one entry, so a cyclic pick always finds a value. */
+type NonEmpty<T> = readonly [T, ...T[]];
+
+/** The `index`-th entry, wrapping around the end of the list. */
+function cycle<T>(list: NonEmpty<T>, index: number): T {
+  return list[index % list.length] ?? list[0];
+}
+
+const FIRST: NonEmpty<string> = [
   'Ada',
   'Grace',
   'Alan',
@@ -209,7 +217,7 @@ const FIRST = [
   'Frances',
   'Donald',
 ];
-const LAST = [
+const LAST: NonEmpty<string> = [
   'Lovelace',
   'Hopper',
   'Turing',
@@ -223,7 +231,7 @@ const LAST = [
   'Allen',
   'Knuth',
 ];
-const CITIES = [
+const CITIES: NonEmpty<string> = [
   'Lima',
   'Cusco',
   'Arequipa',
@@ -264,16 +272,16 @@ export function isoDay(days: number): string {
 /** `count` users, the same every time. */
 export function makeUsers(count: number): User[] {
   return Array.from({ length: count }, (_, i) => {
-    const first = FIRST[i % FIRST.length];
-    const last = LAST[(i * 5 + Math.floor(i / FIRST.length)) % LAST.length];
+    const first = cycle(FIRST, i);
+    const last = cycle(LAST, i * 5 + Math.floor(i / FIRST.length));
     return {
       id: i + 1,
       name: `${first} ${last}`,
       email: `${first}.${last}${i + 1}@example.com`.toLowerCase(),
-      initials: `${first[0]}${last[0]}`,
-      role: ROLES[(i * 3) % ROLES.length],
-      state: STATES[(i * 7) % STATES.length],
-      city: CITIES[(i * 3 + 1) % CITIES.length],
+      initials: `${first.charAt(0)}${last.charAt(0)}`,
+      role: cycle(ROLES, i * 3),
+      state: cycle(STATES, i * 7),
+      city: cycle(CITIES, i * 3 + 1),
       age: 22 + ((i * 11) % 38),
       score: 40 + ((i * 37) % 60),
       joined: isoDay((i * 17) % 300),
@@ -293,22 +301,22 @@ export interface Order {
   readonly date: string;
 }
 
-const STATUS: readonly OrderStatus[] = [
+const STATUS: NonEmpty<OrderStatus> = [
   'Paid',
   'Pending',
   'Overdue',
   'Refunded',
   'Paid',
 ];
-const METHODS = ['Credit card', 'Transfer', 'PayPal', 'Cash'];
+const METHODS: NonEmpty<string> = ['Credit card', 'Transfer', 'PayPal', 'Cash'];
 
 /** `count` orders (or invoices), the same every time. */
 export function makeOrders(count: number): Order[] {
   return Array.from({ length: count }, (_, i) => ({
     id: `INV-${String(i + 1).padStart(3, '0')}`,
-    customer: `${FIRST[(i * 7) % FIRST.length]} ${LAST[(i * 3) % LAST.length]}`,
-    status: STATUS[(i * 3) % STATUS.length],
-    method: METHODS[(i * 5) % METHODS.length],
+    customer: `${cycle(FIRST, i * 7)} ${cycle(LAST, i * 3)}`,
+    status: cycle(STATUS, i * 3),
+    method: cycle(METHODS, i * 5),
     items: 1 + ((i * 3) % 9),
     total: 40 + ((i * 137) % 960),
     date: isoDay((i * 13) % 330),
@@ -323,7 +331,7 @@ export interface Product {
   readonly price: number;
 }
 
-const PRODUCTS = [
+const PRODUCTS: NonEmpty<string> = [
   'Alpaca scarf',
   'Quinoa 1kg',
   'Cacao nibs',
@@ -333,13 +341,18 @@ const PRODUCTS = [
   'Honey jar',
   'Leather wallet',
 ];
-const CATEGORIES = ['Clothing', 'Food', 'Home', 'Accessories'];
+const CATEGORIES: NonEmpty<string> = [
+  'Clothing',
+  'Food',
+  'Home',
+  'Accessories',
+];
 
 export function makeProducts(count: number): Product[] {
   return Array.from({ length: count }, (_, i) => ({
     sku: `SKU-${String(1000 + i)}`,
-    name: `${PRODUCTS[i % PRODUCTS.length]} ${Math.floor(i / PRODUCTS.length) + 1}`,
-    category: CATEGORIES[(i * 3) % CATEGORIES.length],
+    name: `${cycle(PRODUCTS, i)} ${Math.floor(i / PRODUCTS.length) + 1}`,
+    category: cycle(CATEGORIES, i * 3),
     stock: (i * 29) % 120,
     price: 5 + ((i * 17) % 95),
   }));
@@ -355,7 +368,7 @@ export interface Task {
   readonly due: string;
 }
 
-const TASK_TITLES = [
+const TASK_TITLES: NonEmpty<string> = [
   'Write the release notes',
   'Review the pull request',
   'Fix the login redirect',
@@ -371,10 +384,10 @@ export function makeTasks(count: number): Task[] {
   const priority = ['Low', 'Medium', 'High'] as const;
   return Array.from({ length: count }, (_, i) => ({
     id: i + 1,
-    title: TASK_TITLES[i % TASK_TITLES.length],
-    owner: `${FIRST[(i * 5) % FIRST.length]} ${LAST[(i * 7) % LAST.length][0]}.`,
-    status: status[(i * 3) % status.length],
-    priority: priority[(i * 5) % priority.length],
+    title: cycle(TASK_TITLES, i),
+    owner: `${cycle(FIRST, i * 5)} ${cycle(LAST, i * 7).charAt(0)}.`,
+    status: cycle(status, i * 3),
+    priority: cycle(priority, i * 5),
     progress: (i * 23) % 101,
     due: isoDay(20 + ((i * 9) % 120)),
   }));

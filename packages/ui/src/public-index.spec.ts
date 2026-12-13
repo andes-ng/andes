@@ -11,10 +11,18 @@ import { describe, expect, it } from 'vitest';
 const SRC = 'packages/ui/src';
 const index = readFileSync(join(SRC, 'index.ts'), 'utf8');
 
+/*
+  A folder with a barrel and no story is an internal building block that components share
+  (`palette-color`, `tag-overflow`, ...): S1 asks every other folder for a story, so the stories
+  tell the two apart, and an internal folder stays out of the public index on purpose.
+*/
 const withBarrel = readdirSync(join(SRC, 'lib')).filter(
   (name) =>
     statSync(join(SRC, 'lib', name)).isDirectory() &&
-    existsSync(join(SRC, 'lib', name, 'index.ts')),
+    existsSync(join(SRC, 'lib', name, 'index.ts')) &&
+    readdirSync(join(SRC, 'lib', name)).some((file) =>
+      file.endsWith('.stories.ts'),
+    ),
 );
 
 describe('public index', () => {

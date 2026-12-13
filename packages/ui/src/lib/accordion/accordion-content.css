@@ -52,6 +52,14 @@
   color: var(--andes-color-foreground);
 }
 
+/* An accordion nested in this panel runs flush to the panel's edges: the panel that publishes the
+   inset is the one that cancels it, so the nested accordion carries no margin of its own.
+   Bordered ones stay an inset box. */
+/* prettier-ignore */
+.andes-accordion-content__body ::ng-deep andes-accordion:is([data-variant='default'], [data-variant='ghost']) {
+  margin-inline: calc(-1 * var(--andes-accordion-inset, 0px));
+}
+
 .andes-accordion-content__body[data-size='sm'] {
   padding-top: 0;
   padding-bottom: var(--andes-space-2);

@@ -75,7 +75,7 @@ const objectStyles: AndesSkeletonStyles = {
 const functionClassNames: AndesSkeletonClassNames = (info) => ({
   root: 'skeleton-demo-root',
   header: 'skeleton-demo-header',
-  paragraph: info.props.active ? 'skeleton-demo-paragraph' : undefined,
+  ...(info.props.active ? { paragraph: 'skeleton-demo-paragraph' } : {}),
 });
 
 const functionStyles: AndesSkeletonStyles = (info) =>

@@ -7,7 +7,7 @@ import {
   type StoryObj,
 } from '@storybook/angular';
 
-import { AndesInputNumber } from '../input-number/input-number';
+import { AndesInputNumber } from '../input-number';
 import { AndesSlider } from './slider';
 
 const meta: Meta<AndesSlider> = {

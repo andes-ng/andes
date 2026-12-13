@@ -14,6 +14,7 @@ import type {
   AndesSelectMaxTagPopoverContext,
   AndesSelectTagContext,
 } from './select-state';
+import { must } from '../../testing/must';
 
 /** See `select.spec.ts`: the CDK's key manager reads `keyCode`, which jsdom leaves at 0. */
 const KEY_CODES: Record<string, number> = {
@@ -403,7 +404,7 @@ describe('AndesSelect overflow popover: keyboard', () => {
     detect();
     expect(document.activeElement).toBe(removeButtons()[0]);
 
-    pressKey(removeButtons()[0], 'Escape');
+    pressKey(must(removeButtons()[0], 'removeButtons()[0]'), 'Escape');
     detect();
     expect(popover()).toBeNull();
     expect(document.activeElement).toBe(tag);
@@ -429,14 +430,19 @@ describe('AndesSelect overflow popover: keyboard', () => {
     detect();
 
     const buttons = removeButtons();
-    let event = pressKey(buttons[0], 'Tab', { shiftKey: true });
+    let event = pressKey(must(buttons[0], 'buttons[0]'), 'Tab', {
+      shiftKey: true,
+    });
     expect(event.defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(tag);
 
     pressKey(tag, 'Enter');
     detect();
-    buttons[buttons.length - 1].focus();
-    event = pressKey(buttons[buttons.length - 1], 'Tab');
+    must(buttons[buttons.length - 1], 'buttons[buttons.length - 1]').focus();
+    event = pressKey(
+      must(buttons[buttons.length - 1], 'buttons[buttons.length - 1]'),
+      'Tab',
+    );
     detect();
     expect(event.defaultPrevented).toBe(true);
     expect(popover()).toBeNull();
@@ -448,7 +454,7 @@ describe('AndesSelect overflow popover: keyboard', () => {
     tag.focus();
     pressKey(tag, 'Enter');
     detect();
-    event = pressKey(removeButtons()[0], 'Tab');
+    event = pressKey(must(removeButtons()[0], 'removeButtons()[0]'), 'Tab');
     expect(event.defaultPrevented).toBe(false);
   });
 
@@ -481,8 +487,8 @@ describe('AndesSelect overflow popover: removing', () => {
       true,
     );
 
-    buttons[1].focus();
-    click(buttons[1]);
+    must(buttons[1], 'buttons[1]').focus();
+    click(must(buttons[1], 'buttons[1]'));
     detect();
 
     expect(host.deselected).toEqual(['cherry']);
@@ -504,7 +510,7 @@ describe('AndesSelect overflow popover: removing', () => {
     pressKey(tag, 'Enter');
     detect();
 
-    click(removeButtons()[0]);
+    click(must(removeButtons()[0], 'removeButtons()[0]'));
     detect();
     expect(host.value()).toEqual(['apple', 'apricot']);
     expect(rest()).toBeNull();
@@ -518,7 +524,7 @@ describe('AndesSelect overflow popover: removing', () => {
     pointer(rest() as HTMLElement, 'pointerenter');
     vi.advanceTimersByTime(ANDES_SELECT_OVERFLOW_OPEN_DELAY);
     detect();
-    const button = removeButtons()[0];
+    const button = must(removeButtons()[0], 'removeButtons()[0]');
     const press = new MouseEvent('mousedown', {
       bubbles: true,
       cancelable: true,
@@ -540,7 +546,9 @@ describe('AndesSelect overflow popover: removing', () => {
     vi.advanceTimersByTime(ANDES_SELECT_OVERFLOW_OPEN_DELAY);
     detect();
     const tags = popover()?.querySelectorAll('[data-slot="select-tag"]');
-    expect(tags?.[0].hasAttribute('data-disabled')).toBe(true);
+    expect(must(tags?.[0], 'tags?.[0]').hasAttribute('data-disabled')).toBe(
+      true,
+    );
     expect(removeButtons()).toHaveLength(1);
   });
 });
@@ -697,7 +705,9 @@ describe('AndesSelect overflow popover: customisation', () => {
       'Cherry',
       'Grape',
     ]);
-    expect(inPopover[0].getAttribute('data-in-popover')).toBe('true');
+    expect(
+      must(inPopover[0], 'inPopover[0]').getAttribute('data-in-popover'),
+    ).toBe('true');
     expect(
       root
         .querySelector('.andes-select__selection > [data-slot="select-tag"]')
@@ -714,7 +724,9 @@ describe('AndesSelect overflow popover: customisation', () => {
     click(rest() as HTMLElement);
     detect();
     expect(popover()?.getAttribute('aria-label')).toBe('3 más seleccionados');
-    expect(removeButtons()[0].getAttribute('aria-label')).toBe('Quitar Banana');
+    expect(
+      must(removeButtons()[0], 'removeButtons()[0]').getAttribute('aria-label'),
+    ).toBe('Quitar Banana');
     expect(
       root
         .querySelector('[data-slot="select-tag-remove"]')

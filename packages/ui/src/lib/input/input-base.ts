@@ -14,11 +14,8 @@ import {
 import { ControlValueAccessor } from '@angular/forms';
 import clsx from 'clsx';
 
-import type { AndesButtonSize } from '../button/button';
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import type { AndesButtonSize } from '../button';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 
 export type AndesInputSize = 'sm' | 'md' | 'lg';
 export type AndesInputVariant =
@@ -367,7 +364,11 @@ export abstract class AndesInputBase implements ControlValueAccessor {
   /** Focuses the native input, optionally placing the caret (see `AndesInputFocusOptions`). */
   focus(options?: AndesInputFocusOptions): void {
     const element = this.nativeInput().nativeElement;
-    element.focus({ preventScroll: options?.preventScroll });
+    element.focus(
+      options?.preventScroll === undefined
+        ? {}
+        : { preventScroll: options.preventScroll },
+    );
     const end = element.value.length;
     try {
       switch (options?.cursor) {

@@ -14,10 +14,13 @@ import { AndesOrgChart } from '../org-chart';
 
 /** The sample company with every person colored by department. */
 function byDepartment(node: SamplePerson): SamplePerson {
+  const color = SAMPLE_DEPARTMENT_COLORS[node.department ?? ''];
   return {
     ...node,
-    color: SAMPLE_DEPARTMENT_COLORS[node.department ?? ''] ?? undefined,
-    children: node.children?.map(byDepartment),
+    ...(color === undefined ? {} : { color }),
+    ...(node.children === undefined
+      ? {}
+      : { children: node.children.map(byDepartment) }),
   };
 }
 

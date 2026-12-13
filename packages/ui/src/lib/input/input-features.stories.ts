@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesInput } from './input';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';

@@ -4,6 +4,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import { expectInherited } from '../../testing/computed-style';
 import { AndesInputOtp, AndesInputOtpFormatter } from './input-otp';
+import { must } from '../../testing/must';
 
 describe('AndesInputOtp', () => {
   @Component({
@@ -35,14 +36,14 @@ describe('AndesInputOtp', () => {
         fixture.nativeElement.querySelectorAll('.andes-input-otp__cell'),
       ) as HTMLInputElement[];
     const typeInto = (index: number, text: string) => {
-      const cell = cells()[index];
+      const cell = must(cells()[index], 'cells()[index]');
       cell.value = text;
       cell.dispatchEvent(new Event('input'));
       fixture.detectChanges();
     };
     const keydown = (index: number, key: string) => {
       const event = new KeyboardEvent('keydown', { key, cancelable: true });
-      cells()[index].dispatchEvent(event);
+      must(cells()[index], 'cells()[index]').dispatchEvent(event);
       fixture.detectChanges();
       return event;
     };
@@ -51,7 +52,7 @@ describe('AndesInputOtp', () => {
       Object.defineProperty(event, 'clipboardData', {
         value: { getData: () => text },
       });
-      cells()[index].dispatchEvent(event);
+      must(cells()[index], 'cells()[index]').dispatchEvent(event);
       fixture.detectChanges();
       return event;
     };
@@ -64,9 +65,15 @@ describe('AndesInputOtp', () => {
 
     expect(cells()).toHaveLength(4);
     expect(group.getAttribute('aria-label')).toBe('Verification code');
-    expect(cells()[0].getAttribute('aria-label')).toBe('Character 1 of 4');
-    expect(cells()[0].getAttribute('autocomplete')).toBe('one-time-code');
-    expect(cells()[1].getAttribute('autocomplete')).toBe('off');
+    expect(must(cells()[0], 'cells()[0]').getAttribute('aria-label')).toBe(
+      'Character 1 of 4',
+    );
+    expect(must(cells()[0], 'cells()[0]').getAttribute('autocomplete')).toBe(
+      'one-time-code',
+    );
+    expect(must(cells()[1], 'cells()[1]').getAttribute('autocomplete')).toBe(
+      'off',
+    );
 
     const defaultFixture = TestBed.createComponent(AndesInputOtp);
     defaultFixture.detectChanges();
@@ -78,7 +85,7 @@ describe('AndesInputOtp', () => {
   it('renders md cells as 2rem squares (control-scale token) with 0.875rem text by default', () => {
     const { fixture, cells } = createHost();
     const root = fixture.nativeElement.querySelector('.andes-input-otp');
-    const cell = getComputedStyle(cells()[0]);
+    const cell = getComputedStyle(must(cells()[0], 'cells()[0]'));
 
     expect(cell.width).toBe('var(--andes-control-height-md, 2rem)');
     expect(cell.height).toBe('var(--andes-control-height-md, 2rem)');
@@ -92,7 +99,7 @@ describe('AndesInputOtp', () => {
 
     typeInto(0, '1');
 
-    expect(cells()[0].value).toBe('1');
+    expect(must(cells()[0], 'cells()[0]').value).toBe('1');
     expect(document.activeElement).toBe(cells()[1]);
     expect(fixture.componentInstance.code()).toBe('1');
   });
@@ -103,7 +110,7 @@ describe('AndesInputOtp', () => {
 
     typeInto(0, '17');
 
-    expect(cells()[0].value).toBe('7');
+    expect(must(cells()[0], 'cells()[0]').value).toBe('7');
     expect(fixture.componentInstance.code()).toBe('7');
   });
 
@@ -143,7 +150,9 @@ describe('AndesInputOtp', () => {
 
   it('keeps the cells in sync even when two edits land before change detection runs', () => {
     const { cells } = createHost();
-    const [first, second] = cells();
+    const firstItems = cells();
+    const first = must(firstItems[0], 'first');
+    const second = must(firstItems[1], 'second');
 
     // No fixture.detectChanges() between these: the [value] binding never renders "1", so on
     // its own it would see '' -> '' after the Backspace and leave the stale "1" in the DOM.
@@ -168,7 +177,7 @@ describe('AndesInputOtp', () => {
 
   it('moves between cells with the arrow keys, Home and End', () => {
     const { cells, keydown } = createHost();
-    cells()[1].focus();
+    must(cells()[1], 'cells()[1]').focus();
 
     keydown(1, 'ArrowRight');
     expect(document.activeElement).toBe(cells()[2]);
@@ -191,7 +200,7 @@ describe('AndesInputOtp', () => {
 
     fixture.componentInstance.mask.set('*');
     fixture.detectChanges();
-    expect(cells()[0].value).toBe('*');
+    expect(must(cells()[0], 'cells()[0]').value).toBe('*');
   });
 
   it('runs typed/pasted text through the formatter, which can also filter it', () => {
@@ -205,7 +214,7 @@ describe('AndesInputOtp', () => {
     expect(fixture.componentInstance.code()).toBe('12');
 
     typeInto(2, 'x');
-    expect(cells()[2].value).toBe('');
+    expect(must(cells()[2], 'cells()[2]').value).toBe('');
     expect(fixture.componentInstance.code()).toBe('12');
   });
 
@@ -252,16 +261,19 @@ describe('AndesInputOtp', () => {
 
     expect(cells.map((cell) => cell.value)).toEqual(['1', '2', '', '']);
 
-    cells[2].value = '3';
-    cells[2].dispatchEvent(new Event('input'));
+    must(cells[2], 'cells[2]').value = '3';
+    must(cells[2], 'cells[2]').dispatchEvent(new Event('input'));
     expect(control.value).toBe('123');
 
     // Moving between cells is not leaving the field.
-    cells[2].dispatchEvent(
-      new FocusEvent('focusout', { bubbles: true, relatedTarget: cells[3] }),
+    must(cells[2], 'cells[2]').dispatchEvent(
+      new FocusEvent('focusout', {
+        bubbles: true,
+        relatedTarget: cells[3] ?? null,
+      }),
     );
     expect(control.touched).toBe(false);
-    cells[3].dispatchEvent(
+    must(cells[3], 'cells[3]').dispatchEvent(
       new FocusEvent('focusout', {
         bubbles: true,
         relatedTarget: fixture.nativeElement.querySelector('button'),
@@ -303,22 +315,30 @@ describe('AndesInputOtp', () => {
     const { fixture, cells } = createHost();
     const root = fixture.nativeElement.querySelector('.andes-input-otp');
 
-    cells()[0].focus();
+    must(cells()[0], 'cells()[0]').focus();
 
     // Border colour plus a soft 2px ring; no outline (an offset outline reads as a second frame).
-    expect(getComputedStyle(cells()[0]).boxShadow).toBe(
+    expect(getComputedStyle(must(cells()[0], 'cells()[0]')).boxShadow).toBe(
       '0 0 0 2px var(--_andes-input-ring)',
     );
-    expect(getComputedStyle(cells()[0]).outline).toBe('none');
-    expect(getComputedStyle(cells()[1]).boxShadow).toBe('none');
+    expect(getComputedStyle(must(cells()[0], 'cells()[0]')).outline).toBe(
+      'none',
+    );
+    expect(getComputedStyle(must(cells()[1], 'cells()[1]')).boxShadow).toBe(
+      'none',
+    );
     expect(getComputedStyle(root).outline).not.toContain('solid');
     expect(getComputedStyle(root).fontFamily).toBe(
       'var(--andes-font-family), sans-serif',
     );
     // `font: inherit` resolves to the root's font, line-height included (a bare input keeps
     // `normal`), so the cells set their text exactly like the rest of the field.
-    expect(cells()[0].parentElement).toBe(root);
-    expectInherited(cells()[0], ['font-family', 'font-size', 'line-height']);
+    expect(must(cells()[0], 'cells()[0]').parentElement).toBe(root);
+    expectInherited(must(cells()[0], 'cells()[0]'), [
+      'font-family',
+      'font-size',
+      'line-height',
+    ]);
   });
 
   it('focus() focuses the first empty cell', () => {
@@ -361,9 +381,11 @@ describe('AndesInputOtp separators, cellsChange and blur', () => {
   function createSeparatorHost() {
     const fixture = TestBed.createComponent(SeparatorHost);
     fixture.detectChanges();
-    const [first, second] = Array.from(
+    const inputs = Array.from(
       fixture.nativeElement.querySelectorAll('andes-input-otp'),
     ) as HTMLElement[];
+    const first = must(inputs[0], 'the first input');
+    const second = must(inputs[1], 'the second input');
     return { fixture, first, second };
   }
 
@@ -372,9 +394,9 @@ describe('AndesInputOtp separators, cellsChange and blur', () => {
     const separators = first.querySelectorAll('.andes-input-otp__separator');
 
     expect(separators).toHaveLength(1);
-    expect(separators[0].textContent).toBe('-');
+    expect(must(separators[0], 'separators[0]').textContent).toBe('-');
     // The single separator sits after the third cell.
-    expect(separators[0].previousElementSibling).toBe(
+    expect(must(separators[0], 'separators[0]').previousElementSibling).toBe(
       first.querySelectorAll('.andes-input-otp__cell')[2],
     );
   });

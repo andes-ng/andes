@@ -6,32 +6,18 @@ import {
   ElementRef,
   forwardRef,
   inject,
-  InjectionToken,
   input,
-  Signal,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
 
 import { AndesButton } from './button';
 import type { AndesButtonElevation, AndesButtonSize } from './button';
-
-export type AndesButtonGroupOrientation = 'horizontal' | 'vertical';
-
-/** What a button reads from the group that contains it. */
-export interface AndesButtonGroupContext {
-  readonly size: Signal<AndesButtonSize | undefined>;
-  /** When `true`, every button in the group is disabled. */
-  readonly disabled?: Signal<boolean>;
-  /** When `true`, the group is one tab stop and arrow keys move between its buttons. */
-  readonly roving?: Signal<boolean>;
-  /** Whether `button` is the one button of a roving group that sits in the tab sequence. */
-  isTabStop?(button: AndesButton): boolean;
-}
-
-export const ANDES_BUTTON_GROUP = new InjectionToken<AndesButtonGroupContext>(
-  'ANDES_BUTTON_GROUP',
-);
+import { ANDES_BUTTON_GROUP } from './button-group-context';
+import type {
+  AndesButtonGroupContext,
+  AndesButtonGroupOrientation,
+} from './button-group-context';
 
 /**
  * Joins adjacent buttons into one segmented control: inner corners are squared off and

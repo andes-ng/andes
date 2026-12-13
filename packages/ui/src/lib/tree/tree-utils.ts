@@ -486,6 +486,9 @@ export function andesHighlightSegments(
     }
     const start = starts[found];
     const end = ends[found + needle.length - 1];
+    if (start === undefined || end === undefined) {
+      break;
+    }
     if (start > cursor) {
       segments.push({ text: text.slice(cursor, start), match: false });
     }

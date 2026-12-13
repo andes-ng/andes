@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { toDateKey } from '../calendar/date-utils';
+import { toDateKey } from '../date-utils';
 import {
   AndesDatePicker,
   type AndesDatePickerMaxTagCount,
@@ -13,6 +13,7 @@ import {
   ANDES_DATE_PICKER_OVERFLOW_CLOSE_DELAY,
   ANDES_DATE_PICKER_OVERFLOW_OPEN_DELAY,
 } from './date-picker-overflow';
+import { must } from '../../testing/must';
 
 function d(year: number, month1: number, day: number): Date {
   return new Date(year, month1 - 1, day);
@@ -414,11 +415,12 @@ describe('AndesDatePicker multiple mode', () => {
       const view = create((host) =>
         host.control.setValue([d(2024, 2, 1), d(2024, 2, 2)]),
       );
-      const remove = view
-        .fieldTags()[0]
-        .querySelector<HTMLButtonElement>(
-          '[data-slot="date-picker-tag-remove"]',
-        ) as HTMLButtonElement;
+      const remove = must(
+        view.fieldTags()[0],
+        'view .fieldTags()[0]',
+      ).querySelector<HTMLButtonElement>(
+        '[data-slot="date-picker-tag-remove"]',
+      ) as HTMLButtonElement;
       expect(remove.getAttribute('aria-label')).toBe('Remove Feb 1, 2024');
       expect(remove.getAttribute('tabindex')).toBe('-1');
 
@@ -494,7 +496,7 @@ describe('AndesDatePicker multiple mode', () => {
         true,
       );
 
-      buttons[0].click();
+      must(buttons[0], 'buttons[0]').click();
       view.detect();
       expect(keys(view.host.control.value)).toEqual([
         '2024-02-01',

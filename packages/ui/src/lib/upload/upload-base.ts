@@ -20,12 +20,12 @@ import {
 import { ControlValueAccessor } from '@angular/forms';
 import clsx from 'clsx';
 
-import type { AndesButtonContext } from '../button/button-context';
+import type { AndesButtonContext } from '../button';
 import type {
   AndesImageLabels,
   AndesImagePreviewConfig,
   AndesImagePreviewItem,
-} from '../image/image-types';
+} from '../image';
 import {
   formatFileSize,
   formatMessage,
@@ -712,7 +712,7 @@ export abstract class AndesUploadBase implements ControlValueAccessor {
       list.length === 0
         ? formatMessage(messages.noFileChosen)
         : list.length === 1
-          ? list[0].name
+          ? (list[0]?.name ?? '')
           : formatMessage(messages.filesChosen, { count: list.length });
     const format = this.progress()?.format;
     return {
@@ -721,7 +721,7 @@ export abstract class AndesUploadBase implements ControlValueAccessor {
       status,
       percent,
       percentText:
-        format && sending.length > 0
+        format && sending[0] !== undefined
           ? format(percent, sending[0])
           : `${percent}%`,
       errorText: failed ? this.errorTextOf(failed) : undefined,
@@ -926,7 +926,7 @@ export abstract class AndesUploadBase implements ControlValueAccessor {
       // With a `filter`, the control's own check of the list gives way to it.
       const reason =
         validateUploadFile(file, {
-          accept: filter ? undefined : this.acceptFormat(),
+          ...(filter ? {} : { accept: this.acceptFormat() }),
           maxSize: this.maxSize(),
         }) ?? (typeof filter === 'function' && !filter(file) ? 'accept' : null);
       if (reason) {
@@ -1693,16 +1693,24 @@ export abstract class AndesUploadBase implements ControlValueAccessor {
     if (index < 0) {
       return undefined;
     }
-    const updated = { ...list[index], ...changes };
+    const current = list[index];
+    if (current === undefined) {
+      return undefined;
+    }
+    const updated = { ...current, ...changes };
     const next = list.map((file, i) => (i === index ? updated : file));
     this.fileList.set(next);
     // A progress tick that changes no state is not news for the form control.
     const stateChanged =
-      (list[index].status ?? 'done') !== (updated.status ?? 'done');
+      (current.status ?? 'done') !== (updated.status ?? 'done');
     if (!event || stateChanged || this.emitProgressToForm()) {
       this.onChange(next);
     }
-    this.changed.emit({ file: updated, fileList: next, event });
+    this.changed.emit({
+      file: updated,
+      fileList: next,
+      ...(event === undefined ? {} : { event }),
+    });
     return updated;
   }
 

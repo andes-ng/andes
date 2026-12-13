@@ -6,7 +6,9 @@ import { TestBed } from '@angular/core/testing';
 
 import { declaredValue } from '../../testing/computed-style';
 import { AndesButton, AndesButtonElevation } from './button';
-import { AndesButtonGroup, AndesButtonGroupOrientation } from './button-group';
+import { AndesButtonGroup } from './button-group';
+import type { AndesButtonGroupOrientation } from './button-group-context';
+import { must } from '../../testing/must';
 
 const css = readFileSync(
   resolve(process.cwd(), 'packages/ui/src/lib/button/button-group.css'),
@@ -149,16 +151,16 @@ describe('AndesButtonGroup roving focus', () => {
     fixture.componentInstance.roving.set(true);
     fixture.componentInstance.secondDisabled.set(true);
     fixture.detectChanges();
-    buttons[0].focus();
+    must(buttons[0], 'buttons[0]').focus();
 
-    const arrow = key(buttons[0], 'ArrowRight');
+    const arrow = key(must(buttons[0], 'buttons[0]'), 'ArrowRight');
     expect(arrow.defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(buttons[2]);
 
-    key(buttons[2], 'ArrowRight');
+    key(must(buttons[2], 'buttons[2]'), 'ArrowRight');
     expect(document.activeElement).toBe(buttons[0]);
 
-    key(buttons[0], 'ArrowLeft');
+    key(must(buttons[0], 'buttons[0]'), 'ArrowLeft');
     expect(document.activeElement).toBe(buttons[2]);
   });
 
@@ -166,12 +168,12 @@ describe('AndesButtonGroup roving focus', () => {
     const { fixture, buttons, key } = setup();
     fixture.componentInstance.roving.set(true);
     fixture.detectChanges();
-    buttons[1].focus();
+    must(buttons[1], 'buttons[1]').focus();
 
-    key(buttons[1], 'End');
+    key(must(buttons[1], 'buttons[1]'), 'End');
     expect(document.activeElement).toBe(buttons[2]);
 
-    key(buttons[2], 'Home');
+    key(must(buttons[2], 'buttons[2]'), 'Home');
     expect(document.activeElement).toBe(buttons[0]);
   });
 
@@ -179,9 +181,9 @@ describe('AndesButtonGroup roving focus', () => {
     const { fixture, buttons, key } = setup();
     fixture.componentInstance.roving.set(true);
     fixture.detectChanges();
-    buttons[0].focus();
+    must(buttons[0], 'buttons[0]').focus();
 
-    key(buttons[0], 'ArrowRight');
+    key(must(buttons[0], 'buttons[0]'), 'ArrowRight');
     fixture.detectChanges();
 
     expect(buttons.map((button) => button.getAttribute('tabindex'))).toEqual([
@@ -196,15 +198,15 @@ describe('AndesButtonGroup roving focus', () => {
     fixture.componentInstance.roving.set(true);
     fixture.componentInstance.orientation.set('vertical');
     fixture.detectChanges();
-    buttons[0].focus();
+    must(buttons[0], 'buttons[0]').focus();
 
-    key(buttons[0], 'ArrowRight');
+    key(must(buttons[0], 'buttons[0]'), 'ArrowRight');
     expect(document.activeElement).toBe(buttons[0]);
 
-    key(buttons[0], 'ArrowDown');
+    key(must(buttons[0], 'buttons[0]'), 'ArrowDown');
     expect(document.activeElement).toBe(buttons[1]);
 
-    key(buttons[1], 'ArrowUp');
+    key(must(buttons[1], 'buttons[1]'), 'ArrowUp');
     expect(document.activeElement).toBe(buttons[0]);
   });
 
@@ -216,9 +218,9 @@ describe('AndesButtonGroup roving focus', () => {
     wrapper.setAttribute('dir', 'rtl');
     group.parentElement?.appendChild(wrapper);
     wrapper.appendChild(group);
-    buttons[0].focus();
+    must(buttons[0], 'buttons[0]').focus();
 
-    key(buttons[0], 'ArrowLeft');
+    key(must(buttons[0], 'buttons[0]'), 'ArrowLeft');
 
     expect(document.activeElement).toBe(buttons[1]);
     wrapper.remove();
@@ -226,9 +228,9 @@ describe('AndesButtonGroup roving focus', () => {
 
   it('does nothing when roving is off', () => {
     const { buttons, key } = setup();
-    buttons[0].focus();
+    must(buttons[0], 'buttons[0]').focus();
 
-    const arrow = key(buttons[0], 'ArrowRight');
+    const arrow = key(must(buttons[0], 'buttons[0]'), 'ArrowRight');
 
     expect(arrow.defaultPrevented).toBe(false);
     expect(document.activeElement).toBe(buttons[0]);

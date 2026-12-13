@@ -13,9 +13,9 @@ import {
   withDescription,
   withStepsKit,
 } from '../../testing/steps-story-kit';
-import { AndesBadge } from '../badge/badge';
-import { AndesButton } from '../button/button';
-import { AndesTag } from '../tag/tag';
+import { AndesBadge } from '../badge';
+import { AndesButton } from '../button';
+import { AndesTag } from '../tag';
 import { AndesStep } from './step';
 import { AndesSteps } from './steps';
 import type { AndesStepsPartInfo } from './steps-types';

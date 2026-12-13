@@ -12,19 +12,19 @@ import {
   withDescription,
   withPopoverKit,
 } from '../../testing/popover-story-kit';
-import { AndesAvatar } from '../avatar/avatar';
-import { AndesAvatarFallback } from '../avatar/avatar-fallback';
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
-import { AndesDropdownMenu } from '../dropdown-menu/dropdown-menu';
-import { AndesDropdownMenuContent } from '../dropdown-menu/dropdown-menu-content';
-import { AndesDropdownMenuItem } from '../dropdown-menu/dropdown-menu-item';
-import { AndesDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu-trigger';
-import { AndesSelect } from '../select/select';
-import { AndesSwitch } from '../switch/switch';
-import { AndesTag } from '../tag/tag';
-import { AndesTooltip } from '../tooltip/tooltip';
-import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
+import { AndesAvatar } from '../avatar';
+import { AndesAvatarFallback } from '../avatar';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
+import { AndesDropdownMenu } from '../dropdown-menu';
+import { AndesDropdownMenuContent } from '../dropdown-menu';
+import { AndesDropdownMenuItem } from '../dropdown-menu';
+import { AndesDropdownMenuTrigger } from '../dropdown-menu';
+import { AndesSelect } from '../select';
+import { AndesSwitch } from '../switch';
+import { AndesTag } from '../tag';
+import { AndesTooltip } from '../tooltip';
+import { AndesTooltipTrigger } from '../tooltip';
 import { AndesPopover } from './popover';
 import { AndesPopoverContent } from './popover-content';
 import {

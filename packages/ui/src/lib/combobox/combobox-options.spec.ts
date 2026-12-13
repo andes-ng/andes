@@ -18,6 +18,7 @@ import { AndesComboboxContent } from './combobox-content';
 import { AndesComboboxEmpty } from './combobox-empty';
 import { AndesComboboxInput } from './combobox-input';
 import { AndesComboboxItem } from './combobox-item';
+import { must } from '../../testing/must';
 
 /** jsdom leaves `keyCode` at 0 on synthetic events; CDK's key manager reads that field. */
 const KEY_CODES: Record<string, number> = {
@@ -383,7 +384,7 @@ describe('AndesCombobox (data-driven options mode)', () => {
     it('marks disabled options and never selects them', () => {
       const { focus, options, host } = setup(OptionsHost);
       focus();
-      const banana = options()[2];
+      const banana = must(options()[2], 'options()[2]');
 
       banana.dispatchEvent(
         new MouseEvent('mousedown', { bubbles: true, cancelable: true }),
@@ -403,14 +404,16 @@ describe('AndesCombobox (data-driven options mode)', () => {
         document.querySelectorAll<HTMLElement>('[role="group"]'),
       );
       expect(groups).toHaveLength(2);
-      const labelId = groups[0].getAttribute('aria-labelledby') as string;
+      const labelId = must(groups[0], 'groups[0]').getAttribute(
+        'aria-labelledby',
+      ) as string;
       expect(document.getElementById(labelId)?.textContent?.trim()).toBe(
         'Fruit',
       );
       expect(
-        Array.from(groups[1].querySelectorAll('[role="option"]')).map((el) =>
-          el.textContent?.trim(),
-        ),
+        Array.from(
+          must(groups[1], 'groups[1]').querySelectorAll('[role="option"]'),
+        ).map((el) => el.textContent?.trim()),
       ).toEqual(['Carrot', 'Pea']);
     });
 
@@ -436,8 +439,12 @@ describe('AndesCombobox (data-driven options mode)', () => {
       press('ArrowDown');
       press('ArrowDown');
 
-      expect(input.getAttribute('aria-activedescendant')).toBe(options()[2].id);
-      expect(options()[2].textContent?.trim()).toBe('Carrot');
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        must(options()[2], 'options()[2]').id,
+      );
+      expect(must(options()[2], 'options()[2]').textContent?.trim()).toBe(
+        'Carrot',
+      );
     });
 
     it('renders a custom option template with the option and query', () => {
@@ -495,7 +502,7 @@ describe('AndesCombobox (data-driven options mode)', () => {
 
     it('applies to projected items too, wrapped as { value, label }', () => {
       const { fixture, host, type, labels } = setup(CompoundHost);
-      host.filterOption.set((query, option) => option.label === 'Banana');
+      host.filterOption.set((_query, option) => option.label === 'Banana');
       fixture.detectChanges();
 
       type('x');
@@ -591,7 +598,9 @@ describe('AndesCombobox (data-driven options mode)', () => {
       await settle();
 
       expect(options()).toHaveLength(4);
-      expect(input.getAttribute('aria-activedescendant')).toBe(options()[0].id);
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        must(options()[0], 'options()[0]').id,
+      );
     });
   });
 
@@ -812,7 +821,7 @@ describe('AndesCombobox (data-driven options mode)', () => {
       const { focus, options, host, detect } = setup(OptionsHost);
       focus();
 
-      options()[3].dispatchEvent(
+      must(options()[3], 'options()[3]').dispatchEvent(
         new MouseEvent('mousedown', { bubbles: true, cancelable: true }),
       );
       detect();
@@ -984,7 +993,7 @@ describe('AndesCombobox (free text, templates, events and textarea)', () => {
       await settle();
 
       type('ch');
-      options()[0].dispatchEvent(
+      must(options()[0], 'options()[0]').dispatchEvent(
         new MouseEvent('mousedown', { bubbles: true, cancelable: true }),
       );
       detect();

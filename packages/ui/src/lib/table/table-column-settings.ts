@@ -22,11 +22,11 @@ import {
   lucidePinOff,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
-import { AndesCheckbox } from '../checkbox/checkbox';
-import { AndesPopover } from '../popover/popover';
-import { AndesPopoverContent } from '../popover/popover-content';
-import { AndesPopoverTrigger } from '../popover/popover-trigger';
+import { AndesButton } from '../button';
+import { AndesCheckbox } from '../checkbox';
+import { AndesPopover } from '../popover';
+import { AndesPopoverContent } from '../popover';
+import { AndesPopoverTrigger } from '../popover';
 import { type AndesTableFixed } from './table-context';
 import { andesMoveColumn } from './table-data';
 

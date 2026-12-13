@@ -20,6 +20,7 @@ import {
   fillOrgChartText,
   resolveOrgChartControls,
 } from './org-chart-toolbar';
+import { must } from '../../testing/must';
 
 interface Person {
   id: string;
@@ -183,7 +184,8 @@ function setup(configure: (host: HostComponent) => void = () => undefined) {
   const el = fixture.nativeElement as HTMLElement;
   const render = () => fixture.detectChanges();
   const settle = async () => {
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     render();
   };
   const tools = () =>
@@ -575,7 +577,7 @@ describe('AndesOrgChart toolbar', () => {
         'Level 3',
         'Level 4',
       ]);
-      items[0].click();
+      must(items[0], 'items[0]').click();
       s.render();
       expect(s.el.querySelectorAll('[data-slot="org-chart-node"]').length).toBe(
         1,
@@ -831,8 +833,10 @@ describe('AndesOrgChart toolbar', () => {
       await s.host.chart().enterFullscreen();
       const before = s.host.chart().viewport();
       await sized(s, 1600, 900);
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      expect(s.host.chart().viewport()).not.toEqual(before);
+      await vi.waitFor(() => {
+        s.render();
+        expect(s.host.chart().viewport()).not.toEqual(before);
+      });
     });
 
     it('does nothing where the browser has no Fullscreen API, and hides the tool', async () => {
@@ -939,10 +943,9 @@ describe('AndesOrgChart toolbar', () => {
         'WebP image',
         'SVG vector',
       ]);
-      items[3].click();
+      must(items[3], 'items[3]').click();
       await s.settle();
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(saved).toEqual(['org-chart.svg']);
+      await vi.waitFor(() => expect(saved).toEqual(['org-chart.svg']));
       expect(s.host.exports[0]).toMatchObject({ format: 'svg', scope: 'view' });
     });
 
@@ -955,8 +958,7 @@ describe('AndesOrgChart toolbar', () => {
       await sized(s);
       s.tool('capture').click();
       await s.settle();
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(s.host.failures).toHaveLength(1);
+      await vi.waitFor(() => expect(s.host.failures).toHaveLength(1));
       expect(s.host.exports).toHaveLength(0);
     });
 
@@ -1044,8 +1046,7 @@ describe('AndesOrgChart toolbar', () => {
       await sized(s);
       s.tool('print').click();
       await s.settle();
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(print).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(print).toHaveBeenCalledTimes(1));
       expect(during).not.toBeNull();
       const seen = during as unknown as {
         root: Element;
@@ -1088,8 +1089,7 @@ describe('AndesOrgChart toolbar', () => {
       await sized(s);
       s.tool('print').click();
       await s.settle();
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(s.host.failures).toHaveLength(1);
+      await vi.waitFor(() => expect(s.host.failures).toHaveLength(1));
     });
   });
 
@@ -1182,11 +1182,15 @@ describe('AndesOrgChart toolbar', () => {
         'Focus on this team',
         'Copy name',
       ]);
-      entries[1].click();
+      must(entries[1], 'entries[1]').click();
       s.render();
       expect(s.host.actionsTaken).toHaveLength(1);
-      expect(s.host.actionsTaken[0].action).toBe('copy');
-      expect(s.host.actionsTaken[0].node.key).toBe('cto');
+      expect(
+        must(s.host.actionsTaken[0], 's.host.actionsTaken[0]').action,
+      ).toBe('copy');
+      expect(
+        must(s.host.actionsTaken[0], 's.host.actionsTaken[0]').node.key,
+      ).toBe('cto');
     });
 
     it('builds the entries per card when given a function, and skips a card with none', async () => {
@@ -1278,7 +1282,7 @@ describe('AndesOrgChart toolbar', () => {
           '[data-slot="org-chart-trail"] a, [data-slot="org-chart-trail"] button',
         ),
       ];
-      links[0].click();
+      must(links[0], 'links[0]').click();
       s.render();
       expect(s.host.focused()).toBeNull();
       expect(keysOf(s)).toHaveLength(6);

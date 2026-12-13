@@ -11,14 +11,10 @@ import {
 } from '@ng-icons/lucide';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
-import { AndesTreeNodeTemplate } from '../tree/tree-node-template';
-import type {
-  AndesTreeKey,
-  AndesTreeLoadData,
-  AndesTreeNode,
-} from '../tree/tree-types';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
+import { AndesTreeNodeTemplate } from '../tree';
+import type { AndesTreeKey, AndesTreeLoadData, AndesTreeNode } from '../tree';
 import { AndesTreeSelect } from './tree-select';
 
 const IMPORTS = [

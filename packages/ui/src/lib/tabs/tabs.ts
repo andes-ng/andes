@@ -40,7 +40,7 @@ import {
 } from '@ng-icons/lucide';
 import clsx from 'clsx';
 
-import { resolveSemantic, toStyleMap } from '../tag/tag-semantic';
+import { resolveSemantic, toStyleMap } from '../semantic-style';
 import { AndesTabsContent, AndesTabsContentLazy } from './tabs-content';
 import { AndesTabsList } from './tabs-list';
 import { AndesTabsMoreMenu } from './tabs-more-menu';
@@ -925,6 +925,9 @@ export class AndesTabs implements AndesTabsContext {
       return;
     }
     const trigger = sorted[previousIndex];
+    if (trigger === undefined) {
+      return;
+    }
     this.reorder.emit({ key: value, previousIndex, currentIndex });
     afterNextRender(() => trigger.navigationItem()?.focus(), {
       injector: this.injector,

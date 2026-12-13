@@ -2,12 +2,13 @@ import { Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
-import type { AndesTreeKey, AndesTreeNode } from '../tree/tree-types';
+import type { AndesTreeKey, AndesTreeNode } from '../tree';
 import { AndesTreeSelect } from './tree-select';
 import type {
   AndesTreeSelectLabeledValue,
   AndesTreeSelectModel,
 } from './tree-select-types';
+import { must } from '../../testing/must';
 
 function sample(): AndesTreeNode[] {
   return [
@@ -615,7 +616,7 @@ describe('AndesTreeSelect features', () => {
       ) as HTMLElement;
       viewport.dispatchEvent(new Event('scroll'));
       expect(host.scrolls).toHaveLength(1);
-      expect(host.scrolls[0].target).toBe(viewport);
+      expect(must(host.scrolls[0], 'host.scrolls[0]').target).toBe(viewport);
 
       box().click();
       detect();

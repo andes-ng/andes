@@ -14,6 +14,8 @@ import {
   AndesSegmentedStatus,
   AndesSegmentedVariant,
 } from './segmented-types';
+import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 function radios(root: HTMLElement): HTMLButtonElement[] {
   return Array.from(root.querySelectorAll('button[role="radio"]'));
@@ -201,15 +203,17 @@ describe('AndesSegmented readOnly', () => {
     expect(
       buttons().every((b) => b.getAttribute('aria-disabled') === null),
     ).toBe(true);
-    expect(buttons()[1].getAttribute('tabindex')).toBe('0');
-    expect(buttons()[1].disabled).toBe(false);
+    expect(must(buttons()[1], 'buttons()[1]').getAttribute('tabindex')).toBe(
+      '0',
+    );
+    expect(must(buttons()[1], 'buttons()[1]').disabled).toBe(false);
     expect(
       group
         .querySelector('andes-segmented-option')
         ?.hasAttribute('data-readonly'),
     ).toBe(true);
 
-    buttons()[2].click();
+    must(buttons()[2], 'buttons()[2]').click();
     fixture.detectChanges();
     expect(host.value()).toBe('b');
     expect(host.changes).toHaveLength(0);
@@ -219,14 +223,14 @@ describe('AndesSegmented readOnly', () => {
     const { fixture, host, buttons } = await setup();
     host.readOnly.set(true);
     fixture.detectChanges();
-    buttons()[1].focus();
+    must(buttons()[1], 'buttons()[1]').focus();
 
-    const next = key(buttons()[1], 'ArrowRight');
+    const next = key(must(buttons()[1], 'buttons()[1]'), 'ArrowRight');
     expect(next.defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(buttons()[2]);
-    key(buttons()[2], 'End');
+    key(must(buttons()[2], 'buttons()[2]'), 'End');
     expect(document.activeElement).toBe(buttons()[4]);
-    key(buttons()[4], 'Home');
+    key(must(buttons()[4], 'buttons()[4]'), 'Home');
     expect(document.activeElement).toBe(buttons()[0]);
     fixture.detectChanges();
     expect(host.value()).toBe('b');
@@ -239,7 +243,7 @@ describe('AndesSegmented readOnly', () => {
     fixture.detectChanges();
     host.readOnly.set(false);
     fixture.detectChanges();
-    buttons()[2].click();
+    must(buttons()[2], 'buttons()[2]').click();
     expect(host.value()).toBe('c');
   });
 
@@ -248,7 +252,7 @@ describe('AndesSegmented readOnly', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const buttons = radios(fixture.nativeElement);
-    buttons[2].click();
+    must(buttons[2], 'buttons[2]').click();
     fixture.detectChanges();
     expect(fixture.componentInstance.control.value).toBe('b');
     expect(fixture.componentInstance.control.dirty).toBe(false);
@@ -398,14 +402,14 @@ describe('AndesSegmented scrollable', () => {
     const scrollTo = vi.fn();
     (group as unknown as { scrollTo: unknown }).scrollTo = scrollTo;
     stubGeometry(group, { clientWidth: 100, scrollLeft: 0, scrollWidth: 500 });
-    const target = buttons()[2].closest(
+    const target = must(buttons()[2], 'buttons()[2]').closest(
       'andes-segmented-option',
     ) as HTMLElement;
     Object.defineProperty(target, 'offsetLeft', { value: 250 });
     Object.defineProperty(target, 'offsetWidth', { value: 60 });
 
-    buttons()[1].focus();
-    key(buttons()[1], 'ArrowRight');
+    must(buttons()[1], 'buttons()[1]').focus();
+    key(must(buttons()[1], 'buttons()[1]'), 'ArrowRight');
     fixture.detectChanges();
 
     // 250 + 60 + 20px margin - 100px viewport, so the option clears the fade
@@ -422,14 +426,14 @@ describe('AndesSegmented scrollable', () => {
     const scrollTo = vi.fn();
     (group as unknown as { scrollTo: unknown }).scrollTo = scrollTo;
     stubGeometry(group, { clientWidth: 400, scrollLeft: 0, scrollWidth: 500 });
-    const target = buttons()[2].closest(
+    const target = must(buttons()[2], 'buttons()[2]').closest(
       'andes-segmented-option',
     ) as HTMLElement;
     Object.defineProperty(target, 'offsetLeft', { value: 100 });
     Object.defineProperty(target, 'offsetWidth', { value: 60 });
 
-    buttons()[1].focus();
-    key(buttons()[1], 'ArrowRight');
+    must(buttons()[1], 'buttons()[1]').focus();
+    key(must(buttons()[1], 'buttons()[1]'), 'ArrowRight');
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
@@ -444,14 +448,14 @@ describe('AndesSegmented scrollable', () => {
       scrollLeft: 300,
       scrollWidth: 500,
     });
-    const target = buttons()[0].closest(
+    const target = must(buttons()[0], 'buttons()[0]').closest(
       'andes-segmented-option',
     ) as HTMLElement;
     Object.defineProperty(target, 'offsetLeft', { value: 4 });
     Object.defineProperty(target, 'offsetWidth', { value: 60 });
 
-    buttons()[1].focus();
-    key(buttons()[1], 'ArrowLeft');
+    must(buttons()[1], 'buttons()[1]').focus();
+    key(must(buttons()[1], 'buttons()[1]'), 'ArrowLeft');
     expect(scrollTo).toHaveBeenCalledWith(
       expect.objectContaining({ left: -16 }),
     );
@@ -461,8 +465,8 @@ describe('AndesSegmented scrollable', () => {
     const { group, buttons } = await setup();
     const scrollTo = vi.fn();
     (group as unknown as { scrollTo: unknown }).scrollTo = scrollTo;
-    buttons()[1].focus();
-    key(buttons()[1], 'ArrowRight');
+    must(buttons()[1], 'buttons()[1]').focus();
+    key(must(buttons()[1], 'buttons()[1]'), 'ArrowRight');
     expect(scrollTo).not.toHaveBeenCalled();
   });
 });
@@ -472,11 +476,11 @@ describe('AndesSegmented loop, Home and End', () => {
     const { fixture, host, buttons } = await setup();
     host.value.set('e');
     fixture.detectChanges();
-    buttons()[4].focus();
-    key(buttons()[4], 'ArrowRight');
+    must(buttons()[4], 'buttons()[4]').focus();
+    key(must(buttons()[4], 'buttons()[4]'), 'ArrowRight');
     fixture.detectChanges();
     expect(host.value()).toBe('a');
-    key(buttons()[0], 'ArrowLeft');
+    key(must(buttons()[0], 'buttons()[0]'), 'ArrowLeft');
     fixture.detectChanges();
     expect(host.value()).toBe('e');
   });
@@ -486,11 +490,11 @@ describe('AndesSegmented loop, Home and End', () => {
     host.loop.set(false);
     host.value.set('e');
     fixture.detectChanges();
-    buttons()[4].focus();
+    must(buttons()[4], 'buttons()[4]').focus();
     host.changes.length = 0;
 
     for (const name of ['ArrowRight', 'ArrowDown']) {
-      const event = key(buttons()[4], name);
+      const event = key(must(buttons()[4], 'buttons()[4]'), name);
       expect(event.defaultPrevented).toBe(true);
     }
     fixture.detectChanges();
@@ -498,15 +502,15 @@ describe('AndesSegmented loop, Home and End', () => {
     expect(host.changes).toHaveLength(0);
     expect(document.activeElement).toBe(buttons()[4]);
 
-    key(buttons()[4], 'ArrowLeft');
+    key(must(buttons()[4], 'buttons()[4]'), 'ArrowLeft');
     fixture.detectChanges();
     expect(host.value()).toBe('c'); // the disabled "Dis" option is skipped
 
     host.value.set('a');
     fixture.detectChanges();
-    buttons()[0].focus();
-    key(buttons()[0], 'ArrowLeft');
-    key(buttons()[0], 'ArrowUp');
+    must(buttons()[0], 'buttons()[0]').focus();
+    key(must(buttons()[0], 'buttons()[0]'), 'ArrowLeft');
+    key(must(buttons()[0], 'buttons()[0]'), 'ArrowUp');
     fixture.detectChanges();
     expect(host.value()).toBe('a');
     expect(document.activeElement).toBe(buttons()[0]);
@@ -516,11 +520,11 @@ describe('AndesSegmented loop, Home and End', () => {
     const { fixture, host, buttons } = await setup();
     host.loop.set(false);
     fixture.detectChanges();
-    buttons()[1].focus();
-    key(buttons()[1], 'ArrowRight');
+    must(buttons()[1], 'buttons()[1]').focus();
+    key(must(buttons()[1], 'buttons()[1]'), 'ArrowRight');
     fixture.detectChanges();
     expect(host.value()).toBe('c');
-    key(buttons()[2], 'ArrowLeft');
+    key(must(buttons()[2], 'buttons()[2]'), 'ArrowLeft');
     fixture.detectChanges();
     expect(host.value()).toBe('b');
   });
@@ -529,12 +533,12 @@ describe('AndesSegmented loop, Home and End', () => {
     const { fixture, host, buttons } = await setup();
     host.loop.set(false);
     fixture.detectChanges();
-    buttons()[1].focus();
-    key(buttons()[1], 'End');
+    must(buttons()[1], 'buttons()[1]').focus();
+    key(must(buttons()[1], 'buttons()[1]'), 'End');
     fixture.detectChanges();
     expect(host.value()).toBe('e');
     expect(document.activeElement).toBe(buttons()[4]);
-    key(buttons()[4], 'Home');
+    key(must(buttons()[4], 'buttons()[4]'), 'Home');
     fixture.detectChanges();
     expect(host.value()).toBe('a');
     expect(document.activeElement).toBe(buttons()[0]);
@@ -543,11 +547,11 @@ describe('AndesSegmented loop, Home and End', () => {
   it('keeps Home and End on the first and last option in right-to-left layouts', async () => {
     rtl();
     const { fixture, host, buttons } = await setup();
-    buttons()[1].focus();
-    key(buttons()[1], 'Home');
+    must(buttons()[1], 'buttons()[1]').focus();
+    key(must(buttons()[1], 'buttons()[1]'), 'Home');
     fixture.detectChanges();
     expect(host.value()).toBe('a');
-    key(buttons()[0], 'End');
+    key(must(buttons()[0], 'buttons()[0]'), 'End');
     fixture.detectChanges();
     expect(host.value()).toBe('e');
   });
@@ -558,12 +562,12 @@ describe('AndesSegmented loop, Home and End', () => {
     host.loop.set(false);
     host.value.set('a');
     fixture.detectChanges();
-    buttons()[0].focus();
+    must(buttons()[0], 'buttons()[0]').focus();
     // In RTL, ArrowRight goes backward: at the first option it is the blocked edge.
-    key(buttons()[0], 'ArrowRight');
+    key(must(buttons()[0], 'buttons()[0]'), 'ArrowRight');
     fixture.detectChanges();
     expect(host.value()).toBe('a');
-    key(buttons()[0], 'ArrowLeft');
+    key(must(buttons()[0], 'buttons()[0]'), 'ArrowLeft');
     fixture.detectChanges();
     expect(host.value()).toBe('b');
   });
@@ -574,8 +578,8 @@ describe('AndesSegmented nested right-to-left layout', () => {
     const { fixture, group, buttons, host } = await setup();
     group.style.direction = 'rtl';
     fixture.detectChanges();
-    buttons()[1].focus();
-    key(buttons()[1], 'ArrowLeft');
+    must(buttons()[1], 'buttons()[1]').focus();
+    key(must(buttons()[1], 'buttons()[1]'), 'ArrowLeft');
     fixture.detectChanges();
     expect(host.value()).toBe('c');
   });
@@ -615,17 +619,17 @@ describe('AndesSegmented focus API', () => {
     const { fixture, host, root, buttons } = await setup();
     const outside = root.querySelector('#outside') as HTMLElement;
 
-    buttons()[1].focus();
+    must(buttons()[1], 'buttons()[1]').focus();
     expect(host.events).toEqual(['focused']);
 
-    key(buttons()[1], 'ArrowRight');
+    key(must(buttons()[1], 'buttons()[1]'), 'ArrowRight');
     fixture.detectChanges();
     expect(host.events).toEqual(['focused']);
 
     outside.focus();
     expect(host.events).toEqual(['focused', 'blurred']);
 
-    buttons()[2].focus();
+    must(buttons()[2], 'buttons()[2]').focus();
     expect(host.events).toEqual(['focused', 'blurred', 'focused']);
   });
 });
@@ -664,7 +668,9 @@ describe('AndesSegmented option description', () => {
   it('renders a second line linked with aria-describedby', async () => {
     const { fixture, host, group, buttons } = await setup();
     expect(group.hasAttribute('data-described')).toBe(false);
-    expect(buttons()[0].hasAttribute('aria-describedby')).toBe(false);
+    expect(
+      must(buttons()[0], 'buttons()[0]').hasAttribute('aria-describedby'),
+    ).toBe(false);
 
     host.options.set([
       { label: 'Free', value: 'free', description: 'For hobby projects' },
@@ -675,12 +681,16 @@ describe('AndesSegmented option description', () => {
     fixture.detectChanges();
 
     expect(group.hasAttribute('data-described')).toBe(true);
-    const first = radios(group)[0];
+    const first = must(radios(group)[0], 'radios(group)[0]');
     const id = first.getAttribute('aria-describedby') as string;
     const description = group.querySelector(`#${id}`) as HTMLElement;
     expect(description.textContent?.trim()).toBe('For hobby projects');
     expect(first.contains(description)).toBe(true);
-    expect(radios(group)[1].hasAttribute('aria-describedby')).toBe(false);
+    expect(
+      must(radios(group)[1], 'radios(group)[1]').hasAttribute(
+        'aria-describedby',
+      ),
+    ).toBe(false);
     // every option learns the group is tall, so the segments grow together
     expect(
       Array.from(group.querySelectorAll('andes-segmented-option')).every((o) =>
@@ -706,7 +716,9 @@ describe('AndesSegmented option description', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
-    const [quick, plain] = radios(root);
+    const quickItems = radios(root);
+    const quick = must(quickItems[0], 'quick');
+    const plain = must(quickItems[1], 'plain');
     const id = quick.getAttribute('aria-describedby') as string;
     expect(root.querySelector(`#${id}`)?.textContent?.trim()).toBe(
       'Fast and cheap',
@@ -719,13 +731,11 @@ describe('AndesSegmented option description', () => {
 });
 
 describe('segmented features stylesheet contract', () => {
-  const group = readFileSync(
-    'packages/ui/src/lib/segmented/segmented.css',
-    'utf8',
+  const group = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/segmented/segmented.css', 'utf8'),
   );
-  const option = readFileSync(
-    'packages/ui/src/lib/segmented/segmented-option.css',
-    'utf8',
+  const option = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/segmented/segmented-option.css', 'utf8'),
   );
 
   it('styles every variant from tokens', () => {
@@ -747,7 +757,7 @@ describe('segmented features stylesheet contract', () => {
     expect(group).toMatch(
       /data-status='error'\]\)\s*\{[^}]*--_focus: var\(--andes-color-danger/,
     );
-    expect(option).toContain('outline: 2px solid var(--_focus');
+    expect(option).toMatch(/outline: 2px solid\s+var\(--_focus/);
   });
 
   it('declares the variants before the status so a status wins', () => {

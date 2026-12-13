@@ -6,6 +6,7 @@ export { AndesSelectLabel } from './select-label';
 export { AndesSelectSeparator } from './select-separator';
 export { AndesSelectTrigger } from './select-trigger';
 export { AndesSelectValue } from './select-value';
+export { AndesSelectOverflow } from './select-overflow';
 export { AndesSelectState } from './select-state';
 export type {
   AndesSelectCompareWith,

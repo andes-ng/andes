@@ -25,6 +25,7 @@ import type {
   AndesDropdownMenuSubmenuClickEvent,
   AndesDropdownMenuTriggerAction,
 } from './dropdown-menu-types';
+import { must } from '../../testing/must';
 
 /**
  * jsdom reports zero geometry for every element, which makes CDK's
@@ -93,12 +94,13 @@ function pointer(target: EventTarget, type: 'pointerenter' | 'pointerleave') {
   target.dispatchEvent(event);
 }
 
-const sleep = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// Yields to the event loop so zero-delay timers and queued microtasks run.
+const sleep = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-async function settle(fixture: ComponentFixture<unknown>, ms = 0) {
+async function settle(fixture: ComponentFixture<unknown>) {
   fixture.detectChanges();
   await fixture.whenStable();
-  await sleep(ms);
+  await sleep();
   fixture.detectChanges();
   await fixture.whenStable();
 }
@@ -305,29 +307,29 @@ describe('AndesDropdownMenu - extended features', () => {
     it('opens on pointer enter without moving focus, and closes on pointer leave', async () => {
       byId('outside').focus();
       pointer(byId('trigger'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
 
       expect(menus()).toHaveLength(1);
       expect(document.activeElement).toBe(byId('outside'));
       expect(host.changes).toEqual([{ open: true, source: 'hover' }]);
 
       pointer(byId('trigger'), 'pointerleave');
-      await settle(fixture, 5);
+      await settle(fixture);
       expect(menus()).toHaveLength(0);
       expect(host.changes.at(-1)).toEqual({ open: false, source: 'hover' });
     });
 
     it('stays open while the pointer moves from the trigger into the panel', async () => {
       pointer(byId('trigger'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
       pointer(byId('trigger'), 'pointerleave');
-      pointer(menus()[0], 'pointerenter');
-      await settle(fixture, 5);
+      pointer(must(menus()[0], 'menus()[0]'), 'pointerenter');
+      await settle(fixture);
 
       expect(menus()).toHaveLength(1);
 
-      pointer(menus()[0], 'pointerleave');
-      await settle(fixture, 5);
+      pointer(must(menus()[0], 'menus()[0]'), 'pointerleave');
+      await settle(fixture);
       expect(menus()).toHaveLength(0);
     });
 
@@ -345,7 +347,7 @@ describe('AndesDropdownMenu - extended features', () => {
       host.autoFocus.set(true);
       await settle(fixture);
       pointer(byId('trigger'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
 
       expect(document.activeElement).toBe(byId('edit'));
     });
@@ -510,7 +512,7 @@ describe('AndesDropdownMenu - extended features', () => {
       byId('trigger').click();
       await settle(fixture);
 
-      const panel = menus()[0];
+      const panel = must(menus()[0], 'menus()[0]');
       expect(panel.getAttribute('data-side')).toBe('top');
       expect(panel.getAttribute('data-align')).toBe('end');
     });
@@ -565,7 +567,9 @@ describe('AndesDropdownMenu - extended features', () => {
         keyPath: ['edit'],
         item: null,
       });
-      expect(host.clicks[0].event).toBeInstanceOf(MouseEvent);
+      expect(must(host.clicks[0], 'host.clicks[0]').event).toBeInstanceOf(
+        MouseEvent,
+      );
     });
   });
 
@@ -604,7 +608,9 @@ describe('AndesDropdownMenu - extended features', () => {
       expect(menus()).toHaveLength(2);
       expect(byId('shareTrigger').getAttribute('aria-expanded')).toBe('true');
       expect(document.activeElement).toBe(byId('email'));
-      expect(menus()[1].getAttribute('aria-labelledby')).toBe('shareTrigger');
+      expect(
+        must(menus()[1], 'menus()[1]').getAttribute('aria-labelledby'),
+      ).toBe('shareTrigger');
     });
 
     it('ArrowLeft closes only the submenu and returns focus to its trigger', async () => {
@@ -671,23 +677,23 @@ describe('AndesDropdownMenu - extended features', () => {
     it('opens on hover after the intent delay, and closes when a sibling is hovered', async () => {
       await openRoot();
       pointer(byId('shareTrigger'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
       expect(menus()).toHaveLength(2);
 
       pointer(byId('shareTrigger'), 'pointerleave');
       pointer(byId('archive'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
       expect(menus()).toHaveLength(1);
     });
 
     it('does not close when the pointer moves on into the submenu itself', async () => {
       await openRoot();
       pointer(byId('shareTrigger'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
       pointer(byId('shareTrigger'), 'pointerleave');
       pointer(byId('archive'), 'pointerenter');
-      pointer(menus()[1], 'pointerenter');
-      await settle(fixture, 5);
+      pointer(must(menus()[1], 'menus()[1]'), 'pointerenter');
+      await settle(fixture);
 
       expect(menus()).toHaveLength(2);
     });
@@ -727,7 +733,9 @@ describe('AndesDropdownMenu - extended features', () => {
         key: 'share',
         keyPath: ['share'],
       });
-      expect(host.submenuClicks[0].event).toBeInstanceOf(MouseEvent);
+      expect(
+        must(host.submenuClicks[0], 'host.submenuClicks[0]').event,
+      ).toBeInstanceOf(MouseEvent);
       expect(menus()).toHaveLength(2);
     });
 
@@ -853,7 +861,7 @@ describe('AndesDropdownMenu - items array', () => {
 
   it('renders items, icons, extra content, dividers, groups and submenus', async () => {
     await openMenu();
-    const menu = menus()[0];
+    const menu = must(menus()[0], 'menus()[0]');
 
     expect(item('Edit').querySelector('#editIcon')).toBeTruthy();
     expect(
@@ -866,8 +874,12 @@ describe('AndesDropdownMenu - items array', () => {
 
     const separators = menu.querySelectorAll('[role="separator"]');
     expect(separators).toHaveLength(2);
-    expect(separators[0].hasAttribute('data-dashed')).toBe(true);
-    expect(separators[1].hasAttribute('data-dashed')).toBe(false);
+    expect(
+      must(separators[0], 'separators[0]').hasAttribute('data-dashed'),
+    ).toBe(true);
+    expect(
+      must(separators[1], 'separators[1]').hasAttribute('data-dashed'),
+    ).toBe(false);
 
     const group = menu.querySelector('[role="group"]') as HTMLElement;
     const labelId = group.getAttribute('aria-labelledby') as string;
@@ -1083,7 +1095,9 @@ describe('AndesDropdownButton', () => {
     );
 
   it('renders a main button with the label and an icon-only caret with an accessible name', () => {
-    const [main, caret] = buttons();
+    const mainItems = buttons();
+    const main = must(mainItems[0], 'main');
+    const caret = must(mainItems[1], 'caret');
 
     expect(buttons()).toHaveLength(2);
     expect(main.textContent?.trim()).toBe('Save');
@@ -1091,7 +1105,7 @@ describe('AndesDropdownButton', () => {
   });
 
   it('the main button emits (buttonClick) and does not open the menu', async () => {
-    buttons()[0].click();
+    must(buttons()[0], 'buttons()[0]').click();
     await settle(fixture);
 
     expect(host.mainClicks).toBe(1);
@@ -1099,12 +1113,12 @@ describe('AndesDropdownButton', () => {
   });
 
   it('the caret opens the projected menu, which works like any dropdown menu', async () => {
-    buttons()[1].click();
+    must(buttons()[1], 'buttons()[1]').click();
     await settle(fixture);
 
     expect(menus()).toHaveLength(1);
     expect(
-      buttons()[1]
+      must(buttons()[1], 'buttons()[1]')
         .closest('[andesdropdownmenutrigger]')
         ?.getAttribute('aria-expanded'),
     ).toBe('true');
@@ -1118,8 +1132,8 @@ describe('AndesDropdownButton', () => {
   });
 
   it('returns focus to the caret button (not its custom-element host) on Escape', async () => {
-    buttons()[1].focus();
-    buttons()[1].click();
+    must(buttons()[1], 'buttons()[1]').focus();
+    must(buttons()[1], 'buttons()[1]').click();
     await settle(fixture);
     pressKey(document.body, 'Escape');
     await settle(fixture);
@@ -1139,11 +1153,15 @@ describe('AndesDropdownButton', () => {
     host.loadingDelay.set(40);
     host.loading.set(true);
     await settle(fixture);
-    const [main, caret] = buttons();
+    const mainItems = buttons();
+    const main = must(mainItems[0], 'main');
+    const caret = must(mainItems[1], 'caret');
     expect(main.querySelector('.andes-button__spinner')).toBeNull();
 
-    await settle(fixture, 60);
-    expect(main.querySelector('.andes-button__spinner')).toBeTruthy();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(main.querySelector('.andes-button__spinner')).toBeTruthy();
+    });
     expect(caret.querySelector('.andes-button__spinner')).toBeNull();
   });
 
@@ -1152,7 +1170,7 @@ describe('AndesDropdownButton', () => {
     await settle(fixture);
 
     expect(buttons().every((button) => button.disabled)).toBe(true);
-    buttons()[1].click();
+    must(buttons()[1], 'buttons()[1]').click();
     await settle(fixture);
     expect(menus()).toHaveLength(0);
   });
@@ -1334,7 +1352,9 @@ describe('AndesDropdownMenu - links, closing, custom popup', () => {
     await settle(fixture);
     await openMenu();
 
-    const pane = menus()[0].closest('.cdk-overlay-pane') as HTMLElement;
+    const pane = must(menus()[0], 'menus()[0]').closest(
+      '.cdk-overlay-pane',
+    ) as HTMLElement;
     expect(pane.classList.contains('wide-menu')).toBe(true);
   });
 
@@ -1355,7 +1375,9 @@ describe('AndesDropdownMenu - links, closing, custom popup', () => {
       expect(popup.querySelector('[role="menu"]')).toBeTruthy();
       expect(popup.querySelector('#footer')).toBeTruthy();
       expect(popup.getAttribute('data-side')).toBe('bottom');
-      expect(getComputedStyle(menus()[0]).boxShadow).toBe('none');
+      expect(getComputedStyle(must(menus()[0], 'menus()[0]')).boxShadow).toBe(
+        'none',
+      );
     });
 
     it('lets the extra content close the popup through the context', async () => {

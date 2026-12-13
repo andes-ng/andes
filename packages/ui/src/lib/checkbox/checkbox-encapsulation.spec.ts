@@ -1,10 +1,10 @@
 import { encapsulateStyle } from '@angular/compiler';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 import { AndesCheckbox } from './checkbox';
+import { must } from '../../testing/must';
+import { readLibFile } from '../../testing/source-file';
 
 /**
  * Regression suite for the icon-visibility bug: a checked checkbox rendered as a plain solid
@@ -26,15 +26,14 @@ import { AndesCheckbox } from './checkbox';
  * The checkbox's styles: its own sheet, then the shared check motion holding the keyframes
  * it animates with (own sheet first, so a lookup of its first at-rule still finds its own).
  */
-const CSS_PATHS = [
-  join(process.cwd(), new URL('./checkbox.css', import.meta.url).pathname),
-  join(process.cwd(), new URL('./check-motion.css', import.meta.url).pathname),
-];
+const CSS_FILES = ['checkbox.css', 'check-motion.css'];
 /** Stand-in for the `%COMP%` placeholder Angular fills with the component's own id. */
 const SCOPE = 'andes-test-scope';
 
 function runtimeScopedCss(): string {
-  return CSS_PATHS.map((path) => encapsulateStyle(readFileSync(path, 'utf8')))
+  return CSS_FILES.map((file) =>
+    encapsulateStyle(readLibFile('checkbox', file)),
+  )
     .join('\n')
     .split('%COMP%')
     .join(SCOPE);
@@ -42,7 +41,7 @@ function runtimeScopedCss(): string {
 
 /** The raw stylesheet source, for the contract tests that read it as text. */
 function rawCss(): string {
-  return CSS_PATHS.map((path) => readFileSync(path, 'utf8')).join('\n');
+  return CSS_FILES.map((file) => readLibFile('checkbox', file)).join('\n');
 }
 
 /**
@@ -194,7 +193,9 @@ describe('AndesCheckbox style encapsulation', () => {
         .split('\n')
         .filter((line) =>
           indicesOf(line, attr).some(
-            (index) => index === 0 || stepBoundaries.includes(line[index - 1]),
+            (index) =>
+              index === 0 ||
+              stepBoundaries.includes(must(line[index - 1], 'line[index - 1]')),
           ),
         );
 
@@ -262,7 +263,9 @@ describe('AndesCheckbox style encapsulation', () => {
       // The animations live in the shared check motion, next to the keyframes they play
       // (Angular scopes keyframe names one stylesheet at a time); the checkbox's own sheet
       // has none.
-      const [own, shared] = CSS_PATHS.map((path) => readFileSync(path, 'utf8'));
+      const ownItems = CSS_FILES.map((file) => readLibFile('checkbox', file));
+      const own = must(ownItems[0], 'own');
+      const shared = must(ownItems[1], 'shared');
       expect(indicesOf(own, 'animation:')).toEqual([]);
 
       const blocks = shared.split(`${MOTION_QUERY} {`).slice(1);
@@ -281,7 +284,7 @@ describe('AndesCheckbox style encapsulation', () => {
       const motion = withoutComments(atRuleBody(rawCss(), MOTION_QUERY));
       const selectors = motion
         .split('}')
-        .map((block) => block.split('{')[0].trim())
+        .map((block) => must(block.split('{')[0], 'block.split("{")[0]').trim())
         .filter((selector) => selector !== '');
 
       for (const selector of selectors) {

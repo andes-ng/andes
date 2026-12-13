@@ -49,13 +49,13 @@
       [max]="100"
       [precision]="0"
       [aria-label]="ctl.text().stopPosition"
-      [value]="ctl.activeStop().position"
+      [value]="ctl.activeStop()?.position ?? null"
       [disabled]="ctl.isDisabled()"
       [readOnly]="ctl.isReadOnly()"
       (valueChange)="onStopPositionValue($event)"
       (stepped)="ctl.completeEdit()"
       (pressEnter)="ctl.completeEdit()"
-      (blurred)="onNumberBlur(stopField, ctl.activeStop().position)"
+      (blurred)="onNumberBlur(stopField, ctl.activeStop()?.position ?? 0)"
     >
       <span slot="suffix" class="andes-color-picker__affix" aria-hidden="true"
         >%</span

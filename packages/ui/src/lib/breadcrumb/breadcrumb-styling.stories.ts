@@ -1,7 +1,7 @@
 import { Component, signal, ViewEncapsulation } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesBreadcrumb } from './breadcrumb';
 import type { AndesBreadcrumbItemType } from './breadcrumb-items';
 

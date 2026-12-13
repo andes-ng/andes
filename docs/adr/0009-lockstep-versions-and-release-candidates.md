@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Supersedes the versioning relationship and the publishing flow of ADR 0006; the registry and provenance decisions of that ADR stand.
+Accepted. Supersedes the versioning relationship and the publishing flow of ADR 0006; the registry and provenance decisions of that ADR stand. The branching and the publishing flow (`release/X.Y.Z`, the release pull request and the back-merge) are superseded by [ADR 0012](0012-trunk-based-development-and-the-release-pipeline.md).
 
 ## Context
 

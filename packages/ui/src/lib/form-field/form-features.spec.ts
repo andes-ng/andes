@@ -19,6 +19,7 @@ import { AndesFormError } from './form-error';
 import { AndesFormField } from './form-field';
 import { AndesFormFieldset } from './form-fieldset';
 import type { AndesFormMessageMode } from './form-field-tokens';
+import { must } from '../../testing/must';
 
 const CSS = readFileSync(
   'packages/ui/src/lib/form-field/form-field.css',
@@ -232,9 +233,10 @@ class GroupBlocksHost {
 
 const helpOf = (el: HTMLElement, index: number): string[] =>
   Array.from(
-    el
-      .querySelectorAll('.andes-form-field')
-      [index].querySelectorAll('.andes-form-field__help-item'),
+    must(
+      el.querySelectorAll('.andes-form-field')[index],
+      'el .querySelectorAll(".andes-form-field") [index]',
+    ).querySelectorAll('.andes-form-field__help-item'),
     (item) => item.textContent?.trim() ?? '',
   );
 
@@ -263,9 +265,11 @@ describe('AndesForm - field features', () => {
     it('re-validates a control when the one it depends on changes', async () => {
       const fixture = TestBed.createComponent(DependsOnHost);
       await settle(fixture);
-      const [password, confirm] = fixture.nativeElement.querySelectorAll(
+      const passwordItems = fixture.nativeElement.querySelectorAll(
         'input',
       ) as NodeListOf<HTMLInputElement>;
+      const password = must(passwordItems[0], 'password');
+      const confirm = must(passwordItems[1], 'confirm');
       const controls = fixture.componentInstance.group.controls;
 
       type(password, 'abc');
@@ -405,7 +409,13 @@ describe('AndesForm - field features', () => {
 
       expect(el.querySelector('#dates-error')).toBeNull();
 
-      type(el.querySelectorAll('input')[0], '3');
+      type(
+        must(
+          el.querySelectorAll('input')[0],
+          'el.querySelectorAll("input")[0]',
+        ),
+        '3',
+      );
       await settle(fixture);
       const error = el.querySelector('#dates-error') as HTMLElement;
 

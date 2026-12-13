@@ -122,7 +122,7 @@ export function andesElementSize(
           state.set(measure);
           measured.set(true);
         },
-        { box: options.box },
+        options.box === undefined ? {} : { box: options.box },
       );
       onCleanup(stop);
     },

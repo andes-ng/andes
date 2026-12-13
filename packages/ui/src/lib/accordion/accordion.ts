@@ -198,6 +198,6 @@ export class AndesAccordion {
         return;
     }
     event.preventDefault();
-    controls[next].focus();
+    controls[next]?.focus();
   }
 }

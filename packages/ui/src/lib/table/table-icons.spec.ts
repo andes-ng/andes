@@ -15,6 +15,7 @@ import { AndesTableHead } from './table-head';
 import { AndesTableHeader } from './table-header';
 import { AndesTableRow } from './table-row';
 import { AndesTableSelectAll } from './table-selection';
+import { must } from '../../testing/must';
 
 /*
   The table draws lucide icons through `<ng-icon>` and registers them itself: this test bed
@@ -212,7 +213,12 @@ describe('table icons', () => {
   it('draws the chevron of the text filter operator select', async () => {
     const fixture = await render();
     const root: HTMLElement = fixture.nativeElement;
-    click(root.querySelectorAll('.andes-table-filter__trigger button')[1]);
+    click(
+      must(
+        root.querySelectorAll('.andes-table-filter__trigger button')[1],
+        'the second filter trigger button',
+      ),
+    );
     fixture.detectChanges();
 
     // The operator select is the library's: its chevron is drawn by the select itself.

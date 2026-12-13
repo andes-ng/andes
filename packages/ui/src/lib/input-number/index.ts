@@ -14,17 +14,4 @@ export type {
   AndesInputNumberValue,
   AndesInputNumberVariant,
 } from './input-number';
-export {
-  addDecimals,
-  clampDecimal,
-  compareDecimals,
-  decimalPrecision,
-  decimalToNumber,
-  isDecimal,
-  normalizeDecimal,
-  roundDecimal,
-  shiftDecimal,
-  subtractDecimals,
-  trimDecimal,
-} from './decimal';
-export type { DecimalInput } from './decimal';
+export type { AndesDecimalInput } from './decimal';

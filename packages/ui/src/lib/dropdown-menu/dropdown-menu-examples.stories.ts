@@ -10,7 +10,7 @@ import {
 } from '@ng-icons/lucide';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesDropdownButton } from './dropdown-button';
 import { AndesDropdownMenu } from './dropdown-menu';
 import { AndesDropdownMenuTrigger } from './dropdown-menu-trigger';

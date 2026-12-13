@@ -53,23 +53,23 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 
-import { AndesBreadcrumb } from '../breadcrumb/breadcrumb';
-import type { AndesBreadcrumbItemType } from '../breadcrumb/breadcrumb-items';
-import { AndesButton } from '../button/button';
-import { AndesCheckbox } from '../checkbox/checkbox';
-import { AndesDropdownMenu } from '../dropdown-menu/dropdown-menu';
-import { AndesDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu-trigger';
+import { AndesBreadcrumb } from '../breadcrumb';
+import type { AndesBreadcrumbItemType } from '../breadcrumb';
+import { AndesButton } from '../button';
+import { AndesCheckbox } from '../checkbox';
+import { AndesDropdownMenu } from '../dropdown-menu';
+import { AndesDropdownMenuTrigger } from '../dropdown-menu';
 import type {
   AndesDropdownMenuClickEvent,
   AndesDropdownMenuItemDef,
   AndesDropdownMenuItemOption,
   AndesDropdownMenuPlacement,
-} from '../dropdown-menu/dropdown-menu-types';
-import { AndesInput } from '../input/input';
-import { AndesPopoverOverlayContainer } from '../popover/popover-container';
-import { AndesTooltip } from '../tooltip/tooltip';
-import { AndesTooltipContent } from '../tooltip/tooltip-content';
-import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
+} from '../dropdown-menu';
+import { AndesInput } from '../input';
+import { AndesPopoverOverlayContainer } from '../popover';
+import { AndesTooltip } from '../tooltip';
+import { AndesTooltipContent } from '../tooltip';
+import { AndesTooltipTrigger } from '../tooltip';
 import {
   type AndesOrgChartExportFormat,
   type AndesOrgChartExportOptions,
@@ -1100,11 +1100,10 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
   private depthFirst(roots: readonly OrgChartRecord<T>[]): OrgChartRecord<T>[] {
     const out: OrgChartRecord<T>[] = [];
     const stack = [...roots].reverse();
-    while (stack.length) {
-      const record = stack.pop() as OrgChartRecord<T>;
+    for (let record = stack.pop(); record; record = stack.pop()) {
       out.push(record);
-      for (let index = record.children.length - 1; index >= 0; index--) {
-        stack.push(record.children[index]);
+      for (const child of [...record.children].reverse()) {
+        stack.push(child);
       }
     }
     return out;
@@ -1216,9 +1215,7 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
       title: record.title,
       avatar: record.avatar,
       initials: andesOrgChartInitials(record.name),
-      color:
-        record.color ??
-        (colors.length ? colors[record.depth % colors.length] : null),
+      color: record.color ?? colors[record.depth % colors.length] ?? null,
       childCount: record.children.length,
       descendantCount: record.descendants,
       expanded:
@@ -1250,7 +1247,11 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
     const cardRight = new Float64Array(count);
     const cardBottom = new Float64Array(count);
     for (let index = 0; index < count; index++) {
-      const key = records[index].key;
+      const record = records[index];
+      if (record === undefined) {
+        continue;
+      }
+      const key = record.key;
       const box = layout.boxes.get(key) as AndesOrgChartBox;
       indexOf.set(key, index);
       cardLeft[index] = box.x + CANVAS_PADDING;
@@ -1266,6 +1267,9 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
     const exits = new Map<AndesOrgChartKey, { x: number; y: number }>();
     for (let index = 0; index < links.length; index++) {
       const link = links[index];
+      if (link === undefined) {
+        continue;
+      }
       let left = Infinity;
       let top = Infinity;
       let right = -Infinity;
@@ -1280,8 +1284,9 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
       linkTop[index] = top + CANVAS_PADDING;
       linkRight[index] = right + CANVAS_PADDING;
       linkBottom[index] = bottom + CANVAS_PADDING;
-      if (!exits.has(link.from)) {
-        exits.set(link.from, link.points[0]);
+      const exit = link.points[0];
+      if (exit !== undefined && !exits.has(link.from)) {
+        exits.set(link.from, exit);
       }
     }
     return {
@@ -1331,10 +1336,10 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
     for (let index = 0; index < count; index++) {
       if (
         index === pinned ||
-        (cardRight[index] >= left &&
-          cardLeft[index] <= right &&
-          cardBottom[index] >= top &&
-          cardTop[index] <= bottom)
+        ((cardRight[index] ?? 0) >= left &&
+          (cardLeft[index] ?? 0) <= right &&
+          (cardBottom[index] ?? 0) >= top &&
+          (cardTop[index] ?? 0) <= bottom)
       ) {
         indices.push(index);
       }
@@ -1449,6 +1454,9 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
     const views: NodeView<T>[] = [];
     for (const index of this.renderedIndices()) {
       const record = placement.records[index];
+      if (record === undefined) {
+        continue;
+      }
       const box = layout.boxes.get(record.key) as AndesOrgChartBox;
       const parent = record.parent
         ? (layout.boxes.get(record.parent.key) ?? box)
@@ -1519,6 +1527,9 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
       return cached;
     }
     const link = this.layout().links[index];
+    if (link === undefined) {
+      return '';
+    }
     const d = andesOrgChartLinkPath(
       link.points.map((point) => ({
         x: point.x + CANVAS_PADDING,
@@ -1544,14 +1555,17 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
     for (let index = 0; index < layout.links.length; index++) {
       if (
         area &&
-        (placement.linkRight[index] < area.left ||
-          placement.linkLeft[index] > area.right ||
-          placement.linkBottom[index] < area.top ||
-          placement.linkTop[index] > area.bottom)
+        ((placement.linkRight[index] ?? 0) < area.left ||
+          (placement.linkLeft[index] ?? 0) > area.right ||
+          (placement.linkBottom[index] ?? 0) < area.top ||
+          (placement.linkTop[index] ?? 0) > area.bottom)
       ) {
         continue;
       }
       const link = layout.links[index];
+      if (link === undefined) {
+        continue;
+      }
       const d = this.linkPathAt(index, cache);
       const fromData = byKey.get(link.from)?.data as T;
       const toData = byKey.get(link.to)?.data as T;
@@ -2524,7 +2538,10 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
       (options.scope ?? 'chart') === 'view'
         ? await this.viewDocument(options.background, background)
         : await this.chartDocument(options.background, background);
-    return exportBlob(svg, width, height, format, { ...options, background });
+    return exportBlob(svg, width, height, format, {
+      ...options,
+      ...(background === undefined ? {} : { background }),
+    });
   }
 
   /** Saves the chart as `<filename>.<format>` (`org-chart` by default) through the browser. */
@@ -3121,7 +3138,10 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
           : keys.length - 1
         : (current + delta + keys.length) % keys.length;
     this.matchState.set(next);
-    this.scrollToNode(keys[next]);
+    const target = keys[next];
+    if (target !== undefined) {
+      this.scrollToNode(target);
+    }
   }
 
   protected onSearchKeydown(event: KeyboardEvent): void {
@@ -3495,11 +3515,13 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (this.pointers.size === 2 && this.zoomable()) {
       const [a, b] = [...this.pointers.values()];
-      this.pinchStart = {
-        distance: Math.hypot(b.x - a.x, b.y - a.y) || 1,
-        scale: this.view().scale,
-      };
-      return;
+      if (a !== undefined && b !== undefined) {
+        this.pinchStart = {
+          distance: Math.hypot(b.x - a.x, b.y - a.y) || 1,
+          scale: this.view().scale,
+        };
+        return;
+      }
     }
     if (this.pointers.size === 1 && this.pannable()) {
       const { x, y } = this.view();
@@ -3519,19 +3541,21 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (this.pinchStart && this.pointers.size >= 2) {
       const [a, b] = [...this.pointers.values()];
-      const distance = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-      this.panning.set(true);
-      this.zoomTo(
-        (this.pinchStart.scale * distance) / this.pinchStart.distance,
-        {
-          animate: false,
-          origin: this.localPoint({
-            clientX: (a.x + b.x) / 2,
-            clientY: (a.y + b.y) / 2,
-          }),
-        },
-      );
-      return;
+      if (a !== undefined && b !== undefined) {
+        const distance = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        this.panning.set(true);
+        this.zoomTo(
+          (this.pinchStart.scale * distance) / this.pinchStart.distance,
+          {
+            animate: false,
+            origin: this.localPoint({
+              clientX: (a.x + b.x) / 2,
+              clientY: (a.y + b.y) / 2,
+            }),
+          },
+        );
+        return;
+      }
     }
     const start = this.pressStart;
     if (!start) {

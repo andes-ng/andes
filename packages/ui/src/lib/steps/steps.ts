@@ -22,7 +22,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesStep } from './step';
 import { AndesStepPanel } from './step-panel';
 import { AndesStepsMore } from './steps-more';
@@ -411,7 +411,7 @@ export class AndesSteps implements AndesStepsContext {
       index >= 0 && index < steps.length;
       index += direction
     ) {
-      if (!steps[index].disabled() && !this.isHidden(index)) {
+      if (steps[index]?.disabled() === false && !this.isHidden(index)) {
         return index;
       }
     }

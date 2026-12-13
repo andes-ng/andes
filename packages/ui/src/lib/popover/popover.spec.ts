@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { By } from '@angular/platform-browser';
 import { AndesOverlayPrimitive } from '@andes-ng/primitives';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import type {
   AndesPopoverPlacement,
   AndesPopoverRenderable,
@@ -1220,11 +1220,10 @@ describe('AndesPopover - extended features', () => {
         expect(offset - 12).toBeGreaterThanOrEqual(8 + 4);
         expect(extent - offset - 12).toBeGreaterThanOrEqual(8 + 4);
         // And a centred panel points at the middle of the trigger.
-        if (align === 'center') {
-          expect(start + offset).toBe(
-            Math.round(triggerStart + triggerExtent / 2),
-          );
-        }
+        const middle = Math.round(triggerStart + triggerExtent / 2);
+        expect(start + offset).toBe(
+          align === 'center' ? middle : start + offset,
+        );
         fixture.destroy();
       },
     );

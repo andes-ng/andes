@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 
 let nextImpactId = 0;
 

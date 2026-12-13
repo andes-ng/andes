@@ -21,5 +21,5 @@ export type {
   AndesPickerType,
   AndesTimeOfDay,
   AndesWeekday,
-} from './date-utils';
-export type { AndesDateFormat, AndesDateMaskFormat } from './date-format';
+} from '../date-utils';
+export type { AndesDateFormat, AndesDateMaskFormat } from '../date-utils';

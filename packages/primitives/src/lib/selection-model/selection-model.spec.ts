@@ -6,6 +6,7 @@ import type {
   AndesSelectionChange,
   AndesSelectionMode,
 } from './selection-model-types';
+import { must } from '../../testing/must';
 
 interface Row {
   readonly id: number;
@@ -185,9 +186,22 @@ describe('AndesSelectionModel', () => {
         keyOf: (r) => r.id,
       });
 
-      expect(model.selectRange(list, list[0], list[3])).toBe(true);
+      expect(
+        model.selectRange(
+          list,
+          must(list[0], 'list[0]'),
+          must(list[3], 'list[3]'),
+        ),
+      ).toBe(true);
       expect(ids(model.selected())).toEqual([4]);
-      expect(model.selectRange(list, list[0], list[3], false)).toBe(true);
+      expect(
+        model.selectRange(
+          list,
+          must(list[0], 'list[0]'),
+          must(list[3], 'list[3]'),
+          false,
+        ),
+      ).toBe(true);
       expect(model.isEmpty()).toBe(true);
     });
 
@@ -199,7 +213,13 @@ describe('AndesSelectionModel', () => {
         isDisabled: (r) => r.locked === true,
       });
 
-      expect(model.selectRange(list, list[0], list[1])).toBe(false);
+      expect(
+        model.selectRange(
+          list,
+          must(list[0], 'list[0]'),
+          must(list[1], 'list[1]'),
+        ),
+      ).toBe(false);
       expect(model.anchor()).toBeUndefined();
     });
   });
@@ -317,7 +337,11 @@ describe('AndesSelectionModel', () => {
         keyOf: (r) => r.id,
       });
 
-      model.selectRange(list, list[1], list[5]);
+      model.selectRange(
+        list,
+        must(list[1], 'list[1]'),
+        must(list[5], 'list[5]'),
+      );
 
       expect(ids(model.selected())).toEqual([2, 3, 4]);
     });
@@ -471,7 +495,7 @@ describe('AndesSelectionModel', () => {
       });
       const list = rows(3);
       const state = computed(() => reactive.stateOf(list));
-      reactive.select(list[0]);
+      reactive.select(must(list[0], 'list[0]'));
       expect(state()).toBe('some');
 
       lockedIds.set([2, 3]);
@@ -717,7 +741,7 @@ describe('AndesSelectionModel', () => {
       const model = new AndesSelectionModel<Row>({
         keyOf: (r) => r.id,
         isDisabled: (r) => r.id === 5,
-        initial: [list[0], list[4], row(99)],
+        initial: [must(list[0], 'list[0]'), must(list[4], 'list[4]'), row(99)],
       });
 
       expect(model.invert(list)).toBe(true);
@@ -730,7 +754,7 @@ describe('AndesSelectionModel', () => {
       const model = new AndesSelectionModel<Row>({
         keyOf: (r) => r.id,
         max: 3,
-        initial: [list[0]],
+        initial: [must(list[0], 'list[0]')],
       });
 
       model.invert(list);
@@ -766,7 +790,7 @@ describe('AndesSelectionModel', () => {
     });
 
     it('is some for a strict subset', () => {
-      model.select(list[0]);
+      model.select(must(list[0], 'list[0]'));
 
       expect(model.stateOf(list)).toBe('some');
       expect(model.someSelected(list)).toBe(true);
@@ -783,7 +807,7 @@ describe('AndesSelectionModel', () => {
     });
 
     it('ignores a locked selected item', () => {
-      model.setSelection([list[3]]);
+      model.setSelection([must(list[3], 'list[3]')]);
 
       expect(model.stateOf(list)).toBe('none');
     });
@@ -799,17 +823,23 @@ describe('AndesSelectionModel', () => {
     });
 
     it('counts a repeated item once', () => {
-      model.select(list[0]);
+      model.select(must(list[0], 'list[0]'));
 
-      expect(model.stateOf([list[0], list[0], row(1)])).toBe('all');
+      expect(
+        model.stateOf([
+          must(list[0], 'list[0]'),
+          must(list[0], 'list[0]'),
+          row(1),
+        ]),
+      ).toBe('all');
     });
 
     it('ignores selected items that are not in the list', () => {
       model.setSelection([row(99)]);
 
       expect(model.stateOf(list)).toBe('none');
-      model.select(list[0]);
-      expect(model.stateOf([list[0]])).toBe('all');
+      model.select(must(list[0], 'list[0]'));
+      expect(model.stateOf([must(list[0], 'list[0]')])).toBe('all');
     });
 
     it('is reactive inside a computed', () => {
@@ -817,10 +847,10 @@ describe('AndesSelectionModel', () => {
       const state = computed(() => model.stateOf(source()));
       expect(state()).toBe('none');
 
-      model.select(list[0]);
+      model.select(must(list[0], 'list[0]'));
       expect(state()).toBe('some');
 
-      source.set([list[0]]);
+      source.set([must(list[0], 'list[0]')]);
       expect(state()).toBe('all');
     });
 
@@ -830,9 +860,9 @@ describe('AndesSelectionModel', () => {
         keyOf: (r) => r.id,
       });
 
-      single.select(list[0]);
+      single.select(must(list[0], 'list[0]'));
 
-      expect(single.stateOf([list[0]])).toBe('all');
+      expect(single.stateOf([must(list[0], 'list[0]')])).toBe('all');
       expect(single.stateOf(list)).toBe('some');
     });
   });
@@ -849,13 +879,23 @@ describe('AndesSelectionModel', () => {
     });
 
     it('selects between two items inclusive, skipping locked ones', () => {
-      expect(model.selectRange(list, list[1], list[5])).toBe(true);
+      expect(
+        model.selectRange(
+          list,
+          must(list[1], 'list[1]'),
+          must(list[5], 'list[5]'),
+        ),
+      ).toBe(true);
 
       expect(ids(model.selected())).toEqual([2, 3, 5, 6]);
     });
 
     it('uses the list order when the target comes before the anchor', () => {
-      model.selectRange(list, list[5], list[1]);
+      model.selectRange(
+        list,
+        must(list[5], 'list[5]'),
+        must(list[1], 'list[1]'),
+      );
 
       expect(ids(model.selected())).toEqual([2, 3, 5, 6]);
     });
@@ -863,37 +903,60 @@ describe('AndesSelectionModel', () => {
     it('deselects a range with selected = false', () => {
       model.selectAll(list);
 
-      model.selectRange(list, list[0], list[2], false);
+      model.selectRange(
+        list,
+        must(list[0], 'list[0]'),
+        must(list[2], 'list[2]'),
+        false,
+      );
 
       expect(ids(model.selected())).toEqual([5, 6, 7, 8]);
     });
 
     it('moves the anchor to the target', () => {
-      model.selectRange(list, list[0], list[2]);
+      model.selectRange(
+        list,
+        must(list[0], 'list[0]'),
+        must(list[2], 'list[2]'),
+      );
 
       expect(model.anchor()).toBe(list[2]);
     });
 
     it("supports the shift-click recipe: anchor, then range with the clicked item's new state", () => {
-      model.toggle(list[1]);
+      model.toggle(must(list[1], 'list[1]'));
       const anchor = model.anchor();
       expect(anchor).toBe(list[1]);
 
-      const next = !model.isSelected(list[6]);
-      model.selectRange(list, anchor as Row, list[6], next);
+      const next = !model.isSelected(must(list[6], 'list[6]'));
+      model.selectRange(list, anchor as Row, must(list[6], 'list[6]'), next);
       expect(ids(model.selected())).toEqual([2, 3, 5, 6, 7]);
     });
 
     it('treats a one-item range as that item', () => {
-      model.selectRange(list, list[2], list[2]);
+      model.selectRange(
+        list,
+        must(list[2], 'list[2]'),
+        must(list[2], 'list[2]'),
+      );
 
       expect(ids(model.selected())).toEqual([3]);
     });
 
     it('does nothing when either end is not in the list', () => {
-      expect(model.selectRange(list, row(99), list[2])).toBe(false);
-      expect(model.selectRange(list, list[2], row(99))).toBe(false);
-      expect(model.selectRange([], list[0], list[1])).toBe(false);
+      expect(model.selectRange(list, row(99), must(list[2], 'list[2]'))).toBe(
+        false,
+      );
+      expect(model.selectRange(list, must(list[2], 'list[2]'), row(99))).toBe(
+        false,
+      );
+      expect(
+        model.selectRange(
+          [],
+          must(list[0], 'list[0]'),
+          must(list[1], 'list[1]'),
+        ),
+      ).toBe(false);
       expect(model.isEmpty()).toBe(true);
       expect(model.anchor()).toBeUndefined();
     });
@@ -905,9 +968,19 @@ describe('AndesSelectionModel', () => {
     });
 
     it('returns false when the range changes nothing', () => {
-      model.selectRange(list, list[0], list[2]);
+      model.selectRange(
+        list,
+        must(list[0], 'list[0]'),
+        must(list[2], 'list[2]'),
+      );
 
-      expect(model.selectRange(list, list[0], list[2])).toBe(false);
+      expect(
+        model.selectRange(
+          list,
+          must(list[0], 'list[0]'),
+          must(list[2], 'list[2]'),
+        ),
+      ).toBe(false);
     });
 
     it('lets the anchor be set directly', () => {
@@ -977,7 +1050,12 @@ describe('AndesSelectionModel', () => {
       expect(model.size()).toBe(5000);
       expect(model.stateOf(list)).toBe('all');
 
-      model.selectRange(list, list[100], list[4000], false);
+      model.selectRange(
+        list,
+        must(list[100], 'list[100]'),
+        must(list[4000], 'list[4000]'),
+        false,
+      );
       expect(model.size()).toBe(5000 - 3901);
       expect(model.isSelected(row(4500))).toBe(true);
       expect(model.isSelected(row(200))).toBe(false);

@@ -11,8 +11,9 @@ import {
   AndesBadgeStatus,
   AndesBadgeVariant,
 } from './badge';
-import { ANDES_PALETTE_COLORS } from '../palette/palette';
+import { ANDES_PALETTE_COLORS } from '../palette';
 import { expectLength, px, toPx } from '../../testing/computed-style';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesBadge],
@@ -929,6 +930,31 @@ describe('AndesBadge count forms', () => {
     expect(badge()).toBeNull();
   });
 
+  it.each([
+    [' 120 ', '99+'],
+    ['120.5', '99+'],
+    ['7', '7'],
+  ])('reads the count %j as a number', (count, shown) => {
+    const { badge } = create((host) => host.count.set(count));
+
+    expect(badge()?.textContent?.trim()).toBe(shown);
+  });
+
+  it('hides a negative numeric string count, as it hides zero', () => {
+    const { badge } = create((host) => host.count.set('-3'));
+
+    expect(badge()).toBeNull();
+  });
+
+  it.each(['1.', '.5', '12abc', '1.2.3', '1 2'])(
+    'shows the count %j verbatim because it is not a number',
+    (count) => {
+      const { badge } = create((host) => host.count.set(count));
+
+      expect(badge()?.textContent?.trim()).toBe(count);
+    },
+  );
+
   it('renders nothing for a null count', () => {
     const { badge } = create((host) => host.count.set(null));
 
@@ -1031,11 +1057,17 @@ describe('AndesBadge motion', () => {
       'utf8',
     );
     const beziers = [...css.matchAll(/cubic-bezier\(([^)]*)\)/g)].map((m) =>
-      m[1].split(',').map(Number),
+      must(m[1], 'm[1]').split(',').map(Number),
     );
 
     // An overshooting curve has a control point past 1 on the progress axis.
-    expect(beziers.every(([, y1, , y2]) => y1 <= 1 && y2 <= 1)).toBe(true);
+    expect(
+      beziers.every(
+        (points) =>
+          must(points[1], 'the first y') <= 1 &&
+          must(points[3], 'the second y') <= 1,
+      ),
+    ).toBe(true);
     expect(css).not.toMatch(/scale: 0;/);
     expect(css).toContain('animation: andes-badge-ping 2s');
   });

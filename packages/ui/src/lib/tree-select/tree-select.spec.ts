@@ -1,20 +1,17 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AndesOverlayPrimitive } from '@andes-ng/primitives';
 
 import { declaredValue } from '../../testing/computed-style';
-import { AndesTreeNodeTemplate } from '../tree/tree-node-template';
+import { AndesTreeNodeTemplate } from '../tree';
 import type {
   AndesTreeCheckedStrategy,
   AndesTreeFieldNames,
   AndesTreeKey,
   AndesTreeLoadData,
   AndesTreeNode,
-} from '../tree/tree-types';
+} from '../tree';
 import { AndesTreeSelect } from './tree-select';
 import type {
   AndesTreeSelectMaxTagPlaceholder,
@@ -25,6 +22,9 @@ import type {
   AndesTreeSelectValue,
   AndesTreeSelectVariant,
 } from './tree-select-types';
+import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
+import { readLibFile } from '../../testing/source-file';
 
 function sample(): AndesTreeNode[] {
   return [
@@ -454,9 +454,10 @@ describe('AndesTreeSelect', () => {
       const select = fixture.componentInstance.select() as AndesTreeSelect;
       select.open();
       fixture.detectChanges();
-      const overlay = fixture.debugElement.children[0].injector.get(
-        AndesOverlayPrimitive,
-      );
+      const overlay = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).injector.get(AndesOverlayPrimitive);
       const positioning = overlay.config().positioning;
       expect(positioning).toMatchObject({
         kind: 'anchored',
@@ -471,9 +472,10 @@ describe('AndesTreeSelect', () => {
       const fixture = setup();
       (fixture.componentInstance.select() as AndesTreeSelect).open();
       fixture.detectChanges();
-      const overlay = fixture.debugElement.children[0].injector.get(
-        AndesOverlayPrimitive,
-      );
+      const overlay = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).injector.get(AndesOverlayPrimitive);
       expect(overlay.config().positioning).toMatchObject({
         flexibleDimensions: true,
       });
@@ -490,9 +492,10 @@ describe('AndesTreeSelect', () => {
       const fixture = setup((h) => h.placement.set(placement));
       (fixture.componentInstance.select() as AndesTreeSelect).open();
       fixture.detectChanges();
-      const overlay = fixture.debugElement.children[0].injector.get(
-        AndesOverlayPrimitive,
-      );
+      const overlay = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).injector.get(AndesOverlayPrimitive);
       expect(overlay.config().positioning).toMatchObject({
         side,
         align,
@@ -1191,7 +1194,9 @@ describe('AndesTreeSelect', () => {
   });
 
   describe('stylesheet contract', () => {
-    const css = readFileSync(join(__dirname, 'tree-select.css'), 'utf8');
+    const css = resolveLiteralVars(
+      readLibFile('tree-select', 'tree-select.css'),
+    );
     const noPreference = '@media (prefers-reduced-motion: no-preference)';
 
     /** The text between the braces of every at-rule whose prelude is exactly `header`. */
@@ -1285,7 +1290,8 @@ describe('AndesTreeSelect', () => {
       ).toBe(
         'andes-tree-select-panel-exit var(--andes-motion-duration-fast, 120ms) var(--andes-motion-ease-in, ease-in) forwards',
       );
-      const [exit] = atRuleBodies('@keyframes andes-tree-select-panel-exit');
+      const exitItems = atRuleBodies('@keyframes andes-tree-select-panel-exit');
+      const exit = must(exitItems[0], 'exit');
       expect(declaredValue(exit, 'to', 'opacity')).toBe('0');
       expect(declaredValue(exit, 'to', 'transform')).toBe('scale(0.97)');
     });
@@ -1317,7 +1323,10 @@ describe('AndesTreeSelect', () => {
       ).toBeUndefined();
       // Every scale in the file is the 97% of the enter and exit keyframes, but for the 90% a
       // newly added tag grows from.
-      const [tagEnter] = atRuleBodies('@keyframes andes-tree-select-tag-enter');
+      const tagEnterItems = atRuleBodies(
+        '@keyframes andes-tree-select-tag-enter',
+      );
+      const tagEnter = must(tagEnterItems[0], 'tagEnter');
       const scales = css
         .replace(tagEnter, '')
         .split('scale(')

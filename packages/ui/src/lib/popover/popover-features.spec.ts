@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { AndesPopover } from './popover';
 import { AndesPopoverContent } from './popover-content';
 import { AndesPopoverClose } from './popover-parts';

@@ -28,6 +28,7 @@ import type {
   AndesFormValidateStatus,
 } from './form-field-tokens';
 import { declaredValue, expectInherited } from '../../testing/computed-style';
+import { must } from '../../testing/must';
 
 /**
  * Coverage for the presentation features layered onto AndesFormField
@@ -669,7 +670,8 @@ describe('AndesFormField - presentation features', () => {
 
     it('lays a horizontal field out as a two-column grid, label one third by default', () => {
       const { fields } = layoutSetup();
-      const [field] = fields();
+      const fieldItems = fields();
+      const field = must(fieldItems[0], 'field');
       expect(field.classList).toContain('andes-form-field--horizontal');
       expect(field.style.gridTemplateColumns).toBe('33.3333% minmax(0, 1fr)');
       expect(getComputedStyle(field).display).toBe('grid');
@@ -681,19 +683,21 @@ describe('AndesFormField - presentation features', () => {
         h.labelCol.set(6);
         h.wrapperCol.set(12);
       });
-      expect(fields()[0].style.gridTemplateColumns).toBe('25% 50%');
+      expect(must(fields()[0], 'fields()[0]').style.gridTemplateColumns).toBe(
+        '25% 50%',
+      );
       update((h) => {
         h.labelCol.set('10rem');
         h.wrapperCol.set(undefined);
       });
-      expect(fields()[0].style.gridTemplateColumns).toBe(
+      expect(must(fields()[0], 'fields()[0]').style.gridTemplateColumns).toBe(
         '10rem minmax(0, 1fr)',
       );
     });
 
     it('keeps the empty label column on a label-less horizontal field (submit row alignment)', () => {
       const { fields } = layoutSetup();
-      const tail = fields()[1];
+      const tail = must(fields()[1], 'fields()[1]');
       expect(tail.classList).toContain('andes-form-field--no-label');
       expect(
         getComputedStyle(
@@ -704,15 +708,19 @@ describe('AndesFormField - presentation features', () => {
 
     it('reflects labelAlign and labelWrap as classes', () => {
       const { fields, update } = layoutSetup();
-      expect(fields()[0].classList).not.toContain(
+      expect(must(fields()[0], 'fields()[0]').classList).not.toContain(
         'andes-form-field--label-left',
       );
       update((h) => {
         h.labelAlign.set('left');
         h.labelWrap.set(true);
       });
-      expect(fields()[0].classList).toContain('andes-form-field--label-left');
-      expect(fields()[0].classList).toContain('andes-form-field--label-wrap');
+      expect(must(fields()[0], 'fields()[0]').classList).toContain(
+        'andes-form-field--label-left',
+      );
+      expect(must(fields()[0], 'fields()[0]').classList).toContain(
+        'andes-form-field--label-wrap',
+      );
     });
 
     it('shows the colon in horizontal layout only, and honours colon=false at either level', () => {
@@ -730,9 +738,15 @@ describe('AndesFormField - presentation features', () => {
     it('lets a field override the form layout, and drops the inline grid style off-horizontal', () => {
       const { fields, update } = layoutSetup();
       update((h) => h.fieldLayout.set('vertical'));
-      expect(fields()[0].classList).toContain('andes-form-field--vertical');
-      expect(fields()[0].style.gridTemplateColumns).toBe('');
-      expect(fields()[1].classList).toContain('andes-form-field--horizontal');
+      expect(must(fields()[0], 'fields()[0]').classList).toContain(
+        'andes-form-field--vertical',
+      );
+      expect(must(fields()[0], 'fields()[0]').style.gridTemplateColumns).toBe(
+        '',
+      );
+      expect(must(fields()[1], 'fields()[1]').classList).toContain(
+        'andes-form-field--horizontal',
+      );
     });
 
     it('supports inline layout on both the form and its fields', () => {
@@ -741,7 +755,9 @@ describe('AndesFormField - presentation features', () => {
       expect(el.querySelector('form')?.classList).toContain(
         'andes-form--inline',
       );
-      expect(fields()[0].classList).toContain('andes-form-field--inline');
+      expect(must(fields()[0], 'fields()[0]').classList).toContain(
+        'andes-form-field--inline',
+      );
     });
 
     it('defaults to the pre-existing vertical stack with no andesForm at all', () => {
@@ -773,9 +789,12 @@ describe('AndesFormField - presentation features', () => {
       const fixture = TestBed.createComponent(NoStyleHost);
       fixture.detectChanges();
       const el = fixture.nativeElement as HTMLElement;
-      const [parent, first, second] = Array.from(
+      const fields = Array.from(
         el.querySelectorAll<HTMLElement>('.andes-form-field'),
       );
+      const parent = must(fields[0], 'the parent field');
+      const first = must(fields[1], 'the first child field');
+      const second = must(fields[2], 'the second child field');
       return { fixture, el, parent, first, second };
     }
 
@@ -1051,11 +1070,13 @@ describe('AndesFormField - display timing, warnings and templates', () => {
     }
     const fixture = TestBed.createComponent(PathHost);
     fixture.detectChanges();
-    const [city, loose] = Array.from(
+    const cityItems = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll(
         '.andes-form-field',
       ),
     );
+    const city = must(cityItems[0], 'city');
+    const loose = must(cityItems[1], 'loose');
     expect(city.getAttribute('data-path')).toBe('address.city');
     expect(loose.hasAttribute('data-path')).toBe(false);
   });

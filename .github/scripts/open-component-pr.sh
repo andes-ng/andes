@@ -2,17 +2,17 @@
 # Opens the pull request of one component branch, against the right base.
 #   open-component-pr.sh feature/dialog-component
 # The base is the branch it is stacked on (.github/component-stacks.txt) while that one is unmerged,
-# otherwise develop. Needs gh.
+# otherwise main. Needs gh.
 set -euo pipefail
 branch="${1:?usage: open-component-pr.sh feature/<name>-component}"
 root=$(git rev-parse --show-toplevel)
-base=develop
+base=main
 parent=$(awk -v b="$branch" '$1 == b {print $2}' "$root/.github/component-stacks.txt")
-# A base that no longer exists on origin was merged and deleted: the pull request targets develop.
+# A base that no longer exists on origin was merged and deleted: the pull request targets main.
 if [ -n "$parent" ] && git rev-parse -q --verify "origin/$parent" >/dev/null \
-  && ! git merge-base --is-ancestor "origin/$parent" origin/develop 2>/dev/null; then base="$parent"; fi
+  && ! git merge-base --is-ancestor "origin/$parent" origin/main 2>/dev/null; then base="$parent"; fi
 name=${branch#feature/}; name=${name%-components}; name=${name%-component}
-title=$(git log --reverse --format=%s "origin/develop..origin/$branch" | grep -m1 '^feat' || true)
+title=$(git log --reverse --format=%s "origin/main..origin/$branch" | grep -m1 '^feat' || true)
 [ -n "$title" ] || title="feat(ui): add the $name component"
 body=$(mktemp)
 cat > "$body" <<MD
@@ -47,6 +47,6 @@ Adds the \`$name\` component to \`@andes-ng/ui\`: component, stories, specs and 
 
 ## Merge order
 
-$( [ "$base" = develop ] && echo "Independent: merge with a merge commit in any order." || echo "Stacked on \`$base\`: merge that pull request first; this one retargets develop automatically." )
+$( [ "$base" = main ] && echo "Independent: squash-merge in any order." || echo "Stacked on \`$base\`: merge that pull request first; this one retargets main automatically." )
 MD
 gh pr create --base "$base" --head "$branch" --title "$title" --body-file "$body"

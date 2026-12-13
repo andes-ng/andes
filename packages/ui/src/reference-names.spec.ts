@@ -4,6 +4,7 @@ import { join, relative } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { must } from './testing/must';
 /*
   House rule: nothing committed names another UI library, design system or product that served as
   a reference or a comparison - not in code, comments, CSS, stories, specs, docs, ADRs, READMEs,
@@ -298,14 +299,14 @@ describe('findReferenceName', () => {
   });
 
   it('finds a name inside a camelCase identifier', () => {
-    const name = anyCase[0];
-    const capital = name[0].toUpperCase() + name.slice(1);
+    const name = must(anyCase[0], 'anyCase[0]');
+    const capital = must(name[0], 'name[0]').toUpperCase() + name.slice(1);
     expect(findReferenceName(`const is${capital}Like = true;`)).not.toBeNull();
     expect(findReferenceName(`${capital}Design`)).not.toBeNull();
   });
 
   it('honors the capitalization of an exact-case name', () => {
-    const term = exactCase[0];
+    const term = must(exactCase[0], 'exactCase[0]');
     expect(findReferenceName(`about ${term}`)).not.toBeNull();
     expect(findReferenceName(`about ${term.toLowerCase()}`)).toBeNull();
   });
@@ -346,7 +347,12 @@ describe('reference names', () => {
     const hits: string[] = [];
     for (const path of scanned) {
       const absolute = join(root, path);
-      if (!existsSync(absolute) || statSync(absolute).size > MAX_FILE_BYTES) {
+      // A tracked symlink to a folder (.claude/skills) has no text of its own: its target is scanned directly.
+      if (
+        !existsSync(absolute) ||
+        !statSync(absolute).isFile() ||
+        statSync(absolute).size > MAX_FILE_BYTES
+      ) {
         continue;
       }
       const content = readFileSync(absolute, 'utf8');
@@ -355,7 +361,7 @@ describe('reference names', () => {
       }
       const lines = content.split('\n');
       for (let index = 0; index < lines.length; index++) {
-        const found = findReferenceName(lines[index]);
+        const found = findReferenceName(must(lines[index], 'lines[index]'));
         if (found !== null) {
           hits.push(`${relative(root, absolute)}:${index + 1}: "${found}"`);
         }
@@ -365,5 +371,7 @@ describe('reference names', () => {
       hits,
       `Reword these lines on their own terms, without naming a reference (see the comment at the top of this spec):\n${hits.join('\n')}`,
     ).toEqual([]);
-  });
+    // It reads every tracked file, so coverage instrumentation or a busy machine can pass the
+    // default 5 s; the wait is a ceiling, not a delay.
+  }, 30_000);
 });

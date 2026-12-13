@@ -110,15 +110,18 @@ export abstract class AndesSkeletonElementBase {
     }),
   );
 
-  private readonly semanticProps = computed((): AndesSkeletonElementProps => ({
-    active: this.active(),
-    animation: this.resolvedAnimation(),
-    direction: this.direction(),
-    reverse: this.reverse(),
-    index: this.index(),
-    radius: this.radius(),
-    ...this.extraProps(),
-  }));
+  private readonly semanticProps = computed((): AndesSkeletonElementProps => {
+    const radius = this.radius();
+    return {
+      active: this.active(),
+      animation: this.resolvedAnimation(),
+      direction: this.direction(),
+      reverse: this.reverse(),
+      index: this.index(),
+      ...(radius === undefined ? {} : { radius }),
+      ...this.extraProps(),
+    };
+  });
 
   private readonly resolvedClassNames = computed(() =>
     resolveSemantic(this.classNames(), this.semanticProps()),

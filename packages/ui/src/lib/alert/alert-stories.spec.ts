@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, type Provider, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Meta, StoryObj } from '@storybook/angular';
@@ -14,6 +10,7 @@ import * as bannerStories from './alert-5-banners.stories';
 import * as customisationStories from './alert-6-customisation.stories';
 import * as accessibilityStories from './alert-7-accessibility.stories';
 import * as compositionStories from './alert-8-compositions.stories';
+import { readLibFile } from '../../testing/source-file';
 
 /*
  * Mounts every story of the Alert, grouped by topic in the sidebar, through Storybook's own
@@ -144,8 +141,6 @@ const NATIVE_CONTROLS = [
 const storiesOf = (module: StoryModule) =>
   Object.entries(module).filter(([name]) => name !== 'default');
 
-const here = dirname(fileURLToPath(import.meta.url));
-
 describe('Alert stories: the sidebar', () => {
   it('has one group per topic, with no story name repeated in a group', () => {
     expect(modules.map(([, module]) => module.default.title)).toEqual(
@@ -172,7 +167,7 @@ describe('Alert stories: the sidebar', () => {
   it.each(modules)(
     '%s uses library components for every control',
     (_title, _module, file) => {
-      const source = readFileSync(join(here, `${file}.stories.ts`), 'utf8');
+      const source = readLibFile('alert', `${file}.stories.ts`);
 
       for (const element of NATIVE_CONTROLS) {
         expect(source.includes(element)).toBe(false);
@@ -183,7 +178,7 @@ describe('Alert stories: the sidebar', () => {
   it.each(modules)(
     '%s draws its icons with lucide through ng-icon',
     (_title, _module, file) => {
-      const source = readFileSync(join(here, `${file}.stories.ts`), 'utf8');
+      const source = readLibFile('alert', `${file}.stories.ts`);
 
       expect(source.includes('<svg')).toBe(false);
     },

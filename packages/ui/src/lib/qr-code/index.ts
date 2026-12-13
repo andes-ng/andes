@@ -21,38 +21,5 @@ export type {
   AndesQrCodeStyles,
   AndesQrCodeStylesInput,
 } from './qr-code-semantic';
-export {
-  encodeQr,
-  encodeQrSegments,
-  makeQrAlphanumericSegment,
-  makeQrByteSegment,
-  makeQrNumericSegment,
-  makeQrSegmentList,
-  makeQrSegments,
-  QR_ERROR_LEVELS,
-  QrCapacityError,
-  raiseQrErrorLevel,
-} from './qr-encoder';
-export type {
-  QrEncodeOptions,
-  QrErrorLevel,
-  QrMatrix,
-  QrMode,
-  QrSegment,
-  QrSegmentInput,
-} from './qr-encoder';
-export {
-  buildQrLayout,
-  drawQrToCanvas,
-  encodeQrForLayout,
-  qrSvgMarkup,
-} from './qr-render';
-export type {
-  QrColors,
-  QrFinderShape,
-  QrIconSpec,
-  QrLayout,
-  QrLayoutOptions,
-  QrModuleShape,
-  QrRect,
-} from './qr-render';
+export type { AndesQrErrorLevel, AndesQrMatrix } from './qr-encoder';
+export type { AndesQrFinderShape, AndesQrModuleShape } from './qr-render';

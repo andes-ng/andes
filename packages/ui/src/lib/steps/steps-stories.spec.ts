@@ -19,6 +19,7 @@ import * as customisationStories from './steps-08-customisation.stories';
 import * as accessibilityStories from './steps-09-accessibility.stories';
 import * as wizardStories from './steps-10-wizards-and-real-world.stories';
 import * as segmentStories from './steps-11-segments.stories';
+import { must } from '../../testing/must';
 
 /*
  * Mounts every story of the Steps, grouped by topic in the sidebar, through Storybook's own
@@ -161,9 +162,10 @@ describe.each(modules)('Steps stories: %s', (_, module) => {
       };
       await settle();
 
-      if (!NO_STEPS_UNTIL_OPENED.has((story as AnyStory).name ?? '')) {
-        expect(root.querySelectorAll('andes-step').length).toBeGreaterThan(0);
-      }
+      expect(
+        NO_STEPS_UNTIL_OPENED.has((story as AnyStory).name ?? '') ||
+          root.querySelectorAll('andes-step').length > 0,
+      ).toBe(true);
 
       // The demo's own buttons and switches, then the steps and the folded markers.
       for (const control of Array.from(root.querySelectorAll(CONTROLS))) {
@@ -253,7 +255,10 @@ describe('Steps stories: what a few of them promise', () => {
 
     expect(root.textContent).toContain('The payment page is at /payment.');
     expect(
-      root.querySelectorAll('andes-step')[2].getAttribute('aria-current'),
+      must(
+        root.querySelectorAll('andes-step')[2],
+        'root.querySelectorAll("andes-step")[2]',
+      ).getAttribute('aria-current'),
     ).toBe('step');
   });
 
@@ -271,7 +276,9 @@ describe('Steps stories: what a few of them promise', () => {
     (root.querySelectorAll(TRIGGERS)[1] as HTMLButtonElement).click();
     fixture.detectChanges();
 
-    expect(steps()[0].getAttribute('aria-current')).toBe('step');
+    expect(must(steps()[0], 'steps()[0]').getAttribute('aria-current')).toBe(
+      'step',
+    );
     expect(root.textContent).toContain('Accept the terms');
   });
 });

@@ -15,6 +15,7 @@ import { AndesTableHeader } from './table-header';
 import { AndesTableRow } from './table-row';
 import { AndesTableSelectAll, AndesTableSelection } from './table-selection';
 import type { AndesSortDirection, AndesSortState } from './table-sort';
+import { must } from '../../testing/must';
 
 /**
  * jsdom has no Popover API: `showPopover()` does not exist and its user-agent rule
@@ -178,7 +179,9 @@ describe('AndesTable row selection', () => {
       'checkbox',
       'checkbox',
     ]);
-    expect(boxes()[0].getAttribute('aria-label')).toBe('Select Ana');
+    expect(must(boxes()[0], 'boxes()[0]').getAttribute('aria-label')).toBe(
+      'Select Ana',
+    );
     expect(all().getAttribute('aria-label')).toBe('Select all rows');
     expect(rowEls().map((row) => row.getAttribute('data-row-key'))).toEqual([
       'a',
@@ -191,16 +194,20 @@ describe('AndesTable row selection', () => {
   it('toggles a row into selectedKeys and marks the row selected', () => {
     const { host, boxes, rowEls, act } = setup();
 
-    act(boxes()[1]);
+    act(must(boxes()[1], 'boxes()[1]'));
 
     expect(host.selected()).toEqual(['b']);
-    expect(boxes()[1].checked).toBe(true);
-    expect(rowEls()[1].classList).toContain('andes-table__row--selected');
+    expect(must(boxes()[1], 'boxes()[1]').checked).toBe(true);
+    expect(must(rowEls()[1], 'rowEls()[1]').classList).toContain(
+      'andes-table__row--selected',
+    );
 
-    act(boxes()[1]);
+    act(must(boxes()[1], 'boxes()[1]'));
 
     expect(host.selected()).toEqual([]);
-    expect(rowEls()[1].classList).not.toContain('andes-table__row--selected');
+    expect(must(rowEls()[1], 'rowEls()[1]').classList).not.toContain(
+      'andes-table__row--selected',
+    );
   });
 
   it('shows select-all as indeterminate for a partial selection and checked for a full one', () => {
@@ -236,7 +243,7 @@ describe('AndesTable row selection', () => {
     host.selected.set(['b']);
     fixture.detectChanges();
 
-    expect(boxes()[1].disabled).toBe(true);
+    expect(must(boxes()[1], 'boxes()[1]').disabled).toBe(true);
 
     act(all());
     expect([...host.selected()].sort()).toEqual(['a', 'b', 'c', 'd']);
@@ -262,14 +269,14 @@ describe('AndesTable row selection', () => {
   it('selects a range with Shift-click', () => {
     const { host, boxes, act } = setup();
 
-    act(boxes()[0]);
-    act(boxes()[2], { shiftKey: true });
+    act(must(boxes()[0], 'boxes()[0]'));
+    act(must(boxes()[2], 'boxes()[2]'), { shiftKey: true });
 
     expect([...host.selected()].sort()).toEqual(['a', 'b', 'c']);
 
     // The range runs from the last clicked row (c) and takes the clicked row's new
     // state: b is being deselected, so b..c are deselected together.
-    act(boxes()[1], { shiftKey: true });
+    act(must(boxes()[1], 'boxes()[1]'), { shiftKey: true });
     expect(host.selected()).toEqual(['a']);
   });
 
@@ -283,8 +290,8 @@ describe('AndesTable row selection', () => {
       root.querySelectorAll('andes-table-selection andes-radio'),
     ).toHaveLength(4);
 
-    act(boxes()[0]);
-    act(boxes()[2]);
+    act(must(boxes()[0], 'boxes()[0]'));
+    act(must(boxes()[2], 'boxes()[2]'));
     expect(host.selected()).toEqual(['c']);
 
     // No select-all for radios, but the header cell keeps an accessible name.
@@ -370,18 +377,24 @@ describe('AndesTable expandable rows', () => {
   it('renders collapsed toggles with a stable accessible name', () => {
     const { toggles, details } = setup();
 
-    expect(toggles()[0].getAttribute('aria-expanded')).toBe('false');
-    expect(toggles()[0].getAttribute('aria-label')).toBe('Details for Ana');
+    expect(
+      must(toggles()[0], 'toggles()[0]').getAttribute('aria-expanded'),
+    ).toBe('false');
+    expect(must(toggles()[0], 'toggles()[0]').getAttribute('aria-label')).toBe(
+      'Details for Ana',
+    );
     expect(details()).toEqual([]);
   });
 
   it('renders the detail row right after its row only while expanded', () => {
     const { toggles, details, act, host, root } = setup();
 
-    act(toggles()[1]);
+    act(must(toggles()[1], 'toggles()[1]'));
 
     expect(host.expanded()).toEqual(['b']);
-    expect(toggles()[1].getAttribute('aria-expanded')).toBe('true');
+    expect(
+      must(toggles()[1], 'toggles()[1]').getAttribute('aria-expanded'),
+    ).toBe('true');
     expect(details()).toEqual(['b']);
 
     const detail = root.querySelector('[data-detail="b"]') as HTMLElement;
@@ -393,7 +406,7 @@ describe('AndesTable expandable rows', () => {
       'andes-table__row--expanded',
     );
 
-    act(toggles()[1]);
+    act(must(toggles()[1], 'toggles()[1]'));
     expect(details()).toEqual([]);
   });
 
@@ -413,7 +426,7 @@ describe('AndesTable expandable rows', () => {
     const row = root.querySelector('[data-row-key="c"]') as HTMLElement;
     expect(row.classList).toContain('andes-table__row--clickable');
 
-    act(row.children[1]);
+    act(must(row.children[1], 'row.children[1]'));
     expect(host.expanded()).toEqual(['c']);
 
     act(row.querySelector('a') as HTMLElement);
@@ -483,20 +496,20 @@ describe('AndesTable sorting options', () => {
     host.directions.set(['desc', 'asc']);
     fixture.detectChanges();
 
-    act(heads[0]);
+    act(must(heads[0], 'heads[0]'));
     expect(host.sort()).toEqual({ columnId: 'name', direction: 'desc' });
-    act(heads[0]);
+    act(must(heads[0], 'heads[0]'));
     expect(host.sort()).toEqual({ columnId: 'name', direction: 'asc' });
-    act(heads[0]);
+    act(must(heads[0], 'heads[0]'));
     expect(host.sort()).toBeNull();
   });
 
   it('lets a header override the directions', () => {
     const { host, heads, act } = setup();
 
-    act(heads[1]);
+    act(must(heads[1], 'heads[1]'));
     expect(host.sort()).toEqual({ columnId: 'status', direction: 'desc' });
-    act(heads[1]);
+    act(must(heads[1], 'heads[1]'));
     expect(host.sort()).toBeNull();
   });
 
@@ -505,28 +518,38 @@ describe('AndesTable sorting options', () => {
     host.multi.set(true);
     fixture.detectChanges();
 
-    act(heads[0]);
-    act(heads[2]);
+    act(must(heads[0], 'heads[0]'));
+    act(must(heads[2], 'heads[2]'));
     expect(host.sorts()).toEqual([
       { columnId: 'name', direction: 'asc' },
       { columnId: 'id', direction: 'asc' },
     ]);
     expect(host.sort()).toBeNull();
-    expect(heads[0].getAttribute('aria-sort')).toBe('ascending');
-    expect(heads[2].getAttribute('aria-sort')).toBe('ascending');
-    expect(heads[0].getAttribute('data-sort-priority')).toBe('1');
-    expect(heads[2].getAttribute('data-sort-priority')).toBe('2');
+    expect(must(heads[0], 'heads[0]').getAttribute('aria-sort')).toBe(
+      'ascending',
+    );
+    expect(must(heads[2], 'heads[2]').getAttribute('aria-sort')).toBe(
+      'ascending',
+    );
+    expect(must(heads[0], 'heads[0]').getAttribute('data-sort-priority')).toBe(
+      '1',
+    );
+    expect(must(heads[2], 'heads[2]').getAttribute('data-sort-priority')).toBe(
+      '2',
+    );
 
     // Cycling one column keeps its place and leaves the others alone.
-    act(heads[0]);
+    act(must(heads[0], 'heads[0]'));
     expect(host.sorts()).toEqual([
       { columnId: 'name', direction: 'desc' },
       { columnId: 'id', direction: 'asc' },
     ]);
 
-    act(heads[0]);
+    act(must(heads[0], 'heads[0]'));
     expect(host.sorts()).toEqual([{ columnId: 'id', direction: 'asc' }]);
-    expect(heads[2].hasAttribute('data-sort-priority')).toBe(false);
+    expect(must(heads[2], 'heads[2]').hasAttribute('data-sort-priority')).toBe(
+      false,
+    );
   });
 });
 
@@ -741,7 +764,7 @@ describe('AndesTable column filters', () => {
     } = setup();
 
     act(trigger());
-    check(options()[1]);
+    check(must(options()[1], 'options()[1]'));
     act(buttonText('OK'));
 
     expect(host.filters()).toEqual({ status: ['pending'] });
@@ -774,7 +797,7 @@ describe('AndesTable column filters', () => {
       setup();
 
     act(trigger());
-    check(options()[0]);
+    check(must(options()[0], 'options()[0]'));
     pressEscape();
     fixture.detectChanges();
 
@@ -783,7 +806,7 @@ describe('AndesTable column filters', () => {
     expect(document.activeElement).toBe(trigger());
 
     act(trigger());
-    check(options()[1]);
+    check(must(options()[1], 'options()[1]'));
     clickOutside(root.querySelector('.outside') as HTMLElement);
     fixture.detectChanges();
 
@@ -797,7 +820,7 @@ describe('AndesTable column filters', () => {
     fixture.detectChanges();
 
     act(trigger());
-    check(options()[0]);
+    check(must(options()[0], 'options()[0]'));
     pressEscape();
     fixture.detectChanges();
 
@@ -821,8 +844,8 @@ describe('AndesTable column filters', () => {
     act(trigger());
     expect(options().every((input) => input.type === 'radio')).toBe(true);
 
-    check(options()[0]);
-    check(options()[1]);
+    check(must(options()[0], 'options()[0]'));
+    check(must(options()[1], 'options()[1]'));
     act(buttonText('OK'));
 
     expect(host.filters()).toEqual({ status: ['pending'] });
@@ -837,9 +860,11 @@ describe('AndesTable column filters', () => {
     type(search() as HTMLInputElement, 'pen');
 
     expect(options()).toHaveLength(1);
-    expect(options()[0].closest('andes-checkbox')?.textContent?.trim()).toBe(
-      'Pending',
-    );
+    expect(
+      must(options()[0], 'options()[0]')
+        .closest('andes-checkbox')
+        ?.textContent?.trim(),
+    ).toBe('Pending');
 
     type(search() as HTMLInputElement, 'zzz');
     expect(
@@ -857,7 +882,7 @@ describe('AndesTable column filters', () => {
     expect(trigger().getAttribute('data-active')).toBeNull();
 
     act(trigger());
-    check(options()[0]);
+    check(must(options()[0], 'options()[0]'));
     act(buttonText('OK'));
     expect(host.filters()).toEqual({ status: ['paid'] });
   });
@@ -869,8 +894,8 @@ describe('AndesTable column filters', () => {
     fixture.detectChanges();
 
     act(trigger());
-    check(options()[1]);
-    key(options()[1], 'Enter');
+    check(must(options()[1], 'options()[1]'));
+    key(must(options()[1], 'options()[1]'), 'Enter');
 
     expect(panel()).toBeNull();
     expect(host.filters()).toEqual({ status: ['pending'] });
@@ -885,8 +910,8 @@ describe('AndesTable column filters', () => {
     const { fixture, panel, trigger, options, act } = setup();
 
     act(trigger());
-    options()[0].focus();
-    options()[1].focus();
+    must(options()[0], 'options()[0]').focus();
+    must(options()[1], 'options()[1]').focus();
     fixture.detectChanges();
 
     expect(panel()).not.toBeNull();
@@ -1068,12 +1093,17 @@ describe('AndesTable layout and states', () => {
 
   it('pins fixed cells with a logical inset from their offset', () => {
     const { root } = setup();
-    const [nameHead, , actionsHead] = Array.from(
+    const nameHeadItems = Array.from(
       root.querySelectorAll('thead th'),
     ) as HTMLElement[];
-    const [nameCell, notesCell, actionsCell] = Array.from(
+    const nameHead = must(nameHeadItems[0], 'nameHead');
+    const actionsHead = must(nameHeadItems[2], 'actionsHead');
+    const nameCellItems = Array.from(
       root.querySelectorAll('tbody tr:first-child td'),
     ) as HTMLElement[];
+    const nameCell = must(nameCellItems[0], 'nameCell');
+    const notesCell = must(nameCellItems[1], 'notesCell');
+    const actionsCell = must(nameCellItems[2], 'actionsCell');
 
     expect(nameHead.classList).toContain('andes-table__fixed-start');
     expect(nameHead.style.getPropertyValue('inset-inline-start')).toBe('');

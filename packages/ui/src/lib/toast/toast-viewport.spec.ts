@@ -14,6 +14,7 @@ import type {
   AndesToastTemplateContext,
 } from './toast.types';
 import { AndesToastViewport } from './toast-viewport';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesToastViewport],
@@ -120,7 +121,7 @@ describe('AndesToastViewport', () => {
       service.show({ message: 'msg', severity });
       fixture.detectChanges();
 
-      const item = items(fixture)[0];
+      const item = must(items(fixture)[0], 'items(fixture)[0]');
       expect(item.getAttribute('role')).toBeNull();
       expect(item.getAttribute('aria-live')).toBeNull();
       expect(item.getAttribute('aria-atomic')).toBeNull();
@@ -145,7 +146,7 @@ describe('AndesToastViewport', () => {
     // The visible toast itself must carry no role/aria-live/aria-atomic - if it did, a
     // screen reader would pick up both that and the LiveAnnouncer announcement above,
     // reading the toast's text twice.
-    const item = items(fixture)[0];
+    const item = must(items(fixture)[0], 'items(fixture)[0]');
     expect(item.getAttribute('role')).toBeNull();
     expect(item.getAttribute('aria-live')).toBeNull();
     expect(item.getAttribute('aria-atomic')).toBeNull();
@@ -158,9 +159,10 @@ describe('AndesToastViewport', () => {
     service.show({ message: 'second' });
     fixture.detectChanges();
 
-    const closeButton = items(fixture)[0].querySelector<HTMLButtonElement>(
-      '.andes-toast__close',
-    );
+    const closeButton = must(
+      items(fixture)[0],
+      'items(fixture)[0]',
+    ).querySelector<HTMLButtonElement>('.andes-toast__close');
     closeButton?.click();
     fixture.detectChanges();
 
@@ -178,9 +180,10 @@ describe('AndesToastViewport', () => {
     }).id;
     fixture.detectChanges();
 
-    const actionButton = items(fixture)[0].querySelector<HTMLButtonElement>(
-      '.andes-toast__action',
-    );
+    const actionButton = must(
+      items(fixture)[0],
+      'items(fixture)[0]',
+    ).querySelector<HTMLButtonElement>('.andes-toast__action');
     expect(actionButton?.textContent?.trim()).toBe('Undo');
     actionButton?.click();
     fixture.detectChanges();
@@ -195,7 +198,11 @@ describe('AndesToastViewport', () => {
     service.show({ message: 'Persistent', dismissible: false });
     fixture.detectChanges();
 
-    expect(items(fixture)[0].querySelector('.andes-toast__close')).toBeNull();
+    expect(
+      must(items(fixture)[0], 'items(fixture)[0]').querySelector(
+        '.andes-toast__close',
+      ),
+    ).toBeNull();
   });
 
   it("draws the default close icon as lucide's x, not a text glyph", () => {
@@ -204,7 +211,9 @@ describe('AndesToastViewport', () => {
     service.show({ message: 'Closable' });
     fixture.detectChanges();
 
-    const close = items(fixture)[0].querySelector('.andes-toast__close');
+    const close = must(items(fixture)[0], 'items(fixture)[0]').querySelector(
+      '.andes-toast__close',
+    );
     const icon = close?.querySelector('ng-icon');
     expect(icon?.getAttribute('name')).toBe('lucideX');
     expect(icon?.getAttribute('aria-hidden')).toBe('true');
@@ -233,7 +242,7 @@ describe('AndesToastViewport', () => {
     const id = service.show({ message: 'Hoverable', duration: 2000 }).id;
     fixture.detectChanges();
 
-    const item = items(fixture)[0];
+    const item = must(items(fixture)[0], 'items(fixture)[0]');
     item.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
     fixture.detectChanges();
 
@@ -261,7 +270,7 @@ describe('AndesToastViewport', () => {
     }).id;
     fixture.detectChanges();
 
-    const item = items(fixture)[0];
+    const item = must(items(fixture)[0], 'items(fixture)[0]');
     const actionButton = item.querySelector<HTMLButtonElement>(
       '.andes-toast__action',
     );
@@ -362,9 +371,12 @@ describe('AndesToastViewport', () => {
           action: { label: 'Undo', onClick: () => undefined },
         });
         fixture.detectChanges();
-        const [closable, sticky, buttons] = Array.from(
+        const closableItems = Array.from(
           fixture.nativeElement.querySelectorAll('andes-toast-item'),
         ) as HTMLElement[];
+        const closable = must(closableItems[0], 'closable');
+        const sticky = must(closableItems[1], 'sticky');
+        const buttons = must(closableItems[2], 'buttons');
         expect(closable.hasAttribute('data-closable')).toBe(true);
         expect(closable.hasAttribute('data-inline-buttons')).toBe(false);
         expect(sticky.hasAttribute('data-closable')).toBe(false);
@@ -535,7 +547,11 @@ describe('AndesToastViewport', () => {
       service.error('no icon', { icon: null });
       fixture.detectChanges();
 
-      const [success, loading, neutral, hidden] = items(fixture);
+      const successItems = items(fixture);
+      const success = must(successItems[0], 'success');
+      const loading = must(successItems[1], 'loading');
+      const neutral = must(successItems[2], 'neutral');
+      const hidden = must(successItems[3], 'hidden');
       expect(success.querySelector('.andes-toast__icon svg')).not.toBeNull();
       expect(
         success
@@ -577,7 +593,7 @@ describe('AndesToastViewport', () => {
 
       const ref = service.show({ message: 'x' });
       fixture.detectChanges();
-      items(fixture)[0]
+      must(items(fixture)[0], 'items(fixture)[0]')
         .querySelector<HTMLButtonElement>('.andes-toast__close')
         ?.click();
 
@@ -600,20 +616,21 @@ describe('AndesToastViewport', () => {
       fixture.detectChanges();
 
       const buttons = Array.from(
-        items(fixture)[0].querySelectorAll<HTMLButtonElement>(
-          '.andes-toast__actions button',
-        ),
+        must(
+          items(fixture)[0],
+          'items(fixture)[0]',
+        ).querySelectorAll<HTMLButtonElement>('.andes-toast__actions button'),
       );
       expect(buttons.map((b) => b.textContent?.trim())).toEqual([
         'Later',
         'Restart',
       ]);
 
-      buttons[0].click();
+      must(buttons[0], 'buttons[0]').click();
       expect(later).toHaveBeenCalledTimes(1);
       expect(service.toasts()).toHaveLength(1);
 
-      buttons[1].click();
+      must(buttons[1], 'buttons[1]').click();
       expect(confirm).toHaveBeenCalledTimes(1);
       await expect(ref.afterClosed).resolves.toBe('action');
     });
@@ -625,7 +642,7 @@ describe('AndesToastViewport', () => {
       const ref = service.show({ message: 'Open details', onClick });
       fixture.detectChanges();
 
-      const item = items(fixture)[0];
+      const item = must(items(fixture)[0], 'items(fixture)[0]');
       expect(item.hasAttribute('data-clickable')).toBe(true);
       item.querySelector<HTMLElement>('.andes-toast__message')?.click();
       expect(onClick).toHaveBeenCalledWith(ref);
@@ -644,7 +661,7 @@ describe('AndesToastViewport', () => {
         pauseOnHover: false,
       });
       fixture.detectChanges();
-      const item = items(fixture)[0];
+      const item = must(items(fixture)[0], 'items(fixture)[0]');
       expect(item.hasAttribute('data-pause-on-hover')).toBe(false);
 
       item.dispatchEvent(new MouseEvent('mouseenter'));
@@ -657,7 +674,9 @@ describe('AndesToastViewport', () => {
         pauseOnHover: false,
       }).id;
       fixture.detectChanges();
-      items(fixture)[0].dispatchEvent(new FocusEvent('focusin'));
+      must(items(fixture)[0], 'items(fixture)[0]').dispatchEvent(
+        new FocusEvent('focusin'),
+      );
       vi.advanceTimersByTime(5000);
       expect(service.toasts().map((t) => t.id)).toContain(id);
     });
@@ -675,10 +694,16 @@ describe('AndesToastViewport', () => {
         'top-left',
         'bottom-right',
       ]);
-      expect(rendered[0].querySelectorAll('andes-toast-item')).toHaveLength(2);
+      expect(
+        must(rendered[0], 'rendered[0]').querySelectorAll('andes-toast-item'),
+      ).toHaveLength(2);
       // Notifications collapse into a deck by default.
-      expect(rendered[0].hasAttribute('data-stack-enabled')).toBe(true);
-      expect(rendered[0].hasAttribute('data-stacked')).toBe(true);
+      expect(
+        must(rendered[0], 'rendered[0]').hasAttribute('data-stack-enabled'),
+      ).toBe(true);
+      expect(
+        must(rendered[0], 'rendered[0]').hasAttribute('data-stacked'),
+      ).toBe(true);
     });
 
     it('keeps a used region mounted (empty) after its last toast closes, so that toast can animate out', () => {
@@ -709,7 +734,8 @@ describe('AndesToastViewport', () => {
       toasts.info('hello');
       fixture.detectChanges();
 
-      const [region] = regions(fixture.nativeElement);
+      const regionItems = regions(fixture.nativeElement);
+      const region = must(regionItems[0], 'region');
       expect(region.getAttribute('data-placement')).toBe('top-right');
       expect(region.style.top).toBe('64px');
       expect(
@@ -760,7 +786,8 @@ describe('AndesToastViewport', () => {
       toasts.info('1');
       toasts.info('2');
       fixture.detectChanges();
-      const [region] = regions(fixture.nativeElement);
+      const regionItems = regions(fixture.nativeElement);
+      const region = must(regionItems[0], 'region');
       expect(region.hasAttribute('data-stacked')).toBe(false);
       // Stacking on => newest-against-the-edge ordering even while expanded.
       expect(region.hasAttribute('data-stack-enabled')).toBe(true);
@@ -781,8 +808,14 @@ describe('AndesToastViewport', () => {
       expect(
         stackItems.map((i) => i.hasAttribute('data-stack-overflow')),
       ).toEqual([true, true, false, false, false]);
-      expect(stackItems[4].style.getPropertyValue('--_toast-depth')).toBe('0');
-      expect(stackItems[4].hasAttribute('data-front')).toBe(true);
+      expect(
+        must(stackItems[4], 'stackItems[4]').style.getPropertyValue(
+          '--_toast-depth',
+        ),
+      ).toBe('0');
+      expect(
+        must(stackItems[4], 'stackItems[4]').hasAttribute('data-front'),
+      ).toBe(true);
 
       region.dispatchEvent(new MouseEvent('mouseenter'));
       fixture.detectChanges();
@@ -932,9 +965,12 @@ describe('AndesToastViewport', () => {
       messages.info('a');
       messages.info('b');
       fixture.detectChanges();
-      const [notificationRegion, messageRegion] = regions(
-        fixture.nativeElement,
+      const notificationRegionItems = regions(fixture.nativeElement);
+      const notificationRegion = must(
+        notificationRegionItems[0],
+        'notificationRegion',
       );
+      const messageRegion = must(notificationRegionItems[1], 'messageRegion');
       expect(notificationRegion.hasAttribute('data-stacked')).toBe(false);
 
       toasts.info('2');
@@ -954,9 +990,10 @@ describe('AndesToastViewport', () => {
       fixture.detectChanges();
 
       const stackItems = Array.from(
-        regions(fixture.nativeElement)[0].querySelectorAll<HTMLElement>(
-          'andes-toast-item',
-        ),
+        must(
+          regions(fixture.nativeElement)[0],
+          'regions(fixture.nativeElement)[0]',
+        ).querySelectorAll<HTMLElement>('andes-toast-item'),
       );
       expect(
         stackItems.map((i) => i.hasAttribute('data-stack-overflow')),
@@ -976,9 +1013,18 @@ describe('AndesToastViewport', () => {
       const debugItems = fixture.debugElement.queryAll(
         By.css('andes-toast-item'),
       );
-      debugItems[0].triggerEventHandler('heightChange', 80);
-      debugItems[1].triggerEventHandler('heightChange', 60);
-      debugItems[2].triggerEventHandler('heightChange', 54);
+      must(debugItems[0], 'debugItems[0]').triggerEventHandler(
+        'heightChange',
+        80,
+      );
+      must(debugItems[1], 'debugItems[1]').triggerEventHandler(
+        'heightChange',
+        60,
+      );
+      must(debugItems[2], 'debugItems[2]').triggerEventHandler(
+        'heightChange',
+        54,
+      );
       fixture.detectChanges();
 
       const offsets = debugItems.map((d) =>
@@ -990,14 +1036,15 @@ describe('AndesToastViewport', () => {
       // oldest: 0; middle: 80 + 10; newest: 80 + 10 + 60 + 10.
       expect(offsets).toEqual(['0px', '90px', '160px']);
       expect(
-        (debugItems[0].nativeElement as HTMLElement).style.getPropertyValue(
-          '--_toast-height',
-        ),
+        (
+          must(debugItems[0], 'debugItems[0]').nativeElement as HTMLElement
+        ).style.getPropertyValue('--_toast-height'),
       ).toBe('80px');
       expect(
-        regions(fixture.nativeElement)[0].style.getPropertyValue(
-          '--_toast-front-height',
-        ),
+        must(
+          regions(fixture.nativeElement)[0],
+          'regions(fixture.nativeElement)[0]',
+        ).style.getPropertyValue('--_toast-front-height'),
       ).toBe('54px');
     });
 
@@ -1042,10 +1089,13 @@ describe('AndesToastViewport', () => {
         await fixture.whenStable();
         fixture.detectChanges();
 
-        const [region] = regions(fixture.nativeElement);
-        const [older, newer] = Array.from(
+        const regionItems = regions(fixture.nativeElement);
+        const region = must(regionItems[0], 'region');
+        const olderItems = Array.from(
           region.querySelectorAll<HTMLElement>('andes-toast-item'),
         );
+        const older = must(olderItems[0], 'older');
+        const newer = must(olderItems[1], 'newer');
         const height = parseFloat(
           newer.style.getPropertyValue('--_toast-height'),
         );
@@ -1068,7 +1118,8 @@ describe('AndesToastViewport', () => {
 
       toasts.info('first', { duration: 1000 });
       fixture.detectChanges();
-      const [region] = regions(fixture.nativeElement);
+      const regionItems = regions(fixture.nativeElement);
+      const region = must(regionItems[0], 'region');
       region.dispatchEvent(new MouseEvent('mouseenter'));
       fixture.detectChanges();
 
@@ -1096,9 +1147,10 @@ describe('AndesToastViewport', () => {
       toasts.info('hovered', { duration: 1000 });
       toasts.info('other', { duration: 1000 });
       fixture.detectChanges();
-      const [first] = Array.from<HTMLElement>(
+      const firstItems = Array.from<HTMLElement>(
         fixture.nativeElement.querySelectorAll('andes-toast-item'),
       );
+      const first = must(firstItems[0], 'first');
       first.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
       fixture.detectChanges();
 
@@ -1133,7 +1185,7 @@ describe('AndesToastViewport', () => {
         'andes-toast__action',
         'andes-toast__close',
       ]);
-      buttons[0].click();
+      must(buttons[0], 'buttons[0]').click();
       expect(onCancel).toHaveBeenCalledTimes(1);
       expect(onConfirm).not.toHaveBeenCalled();
       await expect(ref.afterClosed).resolves.toBe('action');
@@ -1167,7 +1219,9 @@ describe('AndesToastViewport', () => {
       toasts.info('top left', { placement: 'top-left' });
       fixture.detectChanges();
 
-      const [topLeft, bottomRight] = regions(fixture.nativeElement);
+      const topLeftItems = regions(fixture.nativeElement);
+      const topLeft = must(topLeftItems[0], 'topLeft');
+      const bottomRight = must(topLeftItems[1], 'bottomRight');
       expect(topLeft.style.top).toBe('40px');
       expect(topLeft.style.getPropertyValue('--_toast-offset-x')).toBe('40px');
       expect(bottomRight.style.bottom).toBe('5rem');
@@ -1289,9 +1343,12 @@ describe('AndesToastViewport', () => {
         toasts.show({ message: 'off', duration: 4000 });
         fixture.detectChanges();
 
-        const [timed, sticky, off] = Array.from(
+        const timedItems = Array.from(
           fixture.nativeElement.querySelectorAll('andes-toast-item'),
         ) as HTMLElement[];
+        const timed = must(timedItems[0], 'timed');
+        const sticky = must(timedItems[1], 'sticky');
+        const off = must(timedItems[2], 'off');
         const bar = timed.querySelector<HTMLElement>('.andes-toast__progress');
         expect(bar?.style.animationDuration).toBe('4000ms');
         expect(bar?.closest('[aria-hidden="true"]')).not.toBeNull();
@@ -1308,9 +1365,11 @@ describe('AndesToastViewport', () => {
         toasts.info('b', { showProgress: false });
         fixture.detectChanges();
 
-        const [a, b] = Array.from(
+        const aItems = Array.from(
           fixture.nativeElement.querySelectorAll('andes-toast-item'),
         ) as HTMLElement[];
+        const a = must(aItems[0], 'a');
+        const b = must(aItems[1], 'b');
         expect(a.querySelector('.andes-toast__progress')).not.toBeNull();
         expect(b.querySelector('.andes-toast__progress')).toBeNull();
       });
@@ -1346,9 +1405,11 @@ describe('AndesToastViewport', () => {
         });
         toasts.config({ stack: false });
         fixture.detectChanges();
-        const [a, b] = Array.from(
+        const aItems = Array.from(
           fixture.nativeElement.querySelectorAll('andes-toast-item'),
         ) as HTMLElement[];
+        const a = must(aItems[0], 'a');
+        const b = must(aItems[1], 'b');
         expect(a.hasAttribute('data-paused')).toBe(false);
 
         a.dispatchEvent(new MouseEvent('mouseenter'));
@@ -1368,7 +1429,8 @@ describe('AndesToastViewport', () => {
         toasts.info('a', { showProgress: true });
         toasts.info('b', { showProgress: true });
         fixture.detectChanges();
-        const [region] = regions(fixture.nativeElement);
+        const regionItems = regions(fixture.nativeElement);
+        const region = must(regionItems[0], 'region');
         const rendered = Array.from(
           region.querySelectorAll<HTMLElement>('andes-toast-item'),
         );
@@ -1740,7 +1802,9 @@ describe('AndesToastViewport', () => {
         messages.info('b');
         fixture.detectChanges();
 
-        const [notifications, messageRegion] = regions(fixture.nativeElement);
+        const notificationsItems = regions(fixture.nativeElement);
+        const notifications = must(notificationsItems[0], 'notifications');
+        const messageRegion = must(notificationsItems[1], 'messageRegion');
         expect(notifications.getAttribute('role')).toBe('region');
         expect(notifications.getAttribute('aria-label')).toBe('Notifications');
         expect(notifications.getAttribute('aria-keyshortcuts')).toBe('Alt+T');
@@ -1759,7 +1823,8 @@ describe('AndesToastViewport', () => {
         toasts.info('older', { duration: 2000 });
         toasts.info('newer', { duration: 2000 });
         fixture.detectChanges();
-        const [region] = regions(fixture.nativeElement);
+        const regionItems = regions(fixture.nativeElement);
+        const region = must(regionItems[0], 'region');
         const front = region.querySelector(
           'andes-toast-item[data-front]',
         ) as HTMLElement;
@@ -1792,7 +1857,10 @@ describe('AndesToastViewport', () => {
         press({ altKey: true, code: 'KeyT', key: 't' });
         expect(document.activeElement).not.toBe(item);
         expect(
-          regions(fixture.nativeElement)[0].getAttribute('aria-keyshortcuts'),
+          must(
+            regions(fixture.nativeElement)[0],
+            'regions(fixture.nativeElement)[0]',
+          ).getAttribute('aria-keyshortcuts'),
         ).toBeNull();
       });
 
@@ -1905,7 +1973,8 @@ describe('AndesToastViewport', () => {
         messages.info('3');
         fixture.detectChanges();
 
-        const [region] = regions(fixture.nativeElement);
+        const regionItems = regions(fixture.nativeElement);
+        const region = must(regionItems[0], 'region');
         const rendered = Array.from(
           region.querySelectorAll<HTMLElement>('andes-toast-item'),
         );
@@ -1924,8 +1993,12 @@ describe('AndesToastViewport', () => {
       service.show({ message: 'x', className: 'my-toast' });
       fixture.detectChanges();
 
-      expect(items(fixture)[0].classList).toContain('my-toast');
-      expect(items(fixture)[0].classList).toContain('andes-toast');
+      expect(must(items(fixture)[0], 'items(fixture)[0]').classList).toContain(
+        'my-toast',
+      );
+      expect(must(items(fixture)[0], 'items(fixture)[0]').classList).toContain(
+        'andes-toast',
+      );
     });
   });
 });

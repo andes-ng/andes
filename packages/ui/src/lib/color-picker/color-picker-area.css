@@ -3,6 +3,18 @@
   it would read as a second border.
 */
 :host {
+  /*
+  Default colors, used when no theme token supplies them; override per instance or per page.
+*/
+  --andes-color-picker-area-tint: #fff;
+  --andes-color-picker-area-shade: #000;
+  --andes-color-picker-foreground-fallback: #0f172a;
+  --andes-color-picker-thumb-border: #fff;
+  --andes-color-picker-thumb-shadow:
+    0 0 0 1px color-mix(in srgb, #000 28%, transparent),
+    0 1px 3px color-mix(in srgb, #000 28%, transparent);
+  --andes-color-picker-focus-ring-fallback: #2563eb;
+
   position: relative;
   display: block;
   box-sizing: border-box;
@@ -33,11 +45,19 @@
   inset: 0;
   border-radius: inherit;
   background-image:
-    linear-gradient(to top, #000, transparent),
-    linear-gradient(to right, #fff, transparent);
+    linear-gradient(to top, var(--andes-color-picker-area-shade), transparent),
+    linear-gradient(to right, var(--andes-color-picker-area-tint), transparent);
   background-color: hsl(var(--andes-color-area-hue, 0) 100% 50%);
   box-shadow: inset 0 0 1px 0
-    color-mix(in srgb, var(--andes-color-foreground, #0f172a) 45%, transparent);
+    color-mix(
+      in srgb,
+      var(
+          --andes-color-foreground,
+          var(--andes-color-picker-foreground-fallback)
+        )
+        45%,
+      transparent
+    );
 }
 
 .andes-color-area__handle {
@@ -49,16 +69,15 @@
   height: 1rem;
   margin-block-start: -0.5rem;
   margin-inline-start: -0.5rem;
-  border: 2px solid #fff;
+  border: 2px solid var(--andes-color-picker-thumb-border);
   border-radius: var(--andes-radius-full, 9999px);
   background-color: var(--andes-color-area-color, transparent);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, #000 28%, transparent),
-    0 1px 3px color-mix(in srgb, #000 28%, transparent);
+  box-shadow: var(--andes-color-picker-thumb-shadow);
   pointer-events: none;
 }
 
 :host(:focus-visible) .andes-color-area__handle {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-color-picker-focus-ring-fallback));
   outline-offset: 2px;
 }

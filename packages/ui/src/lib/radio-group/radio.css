@@ -351,16 +351,17 @@
   z-index: 2;
 }
 
-:host(.andes-radio--button.andes-radio--horizontal) {
+/* The overlap is the label's, not the host's, so the host carries no margin: pulling the label
+   1px over the previous segment shifts it and narrows the host by the same pixel, which lays the
+   segments out exactly as a negative host margin did. The first segment has nothing to overlap. */
+/* prettier-ignore */
+:host(.andes-radio--button.andes-radio--horizontal:not(:first-child)) .andes-radio__label {
   margin-inline-start: -1px;
 }
 
-:host(.andes-radio--button.andes-radio--vertical) {
+/* prettier-ignore */
+:host(.andes-radio--button.andes-radio--vertical:not(:first-child)) .andes-radio__label {
   margin-block-start: -1px;
-}
-
-:host(.andes-radio--button:first-child) {
-  margin: 0;
 }
 
 :host(.andes-radio--button) .andes-radio__label {
@@ -532,10 +533,6 @@
 /* Button option type inside a group with `columns`: separate buttons in a grid, not one
    segmented bar - every corner is rounded and nothing overlaps (the component leaves the
    orientation class off, so the segment rules above do not apply). */
-
-:host(.andes-radio--button.andes-radio--grid) {
-  margin: 0;
-}
 
 :host(.andes-radio--button.andes-radio--grid) .andes-radio__text {
   border-radius: var(--andes-radio-button-radius);

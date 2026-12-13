@@ -10,6 +10,7 @@ import type {
   AndesRadioStatus,
   AndesRadioVariant,
 } from './radio-group';
+import { must } from '../../testing/must';
 
 /** A macrotask: lets the radio arm its one-shot animation hook after the first render. */
 function settle(): Promise<void> {
@@ -72,7 +73,8 @@ describe('AndesRadioGroup features', () => {
     it('links the description with aria-describedby and keeps the name to the label text', () => {
       const fixture = TestBed.createComponent(DescriptionHost);
       render(fixture);
-      const [free] = inputsOf(fixture.nativeElement);
+      const freeItems = inputsOf(fixture.nativeElement);
+      const free = must(freeItems[0], 'free');
       const label = fixture.nativeElement.querySelector(
         '.andes-radio__text',
       ) as HTMLElement;
@@ -91,7 +93,10 @@ describe('AndesRadioGroup features', () => {
     it('adds no wiring to a radio without a description', () => {
       const fixture = TestBed.createComponent(DescriptionHost);
       render(fixture);
-      const pro = inputsOf(fixture.nativeElement)[1];
+      const pro = must(
+        inputsOf(fixture.nativeElement)[1],
+        'inputsOf(fixture.nativeElement)[1]',
+      );
       const text = fixture.nativeElement.querySelectorAll(
         '.andes-radio__text',
       )[1] as HTMLElement;
@@ -105,7 +110,10 @@ describe('AndesRadioGroup features', () => {
     it('merges its own id after a consumer aria-describedby and respects aria-label', () => {
       const fixture = TestBed.createComponent(DescriptionHost);
       render(fixture);
-      const team = inputsOf(fixture.nativeElement)[2];
+      const team = must(
+        inputsOf(fixture.nativeElement)[2],
+        'inputsOf(fixture.nativeElement)[2]',
+      );
       const description = fixture.nativeElement.querySelectorAll(
         '.andes-radio__description',
       )[2] as HTMLElement;
@@ -128,7 +136,9 @@ describe('AndesRadioGroup features', () => {
     it('renders a group option description into the slot', () => {
       const fixture = TestBed.createComponent(DescribedOptionsHost);
       render(fixture);
-      const [free, pro] = inputsOf(fixture.nativeElement);
+      const freeItems = inputsOf(fixture.nativeElement);
+      const free = must(freeItems[0], 'free');
+      const pro = must(freeItems[1], 'pro');
       const description = fixture.nativeElement.querySelector(
         '.andes-radio__description',
       ) as HTMLElement;
@@ -157,7 +167,10 @@ describe('AndesRadioGroup features', () => {
         fixture.nativeElement.querySelector('.andes-radio__description'),
       ).toBeNull();
       expect(
-        inputsOf(fixture.nativeElement)[0].hasAttribute('aria-describedby'),
+        must(
+          inputsOf(fixture.nativeElement)[0],
+          'inputsOf(fixture.nativeElement)[0]',
+        ).hasAttribute('aria-describedby'),
       ).toBe(false);
     });
   });
@@ -201,9 +214,12 @@ describe('AndesRadioGroup variant="card"', () => {
     const { fixture, group } = create();
 
     expect(group.classList).not.toContain('andes-radio-group--card');
-    expect(itemsOf(fixture.nativeElement)[0].classList).not.toContain(
-      'andes-radio--card',
-    );
+    expect(
+      must(
+        itemsOf(fixture.nativeElement)[0],
+        'itemsOf(fixture.nativeElement)[0]',
+      ).classList,
+    ).not.toContain('andes-radio--card');
   });
 
   it('turns every item of the group into a card', () => {
@@ -220,7 +236,9 @@ describe('AndesRadioGroup variant="card"', () => {
 
   it('lets one option be a card inside a plain group', () => {
     const { fixture } = create();
-    const [free, pro] = itemsOf(fixture.nativeElement);
+    const freeItems = itemsOf(fixture.nativeElement);
+    const free = must(freeItems[0], 'free');
+    const pro = must(freeItems[1], 'pro');
 
     expect(free.classList).not.toContain('andes-radio--card');
     expect(pro.classList).toContain('andes-radio--card');
@@ -240,7 +258,8 @@ describe('AndesRadioGroup variant="card"', () => {
     const { fixture, host } = create();
     host.variant.set('card');
     render(fixture);
-    const [first] = itemsOf(fixture.nativeElement);
+    const firstItems = itemsOf(fixture.nativeElement);
+    const first = must(firstItems[0], 'first');
     const label = first.querySelector('label') as HTMLLabelElement;
     const input = first.querySelector('input') as HTMLInputElement;
 
@@ -333,7 +352,9 @@ describe('AndesRadioGroup status', () => {
 
     expect(group.getAttribute('aria-invalid')).toBe('true');
     expect(group.classList).toContain('andes-radio-group--invalid');
-    const [a, b] = itemsOf(fixture.nativeElement);
+    const aItems = itemsOf(fixture.nativeElement);
+    const a = must(aItems[0], 'a');
+    const b = must(aItems[1], 'b');
     expect(a.classList).toContain('andes-radio--invalid');
     expect(b.classList).toContain('andes-radio--invalid');
     // Never on the individual radios: the role does not support it.
@@ -349,7 +370,8 @@ describe('AndesRadioGroup status', () => {
 
     expect(group.hasAttribute('aria-invalid')).toBe(false);
     expect(group.classList).toContain('andes-radio-group--warning');
-    const [a] = itemsOf(fixture.nativeElement);
+    const aItems = itemsOf(fixture.nativeElement);
+    const a = must(aItems[0], 'a');
     expect(a.classList).toContain('andes-radio--warning');
     expect(a.classList).not.toContain('andes-radio--invalid');
   });
@@ -361,7 +383,8 @@ describe('AndesRadioGroup status', () => {
     render(fixture);
 
     expect(group.getAttribute('aria-invalid')).toBe('true');
-    const [a] = itemsOf(fixture.nativeElement);
+    const aItems = itemsOf(fixture.nativeElement);
+    const a = must(aItems[0], 'a');
     expect(a.classList).toContain('andes-radio--invalid');
     expect(a.classList).not.toContain('andes-radio--warning');
   });
@@ -371,7 +394,9 @@ describe('AndesRadioGroup status', () => {
     host.groupStatus.set('error');
     host.ownStatus.set('warning');
     render(fixture);
-    const [a, b] = itemsOf(fixture.nativeElement);
+    const aItems = itemsOf(fixture.nativeElement);
+    const a = must(aItems[0], 'a');
+    const b = must(aItems[1], 'b');
 
     expect(a.classList).toContain('andes-radio--invalid');
     expect(b.classList).toContain('andes-radio--warning');
@@ -385,9 +410,15 @@ describe('AndesRadioGroup status', () => {
     render(fixture);
     const inputs = inputsOf(fixture.nativeElement);
 
-    expect(inputs[0].hasAttribute('aria-invalid')).toBe(false);
-    expect(inputs[1].getAttribute('aria-invalid')).toBe('true');
-    expect(inputs[2].getAttribute('aria-invalid')).toBe('true');
+    expect(must(inputs[0], 'inputs[0]').hasAttribute('aria-invalid')).toBe(
+      false,
+    );
+    expect(must(inputs[1], 'inputs[1]').getAttribute('aria-invalid')).toBe(
+      'true',
+    );
+    expect(must(inputs[2], 'inputs[2]').getAttribute('aria-invalid')).toBe(
+      'true',
+    );
     expect(
       fixture.nativeElement.querySelector('andes-radio.alone').classList,
     ).toContain('andes-radio--invalid');
@@ -473,23 +504,26 @@ describe('AndesRadioGroup readOnly', () => {
     const { fixture, group } = create();
     const inputs = inputsOf(fixture.nativeElement);
 
-    expect(inputs[0].disabled).toBe(false);
-    expect(inputs[1].disabled).toBe(false);
+    expect(must(inputs[0], 'inputs[0]').disabled).toBe(false);
+    expect(must(inputs[1], 'inputs[1]').disabled).toBe(false);
     expect(group.hasAttribute('aria-disabled')).toBe(false);
-    expect(itemsOf(fixture.nativeElement)[0].classList).not.toContain(
-      'andes-radio--disabled',
-    );
+    expect(
+      must(
+        itemsOf(fixture.nativeElement)[0],
+        'itemsOf(fixture.nativeElement)[0]',
+      ).classList,
+    ).not.toContain('andes-radio--disabled');
   });
 
   it('refuses a click: no change, no events, the checked item stays checked', () => {
     const { fixture, host } = create();
     const inputs = inputsOf(fixture.nativeElement);
 
-    inputs[1].click();
+    must(inputs[1], 'inputs[1]').click();
     render(fixture);
 
-    expect(inputs[1].checked).toBe(false);
-    expect(inputs[0].checked).toBe(true);
+    expect(must(inputs[1], 'inputs[1]').checked).toBe(false);
+    expect(must(inputs[0], 'inputs[0]').checked).toBe(true);
     expect(host.selected()).toBe('a');
     expect(host.control.value).toBe('a');
     expect(host.changes).toEqual([]);
@@ -501,14 +535,22 @@ describe('AndesRadioGroup readOnly', () => {
     render(fixture);
 
     expect(host.selected()).toBe('b');
-    expect(inputsOf(fixture.nativeElement)[1].checked).toBe(true);
+    expect(
+      must(
+        inputsOf(fixture.nativeElement)[1],
+        'inputsOf(fixture.nativeElement)[1]',
+      ).checked,
+    ).toBe(true);
   });
 
   it('selects again once readOnly is switched off', () => {
     const { fixture, host } = create();
     host.readOnly.set(false);
     render(fixture);
-    inputsOf(fixture.nativeElement)[1].click();
+    must(
+      inputsOf(fixture.nativeElement)[1],
+      'inputsOf(fixture.nativeElement)[1]',
+    ).click();
     render(fixture);
 
     expect(host.selected()).toBe('b');
@@ -654,7 +696,8 @@ describe('AndesRadioGroup indicator', () => {
     expect(
       fixture.nativeElement.querySelectorAll('.andes-radio__dot'),
     ).toHaveLength(2);
-    const [a] = itemsOf(fixture.nativeElement);
+    const aItems = itemsOf(fixture.nativeElement);
+    const a = must(aItems[0], 'a');
     expect(a.querySelector('.andes-radio__dot--custom')).toBeNull();
   });
 
@@ -662,7 +705,9 @@ describe('AndesRadioGroup indicator', () => {
     const { fixture, host } = create();
     host.groupIndicator.set(host.tick());
     render(fixture);
-    const [a, b] = itemsOf(fixture.nativeElement);
+    const aItems = itemsOf(fixture.nativeElement);
+    const a = must(aItems[0], 'a');
+    const b = must(aItems[1], 'b');
 
     expect(a.querySelector('.andes-radio__dot--custom .tick')).not.toBeNull();
     // The radio's own template wins over the group's.
@@ -676,7 +721,9 @@ describe('AndesRadioGroup indicator', () => {
     const { fixture, host } = create();
     host.groupShow.set(false);
     render(fixture);
-    const [a, b] = itemsOf(fixture.nativeElement);
+    const aItems = itemsOf(fixture.nativeElement);
+    const a = must(aItems[0], 'a');
+    const b = must(aItems[1], 'b');
 
     expect(a.querySelector('.andes-radio__control')).toBeNull();
     expect(a.classList).toContain('andes-radio--no-indicator');
@@ -689,7 +736,9 @@ describe('AndesRadioGroup indicator', () => {
     host.groupShow.set(false);
     host.ownShow.set(true);
     render(fixture);
-    const [a, b] = itemsOf(fixture.nativeElement);
+    const aItems = itemsOf(fixture.nativeElement);
+    const a = must(aItems[0], 'a');
+    const b = must(aItems[1], 'b');
 
     expect(a.querySelector('.andes-radio__control')).toBeNull();
     expect(b.querySelector('.andes-radio__control')).not.toBeNull();
@@ -752,11 +801,14 @@ describe('AndesRadioGroup compareWith', () => {
     render(fixture);
     const inputs = inputsOf(fixture.nativeElement);
 
-    expect(inputs[0].checked).toBe(false);
-    expect(inputs[1].checked).toBe(true);
-    expect(itemsOf(fixture.nativeElement)[1].classList).toContain(
-      'andes-radio--checked',
-    );
+    expect(must(inputs[0], 'inputs[0]').checked).toBe(false);
+    expect(must(inputs[1], 'inputs[1]').checked).toBe(true);
+    expect(
+      must(
+        itemsOf(fixture.nativeElement)[1],
+        'itemsOf(fixture.nativeElement)[1]',
+      ).classList,
+    ).toContain('andes-radio--checked');
   });
 
   it('exposes the comparison to the optionLabel context', () => {
@@ -782,21 +834,34 @@ describe('AndesRadioGroup compareWith', () => {
 
     host.control.setValue((host.plans[1] as { value: Plan }).value);
     render(fixture);
-    expect(inputsOf(fixture.nativeElement)[1].checked).toBe(true);
+    expect(
+      must(
+        inputsOf(fixture.nativeElement)[1],
+        'inputsOf(fixture.nativeElement)[1]',
+      ).checked,
+    ).toBe(true);
   });
 
   it('reports the option object through the form control and selectionChange', () => {
     const { fixture, host } = create();
     host.control.setValue({ id: 1, name: 'from the server' });
     render(fixture);
-    inputsOf(fixture.nativeElement)[1].click();
+    must(
+      inputsOf(fixture.nativeElement)[1],
+      'inputsOf(fixture.nativeElement)[1]',
+    ).click();
     render(fixture);
 
     const pro = (host.plans[1] as { value: Plan }).value;
     expect(host.control.value).toBe(pro);
     expect(host.changes).toHaveLength(1);
-    expect(host.changes[0].value).toBe(pro);
-    expect(inputsOf(fixture.nativeElement)[0].checked).toBe(false);
+    expect(must(host.changes[0], 'host.changes[0]').value).toBe(pro);
+    expect(
+      must(
+        inputsOf(fixture.nativeElement)[0],
+        'inputsOf(fixture.nativeElement)[0]',
+      ).checked,
+    ).toBe(false);
   });
 
   it('never calls the comparison while nothing is selected', () => {
@@ -855,61 +920,65 @@ describe('AndesRadioGroup loop', () => {
   it('wraps by default (the native behavior is left alone)', () => {
     const { inputs } = create(true);
 
-    expect(press(inputs[2], 'ArrowRight')).toBe(false);
-    expect(press(inputs[2], 'ArrowDown')).toBe(false);
-    expect(press(inputs[0], 'ArrowLeft')).toBe(false);
-    expect(press(inputs[0], 'ArrowUp')).toBe(false);
+    expect(press(must(inputs[2], 'inputs[2]'), 'ArrowRight')).toBe(false);
+    expect(press(must(inputs[2], 'inputs[2]'), 'ArrowDown')).toBe(false);
+    expect(press(must(inputs[0], 'inputs[0]'), 'ArrowLeft')).toBe(false);
+    expect(press(must(inputs[0], 'inputs[0]'), 'ArrowUp')).toBe(false);
   });
 
   it('stops at the last radio going forward when loop is off', () => {
     const { inputs } = create(false);
 
     // `d` is disabled, so `c` is the last radio that can take focus.
-    expect(press(inputs[2], 'ArrowRight')).toBe(true);
-    expect(press(inputs[2], 'ArrowDown')).toBe(true);
+    expect(press(must(inputs[2], 'inputs[2]'), 'ArrowRight')).toBe(true);
+    expect(press(must(inputs[2], 'inputs[2]'), 'ArrowDown')).toBe(true);
   });
 
   it('stops at the first radio going back when loop is off', () => {
     const { inputs } = create(false);
 
-    expect(press(inputs[0], 'ArrowLeft')).toBe(true);
-    expect(press(inputs[0], 'ArrowUp')).toBe(true);
+    expect(press(must(inputs[0], 'inputs[0]'), 'ArrowLeft')).toBe(true);
+    expect(press(must(inputs[0], 'inputs[0]'), 'ArrowUp')).toBe(true);
   });
 
   it('lets the arrows through in the middle and in the other direction', () => {
     const { inputs } = create(false);
 
-    expect(press(inputs[1], 'ArrowRight')).toBe(false);
-    expect(press(inputs[1], 'ArrowLeft')).toBe(false);
-    expect(press(inputs[0], 'ArrowRight')).toBe(false);
-    expect(press(inputs[2], 'ArrowLeft')).toBe(false);
+    expect(press(must(inputs[1], 'inputs[1]'), 'ArrowRight')).toBe(false);
+    expect(press(must(inputs[1], 'inputs[1]'), 'ArrowLeft')).toBe(false);
+    expect(press(must(inputs[0], 'inputs[0]'), 'ArrowRight')).toBe(false);
+    expect(press(must(inputs[2], 'inputs[2]'), 'ArrowLeft')).toBe(false);
   });
 
   it('ignores other keys and modified arrows', () => {
     const { inputs } = create(false);
 
-    expect(press(inputs[2], 'Tab')).toBe(false);
-    expect(press(inputs[2], 'ArrowRight', { shiftKey: true })).toBe(false);
-    expect(press(inputs[2], 'ArrowRight', { ctrlKey: true })).toBe(false);
+    expect(press(must(inputs[2], 'inputs[2]'), 'Tab')).toBe(false);
+    expect(
+      press(must(inputs[2], 'inputs[2]'), 'ArrowRight', { shiftKey: true }),
+    ).toBe(false);
+    expect(
+      press(must(inputs[2], 'inputs[2]'), 'ArrowRight', { ctrlKey: true }),
+    ).toBe(false);
   });
 
   it('follows the writing direction for Left and Right', () => {
     const { inputs } = create(false, 'rtl');
 
     // In right-to-left, ArrowLeft goes forward and ArrowRight goes back.
-    expect(press(inputs[2], 'ArrowLeft')).toBe(true);
-    expect(press(inputs[2], 'ArrowRight')).toBe(false);
-    expect(press(inputs[0], 'ArrowRight')).toBe(true);
-    expect(press(inputs[0], 'ArrowLeft')).toBe(false);
+    expect(press(must(inputs[2], 'inputs[2]'), 'ArrowLeft')).toBe(true);
+    expect(press(must(inputs[2], 'inputs[2]'), 'ArrowRight')).toBe(false);
+    expect(press(must(inputs[0], 'inputs[0]'), 'ArrowRight')).toBe(true);
+    expect(press(must(inputs[0], 'inputs[0]'), 'ArrowLeft')).toBe(false);
   });
 
   it('is switchable at runtime', () => {
     const { fixture, inputs } = create(true);
-    expect(press(inputs[2], 'ArrowRight')).toBe(false);
+    expect(press(must(inputs[2], 'inputs[2]'), 'ArrowRight')).toBe(false);
 
     fixture.componentInstance.loop.set(false);
     render(fixture);
-    expect(press(inputs[2], 'ArrowRight')).toBe(true);
+    expect(press(must(inputs[2], 'inputs[2]'), 'ArrowRight')).toBe(true);
   });
 });
 
@@ -938,8 +1007,10 @@ describe('AndesRadioGroup focus', () => {
     const fixture = TestBed.createComponent(FocusHost);
     document.body.appendChild(fixture.nativeElement);
     render(fixture);
-    const group = fixture.debugElement.children[1]
-      .componentInstance as AndesRadioGroup;
+    const group = must(
+      fixture.debugElement.children[1],
+      'fixture.debugElement.children[1]',
+    ).componentInstance as AndesRadioGroup;
     return {
       fixture,
       host: fixture.componentInstance,
@@ -978,8 +1049,8 @@ describe('AndesRadioGroup focus', () => {
   it('does not fire between the radios of the group', () => {
     const { host, group, inputs } = create();
     group.focus();
-    inputs[2].focus();
-    inputs[1].focus();
+    must(inputs[2], 'inputs[2]').focus();
+    must(inputs[1], 'inputs[1]').focus();
 
     expect(host.events).toEqual(['focused']);
   });
@@ -1003,11 +1074,17 @@ describe('AndesRadioGroup focus', () => {
 
   it('treats a focus move inside the group as no entry or exit (relatedTarget)', () => {
     const { host, inputs } = create();
-    inputs[1].dispatchEvent(
-      new FocusEvent('focusin', { bubbles: true, relatedTarget: inputs[2] }),
+    must(inputs[1], 'inputs[1]').dispatchEvent(
+      new FocusEvent('focusin', {
+        bubbles: true,
+        relatedTarget: inputs[2] ?? null,
+      }),
     );
-    inputs[1].dispatchEvent(
-      new FocusEvent('focusout', { bubbles: true, relatedTarget: inputs[2] }),
+    must(inputs[1], 'inputs[1]').dispatchEvent(
+      new FocusEvent('focusout', {
+        bubbles: true,
+        relatedTarget: inputs[2] ?? null,
+      }),
     );
 
     expect(host.events).toEqual([]);
@@ -1079,60 +1156,80 @@ describe('AndesRadio ring on every click', () => {
     const { fixture, labels, inputs } = create();
     await settle();
 
-    inputs[0].click();
+    must(inputs[0], 'inputs[0]').click();
     render(fixture);
-    expect(inputs[0].checked).toBe(true);
-    expect(labels[0].getAttribute('data-motion')).toBe('press');
+    expect(must(inputs[0], 'inputs[0]').checked).toBe(true);
+    expect(must(labels[0], 'labels[0]').getAttribute('data-motion')).toBe(
+      'press',
+    );
 
     // A second click while the ring still runs replays it under the other name.
-    inputs[0].click();
+    must(inputs[0], 'inputs[0]').click();
     render(fixture);
-    expect(labels[0].getAttribute('data-motion')).toBe('press-alt');
+    expect(must(labels[0], 'labels[0]').getAttribute('data-motion')).toBe(
+      'press-alt',
+    );
 
-    inputs[0].click();
+    must(inputs[0], 'inputs[0]').click();
     render(fixture);
-    expect(labels[0].getAttribute('data-motion')).toBe('press');
+    expect(must(labels[0], 'labels[0]').getAttribute('data-motion')).toBe(
+      'press',
+    );
   });
 
   it('clears the hook only when the ring ends, not on another animation', async () => {
     const { fixture, labels, inputs } = create();
     await settle();
 
-    inputs[0].click();
+    must(inputs[0], 'inputs[0]').click();
     render(fixture);
-    labels[0].dispatchEvent(ringEnd('something-else'));
+    must(labels[0], 'labels[0]').dispatchEvent(ringEnd('something-else'));
     render(fixture);
-    expect(labels[0].getAttribute('data-motion')).toBe('press');
+    expect(must(labels[0], 'labels[0]').getAttribute('data-motion')).toBe(
+      'press',
+    );
 
-    labels[0].dispatchEvent(ringEnd('andes-radio-ripple-alt'));
+    must(labels[0], 'labels[0]').dispatchEvent(
+      ringEnd('andes-radio-ripple-alt'),
+    );
     render(fixture);
-    expect(labels[0].hasAttribute('data-motion')).toBe(false);
+    expect(must(labels[0], 'labels[0]').hasAttribute('data-motion')).toBe(
+      false,
+    );
 
     // The next click rings again from a clean state.
-    inputs[0].click();
+    must(inputs[0], 'inputs[0]').click();
     render(fixture);
-    expect(labels[0].getAttribute('data-motion')).toBe('press');
+    expect(must(labels[0], 'labels[0]').getAttribute('data-motion')).toBe(
+      'press',
+    );
   });
 
   it('still marks a radio that becomes selected with check, not press', async () => {
     const { fixture, labels, inputs } = create();
     await settle();
 
-    inputs[1].click();
+    must(inputs[1], 'inputs[1]').click();
     render(fixture);
 
-    expect(inputs[1].checked).toBe(true);
-    expect(labels[1].getAttribute('data-motion')).toBe('check');
-    expect(labels[0].hasAttribute('data-motion')).toBe(false);
+    expect(must(inputs[1], 'inputs[1]').checked).toBe(true);
+    expect(must(labels[1], 'labels[1]').getAttribute('data-motion')).toBe(
+      'check',
+    );
+    expect(must(labels[0], 'labels[0]').hasAttribute('data-motion')).toBe(
+      false,
+    );
   });
 
   it('does not ring before the hook is armed', () => {
     const { fixture, labels, inputs } = create();
 
-    inputs[0].click();
+    must(inputs[0], 'inputs[0]').click();
     render(fixture);
 
-    expect(labels[0].hasAttribute('data-motion')).toBe(false);
+    expect(must(labels[0], 'labels[0]').hasAttribute('data-motion')).toBe(
+      false,
+    );
   });
 
   it('does not ring a read-only radio, whose click is cancelled', async () => {
@@ -1141,10 +1238,12 @@ describe('AndesRadio ring on every click', () => {
     );
     await settle();
 
-    inputs[0].click();
+    must(inputs[0], 'inputs[0]').click();
     render(fixture);
 
-    expect(labels[0].hasAttribute('data-motion')).toBe(false);
+    expect(must(labels[0], 'labels[0]').hasAttribute('data-motion')).toBe(
+      false,
+    );
   });
 
   it('does not ring a disabled radio', async () => {
@@ -1154,10 +1253,12 @@ describe('AndesRadio ring on every click', () => {
     });
     await settle();
 
-    inputs[1].click();
+    must(inputs[1], 'inputs[1]').click();
     render(fixture);
 
-    expect(labels[1].hasAttribute('data-motion')).toBe(false);
+    expect(must(labels[1], 'labels[1]').hasAttribute('data-motion')).toBe(
+      false,
+    );
   });
 
   it('rings a selected button option and a selected card the same way', async () => {
@@ -1168,10 +1269,12 @@ describe('AndesRadio ring on every click', () => {
       const { fixture, labels, inputs } = create(setup);
       await settle();
 
-      inputs[0].click();
+      must(inputs[0], 'inputs[0]').click();
       render(fixture);
 
-      expect(labels[0].getAttribute('data-motion')).toBe('press');
+      expect(must(labels[0], 'labels[0]').getAttribute('data-motion')).toBe(
+        'press',
+      );
       fixture.destroy();
     }
   });
@@ -1202,9 +1305,14 @@ describe('AndesRadio dot animation hook', () => {
     render(fixture);
     await settle();
 
-    inputsOf(fixture.nativeElement)[1].click();
+    must(
+      inputsOf(fixture.nativeElement)[1],
+      'inputsOf(fixture.nativeElement)[1]',
+    ).click();
     render(fixture);
-    const [first, second] = labels(fixture.nativeElement);
+    const firstItems = labels(fixture.nativeElement);
+    const first = must(firstItems[0], 'first');
+    const second = must(firstItems[1], 'second');
 
     expect(second.getAttribute('data-motion')).toBe('check');
     expect(first.hasAttribute('data-motion')).toBe(false);
@@ -1215,9 +1323,13 @@ describe('AndesRadio dot animation hook', () => {
     render(fixture);
     await settle();
 
-    inputsOf(fixture.nativeElement)[0].click();
+    must(
+      inputsOf(fixture.nativeElement)[0],
+      'inputsOf(fixture.nativeElement)[0]',
+    ).click();
     render(fixture);
-    const [first] = labels(fixture.nativeElement);
+    const firstItems = labels(fixture.nativeElement);
+    const first = must(firstItems[0], 'first');
     expect(first.getAttribute('data-motion')).toBe('check');
 
     first.dispatchEvent(ringEnd());
@@ -1241,9 +1353,12 @@ describe('AndesRadio dot animation hook', () => {
     fixture.componentInstance.selected.set('a');
     render(fixture);
 
-    expect(labels(fixture.nativeElement)[0].hasAttribute('data-motion')).toBe(
-      false,
-    );
+    expect(
+      must(
+        labels(fixture.nativeElement)[0],
+        'labels(fixture.nativeElement)[0]',
+      ).hasAttribute('data-motion'),
+    ).toBe(false);
   });
 
   it('does not animate a radio added later that is already the selection', async () => {
@@ -1257,8 +1372,16 @@ describe('AndesRadio dot animation hook', () => {
     await settle();
     render(fixture);
 
-    const added = labels(fixture.nativeElement)[2];
-    expect(inputsOf(fixture.nativeElement)[2].checked).toBe(true);
+    const added = must(
+      labels(fixture.nativeElement)[2],
+      'labels(fixture.nativeElement)[2]',
+    );
+    expect(
+      must(
+        inputsOf(fixture.nativeElement)[2],
+        'inputsOf(fixture.nativeElement)[2]',
+      ).checked,
+    ).toBe(true);
     expect(added.hasAttribute('data-motion')).toBe(false);
   });
 });

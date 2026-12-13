@@ -1,4 +1,9 @@
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-cascader-shadow-popover-fallback:
+    0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
+    0 9px 28px 8px rgb(0 0 0 / 5%);
+
   display: block;
 }
 
@@ -758,9 +763,7 @@ ng-icon {
   line-height: var(--andes-control-line-height, 1.375rem);
   box-shadow: var(
     --andes-shadow-popover,
-    0 6px 16px 0 rgb(0 0 0 / 8%),
-    0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 9px 28px 8px rgb(0 0 0 / 5%)
+    var(--andes-cascader-shadow-popover-fallback)
   );
 }
 

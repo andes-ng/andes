@@ -15,9 +15,9 @@ import {
   withDescription,
   withPopoverKit,
 } from '../../testing/popover-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
-import { AndesTag } from '../tag/tag';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
+import { AndesTag } from '../tag';
 import { AndesPopover } from './popover';
 import { AndesPopoverContent } from './popover-content';
 import {
@@ -46,7 +46,7 @@ const MOTION_CSS = `
       <div style="${bar}">
         @for (index of indexes; track index) {
           <andes-popover
-            [open]="states()[index]"
+            [open]="states()[index] ?? false"
             [trigger]="['hover']"
             [openDelay]="0"
             [closeDelay]="0"

@@ -15,7 +15,7 @@ import {
   lucideSearch,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { ANDES_INPUT_HOST, AndesInputBase } from './input-base';
 
 export type {

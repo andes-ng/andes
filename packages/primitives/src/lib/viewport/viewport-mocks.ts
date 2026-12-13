@@ -156,7 +156,10 @@ class MockMediaQueryList {
       return;
     }
     this.matches = next;
-    const event = { matches: next, media: this.media } as MediaQueryListEvent;
+    const event: MediaQueryListEvent = Object.assign(new Event('change'), {
+      matches: next,
+      media: this.media,
+    });
     for (const listener of [...this.listeners]) {
       listener(event);
     }

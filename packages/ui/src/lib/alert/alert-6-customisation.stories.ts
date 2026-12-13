@@ -12,7 +12,7 @@ import {
   withAlertKit,
   withDescription,
 } from '../../testing/alert-story-kit';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesAlert, type AndesAlertStyles } from './alert';
 
 const meta: Meta<AndesAlert> = {

@@ -10,7 +10,7 @@ import {
 import { provideIcons } from '@ng-icons/core';
 import { lucideInbox } from '@ng-icons/lucide';
 
-import { renderAndesIcon } from '../icons/render-icon';
+import { renderAndesIcon } from '../icons';
 
 /**
  * The "no results" state, shown when the filtered suggestion list is empty.

@@ -10,7 +10,6 @@ export type {
   AndesCheckableTagGroupSemanticInfo,
   AndesCheckableTagGroupSemanticPart,
   AndesCheckableTagGroupStyles,
-  AndesStyleMap,
   AndesTagClassNames,
   AndesTagSemantic,
   AndesTagSemanticInfo,
@@ -18,6 +17,7 @@ export type {
   AndesTagSemanticProps,
   AndesTagStyles,
 } from './tag-semantic';
+export type { AndesStyleMap } from '../semantic-style';
 export { AndesCheckableTagGroup } from './checkable-tag-group';
 export type {
   AndesCheckableTagGroupValue,

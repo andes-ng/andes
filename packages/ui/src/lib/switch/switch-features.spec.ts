@@ -2,9 +2,6 @@ import { encapsulateStyle } from '@angular/compiler';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
 
 import { declaredValue } from '../../testing/computed-style';
@@ -13,12 +10,10 @@ import {
   AndesSwitchBlockedEvent,
   AndesSwitchChangeEvent,
 } from './switch';
+import { must } from '../../testing/must';
+import { readLibFile } from '../../testing/source-file';
 
-const css = () =>
-  readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), 'switch.css'),
-    'utf-8',
-  );
+const css = () => readLibFile('switch', 'switch.css');
 
 /**
  * An empty shell whose template each test replaces (`TestBed.overrideComponent`), so a case
@@ -606,7 +601,9 @@ describe('AndesSwitch features', () => {
       const icons = root.querySelectorAll('.andes-switch__thumb-icon');
 
       expect(icons).toHaveLength(1);
-      expect(icons[0].getAttribute('aria-hidden')).toBe('true');
+      expect(must(icons[0], 'icons[0]').getAttribute('aria-hidden')).toBe(
+        'true',
+      );
     });
 
     it('sizes the thumb icon from the thumb and centers it', () => {
@@ -770,7 +767,7 @@ describe('AndesSwitch features', () => {
         attempted: true,
         reason: 'refused',
       });
-      expect(host.blocked[0].event.type).toBe('click');
+      expect(must(host.blocked[0], 'host.blocked[0]').event.type).toBe('click');
       expect(host.clicks.map((e) => e.checked)).toEqual([false]);
     });
 
@@ -784,7 +781,7 @@ describe('AndesSwitch features', () => {
       await settle();
 
       expect(host.value()).toBe(false);
-      expect(host.blocked[0].reason).toBe('refused');
+      expect(must(host.blocked[0], 'host.blocked[0]').reason).toBe('refused');
     });
 
     it('treats a throwing guard as blocked', () => {
@@ -840,7 +837,7 @@ describe('AndesSwitch features', () => {
       expect(button.hasAttribute('aria-busy')).toBe(false);
       expect(button.getAttribute('aria-checked')).toBe('false');
       expect(host.blocked).toHaveLength(1);
-      expect(host.blocked[0].reason).toBe('refused');
+      expect(must(host.blocked[0], 'host.blocked[0]').reason).toBe('refused');
       expect(host.changes).toEqual([]);
     });
 
@@ -928,7 +925,7 @@ describe('AndesSwitch features', () => {
         fixture.detectChanges();
 
         expect(host.value()).toBe(false);
-        expect(host.blocked[0].reason).toBe(reason);
+        expect(must(host.blocked[0], 'host.blocked[0]').reason).toBe(reason);
         expect(button.hasAttribute('aria-busy')).toBe(false);
       }
     });
@@ -1085,8 +1082,10 @@ describe('AndesSwitch features', () => {
         },
       );
 
-      const component = fixture.debugElement.children[0]
-        .componentInstance as AndesSwitch;
+      const component = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as AndesSwitch;
       component.focus();
       expect(document.activeElement).toBe(button());
       expect(events).toEqual(['focused:focus']);
@@ -1510,7 +1509,10 @@ describe('AndesSwitch features', () => {
       const offenders = scoped.split('\n').filter((line) => {
         let index = line.indexOf(attr);
         while (index >= 0) {
-          if (index === 0 || boundaries.includes(line[index - 1])) {
+          if (
+            index === 0 ||
+            boundaries.includes(must(line[index - 1], 'line[index - 1]'))
+          ) {
             return true;
           }
           index = line.indexOf(attr, index + attr.length);

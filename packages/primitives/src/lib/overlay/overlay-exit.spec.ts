@@ -15,6 +15,7 @@ import {
   provideAndesOverlay,
 } from './overlay-primitive';
 import { AndesOverlayTriggerPrimitive } from './overlay-trigger-primitive';
+import { must } from '../../testing/must';
 
 /**
  * A stand-in for a Web Animations `Animation`: jsdom has no animation support at
@@ -99,7 +100,11 @@ function withFakeAnimations() {
       configurable: true,
       writable: true,
       value(this: Element, options?: GetAnimationsOptions) {
-        state.calls.push({ element: this, options });
+        state.calls.push(
+          options === undefined
+            ? { element: this }
+            : { element: this, options },
+        );
         if (!isClosing(this)) {
           return [];
         }
@@ -381,7 +386,7 @@ describe('AndesOverlayPrimitive exit animations', () => {
 
       overlay.close('escape-key');
       overlay.close('imperative');
-      animations.pane[0].finish();
+      must(animations.pane[0], 'animations.pane[0]').finish();
       await flushMicrotasks();
 
       expect(pane.isConnected).toBe(false);
@@ -447,27 +452,30 @@ describe('AndesOverlayPrimitive exit animations', () => {
         const { fixture, overlay, pane, reasons, openedCount } =
           await createHost(andesOverlayPreset('popover'));
 
-        overlay.close();
-        overlay.open(fixture.componentInstance.content());
-        fixture.detectChanges();
+        vi.useFakeTimers();
+        try {
+          overlay.close();
+          overlay.open(fixture.componentInstance.content());
+          fixture.detectChanges();
 
-        expect(overlay.isOpen()).toBe(true);
-        expect(overlay.panelElement()).toBe(pane);
-        expect(pane.isConnected).toBe(true);
-        expect(
-          pane.querySelectorAll(`[${ANDES_OVERLAY_CLOSING_ATTRIBUTE}]`),
-        ).toHaveLength(0);
-        expect(isClosing(pane)).toBe(false);
-        expect(pane.style.pointerEvents).toBe('');
+          expect(overlay.isOpen()).toBe(true);
+          expect(overlay.panelElement()).toBe(pane);
+          expect(pane.isConnected).toBe(true);
+          expect(
+            pane.querySelectorAll(`[${ANDES_OVERLAY_CLOSING_ATTRIBUTE}]`),
+          ).toHaveLength(0);
+          expect(isClosing(pane)).toBe(false);
+          expect(pane.style.pointerEvents).toBe('');
 
-        // The cancelled animation settling, or the cap elapsing, changes nothing.
-        exit.finish();
-        await new Promise((resolve) =>
-          setTimeout(resolve, ANDES_OVERLAY_EXIT_TIMEOUT_MS + 20),
-        );
-        expect(pane.isConnected).toBe(true);
-        expect(reasons).toEqual([]);
-        expect(openedCount()).toBe(1);
+          // The cancelled animation settling, or the cap elapsing, changes nothing.
+          exit.finish();
+          await vi.advanceTimersByTimeAsync(ANDES_OVERLAY_EXIT_TIMEOUT_MS + 20);
+          expect(pane.isConnected).toBe(true);
+          expect(reasons).toEqual([]);
+          expect(openedCount()).toBe(1);
+        } finally {
+          vi.useRealTimers();
+        }
       });
 
       it('restores dismissal, so the reopened overlay closes again', async () => {

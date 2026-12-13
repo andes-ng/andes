@@ -17,7 +17,7 @@ import {
   lucideSearch,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { ANDES_INPUT_HOST, AndesInputBase } from './input-base';
 
 export type AndesInputSearchSource = 'input' | 'clear';
@@ -121,6 +121,10 @@ export class AndesInputSearch extends AndesInputBase {
     if (this.loading() || this.isDisabled()) {
       return;
     }
-    this.searched.emit({ value: this.value(), source, event });
+    this.searched.emit({
+      value: this.value(),
+      source,
+      ...(event === undefined ? {} : { event }),
+    });
   }
 }

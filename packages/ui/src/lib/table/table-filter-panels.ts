@@ -10,13 +10,13 @@ import {
   type WritableSignal,
 } from '@angular/core';
 
-import { AndesDatePicker } from '../date-picker/date-picker';
-import { AndesInput } from '../input/input';
-import { AndesSelect } from '../select/select';
-import { AndesSelectContent } from '../select/select-content';
-import { AndesSelectItem } from '../select/select-item';
-import { AndesSelectTrigger } from '../select/select-trigger';
-import { AndesSelectValue } from '../select/select-value';
+import { AndesDatePicker } from '../date-picker';
+import { AndesInput } from '../input';
+import { AndesSelect } from '../select';
+import { AndesSelectContent } from '../select';
+import { AndesSelectItem } from '../select';
+import { AndesSelectTrigger } from '../select';
+import { AndesSelectValue } from '../select';
 import {
   andesReadDateRangeFilter,
   andesReadRangeFilter,
@@ -53,13 +53,13 @@ function syncWithDraft(
     untracked(() => {
       const texts = fields.map((field) => field());
       if (!sameValues(encode(texts), draft)) {
-        decode(draft).forEach((text, index) => fields[index].set(text));
+        decode(draft).forEach((text, index) => fields[index]?.set(text));
       }
     });
   });
 
   return (index, text) => {
-    fields[index].set(text);
+    fields[index]?.set(text);
     filter.setDraft(encode(fields.map((field) => field())));
   };
 }
@@ -133,7 +133,7 @@ const DEFAULT_OPERATOR_LABELS: AndesTextFilterOperatorLabels = {
         size="sm"
         [aria-label]="operatorLabel()"
         [value]="currentOperator()"
-        (valueChange)="write(0, $any($event))"
+        (valueChange)="writeOperator($event)"
       >
         <andes-select-trigger><andes-select-value /></andes-select-trigger>
         <andes-select-content>
@@ -184,10 +184,17 @@ export class AndesTableTextFilter {
     () => this.operator() || this.operators()[0] || 'contains',
   );
 
+  /** What the operator select emits: the operator the user picked. */
+  protected writeOperator(operator: unknown): void {
+    if (typeof operator === 'string') {
+      this.write(0, operator);
+    }
+  }
+
   protected readonly write = syncWithDraft(
     this.filter,
     [this.operator, this.text],
-    ([operator, text]) =>
+    ([operator = '', text = '']) =>
       text.trim()
         ? [operator || this.operators()[0] || 'contains', text.trim()]
         : [],
@@ -266,7 +273,7 @@ export class AndesTableRangeFilter implements AndesTableFilterPanelHost {
   protected readonly write = syncWithDraft(
     this.filter,
     [this.min, this.max],
-    ([min, max]) => {
+    ([min = '', max = '']) => {
       // A field that is not a number yet counts as open; OK stays disabled.
       const low = finiteOrNull(parseNumber(min));
       const high = finiteOrNull(parseNumber(max));

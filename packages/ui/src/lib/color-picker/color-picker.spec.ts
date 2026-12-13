@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -15,13 +11,16 @@ import type {
   AndesColorPickerShowText,
   AndesColorPreset,
 } from './color-picker-types';
+import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
+import { readLibFile } from '../../testing/source-file';
 
-const read = (file: string) =>
-  readFileSync(join(dirname(fileURLToPath(import.meta.url)), file), 'utf-8');
+const read = (file: string) => readLibFile('color-picker', file);
 const css = (file: string) =>
-  read(file)
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s+/g, ' ');
+  resolveLiteralVars(read(file).replace(/\/\*[\s\S]*?\*\//g, '')).replace(
+    /\s+/g,
+    ' ',
+  );
 
 const KEY_CODES: Record<string, number> = { Escape: 27, Tab: 9, Enter: 13 };
 
@@ -459,8 +458,10 @@ describe('AndesColorPicker', () => {
 
     it('honours [(open)] and public methods', async () => {
       const { panel, host, fixture } = setup();
-      const picker = fixture.debugElement.children[0]
-        .componentInstance as AndesColorPicker;
+      const picker = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as AndesColorPicker;
 
       host.open.set(true);
       fixture.detectChanges();
@@ -798,11 +799,13 @@ describe('AndesColorPicker', () => {
 
       expect(host.value()).toBe('#ff1a1a');
       expect(host.changes.length).toBe(1);
-      const change = host.changes[0];
+      const change = must(host.changes[0], 'host.changes[0]');
       expect(change.value).toBe('#ff1a1a');
       expect(change.color).toBeInstanceOf(AndesColor);
       expect(change.color.toHex()).toBe('#ff1a1a');
-      expect(host.completes[0].value).toBe('#ff1a1a');
+      expect(must(host.completes[0], 'host.completes[0]').value).toBe(
+        '#ff1a1a',
+      );
     });
 
     it('emits rgb and hsb text when the format says so', async () => {
@@ -842,7 +845,9 @@ describe('AndesColorPicker', () => {
 
       expect(host.value()).toBeInstanceOf(AndesColor);
       expect((host.value() as AndesColor).toHex()).toBe('#1aff1a');
-      expect(host.changes[0].value).toBeInstanceOf(AndesColor);
+      expect(must(host.changes[0], 'host.changes[0]').value).toBeInstanceOf(
+        AndesColor,
+      );
     });
 
     it('emits text from an empty picker, starting from a default colour', async () => {
@@ -1027,7 +1032,7 @@ describe('AndesColorPicker', () => {
         'HSL',
         'OKLCH',
       ]);
-      formatOptions()[1].click();
+      must(formatOptions()[1], 'formatOptions()[1]').click();
       fixture.detectChanges();
 
       expect(host.formatChanges).toEqual(['rgb']);
@@ -1081,15 +1086,19 @@ describe('AndesColorPicker', () => {
       const lists = panel()?.querySelectorAll('[role="listbox"]');
 
       expect(lists?.length).toBe(1);
-      expect(lists?.[0].getAttribute('aria-label')).toBe('Warm');
+      expect(must(lists?.[0], 'lists?.[0]').getAttribute('aria-label')).toBe(
+        'Warm',
+      );
       expect(presetButtons().map((b) => b.getAttribute('aria-label'))).toEqual([
         '#ff0000',
         '#ff8800',
         '#ffee00',
       ]);
-      expect(presetButtons()[0].getAttribute('role')).toBe('option');
       expect(
-        presetButtons()[0].style.getPropertyValue(
+        must(presetButtons()[0], 'presetButtons()[0]').getAttribute('role'),
+      ).toBe('option');
+      expect(
+        must(presetButtons()[0], 'presetButtons()[0]').style.getPropertyValue(
           '--andes-color-picker-preset',
         ),
       ).toBe('rgb(255, 0, 0)');
@@ -1098,9 +1107,18 @@ describe('AndesColorPicker', () => {
         '.andes-color-picker__group-toggle',
       );
       expect(toggles?.length).toBe(2);
-      expect(toggles?.[0].getAttribute('aria-expanded')).toBe('true');
-      expect(toggles?.[1].getAttribute('aria-expanded')).toBe('false');
-      expect(q('#' + toggles?.[1].getAttribute('aria-controls'))).toBeNull();
+      expect(
+        must(toggles?.[0], 'toggles?.[0]').getAttribute('aria-expanded'),
+      ).toBe('true');
+      expect(
+        must(toggles?.[1], 'toggles?.[1]').getAttribute('aria-expanded'),
+      ).toBe('false');
+      expect(
+        q(
+          '#' +
+            must(toggles?.[1], 'toggles?.[1]').getAttribute('aria-controls'),
+        ),
+      ).toBeNull();
     });
 
     it('marks the matching colour selected and gives it the group tab stop', async () => {
@@ -1119,29 +1137,33 @@ describe('AndesColorPicker', () => {
     it('picks a colour on click, emits and completes', async () => {
       const { presetButtons, host, detect } = await openedSetup();
 
-      presetButtons()[0].click();
+      must(presetButtons()[0], 'presetButtons()[0]').click();
       detect();
 
       expect(host.value()).toBe('#ff0000');
       expect(host.changes.length).toBe(1);
       expect(host.completes.length).toBe(1);
-      expect(presetButtons()[0].getAttribute('aria-selected')).toBe('true');
+      expect(
+        must(presetButtons()[0], 'presetButtons()[0]').getAttribute(
+          'aria-selected',
+        ),
+      ).toBe('true');
     });
 
     it('moves with the arrow keys, Home and End', async () => {
       const { presetButtons, detect } = await openedSetup();
-      presetButtons()[1].focus();
+      must(presetButtons()[1], 'presetButtons()[1]').focus();
 
-      press(presetButtons()[1], 'ArrowRight');
+      press(must(presetButtons()[1], 'presetButtons()[1]'), 'ArrowRight');
       detect();
       expect(document.activeElement).toBe(presetButtons()[2]);
-      press(presetButtons()[2], 'ArrowRight');
+      press(must(presetButtons()[2], 'presetButtons()[2]'), 'ArrowRight');
       expect(document.activeElement).toBe(presetButtons()[2]);
-      press(presetButtons()[2], 'Home');
+      press(must(presetButtons()[2], 'presetButtons()[2]'), 'Home');
       expect(document.activeElement).toBe(presetButtons()[0]);
-      press(presetButtons()[0], 'End');
+      press(must(presetButtons()[0], 'presetButtons()[0]'), 'End');
       expect(document.activeElement).toBe(presetButtons()[2]);
-      press(presetButtons()[2], 'ArrowLeft');
+      press(must(presetButtons()[2], 'presetButtons()[2]'), 'ArrowLeft');
       expect(document.activeElement).toBe(presetButtons()[1]);
       detect();
       expect(presetButtons().map((b) => b.getAttribute('tabindex'))).toEqual([
@@ -1153,7 +1175,10 @@ describe('AndesColorPicker', () => {
 
     it('moves between rows with Up and Down by position', async () => {
       const { presetButtons } = await openedSetup();
-      const [a, b, c] = presetButtons();
+      const aItems = presetButtons();
+      const a = must(aItems[0], 'a');
+      const b = must(aItems[1], 'b');
+      const c = must(aItems[2], 'c');
       // Lay the three swatches out as two rows: [a, b] over [c].
       const place = (el: HTMLElement, left: number, top: number) => {
         Object.defineProperty(el, 'offsetLeft', { value: left });
@@ -1177,8 +1202,8 @@ describe('AndesColorPicker', () => {
     it('activates with Space and Enter', async () => {
       const { presetButtons, host } = await openedSetup();
 
-      presetButtons()[2].focus();
-      const event = press(presetButtons()[2], ' ');
+      must(presetButtons()[2], 'presetButtons()[2]').focus();
+      const event = press(must(presetButtons()[2], 'presetButtons()[2]'), ' ');
 
       expect(event.defaultPrevented).toBe(true);
       expect(host.value()).toBe('#ffee00');
@@ -1191,12 +1216,14 @@ describe('AndesColorPicker', () => {
           '.andes-color-picker__group-toggle',
         ) as NodeListOf<HTMLElement>;
 
-      toggles()[0].click();
+      must(toggles()[0], 'toggles()[0]').click();
       detect();
       expect(presetButtons().length).toBe(0);
-      expect(toggles()[0].getAttribute('aria-expanded')).toBe('false');
+      expect(
+        must(toggles()[0], 'toggles()[0]').getAttribute('aria-expanded'),
+      ).toBe('false');
 
-      toggles()[1].click();
+      must(toggles()[1], 'toggles()[1]').click();
       detect();
       expect(presetButtons().map((b) => b.getAttribute('aria-label'))).toEqual([
         '#0000ff',

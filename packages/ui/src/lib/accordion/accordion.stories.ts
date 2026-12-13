@@ -7,7 +7,7 @@ import {
 } from '@ng-icons/lucide';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesAccordion } from './accordion';
 import { AndesAccordionContent } from './accordion-content';
 import { AndesAccordionItem } from './accordion-item';

@@ -12,6 +12,8 @@ import {
   AndesToggleGroupLimit,
   AndesToggleStatus,
 } from './toggle-types';
+import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 function key(target: HTMLElement, name: string): KeyboardEvent {
   const event = new KeyboardEvent('keydown', {
@@ -184,11 +186,11 @@ async function setup(init?: (host: GroupHost) => void) {
 describe('AndesToggleGroup loop, Home and End', () => {
   it('wraps by default', async () => {
     const { fixture, buttons } = await setup();
-    buttons()[4].focus();
-    key(buttons()[4], 'ArrowRight');
+    must(buttons()[4], 'buttons()[4]').focus();
+    key(must(buttons()[4], 'buttons()[4]'), 'ArrowRight');
     fixture.detectChanges();
     expect(document.activeElement).toBe(buttons()[0]);
-    key(buttons()[0], 'ArrowLeft');
+    key(must(buttons()[0], 'buttons()[0]'), 'ArrowLeft');
     expect(document.activeElement).toBe(buttons()[4]);
   });
 
@@ -196,18 +198,20 @@ describe('AndesToggleGroup loop, Home and End', () => {
     const { fixture, host, buttons } = await setup();
     host.loop.set(false);
     fixture.detectChanges();
-    buttons()[4].focus();
-    const event = key(buttons()[4], 'ArrowRight');
+    must(buttons()[4], 'buttons()[4]').focus();
+    const event = key(must(buttons()[4], 'buttons()[4]'), 'ArrowRight');
     expect(event.defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(buttons()[4]);
 
-    buttons()[0].focus();
-    expect(key(buttons()[0], 'ArrowLeft').defaultPrevented).toBe(true);
+    must(buttons()[0], 'buttons()[0]').focus();
+    expect(
+      key(must(buttons()[0], 'buttons()[0]'), 'ArrowLeft').defaultPrevented,
+    ).toBe(true);
     expect(document.activeElement).toBe(buttons()[0]);
 
-    key(buttons()[0], 'ArrowRight');
+    key(must(buttons()[0], 'buttons()[0]'), 'ArrowRight');
     expect(document.activeElement).toBe(buttons()[1]);
-    key(buttons()[1], 'ArrowRight');
+    key(must(buttons()[1], 'buttons()[1]'), 'ArrowRight');
     // skipped the disabled "C"
     expect(document.activeElement).toBe(buttons()[3]);
   });
@@ -216,10 +220,10 @@ describe('AndesToggleGroup loop, Home and End', () => {
     const { fixture, host, buttons } = await setup();
     host.loop.set(false);
     fixture.detectChanges();
-    buttons()[1].focus();
-    key(buttons()[1], 'End');
+    must(buttons()[1], 'buttons()[1]').focus();
+    key(must(buttons()[1], 'buttons()[1]'), 'End');
     expect(document.activeElement).toBe(buttons()[4]);
-    key(buttons()[4], 'Home');
+    key(must(buttons()[4], 'buttons()[4]'), 'Home');
     expect(document.activeElement).toBe(buttons()[0]);
   });
 
@@ -228,10 +232,12 @@ describe('AndesToggleGroup loop, Home and End', () => {
     host.orientation.set('vertical');
     host.loop.set(false);
     fixture.detectChanges();
-    buttons()[0].focus();
-    expect(key(buttons()[0], 'ArrowUp').defaultPrevented).toBe(true);
+    must(buttons()[0], 'buttons()[0]').focus();
+    expect(
+      key(must(buttons()[0], 'buttons()[0]'), 'ArrowUp').defaultPrevented,
+    ).toBe(true);
     expect(document.activeElement).toBe(buttons()[0]);
-    key(buttons()[0], 'ArrowDown');
+    key(must(buttons()[0], 'buttons()[0]'), 'ArrowDown');
     expect(document.activeElement).toBe(buttons()[1]);
   });
 
@@ -240,15 +246,15 @@ describe('AndesToggleGroup loop, Home and End', () => {
     const { fixture, host, buttons } = await setup();
     host.loop.set(false);
     fixture.detectChanges();
-    buttons()[0].focus();
+    must(buttons()[0], 'buttons()[0]').focus();
     // ArrowRight is "backward" in RTL: blocked at the first toggle
-    key(buttons()[0], 'ArrowRight');
+    key(must(buttons()[0], 'buttons()[0]'), 'ArrowRight');
     expect(document.activeElement).toBe(buttons()[0]);
-    key(buttons()[0], 'ArrowLeft');
+    key(must(buttons()[0], 'buttons()[0]'), 'ArrowLeft');
     expect(document.activeElement).toBe(buttons()[1]);
-    key(buttons()[1], 'End');
+    key(must(buttons()[1], 'buttons()[1]'), 'End');
     expect(document.activeElement).toBe(buttons()[4]);
-    key(buttons()[4], 'Home');
+    key(must(buttons()[4], 'buttons()[4]'), 'Home');
     expect(document.activeElement).toBe(buttons()[0]);
   });
 });
@@ -259,8 +265,8 @@ describe('AndesToggleGroup nested right-to-left layout', () => {
     host.loop.set(false);
     group.style.direction = 'rtl';
     fixture.detectChanges();
-    buttons()[1].focus();
-    key(buttons()[1], 'ArrowLeft');
+    must(buttons()[1], 'buttons()[1]').focus();
+    key(must(buttons()[1], 'buttons()[1]'), 'ArrowLeft');
     expect(document.activeElement).toBe(buttons()[3]);
   });
 });
@@ -336,15 +342,15 @@ describe('AndesToggle and AndesToggleGroup readOnly', () => {
     fixture.detectChanges();
     expect(group.hasAttribute('data-readonly')).toBe(true);
     expect(group.hasAttribute('aria-readonly')).toBe(false);
-    expect(buttons()[0].disabled).toBe(false);
+    expect(must(buttons()[0], 'buttons()[0]').disabled).toBe(false);
 
-    buttons()[1].click();
+    must(buttons()[1], 'buttons()[1]').click();
     fixture.detectChanges();
     expect(host.value()).toBe('a');
     expect(host.changes).toHaveLength(0);
 
-    buttons()[0].focus();
-    key(buttons()[0], 'ArrowRight');
+    must(buttons()[0], 'buttons()[0]').focus();
+    key(must(buttons()[0], 'buttons()[0]'), 'ArrowRight');
     expect(document.activeElement).toBe(buttons()[1]);
     expect(host.value()).toBe('a');
     expect(
@@ -373,8 +379,8 @@ describe('AndesToggle icons', () => {
     expect(icons.every((i) => i.getAttribute('aria-hidden') === 'true')).toBe(
       true,
     );
-    expect(icons[0].querySelector('svg')).not.toBeNull();
-    expect(icons[1].querySelector('svg')).not.toBeNull();
+    expect(must(icons[0], 'icons[0]').querySelector('svg')).not.toBeNull();
+    expect(must(icons[1], 'icons[1]').querySelector('svg')).not.toBeNull();
     const order = Array.from(button.children).map((c) => c.className);
     expect(order[0]).toContain('andes-toggle__icon');
     expect(order[1]).toContain('andes-toggle__label');
@@ -387,7 +393,9 @@ describe('AndesToggle icons', () => {
   it('projects [slot=icon-start] and [slot=icon-end] into their own spots', async () => {
     const root = await iconsSetup();
     const button = root.querySelector('#slotted button') as HTMLElement;
-    const [start, , end] = Array.from(button.children);
+    const startItems = Array.from(button.children);
+    const start = must(startItems[0], 'start');
+    const end = must(startItems[2], 'end');
     expect(start.querySelector('#slot-start')).not.toBeNull();
     expect(end.querySelector('#slot-end')).not.toBeNull();
     expect(
@@ -423,7 +431,9 @@ describe('AndesToggle icon-only accessible name warning', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(String(warn.mock.calls[0][0])).toContain('aria-label');
+    expect(String(must(warn.mock.calls[0], 'warn.mock.calls[0]')[0])).toContain(
+      'aria-label',
+    );
 
     // re-rendering never repeats it
     fixture.detectChanges();
@@ -451,7 +461,7 @@ describe('AndesToggle icon-only accessible name warning', () => {
 describe('AndesToggleGroup selectionChange', () => {
   it('reports added for a single selection and the value it replaced as removed', async () => {
     const { fixture, host, buttons } = await setup();
-    buttons()[0].click();
+    must(buttons()[0], 'buttons()[0]').click();
     fixture.detectChanges();
     expect(host.changes.at(-1)).toEqual({
       value: 'a',
@@ -459,7 +469,7 @@ describe('AndesToggleGroup selectionChange', () => {
       removed: undefined,
     });
 
-    buttons()[1].click();
+    must(buttons()[1], 'buttons()[1]').click();
     fixture.detectChanges();
     expect(host.changes.at(-1)).toEqual({
       value: 'b',
@@ -467,7 +477,7 @@ describe('AndesToggleGroup selectionChange', () => {
       removed: 'a',
     });
 
-    buttons()[1].click();
+    must(buttons()[1], 'buttons()[1]').click();
     fixture.detectChanges();
     expect(host.changes.at(-1)).toEqual({
       value: null,
@@ -481,15 +491,15 @@ describe('AndesToggleGroup selectionChange', () => {
     const { fixture, host, buttons } = await setup((h) =>
       h.type.set('multiple'),
     );
-    buttons()[0].click();
-    buttons()[1].click();
+    must(buttons()[0], 'buttons()[0]').click();
+    must(buttons()[1], 'buttons()[1]').click();
     fixture.detectChanges();
     expect(host.changes.at(-1)).toEqual({
       value: ['a', 'b'],
       added: 'b',
       removed: undefined,
     });
-    buttons()[0].click();
+    must(buttons()[0], 'buttons()[0]').click();
     fixture.detectChanges();
     expect(host.changes.at(-1)).toEqual({
       value: ['b'],
@@ -505,7 +515,7 @@ describe('AndesToggleGroup selectionChange', () => {
     expect(pressed()).toEqual(['false', 'false', 'false', 'true', 'false']);
     expect(host.changes).toHaveLength(0);
 
-    buttons()[4].click();
+    must(buttons()[4], 'buttons()[4]').click();
     fixture.detectChanges();
     expect(host.value()).toBe('e');
   });
@@ -515,7 +525,7 @@ describe('AndesToggleGroup selectionChange', () => {
       h.value.set('a');
       h.allowEmpty.set(false);
     });
-    buttons()[0].click();
+    must(buttons()[0], 'buttons()[0]').click();
     fixture.detectChanges();
     expect(host.value()).toBe('a');
     expect(host.changes).toHaveLength(0);
@@ -548,8 +558,8 @@ describe('AndesToggleGroup focus API', () => {
   it('emits focused / blurred for the group as a whole, not between toggles', async () => {
     const { fixture, host, root, buttons } = await setup();
     const outside = root.querySelector('#outside') as HTMLElement;
-    buttons()[0].focus();
-    key(buttons()[0], 'ArrowRight');
+    must(buttons()[0], 'buttons()[0]').focus();
+    key(must(buttons()[0], 'buttons()[0]'), 'ArrowRight');
     fixture.detectChanges();
     expect(host.events).toEqual(['focused']);
     outside.focus();
@@ -566,19 +576,19 @@ describe('AndesToggleGroup required', () => {
     expect(group.hasAttribute('data-required')).toBe(true);
     expect(group.hasAttribute('aria-required')).toBe(false);
 
-    buttons()[0].click();
+    must(buttons()[0], 'buttons()[0]').click();
     fixture.detectChanges();
     expect(host.value()).toBe('a');
     expect(host.changes).toHaveLength(0);
 
-    buttons()[1].click();
+    must(buttons()[1], 'buttons()[1]').click();
     fixture.detectChanges();
     expect(host.value()).toBe('b');
 
     host.required.set(false);
     fixture.detectChanges();
     expect(group.hasAttribute('data-required')).toBe(false);
-    buttons()[1].click();
+    must(buttons()[1], 'buttons()[1]').click();
     fixture.detectChanges();
     expect(host.value()).toBeNull();
   });
@@ -589,7 +599,7 @@ describe('AndesToggleGroup required', () => {
       h.value.set(['a']);
       h.required.set(true);
     });
-    buttons()[0].click();
+    must(buttons()[0], 'buttons()[0]').click();
     fixture.detectChanges();
     expect(host.value()).toEqual([]);
   });
@@ -624,13 +634,13 @@ describe('AndesToggleGroup name', () => {
     fixture.detectChanges();
     expect(hidden().map((i) => [i.name, i.value])).toEqual([['format', 'a']]);
 
-    buttons()[1].click();
-    buttons()[3].click();
+    must(buttons()[1], 'buttons()[1]').click();
+    must(buttons()[3], 'buttons()[3]').click();
     fixture.detectChanges();
     expect(hidden().map((i) => i.value)).toEqual(['a', 'b', 'd']);
     expect(hidden().every((i) => i.name === 'format')).toBe(true);
 
-    buttons()[0].click();
+    must(buttons()[0], 'buttons()[0]').click();
     fixture.detectChanges();
     expect(hidden().map((i) => i.value)).toEqual(['b', 'd']);
   });
@@ -671,7 +681,7 @@ describe('AndesToggleGroup minCount / maxCount', () => {
       false,
     ]);
 
-    buttons()[1].click();
+    must(buttons()[1], 'buttons()[1]').click();
     fixture.detectChanges();
     expect(host.value()).toEqual(['a', 'b']);
     expect(host.limits).toEqual([
@@ -687,20 +697,24 @@ describe('AndesToggleGroup minCount / maxCount', () => {
     ]);
     expect(pressed()).toEqual(['true', 'true', 'false', 'false', 'false']);
     expect(
-      buttons()[3].closest('andes-toggle')?.hasAttribute('data-limit'),
+      must(buttons()[3], 'buttons()[3]')
+        .closest('andes-toggle')
+        ?.hasAttribute('data-limit'),
     ).toBe(true);
     expect(
-      buttons()[0].closest('andes-toggle')?.hasAttribute('data-limit'),
+      must(buttons()[0], 'buttons()[0]')
+        .closest('andes-toggle')
+        ?.hasAttribute('data-limit'),
     ).toBe(false);
 
-    buttons()[3].click();
+    must(buttons()[3], 'buttons()[3]').click();
     fixture.detectChanges();
     expect(host.value()).toEqual(['a', 'b']);
 
-    buttons()[0].click();
+    must(buttons()[0], 'buttons()[0]').click();
     fixture.detectChanges();
     expect(host.value()).toEqual(['b']);
-    expect(buttons()[3].disabled).toBe(false);
+    expect(must(buttons()[3], 'buttons()[3]').disabled).toBe(false);
   });
 
   it('refuses to release below minCount and emits limitReached min', async () => {
@@ -709,7 +723,7 @@ describe('AndesToggleGroup minCount / maxCount', () => {
       h.value.set(['a', 'b']);
       h.minCount.set(2);
     });
-    buttons()[0].click();
+    must(buttons()[0], 'buttons()[0]').click();
     fixture.detectChanges();
     expect(host.value()).toEqual(['a', 'b']);
     expect(host.changes).toHaveLength(0);
@@ -717,10 +731,10 @@ describe('AndesToggleGroup minCount / maxCount', () => {
       { limit: 'min', count: 2, value: ['a', 'b'] },
     ]);
 
-    buttons()[3].click();
+    must(buttons()[3], 'buttons()[3]').click();
     fixture.detectChanges();
     expect(host.value()).toEqual(['a', 'b', 'd']);
-    buttons()[3].click();
+    must(buttons()[3], 'buttons()[3]').click();
     fixture.detectChanges();
     expect(host.value()).toEqual(['a', 'b']);
   });
@@ -730,13 +744,13 @@ describe('AndesToggleGroup minCount / maxCount', () => {
       h.type.set('multiple');
       h.maxCount.set('1');
     });
-    buttons()[0].click();
+    must(buttons()[0], 'buttons()[0]').click();
     fixture.detectChanges();
-    expect(buttons()[1].disabled).toBe(true);
+    expect(must(buttons()[1], 'buttons()[1]').disabled).toBe(true);
 
     host.maxCount.set('abc');
     fixture.detectChanges();
-    expect(buttons()[1].disabled).toBe(false);
+    expect(must(buttons()[1], 'buttons()[1]').disabled).toBe(false);
   });
 
   it('ignores the limits for a single group', async () => {
@@ -744,10 +758,10 @@ describe('AndesToggleGroup minCount / maxCount', () => {
       h.maxCount.set(1);
       h.minCount.set(1);
     });
-    buttons()[0].click();
+    must(buttons()[0], 'buttons()[0]').click();
     fixture.detectChanges();
-    expect(buttons()[1].disabled).toBe(false);
-    buttons()[0].click();
+    expect(must(buttons()[1], 'buttons()[1]').disabled).toBe(false);
+    must(buttons()[0], 'buttons()[0]').click();
     fixture.detectChanges();
     expect(host.value()).toBeNull();
     expect(host.limits).toHaveLength(0);
@@ -759,11 +773,11 @@ describe('AndesToggleGroup minCount / maxCount', () => {
       h.value.set(['a', 'b']);
       h.maxCount.set(2);
     });
-    buttons()[0].focus();
-    key(buttons()[0], 'ArrowRight');
+    must(buttons()[0], 'buttons()[0]').focus();
+    key(must(buttons()[0], 'buttons()[0]'), 'ArrowRight');
     fixture.detectChanges();
     expect(document.activeElement).toBe(buttons()[1]);
-    key(buttons()[1], 'ArrowRight');
+    key(must(buttons()[1], 'buttons()[1]'), 'ArrowRight');
     expect(document.activeElement).toBe(buttons()[0]);
   });
 
@@ -783,10 +797,11 @@ describe('AndesToggleGroup minCount / maxCount', () => {
 });
 
 describe('toggle features stylesheet contract', () => {
-  const toggle = readFileSync('packages/ui/src/lib/toggle/toggle.css', 'utf8');
-  const group = readFileSync(
-    'packages/ui/src/lib/toggle/toggle-group.css',
-    'utf8',
+  const toggle = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/toggle/toggle.css', 'utf8'),
+  );
+  const group = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/toggle/toggle-group.css', 'utf8'),
   );
 
   it('paints the border and focus ring for each status', () => {

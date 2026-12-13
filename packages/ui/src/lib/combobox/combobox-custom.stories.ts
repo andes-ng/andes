@@ -5,7 +5,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideMapPin } from '@ng-icons/lucide';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesCombobox, type AndesComboboxOption } from './combobox';
 import { AndesComboboxContent } from './combobox-content';
 import { AndesComboboxEmpty } from './combobox-empty';

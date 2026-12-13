@@ -13,7 +13,8 @@ import type {
   AndesQrCodeSegment,
   AndesQrCodeStylesInput,
 } from './qr-code-semantic';
-import type { QrFinderShape, QrModuleShape } from './qr-render';
+import type { AndesQrFinderShape, AndesQrModuleShape } from './qr-render';
+import { must } from '../../testing/must';
 
 const LOGO =
   'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E';
@@ -59,8 +60,8 @@ class Host {
   readonly size = signal(160);
   readonly fluid = signal(false);
   readonly type = signal<'svg' | 'canvas'>('svg');
-  readonly shape = signal<QrModuleShape>('square');
-  readonly finderShape = signal<QrFinderShape>('square');
+  readonly shape = signal<AndesQrModuleShape>('square');
+  readonly finderShape = signal<AndesQrFinderShape>('square');
   readonly finderColor = signal<string | undefined>(undefined);
   readonly quietZoneColor = signal<string | undefined>(undefined);
   readonly bgColor = signal<string | undefined>(undefined);
@@ -270,8 +271,10 @@ describe('AndesQrCode features', () => {
       fixture.detectChanges();
 
       expect(host.errors).toHaveLength(1);
-      expect(host.errors[0].reason).toBe('overflow');
-      expect(host.errors[0].message).toContain('too long');
+      expect(must(host.errors[0], 'host.errors[0]').reason).toBe('overflow');
+      expect(must(host.errors[0], 'host.errors[0]').message).toContain(
+        'too long',
+      );
       expect(el.getAttribute('data-error')).toBe('overflow');
       expect(
         el
@@ -572,9 +575,9 @@ describe('AndesQrCode features', () => {
 
       const fills = context.fill.mock.calls as [Path2DStub, string][];
       expect(fills.length).toBe(2);
-      expect(fills[0][1]).toBe('nonzero');
-      expect(fills[1][1]).toBe('evenodd');
-      expect(fills[1][0].data).toContain('a');
+      expect(must(fills[0], 'fills[0]')[1]).toBe('nonzero');
+      expect(must(fills[1], 'fills[1]')[1]).toBe('evenodd');
+      expect(must(fills[1], 'fills[1]')[0].data).toContain('a');
       // Only the background is a plain rectangle.
       expect(context.fillRect).toHaveBeenCalledTimes(1);
       vi.unstubAllGlobals();
@@ -621,8 +624,15 @@ describe('AndesQrCode features', () => {
       expect(host.qr().canCopy()).toBe(true);
       await host.qr().copy();
       const [items] = write.mock.calls[0] as [Item[]];
-      expect(Object.keys(items[0].items)).toEqual(['image/png']);
-      expect((await items[0].items['image/png']).type).toBe('image/png');
+      expect(Object.keys(must(items[0], 'items[0]').items)).toEqual([
+        'image/png',
+      ]);
+      expect(
+        must(
+          await must(items[0], 'items[0]').items['image/png'],
+          '(await items[0].items["image/png"])',
+        ).type,
+      ).toBe('image/png');
       vi.unstubAllGlobals();
       Object.defineProperty(window.navigator, 'clipboard', {
         value: undefined,

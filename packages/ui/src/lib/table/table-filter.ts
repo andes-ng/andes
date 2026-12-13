@@ -26,14 +26,14 @@ import {
   lucideSearch,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
-import { AndesCheckbox } from '../checkbox/checkbox';
-import { AndesInput } from '../input/input';
-import { AndesPopover } from '../popover/popover';
-import { AndesPopoverContent } from '../popover/popover-content';
-import { AndesPopoverTrigger } from '../popover/popover-trigger';
-import { AndesRadio } from '../radio-group/radio';
-import { AndesRadioGroup } from '../radio-group/radio-group';
+import { AndesButton } from '../button';
+import { AndesCheckbox } from '../checkbox';
+import { AndesInput } from '../input';
+import { AndesPopover } from '../popover';
+import { AndesPopoverContent } from '../popover';
+import { AndesPopoverTrigger } from '../popover';
+import { AndesRadio } from '../radio-group';
+import { AndesRadioGroup } from '../radio-group';
 import { AndesTable } from './table';
 import { AndesTableButtonAria } from './table-button-aria';
 import {
@@ -598,6 +598,18 @@ export class AndesTableFilter implements AndesTableFilterable, OnInit {
   /** Replaces the draft; nothing reaches the table until `confirm()`. */
   setDraft(values: readonly AndesFilterValue[]): void {
     this.draftState.set([...values]);
+  }
+
+  /** What the single-choice select of the panel emits: one filter value, or none. */
+  protected setSingleDraft(value: unknown): void {
+    if (
+      value === null ||
+      typeof value === 'string' ||
+      typeof value === 'number' ||
+      typeof value === 'boolean'
+    ) {
+      this.setDraft([value]);
+    }
   }
 
   /**

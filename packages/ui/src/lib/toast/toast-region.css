@@ -58,11 +58,21 @@
   --_toast-enter-y: calc(var(--_toast-lift) * var(--_toast-slide) * -1);
 }
 
-/* Centred by auto margins between both insets rather than left: 50% + translateX(-50%), which
-   could blur text on a half pixel. */
+/* Centred by working out the start inset from the viewport and the card's own used width (the
+   narrower of its width and its max-width), the position auto margins between two zero insets
+   gave. That avoids both a margin on the host and left: 50% + translateX(-50%), which could blur
+   text on a half pixel. */
 :host([data-placement$='center']) {
-  inset-inline: 0;
-  margin-inline: auto;
+  inset-inline-start: calc(
+    (
+        100% -
+          min(
+            var(--andes-toast-width, 22.5rem),
+            100vw - 2 * var(--_toast-offset-x, var(--_toast-offset-default))
+          )
+      ) /
+      2
+  );
 }
 
 /* Messages: a top-centre column of content-sized cards, 8px from the top, 16px apart. */
@@ -71,7 +81,6 @@
   inset-inline: var(--andes-space-4);
   width: auto;
   max-width: none;
-  margin-inline: 0;
 }
 
 andes-toast-item {
@@ -246,7 +255,6 @@ andes-toast-item.andes-toast--leaving[data-swipe-out='bottom'] {
     inset-inline: var(--_toast-offset-x, var(--_toast-offset-default));
     width: auto;
     max-width: none;
-    margin-inline: 0;
   }
 
   :host([data-flavor='message']) {

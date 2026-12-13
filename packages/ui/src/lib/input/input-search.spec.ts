@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import { AndesInputSearch, AndesInputSearchEvent } from './input-search';
+import { must } from '../../testing/must';
 
 describe('AndesInputSearch', () => {
   @Component({
@@ -178,7 +179,8 @@ describe('AndesInputSearch custom button content', () => {
   }
 
   it('draws an enterButton template as a primary, text-sized button that names itself', () => {
-    const [templated] = buttons();
+    const templatedItems = buttons();
+    const templated = must(templatedItems[0], 'templated');
 
     expect(templated.querySelector('.custom-content')?.textContent).toBe('Go');
     expect(templated.querySelectorAll('svg')).toHaveLength(0);
@@ -188,11 +190,12 @@ describe('AndesInputSearch custom button content', () => {
   });
 
   it('swaps the magnifier for searchIcon, keeping the "Search" name', () => {
-    const [, custom] = buttons();
+    const customItems = buttons();
+    const custom = must(customItems[1], 'custom');
     const icons = custom.querySelectorAll('svg');
 
     expect(icons).toHaveLength(1);
-    expect(icons[0].classList).toContain('custom-icon');
+    expect(must(icons[0], 'icons[0]').classList).toContain('custom-icon');
     expect(custom.getAttribute('aria-label')).toBe('Search');
   });
 });

@@ -13,6 +13,7 @@ import { AndesAvatarGroup } from './avatar-group';
 import { AndesAvatarGroupCount } from './avatar-group-count';
 import { AndesAvatarIcon } from './avatar-icon';
 import { AndesAvatarImage } from './avatar-image';
+import { must } from '../../testing/must';
 
 const VALID_SRC = 'https://andes-ng.dev/avatar.png';
 const BROKEN_SRC = 'https://andes-ng.dev/broken.png';
@@ -404,8 +405,8 @@ describe('AndesAvatarGroup', () => {
       'andes-avatar-group-count',
     ) as HTMLElement;
 
-    const first = getComputedStyle(avatars[0]);
-    const second = getComputedStyle(avatars[1]);
+    const first = getComputedStyle(must(avatars[0], 'avatars[0]'));
+    const second = getComputedStyle(must(avatars[1], 'avatars[1]'));
     const countStyle = getComputedStyle(count);
 
     // The first avatar is excluded by `:not(:first-child)` - it has nothing to

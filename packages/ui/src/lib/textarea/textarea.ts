@@ -22,10 +22,7 @@ import clsx from 'clsx';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleX } from '@ng-icons/lucide';
 
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 
 export type AndesTextareaSize = 'sm' | 'md' | 'lg';
 export type AndesTextareaResize = 'none' | 'vertical' | 'horizontal' | 'both';
@@ -370,7 +367,11 @@ export class AndesTextarea implements ControlValueAccessor {
   /** Focuses the textarea, optionally placing the caret at the start/end or selecting all. */
   focus(options?: AndesTextareaFocusOptions): void {
     const element = this.textareaRef().nativeElement;
-    element.focus({ preventScroll: options?.preventScroll });
+    element.focus(
+      options?.preventScroll === undefined
+        ? {}
+        : { preventScroll: options.preventScroll },
+    );
     const length = element.value.length;
     switch (options?.cursor) {
       case 'start':

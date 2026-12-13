@@ -7,12 +7,13 @@ import {
 } from '@ng-icons/lucide';
 import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
 
-import { AndesSegmented } from '../segmented/segmented';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSegmented } from '../segmented';
+import { AndesSwitch } from '../switch';
 import { AndesTree } from './tree';
 import { AndesTreeNodeTemplate } from './tree-node-template';
 import type { AndesTreeKey, AndesTreeNode } from './tree-types';
 import { andesTreeFromFlat } from './tree-utils';
+import { must } from '../../testing/must';
 
 const TREE_IMPORTS = [
   JsonPipe,
@@ -264,7 +265,7 @@ export const Basic: Story = {
     props: {
       nodes: (() => {
         const nodes = warehouses();
-        const lima = nodes[0].children as AndesTreeNode[];
+        const lima = must(nodes[0], 'nodes[0]').children as AndesTreeNode[];
         lima[1] = { ...lima[1], disabled: true };
         const camaras = lima[1].children as AndesTreeNode[];
         camaras[1] = { ...camaras[1], disableCheckbox: true };

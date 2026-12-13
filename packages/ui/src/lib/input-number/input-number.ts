@@ -25,16 +25,13 @@ import {
   lucidePlus,
 } from '@ng-icons/lucide';
 
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 
 import {
   addDecimals,
   clampDecimal,
   compareDecimals,
-  type DecimalInput,
+  type AndesDecimalInput,
   decimalToNumber,
   isDecimal,
   normalizeDecimal,
@@ -105,7 +102,7 @@ const REPEAT_START_INTERVAL = 160;
 const REPEAT_MIN_INTERVAL = 35;
 const REPEAT_ACCELERATION = 0.85;
 
-function optionalDecimal(value: unknown): DecimalInput | undefined {
+function optionalDecimal(value: unknown): AndesDecimalInput | undefined {
   return isDecimal(value) ? value : undefined;
 }
 
@@ -161,14 +158,14 @@ export class AndesInputNumber implements ControlValueAccessor {
   readonly readOnly = input(false, { transform: booleanAttribute });
 
   /** Lowest allowed value. Typing past it is pulled back on blur; the stepper stops at it. */
-  readonly min = input<DecimalInput | undefined, unknown>(undefined, {
+  readonly min = input<AndesDecimalInput | undefined, unknown>(undefined, {
     transform: optionalDecimal,
   });
-  readonly max = input<DecimalInput | undefined, unknown>(undefined, {
+  readonly max = input<AndesDecimalInput | undefined, unknown>(undefined, {
     transform: optionalDecimal,
   });
   /** How much one step adds. Shift multiplies it by 10, Alt by 0.1. */
-  readonly step = input<DecimalInput, unknown>(1, {
+  readonly step = input<AndesDecimalInput, unknown>(1, {
     transform: (value: unknown) => (isDecimal(value) ? value : 1),
   });
   /** Fixed number of fraction digits: values are rounded to it and always shown with it. */
@@ -465,7 +462,11 @@ export class AndesInputNumber implements ControlValueAccessor {
     if (!element) {
       return;
     }
-    element.focus({ preventScroll: options?.preventScroll });
+    element.focus(
+      options?.preventScroll === undefined
+        ? {}
+        : { preventScroll: options.preventScroll },
+    );
     const end = element.value.length;
     switch (options?.cursor) {
       case 'start':
@@ -827,7 +828,7 @@ export class AndesInputNumber implements ControlValueAccessor {
     return this.outputOf(normalizeDecimal(value));
   }
 
-  private numericBound(bound: DecimalInput | undefined): number | null {
+  private numericBound(bound: AndesDecimalInput | undefined): number | null {
     return bound === undefined ? null : decimalToNumber(bound);
   }
 }

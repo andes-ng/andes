@@ -1,4 +1,20 @@
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-color-picker-input-fallback: #e2e8f0;
+  --andes-color-picker-background-fallback: #fff;
+  --andes-color-picker-foreground-fallback: #0f172a;
+  --andes-color-picker-primary-fallback: #2563eb;
+  --andes-color-picker-muted-fallback: #f1f5f9;
+  --andes-color-picker-muted-foreground-fallback: #64748b;
+  --andes-color-picker-focus-ring-fallback: #2563eb;
+  --andes-color-picker-danger-fallback: #dc2626;
+  --andes-color-picker-popover-fallback: #fff;
+  --andes-color-picker-popover-foreground-fallback: #0f172a;
+  --andes-color-picker-shadow-popover-fallback:
+    0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
+    0 9px 28px 8px rgb(0 0 0 / 5%);
+  --andes-color-picker-border-fallback: #e2e8f0;
+
   display: inline-block;
   vertical-align: middle;
 }
@@ -48,10 +64,20 @@
   gap: var(--andes-space-2, 0.5rem);
   margin: 0;
   padding: 0.1875rem;
-  border: 1px solid var(--_status-border, var(--andes-color-input, #e2e8f0));
+  border: 1px solid
+    var(
+      --_status-border,
+      var(--andes-color-input, var(--andes-color-picker-input-fallback))
+    );
   border-radius: var(--_radius);
-  background-color: var(--andes-color-background, #fff);
-  color: var(--andes-color-foreground, #0f172a);
+  background-color: var(
+    --andes-color-background,
+    var(--andes-color-picker-background-fallback)
+  );
+  color: var(
+    --andes-color-foreground,
+    var(--andes-color-picker-foreground-fallback)
+  );
   font-family: var(--andes-font-family), sans-serif;
   font-size: 0.875rem;
   line-height: 1.375rem;
@@ -91,15 +117,18 @@
     --_status-border,
     color-mix(
       in srgb,
-      var(--andes-color-primary, #2563eb) 65%,
-      var(--andes-color-input, #e2e8f0)
+      var(--andes-color-primary, var(--andes-color-picker-primary-fallback)) 65%,
+      var(--andes-color-input, var(--andes-color-picker-input-fallback))
     )
   );
 }
 
 .andes-color-picker__trigger:focus-visible,
 .andes-color-picker__trigger[data-state='open'] {
-  border-color: var(--_status-border, var(--andes-color-primary, #2563eb));
+  border-color: var(
+    --_status-border,
+    var(--andes-color-primary, var(--andes-color-picker-primary-fallback))
+  );
   box-shadow: 0 0 0 2px var(--_ring);
 }
 
@@ -131,8 +160,14 @@
 }
 
 .andes-color-picker__trigger:disabled {
-  background-color: var(--andes-color-muted, #f1f5f9);
-  color: var(--andes-color-muted-foreground, #64748b);
+  background-color: var(
+    --andes-color-muted,
+    var(--andes-color-picker-muted-fallback)
+  );
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-color-picker-muted-foreground-fallback)
+  );
   cursor: not-allowed;
 }
 
@@ -154,7 +189,8 @@
 
 .andes-color-picker__trigger[data-custom]:focus-visible {
   box-shadow: none;
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-color-picker-focus-ring-fallback));
   outline-offset: 2px;
 }
 
@@ -187,7 +223,15 @@
   position: absolute;
   inset: 0;
   box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--andes-color-foreground, #0f172a) 14%, transparent);
+    color-mix(
+      in srgb,
+      var(
+          --andes-color-foreground,
+          var(--andes-color-picker-foreground-fallback)
+        )
+        14%,
+      transparent
+    );
 }
 
 /* No colour: a diagonal stroke across an empty swatch. */
@@ -202,7 +246,8 @@
   background: linear-gradient(
     to top right,
     transparent calc(50% - 1px),
-    var(--andes-color-danger, #dc2626) calc(50% - 1px) calc(50% + 1px),
+    var(--andes-color-danger, var(--andes-color-picker-danger-fallback))
+      calc(50% - 1px) calc(50% + 1px),
     transparent calc(50% + 1px)
   );
 }
@@ -244,16 +289,20 @@
      system colour but drops the shadow); the shadow draws it everywhere else. */
   border: 1px solid transparent;
   border-radius: var(--andes-control-radius-lg, 0.5rem);
-  background-color: var(--andes-color-popover, #fff);
-  color: var(--andes-color-popover-foreground, #0f172a);
+  background-color: var(
+    --andes-color-popover,
+    var(--andes-color-picker-popover-fallback)
+  );
+  color: var(
+    --andes-color-popover-foreground,
+    var(--andes-color-picker-popover-foreground-fallback)
+  );
   font-family: var(--andes-font-family), sans-serif;
   font-size: 0.875rem;
   line-height: 1.375rem;
   box-shadow: var(
     --andes-shadow-popover,
-    0 6px 16px 0 rgb(0 0 0 / 8%),
-    0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 9px 28px 8px rgb(0 0 0 / 5%)
+    var(--andes-color-picker-shadow-popover-fallback)
   );
 }
 
@@ -345,8 +394,12 @@
   box-sizing: border-box;
   width: 0.625rem;
   height: 0.625rem;
-  border: 0 solid var(--andes-color-border, #e2e8f0);
-  background-color: var(--andes-color-popover, #fff);
+  border: 0 solid
+    var(--andes-color-border, var(--andes-color-picker-border-fallback));
+  background-color: var(
+    --andes-color-popover,
+    var(--andes-color-picker-popover-fallback)
+  );
   pointer-events: none;
   transform: translateX(-50%) rotate(45deg);
 }

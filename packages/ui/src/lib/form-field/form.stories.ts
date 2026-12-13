@@ -7,14 +7,14 @@ import {
 } from '@angular/forms';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
-import { AndesCheckbox } from '../checkbox/checkbox';
-import { AndesInput } from '../input/input';
-import { AndesInputPassword } from '../input/input-password';
-import { AndesRadio } from '../radio-group/radio';
-import { AndesRadioGroup } from '../radio-group/radio-group';
-import { AndesSelect } from '../select/select';
-import { AndesSwitch } from '../switch/switch';
+import { AndesButton } from '../button';
+import { AndesCheckbox } from '../checkbox';
+import { AndesInput } from '../input';
+import { AndesInputPassword } from '../input';
+import { AndesRadio } from '../radio-group';
+import { AndesRadioGroup } from '../radio-group';
+import { AndesSelect } from '../select';
+import { AndesSwitch } from '../switch';
 import { AndesForm } from './form';
 import { AndesFormField } from './form-field';
 import type {

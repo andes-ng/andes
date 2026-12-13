@@ -51,10 +51,7 @@ export type {
 } from './alert-dialog';
 export { AndesAlertDialogSecondary } from './alert-dialog';
 export { AndesAlertDialogAcknowledge } from './alert-dialog-acknowledge';
-export {
-  AndesAlertDialogConfirmPhrase,
-  matchesConfirmPhrase,
-} from './alert-dialog-confirm-phrase';
+export { AndesAlertDialogConfirmPhrase } from './alert-dialog-confirm-phrase';
 export type { AndesConfirmPhraseOptions } from './alert-dialog-confirm-phrase';
 export { AndesAlertDialogCountdown } from './alert-dialog-countdown';
 export {

@@ -1,4 +1,21 @@
 :host {
+  /*
+  Default colors, used when no theme token supplies them; override per instance or per page.
+*/
+  --andes-tree-select-input-fallback: #cbd5e1;
+  --andes-tree-select-background-fallback: #fff;
+  --andes-tree-select-foreground-fallback: #0f172a;
+  --andes-tree-select-primary-fallback: #2563eb;
+  --andes-tree-select-muted-fallback: #f1f5f9;
+  --andes-tree-select-muted-foreground-fallback: #64748b;
+  --andes-tree-select-border-fallback: #e2e8f0;
+  --andes-tree-select-focus-ring-fallback: #2563eb;
+  --andes-tree-select-popover-fallback: #fff;
+  --andes-tree-select-popover-foreground-fallback: #0f172a;
+  --andes-tree-select-shadow-md-fallback:
+    0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
+    0 9px 28px 8px rgb(0 0 0 / 5%);
+
   display: block;
 }
 
@@ -28,10 +45,20 @@
   gap: var(--andes-space-1, 0.25rem);
   box-sizing: border-box;
   padding-inline: var(--_padding-x);
-  border: 1px solid var(--_status-border, var(--andes-color-input, #cbd5e1));
+  border: 1px solid
+    var(
+      --_status-border,
+      var(--andes-color-input, var(--andes-tree-select-input-fallback))
+    );
   border-radius: var(--andes-control-radius-md, 0.375rem);
-  background-color: var(--andes-color-background, #fff);
-  color: var(--andes-color-foreground, #0f172a);
+  background-color: var(
+    --andes-color-background,
+    var(--andes-tree-select-background-fallback)
+  );
+  color: var(
+    --andes-color-foreground,
+    var(--andes-tree-select-foreground-fallback)
+  );
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-control-font-size-md, 0.875rem);
   line-height: var(--andes-control-line-height, 1.375rem);
@@ -56,15 +83,18 @@
     --_status-border,
     color-mix(
       in srgb,
-      var(--andes-color-primary, #2563eb) 65%,
-      var(--andes-color-input, #cbd5e1)
+      var(--andes-color-primary, var(--andes-tree-select-primary-fallback)) 65%,
+      var(--andes-color-input, var(--andes-tree-select-input-fallback))
     )
   );
 }
 
 .andes-tree-select__trigger:focus-within,
 .andes-tree-select__trigger[data-state='open'] {
-  border-color: var(--_status-border, var(--andes-color-primary, #2563eb));
+  border-color: var(
+    --_status-border,
+    var(--andes-color-primary, var(--andes-tree-select-primary-fallback))
+  );
   box-shadow: 0 0 0 2px var(--_ring);
 }
 
@@ -78,8 +108,14 @@
 
 .andes-tree-select__trigger[data-disabled] {
   cursor: not-allowed;
-  background-color: var(--andes-color-muted, #f1f5f9);
-  color: var(--andes-color-muted-foreground, #64748b);
+  background-color: var(
+    --andes-color-muted,
+    var(--andes-tree-select-muted-fallback)
+  );
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-tree-select-muted-foreground-fallback)
+  );
 }
 
 /* Status: warning, and error (also `aria-invalid`), the focus ring included. */
@@ -107,19 +143,28 @@
 
 .andes-tree-select__trigger[data-variant='filled'] {
   border-color: var(--_status-border, transparent);
-  background-color: var(--andes-color-muted, #f1f5f9);
+  background-color: var(
+    --andes-color-muted,
+    var(--andes-tree-select-muted-fallback)
+  );
 }
 
 /* prettier-ignore */
 .andes-tree-select__trigger[data-variant='filled']:hover:not([data-disabled], :focus-within, [data-state='open']) {
   border-color: var(--_status-border, transparent);
-  background-color: color-mix(in srgb, var(--andes-color-muted, #f1f5f9) 92%, var(--andes-color-foreground, #0f172a));
+  background-color: color-mix(in srgb, var(--andes-color-muted, var(--andes-tree-select-muted-fallback)) 92%, var(--andes-color-foreground, var(--andes-tree-select-foreground-fallback)));
 }
 
 .andes-tree-select__trigger[data-variant='filled']:focus-within,
 .andes-tree-select__trigger[data-variant='filled'][data-state='open'] {
-  border-color: var(--_status-border, var(--andes-color-primary, #2563eb));
-  background-color: var(--andes-color-background, #fff);
+  border-color: var(
+    --_status-border,
+    var(--andes-color-primary, var(--andes-tree-select-primary-fallback))
+  );
+  background-color: var(
+    --andes-color-background,
+    var(--andes-tree-select-background-fallback)
+  );
 }
 
 /* No border at all: focus shows only the soft ring. */
@@ -137,7 +182,10 @@
 
 .andes-tree-select__trigger[data-variant='underlined'] {
   border-color: transparent;
-  border-bottom-color: var(--_status-border, var(--andes-color-input, #cbd5e1));
+  border-bottom-color: var(
+    --_status-border,
+    var(--andes-color-input, var(--andes-tree-select-input-fallback))
+  );
   border-radius: 0;
   background-color: transparent;
 }
@@ -145,7 +193,7 @@
 /* prettier-ignore */
 .andes-tree-select__trigger[data-variant='underlined']:hover:not([data-disabled], :focus-within, [data-state='open']) {
   border-color: transparent;
-  border-bottom-color: var(--_status-border, color-mix(in srgb, var(--andes-color-primary, #2563eb) 65%, var(--andes-color-input, #cbd5e1)));
+  border-bottom-color: var(--_status-border, color-mix(in srgb, var(--andes-color-primary, var(--andes-tree-select-primary-fallback)) 65%, var(--andes-color-input, var(--andes-tree-select-input-fallback))));
 }
 
 /* Underlined focus is the bottom border alone, without the ring. */
@@ -154,7 +202,7 @@
   border-color: transparent;
   border-bottom-color: var(
     --_status-border,
-    var(--andes-color-primary, #2563eb)
+    var(--andes-color-primary, var(--andes-tree-select-primary-fallback))
   );
   box-shadow: none;
 }
@@ -198,7 +246,10 @@
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-tree-select-muted-foreground-fallback)
+  );
 }
 
 .andes-tree-select__trigger[data-multiple] .andes-tree-select__prefix {
@@ -235,7 +286,10 @@
 }
 
 .andes-tree-select__placeholder {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-tree-select-muted-foreground-fallback)
+  );
 }
 
 /* On the filled box's tint the plain muted colour drops just under 4.5:1; nudge it. */
@@ -243,8 +297,8 @@
 .andes-tree-select__trigger[data-variant='filled'] .andes-tree-select__placeholder {
   color: color-mix(
     in srgb,
-    var(--andes-color-muted-foreground, #64748b) 80%,
-    var(--andes-color-foreground, #0f172a)
+    var(--andes-color-muted-foreground, var(--andes-tree-select-muted-foreground-fallback)) 80%,
+    var(--andes-color-foreground, var(--andes-tree-select-foreground-fallback))
   );
 }
 
@@ -270,7 +324,10 @@
 }
 
 .andes-tree-select__input::placeholder {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-tree-select-muted-foreground-fallback)
+  );
 }
 
 .andes-tree-select__trigger:not([data-multiple]) .andes-tree-select__input {
@@ -301,8 +358,14 @@
   padding-inline: var(--andes-space-2, 0.5rem) var(--andes-space-1, 0.25rem);
   border: 1px solid transparent;
   border-radius: var(--andes-control-radius-sm, 0.25rem);
-  background-color: var(--andes-color-muted, #f1f5f9);
-  color: var(--andes-color-foreground, #0f172a);
+  background-color: var(
+    --andes-color-muted,
+    var(--andes-tree-select-muted-fallback)
+  );
+  color: var(
+    --andes-color-foreground,
+    var(--andes-tree-select-foreground-fallback)
+  );
   font-size: inherit;
   line-height: calc(var(--_tag-height) - 0.125rem);
   cursor: default;
@@ -346,16 +409,28 @@
 }
 
 .andes-tree-select__trigger[data-variant='filled'] .andes-tree-select__tag {
-  border-color: var(--andes-color-border, #e2e8f0);
-  background-color: var(--andes-color-background, #fff);
+  border-color: var(
+    --andes-color-border,
+    var(--andes-tree-select-border-fallback)
+  );
+  background-color: var(
+    --andes-color-background,
+    var(--andes-tree-select-background-fallback)
+  );
 }
 
 .andes-tree-select__trigger[data-disabled] .andes-tree-select__tag {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-tree-select-muted-foreground-fallback)
+  );
 }
 
 .andes-tree-select__tag--rest {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-tree-select-muted-foreground-fallback)
+  );
   /* "+ 2 ..." is a fixed run of Latin punctuation: isolated, so a right-to-left page does not
      reorder the plus and the dots around the number. */
   unicode-bidi: isolate;
@@ -374,14 +449,18 @@
 .andes-tree-select__tag--rest[role='button'][data-state='open'] {
   background-color: color-mix(
     in srgb,
-    var(--andes-color-muted, #f1f5f9) 88%,
-    var(--andes-color-foreground, #0f172a)
+    var(--andes-color-muted, var(--andes-tree-select-muted-fallback)) 88%,
+    var(--andes-color-foreground, var(--andes-tree-select-foreground-fallback))
   );
-  color: var(--andes-color-foreground, #0f172a);
+  color: var(
+    --andes-color-foreground,
+    var(--andes-tree-select-foreground-fallback)
+  );
 }
 
 .andes-tree-select__tag--rest[role='button']:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-tree-select-focus-ring-fallback));
   outline-offset: -2px;
 }
 
@@ -471,18 +550,28 @@
   border: none;
   border-radius: var(--andes-radius-sm, 0.25rem);
   background: none;
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-tree-select-muted-foreground-fallback)
+  );
   cursor: pointer;
 }
 
 .andes-tree-select__tag-remove:hover {
-  color: var(--andes-color-foreground, #0f172a);
+  color: var(
+    --andes-color-foreground,
+    var(--andes-tree-select-foreground-fallback)
+  );
 }
 
 /* Only a Tab stop inside the "+ N" popover; in the field, Backspace removes tags. */
 .andes-tree-select__tag-remove:focus-visible {
-  color: var(--andes-color-foreground, #0f172a);
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  color: var(
+    --andes-color-foreground,
+    var(--andes-tree-select-foreground-fallback)
+  );
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-tree-select-focus-ring-fallback));
   outline-offset: 1px;
 }
 
@@ -518,7 +607,10 @@ ng-icon {
   flex: 0 0 auto;
   align-items: center;
   gap: var(--andes-space-1, 0.25rem);
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-tree-select-muted-foreground-fallback)
+  );
 }
 
 .andes-tree-select__chevron {
@@ -573,7 +665,11 @@ ng-icon {
   background: none;
   color: color-mix(
     in srgb,
-    var(--andes-color-muted-foreground, #64748b) 60%,
+    var(
+        --andes-color-muted-foreground,
+        var(--andes-tree-select-muted-foreground-fallback)
+      )
+      60%,
     transparent
   );
   font: inherit;
@@ -588,7 +684,10 @@ ng-icon {
 }
 
 .andes-tree-select__clear:hover {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-tree-select-muted-foreground-fallback)
+  );
 }
 
 .andes-tree-select__clear ng-icon {
@@ -606,7 +705,10 @@ ng-icon {
 }
 
 .andes-tree-select__clear-glyph ::ng-deep path {
-  stroke: var(--andes-color-background, #fff);
+  stroke: var(
+    --andes-color-background,
+    var(--andes-tree-select-background-fallback)
+  );
 }
 
 .andes-tree-select__trigger:hover .andes-tree-select__clear,
@@ -700,16 +802,20 @@ ng-icon {
   /* Transparent, so the edge only shows in forced-colors mode; the shadow draws it elsewhere. */
   border: 1px solid transparent;
   border-radius: var(--andes-control-radius-lg, 0.5rem);
-  background-color: var(--andes-color-popover, #fff);
-  color: var(--andes-color-popover-foreground, #0f172a);
+  background-color: var(
+    --andes-color-popover,
+    var(--andes-tree-select-popover-fallback)
+  );
+  color: var(
+    --andes-color-popover-foreground,
+    var(--andes-tree-select-popover-foreground-fallback)
+  );
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-control-font-size-md, 0.875rem);
   line-height: var(--andes-control-line-height, 1.375rem);
   box-shadow: var(
     --andes-shadow-md,
-    0 6px 16px 0 rgb(0 0 0 / 8%),
-    0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 9px 28px 8px rgb(0 0 0 / 5%)
+    var(--andes-tree-select-shadow-md-fallback)
   );
 }
 
@@ -806,9 +912,13 @@ ng-icon {
   width: 100%;
   height: var(--andes-control-height-md, 2rem);
   padding: 0 var(--andes-control-padding-x-md, 0.6875rem);
-  border: 1px solid var(--andes-color-input, #cbd5e1);
+  border: 1px solid
+    var(--andes-color-input, var(--andes-tree-select-input-fallback));
   border-radius: var(--andes-control-radius-md, 0.375rem);
-  background-color: var(--andes-color-background, #fff);
+  background-color: var(
+    --andes-color-background,
+    var(--andes-tree-select-background-fallback)
+  );
   color: inherit;
   font: inherit;
   outline: none;
@@ -818,21 +928,31 @@ ng-icon {
 }
 
 .andes-tree-select__search-input::placeholder {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-tree-select-muted-foreground-fallback)
+  );
 }
 
 .andes-tree-select__search-input:hover {
   border-color: color-mix(
     in srgb,
-    var(--andes-color-primary, #2563eb) 65%,
-    var(--andes-color-input, #cbd5e1)
+    var(--andes-color-primary, var(--andes-tree-select-primary-fallback)) 65%,
+    var(--andes-color-input, var(--andes-tree-select-input-fallback))
   );
 }
 
 .andes-tree-select__search-input:focus {
-  border-color: var(--andes-color-primary, #2563eb);
+  border-color: var(
+    --andes-color-primary,
+    var(--andes-tree-select-primary-fallback)
+  );
   box-shadow: 0 0 0 2px
-    color-mix(in srgb, var(--andes-color-primary, #2563eb) 20%, transparent);
+    color-mix(
+      in srgb,
+      var(--andes-color-primary, var(--andes-tree-select-primary-fallback)) 20%,
+      transparent
+    );
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -848,11 +968,13 @@ ng-icon {
 }
 
 .andes-tree-select__panel-extra--header {
-  border-block-end: 1px solid var(--andes-color-border, #e2e8f0);
+  border-block-end: 1px solid
+    var(--andes-color-border, var(--andes-tree-select-border-fallback));
 }
 
 .andes-tree-select__panel-extra--footer {
-  border-block-start: 1px solid var(--andes-color-border, #e2e8f0);
+  border-block-start: 1px solid
+    var(--andes-color-border, var(--andes-tree-select-border-fallback));
 }
 
 /* Plain-text empty state, as the select's panel draws it; an andes-empty brings its own margin. */

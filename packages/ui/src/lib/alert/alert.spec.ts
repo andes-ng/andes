@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import {
   Component,
   ElementRef,
@@ -28,21 +24,12 @@ import {
   AndesAlertTemplateContext,
   AndesAlertVariant,
 } from './alert';
+import { must } from '../../testing/must';
+import { readLibFile, readTokensFile } from '../../testing/source-file';
 
-const alertCss = () =>
-  readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), 'alert.css'),
-    'utf-8',
-  );
+const alertCss = () => readLibFile('alert', 'alert.css');
 
-const themeCss = () =>
-  readFileSync(
-    join(
-      dirname(fileURLToPath(import.meta.url)),
-      '../../../../tokens/src/theme.css',
-    ),
-    'utf-8',
-  );
+const themeCss = () => readTokensFile('theme.css');
 
 /** A declared length in pixels, looking a lone `var(--andes-...)` up in the token sheet. */
 function lengthOf(declared: string | undefined): number {
@@ -489,7 +476,10 @@ describe('AndesAlert', () => {
         clickClose(fixture);
 
         expect(animate).toHaveBeenCalledTimes(1);
-        const [keyframes, options] = animate.mock.calls[0];
+        const [keyframes, options] = must(
+          animate.mock.calls[0],
+          'the first animate call',
+        );
         expect(keyframes.at(-1)).toEqual({
           height: '0px',
           paddingBlock: '0px',
@@ -1545,7 +1535,7 @@ describe('AndesAlert palette', () => {
         ['--andes-alert-tint-border', 'border'],
         ['--andes-alert-solid', 'solid'],
         ['--andes-alert-solid-ink', 'solid-ink'],
-      ]) {
+      ] as const) {
         expect(declaredValue(css, rule, property)).toContain(
           `--andes-alert-${severity}-${hook},`,
         );
@@ -1774,10 +1764,10 @@ describe('AndesAlert classNames and styles', () => {
       expect(part(name).classList).toContain('mine');
       expect(part(name).classList.length).toBeGreaterThan(1);
       // Only that part.
-      for (const other of Object.keys(PARTS) as AndesAlertPart[]) {
-        if (other !== name) {
-          expect(part(other).classList).not.toContain('mine');
-        }
+      for (const other of (Object.keys(PARTS) as AndesAlertPart[]).filter(
+        (key) => key !== name,
+      )) {
+        expect(part(other).classList).not.toContain('mine');
       }
     },
   );
@@ -1790,10 +1780,10 @@ describe('AndesAlert classNames and styles', () => {
       fixture.detectChanges();
 
       expect(part(name).style.color).toBe('rgb(1, 2, 3)');
-      for (const other of Object.keys(PARTS) as AndesAlertPart[]) {
-        if (other !== name) {
-          expect(part(other).style.color).toBe('');
-        }
+      for (const other of (Object.keys(PARTS) as AndesAlertPart[]).filter(
+        (key) => key !== name,
+      )) {
+        expect(part(other).style.color).toBe('');
       }
     },
   );
@@ -1962,19 +1952,25 @@ describe('AndesAlert colour contrast', () => {
 
   const mix = (a: Rgb, percent: number, b: Rgb): Rgb =>
     a.map(
-      (c, i) => (c * percent) / 100 + (b[i] * (100 - percent)) / 100,
+      (c, i) =>
+        (c * percent) / 100 + (must(b[i], 'b[i]') * (100 - percent)) / 100,
     ) as Rgb;
 
   const luminance = ([r, g, b]: Rgb) => {
-    const [lr, lg, lb] = [r, g, b].map((c) => {
+    const lrItems = [r, g, b].map((c) => {
       const v = c / 255;
       return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
     });
+    const lr = must(lrItems[0], 'lr');
+    const lg = must(lrItems[1], 'lg');
+    const lb = must(lrItems[2], 'lb');
     return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
   };
 
   const contrast = (a: Rgb, b: Rgb) => {
-    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    const hiItems = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    const hi = must(hiItems[0], 'hi');
+    const lo = must(hiItems[1], 'lo');
     return (hi + 0.05) / (lo + 0.05);
   };
 

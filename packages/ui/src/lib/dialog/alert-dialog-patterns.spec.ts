@@ -11,7 +11,7 @@ import {
   lucideInfo,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { declaredValue } from '../../testing/computed-style';
 import { lucideName } from '../../testing/lucide';
 import {
@@ -1203,12 +1203,12 @@ describe('guarding against an accidental answer', () => {
     expect(inDialog('#action').hasAttribute('data-shake')).toBe(false);
     expect(inDialog('#action').hasAttribute('aria-disabled')).toBe(false);
 
-    await new Promise((resolve) => setTimeout(resolve, 120));
-    fixture.detectChanges();
-    click(inDialog('#action'));
-    fixture.detectChanges();
-
-    expect(fixture.componentInstance.confirmed).toBe(1);
+    // Once the delay has passed the same press is taken; until then it is ignored.
+    await vi.waitFor(() => {
+      click(inDialog('#action'));
+      fixture.detectChanges();
+      expect(fixture.componentInstance.confirmed).toBe(1);
+    });
     expect(fixture.componentInstance.reasons).toEqual(['close-button']);
   });
 

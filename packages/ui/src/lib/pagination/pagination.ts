@@ -33,9 +33,9 @@ import {
   AndesButton,
   type AndesButtonColor,
   type AndesButtonVariant,
-} from '../button/button';
-import { AndesInput } from '../input/input';
-import { AndesSelect } from '../select/select';
+} from '../button';
+import { AndesInput } from '../input';
+import { AndesSelect } from '../select';
 import { getAndesPaginationRange } from './pagination-range';
 
 export type { AndesPaginationItem } from './pagination-range';

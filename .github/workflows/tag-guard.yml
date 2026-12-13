@@ -1,0 +1,53 @@
+name: tag-guard
+
+on:
+  push:
+    tags: ['v*']
+  delete:
+
+permissions: {}
+
+jobs:
+  guard:
+    name: Release tag guard
+    if: github.event_name == 'push' || github.event.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      EVENT: ${{ github.event_name }}
+      TAG: ${{ github.event.ref || github.ref }}
+      BEFORE: ${{ github.event.before }}
+      AFTER: ${{ github.event.after }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the release tag
+        run: |
+          set -euo pipefail
+          tag="${TAG#refs/tags/}"
+          zero=0000000000000000000000000000000000000000
+          if [ "$EVENT" = delete ]; then
+            echo "::error::The release tag ${tag} was deleted. Release tags are never deleted: recreate it on its original commit with 'git tag -a ${tag} <commit>' and push it."
+            exit 1
+          fi
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || { echo "::error::The tag ${tag} is not vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-rc.N"; exit 1; }
+          if [ "${BEFORE:-$zero}" != "$zero" ] && [ "$BEFORE" != "$AFTER" ]; then
+            echo "::error::The tag ${tag} was moved from ${BEFORE} to ${AFTER}. A tag is never moved: putting it back."
+            gh api -X PATCH "repos/${REPO}/git/refs/tags/${tag}" -f sha="$BEFORE" -F force=true > /dev/null
+            echo "Restored ${tag} to ${BEFORE}."
+            exit 1
+          fi
+          reachable=false
+          if git merge-base --is-ancestor "${AFTER}^{commit}" origin/main 2> /dev/null; then reachable=true; fi
+          while read -r branch; do
+            if git merge-base --is-ancestor "${AFTER}^{commit}" "$branch" 2> /dev/null; then reachable=true; fi
+          done < <(git for-each-ref --format='%(refname)' refs/remotes/origin/hotfix)
+          $reachable || { echo "::error::The commit of ${tag} is not part of main or a hotfix branch"; exit 1; }
+          echo "The tag ${tag} is well formed and on main or a hotfix branch."

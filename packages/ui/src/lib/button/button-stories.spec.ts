@@ -19,6 +19,7 @@ import * as pressStories from './button-05-press-and-motion.stories';
 import * as loadingStories from './button-06-loading-and-actions.stories';
 import * as groupStories from './button-07-groups.stories';
 import * as accessibilityStories from './button-08-accessibility.stories';
+import { must } from '../../testing/must';
 
 /*
  * Mounts every story of the Button, grouped by topic in the sidebar, through Storybook's own
@@ -270,7 +271,8 @@ describe('Button stories: what a few of them promise', () => {
 
   it('"Focus while busy" keeps the busy button focusable', async () => {
     const { root } = await mount(asModule(loadingStories), 'Focus while busy');
-    const [, busy] = Array.from(root.querySelectorAll('button'));
+    const busyItems = Array.from(root.querySelectorAll('button'));
+    const busy = must(busyItems[1], 'busy');
 
     expect(busy.disabled).toBe(false);
     expect(busy.getAttribute('aria-disabled')).toBe('true');
@@ -281,10 +283,14 @@ describe('Button stories: what a few of them promise', () => {
     const groups = Array.from(root.querySelectorAll('andes-button-group'));
 
     expect(
-      Array.from(groups[0].querySelectorAll('button')).every((b) => b.disabled),
+      Array.from(must(groups[0], 'groups[0]').querySelectorAll('button')).every(
+        (b) => b.disabled,
+      ),
     ).toBe(true);
     expect(
-      Array.from(groups[1].querySelectorAll('button')).map((b) => b.disabled),
+      Array.from(must(groups[1], 'groups[1]').querySelectorAll('button')).map(
+        (b) => b.disabled,
+      ),
     ).toEqual([false, true, false]);
   });
 
@@ -319,7 +325,9 @@ describe('Button stories: what a few of them promise', () => {
       asModule(pressStories),
       'Turning the press off',
     );
-    const [first, second] = Array.from(root.querySelectorAll('button'));
+    const firstItems = Array.from(root.querySelectorAll('button'));
+    const first = must(firstItems[0], 'first');
+    const second = must(firstItems[1], 'second');
 
     expect(first.classList).not.toContain('andes-button--no-press');
     expect(second.classList).toContain('andes-button--no-press');

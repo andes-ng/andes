@@ -1,7 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { Directionality } from '@angular/cdk/bidi';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
@@ -10,6 +8,7 @@ import { Subject } from 'rxjs';
 
 import { declaredValue, toPx } from '../../testing/computed-style';
 import { lucideName } from '../../testing/lucide';
+import { readLibFile } from '../../testing/source-file';
 import { AndesTree } from './tree';
 import { AndesTreeNodeTemplate } from './tree-node-template';
 import { andesMoveTreeNode } from './tree-utils';
@@ -27,6 +26,8 @@ import type {
   AndesTreeSelectEvent,
   AndesTreeStyles,
 } from './tree-types';
+import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 function sample(): AndesTreeNode[] {
   return [
@@ -261,7 +262,7 @@ function titles(fixture: Fixture): string[] {
 }
 
 function cssText(name = 'tree.css'): string {
-  return readFileSync(join(__dirname, name), 'utf8');
+  return resolveLiteralVars(readLibFile('tree', name));
 }
 
 /**
@@ -861,10 +862,7 @@ describe('AndesTree', () => {
       });
 
       it('takes the motion from the shared checkbox stylesheet', () => {
-        const shared = readFileSync(
-          join(__dirname, '../checkbox/check-motion.css'),
-          'utf8',
-        );
+        const shared = readLibFile('checkbox', 'check-motion.css');
         expect(shared).toContain(
           '@media (prefers-reduced-motion: no-preference) and (forced-colors: none)',
         );
@@ -937,7 +935,10 @@ describe('AndesTree', () => {
       checkable(fixture);
       fixture.componentInstance.nodes.update((nodes) => {
         const copy = structuredClone(nodes);
-        delete copy[0].children![1].disabled;
+        delete must(
+          must(copy[0], 'copy[0]').children![1],
+          'copy[0].children![1]',
+        ).disabled;
         return copy;
       });
       fixture.detectChanges();
@@ -1066,7 +1067,7 @@ describe('AndesTree', () => {
       expect(
         items.filter((el) => el.getAttribute('tabindex') === '0'),
       ).toHaveLength(1);
-      expect(items[0].getAttribute('tabindex')).toBe('0');
+      expect(must(items[0], 'items[0]').getAttribute('tabindex')).toBe('0');
     });
 
     it('puts the selected node in the tab order', () => {
@@ -1311,7 +1312,9 @@ describe('AndesTree', () => {
       const items = [
         ...fixture.nativeElement.querySelectorAll('[role="treeitem"]'),
       ] as HTMLElement[];
-      const [a, a1] = items;
+      const aItems = items;
+      const a = must(aItems[0], 'a');
+      const a1 = must(aItems[1], 'a1');
       expect(
         a.querySelector(':scope > .andes-tree__row .custom')?.textContent,
       ).toBe('Almacén central');
@@ -1363,8 +1366,8 @@ describe('AndesTree', () => {
         '.andes-tree__indent',
       );
       expect(cells).toHaveLength(1);
-      expect(cells[0].hasAttribute('data-elbow')).toBe(true);
-      expect(cells[0].hasAttribute('data-line')).toBe(true);
+      expect(must(cells[0], 'cells[0]').hasAttribute('data-elbow')).toBe(true);
+      expect(must(cells[0], 'cells[0]').hasAttribute('data-line')).toBe(true);
       // The last child's elbow turns instead of continuing.
       const last = row(node(fixture, 'Pasillo 2')).querySelector(
         '.andes-tree__indent',
@@ -1743,7 +1746,12 @@ describe('AndesTree', () => {
       expect(fixture.componentInstance.expanded()).toEqual([]);
       expect(fixture.componentInstance.loadErrors).toHaveLength(1);
       expect(
-        (fixture.componentInstance.loadErrors[0].error as Error).message,
+        (
+          must(
+            fixture.componentInstance.loadErrors[0],
+            'fixture.componentInstance.loadErrors[0]',
+          ).error as Error
+        ).message,
       ).toBe('offline');
       expect(node(fixture, 'Servidor').hasAttribute('aria-busy')).toBe(false);
     });
@@ -1863,7 +1871,10 @@ describe('AndesTree', () => {
         ).dispatchEvent(start);
 
         expect(setDragImage).toHaveBeenCalledTimes(1);
-        const ghost = setDragImage.mock.calls[0][0] as HTMLElement;
+        const ghost = must(
+          setDragImage.mock.calls[0],
+          'setDragImage.mock.calls[0]',
+        )[0] as HTMLElement;
         expect(ghost.classList).toContain('andes-tree__ghost');
         expect(ghost.querySelector('.andes-tree__handle')).not.toBeNull();
         expect(ghost.querySelector('.andes-tree__switcher')).not.toBeNull();
@@ -1897,7 +1908,10 @@ describe('AndesTree', () => {
           dragEvent('dragstart', 0, { setData: vi.fn(), setDragImage }),
         );
         fixture.detectChanges();
-        const ghost = setDragImage.mock.calls[0][0] as HTMLElement;
+        const ghost = must(
+          setDragImage.mock.calls[0],
+          'setDragImage.mock.calls[0]',
+        )[0] as HTMLElement;
         expect(ghost.querySelector('[data-selected]')).toBeNull();
         expect(
           row(node(fixture, 'Archivo')).hasAttribute('data-dragging'),
@@ -2229,7 +2243,10 @@ describe('AndesTree', () => {
       target.dispatchEvent(dragEvent('drop', 50));
       fixture.detectChanges();
       expect(
-        fixture.componentInstance.nodes()[1].children?.map((n) => n.key),
+        must(
+          fixture.componentInstance.nodes()[1],
+          'fixture.componentInstance.nodes()[1]',
+        ).children?.map((n) => n.key),
       ).toEqual(['c', 'b1']);
       expect(fixture.componentInstance.expanded()).toEqual(['b']);
     });
@@ -2251,7 +2268,10 @@ describe('AndesTree', () => {
         position: 'before',
       });
       expect(
-        fixture.componentInstance.nodes()[1].children?.map((n) => n.key),
+        must(
+          fixture.componentInstance.nodes()[1],
+          'fixture.componentInstance.nodes()[1]',
+        ).children?.map((n) => n.key),
       ).toEqual(['c', 'b1']);
     });
 
@@ -2397,7 +2417,11 @@ describe('AndesTree', () => {
         // The sibling above (a) has children, so b lands after its last child.
         const root = fixture.componentInstance.nodes();
         expect(root.map((n) => n.key)).toEqual(['a', 'c']);
-        expect(root[0].children?.map((n) => n.key)).toEqual(['a1', 'a2', 'b']);
+        expect(must(root[0], 'root[0]').children?.map((n) => n.key)).toEqual([
+          'a1',
+          'a2',
+          'b',
+        ]);
 
         key(node(fixture, 'Sucursal norte'), 'ArrowLeft', { altKey: true });
         expect(fixture.componentInstance.nodes().map((n) => n.key)).toEqual([
@@ -2418,7 +2442,10 @@ describe('AndesTree', () => {
         y.focus();
         key(y, 'ArrowRight', { altKey: true });
         expect(
-          fixture.componentInstance.nodes()[0].children?.map((n) => n.key),
+          must(
+            fixture.componentInstance.nodes()[0],
+            'fixture.componentInstance.nodes()[0]',
+          ).children?.map((n) => n.key),
         ).toEqual(['y']);
       });
 
@@ -2491,9 +2518,13 @@ describe('AndesTree', () => {
       ] as HTMLElement[];
       expect(items.length).toBeGreaterThan(0);
       expect(items.length).toBeLessThan(100);
-      expect(items[0].getAttribute('aria-posinset')).toBe('1');
-      expect(items[0].getAttribute('aria-setsize')).toBe('2000');
-      expect(items[0].getAttribute('aria-level')).toBe('1');
+      expect(must(items[0], 'items[0]').getAttribute('aria-posinset')).toBe(
+        '1',
+      );
+      expect(must(items[0], 'items[0]').getAttribute('aria-setsize')).toBe(
+        '2000',
+      );
+      expect(must(items[0], 'items[0]').getAttribute('aria-level')).toBe('1');
       expect(
         fixture.nativeElement.querySelector('cdk-virtual-scroll-viewport'),
       ).toBeTruthy();
@@ -2734,11 +2765,22 @@ describe('AndesTree', () => {
 
     it('takes colours from tokens, always with a fallback', () => {
       // Every token reference carries a literal fallback (the font stack is followed by its own).
-      const vars = [...css.matchAll(/var\(--andes-[a-z-]+\)/g)].map(
+      // A literal sits only in the definition of a `--*-fallback` custom property on the host,
+      // which every `var()` that reads it names; the sheet is read as written, not resolved.
+      const raw = readLibFile('tree', 'tree.css');
+      const bare = [...raw.matchAll(/var\(--andes-[a-z-]+\)/g)].map(
         (m) => m[0],
       );
-      expect(vars).toEqual(['var(--andes-font-family)']);
-      expect(css).not.toMatch(/#[0-9a-f]{3,8}\b(?![^()]*\))/i);
+      const fallbacks = bare.filter((name) => name.endsWith('-fallback)'));
+      expect(bare.filter((name) => !fallbacks.includes(name))).toEqual([
+        'var(--andes-font-family)',
+      ]);
+      for (const name of new Set(fallbacks)) {
+        expect(raw).toContain(`${name.slice(4, -1)}:`);
+      }
+      expect(raw.replace(/--[\w-]+\s*:[^;]+;/g, '')).not.toMatch(
+        /#[0-9a-f]{3,8}\b(?![^()]*\))/i,
+      );
     });
 
     it('hides a closed branch from assistive technology and the tab order', () => {

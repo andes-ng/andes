@@ -11,7 +11,8 @@ import {
 } from '@angular/core';
 import clsx from 'clsx';
 
-import { AndesPaletteColor, resolvePaletteColor } from '../palette/palette';
+import type { AndesPaletteColor } from '../palette';
+import { resolvePaletteColor } from '../palette-color';
 
 export type AndesBadgeVariant =
   'primary' | 'secondary' | 'danger' | 'success' | 'warning' | 'info';
@@ -72,7 +73,12 @@ function toNumericCount(count: unknown): number | undefined {
   if (typeof count === 'number') {
     return Number.isFinite(count) ? count : undefined;
   }
-  if (typeof count === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(count)) {
+  // A whole number or one with a decimal part, written as two flat patterns so no group repeats
+  // a repeated run of digits.
+  if (
+    typeof count === 'string' &&
+    (/^\s*-?\d+\s*$/.test(count) || /^\s*-?\d+\.\d+\s*$/.test(count))
+  ) {
     return Number(count);
   }
   return undefined;

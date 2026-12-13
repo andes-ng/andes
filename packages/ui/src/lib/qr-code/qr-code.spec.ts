@@ -5,7 +5,8 @@ import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AndesQrCode, AndesQrCodeStatus, AndesQrCodeType } from './qr-code';
-import { encodeQr, QrErrorLevel } from './qr-encoder';
+import { encodeQr, AndesQrErrorLevel } from './qr-encoder';
+import { must } from '../../testing/must';
 
 const LOGO =
   'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E';
@@ -46,7 +47,7 @@ class HostComponent {
   readonly color = signal<string | undefined>(undefined);
   readonly bgColor = signal<string | undefined>(undefined);
   readonly bordered = signal(true);
-  readonly errorLevel = signal<QrErrorLevel>('M');
+  readonly errorLevel = signal<AndesQrErrorLevel>('M');
   readonly boostLevel = signal(true);
   readonly icon = signal<string | undefined>(undefined);
   readonly iconSize = signal<
@@ -532,7 +533,9 @@ describe('AndesQrCode', () => {
       const { host } = setup();
       const url = await host.qr().toDataUrl({ format: 'svg' });
       expect(url.startsWith('data:image/svg+xml;charset=utf-8,')).toBe(true);
-      expect(decodeURIComponent(url.split(',')[1])).toContain('<svg');
+      expect(
+        decodeURIComponent(must(url.split(',')[1], 'url.split(",")[1]')),
+      ).toContain('<svg');
 
       const blob = await host.qr().toBlob({ format: 'svg' });
       expect(blob.type).toBe('image/svg+xml');
@@ -579,10 +582,14 @@ describe('AndesQrCode', () => {
       await host.qr().download('invoice-42', { format: 'svg' });
 
       expect(clicked).toHaveLength(1);
-      expect(clicked[0].download).toBe('invoice-42.svg');
-      expect(clicked[0].getAttribute('href')).toBe('blob:qr');
+      expect(must(clicked[0], 'clicked[0]').download).toBe('invoice-42.svg');
+      expect(must(clicked[0], 'clicked[0]').getAttribute('href')).toBe(
+        'blob:qr',
+      );
       expect(revokeObjectURL).toHaveBeenCalledWith('blob:qr');
-      expect(document.body.contains(clicked[0])).toBe(false);
+      expect(document.body.contains(must(clicked[0], 'clicked[0]'))).toBe(
+        false,
+      );
     });
 
     it('refuses to export when there is nothing to export', async () => {

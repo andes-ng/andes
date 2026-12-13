@@ -16,8 +16,8 @@ import {
 import type { Meta, StoryObj } from '@storybook/angular';
 
 import { about, withDescription } from '../../testing/dialog-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesTag } from '../tag/tag';
+import { AndesButton } from '../button';
+import { AndesTag } from '../tag';
 import type { AndesAlertDialog } from './alert-dialog';
 import type { AndesDialogFooterContext } from './dialog-base';
 import {
@@ -25,6 +25,7 @@ import {
   type AndesDialogMethodRef,
   AndesDialogService,
 } from './dialog.service';
+import { must } from '../../testing/must';
 
 /*
  * The imperative service: dialogs opened from code with confirm(), info(), success(), warning()
@@ -178,7 +179,7 @@ class AcknowledgeDemo {
   };
 
   protected async show(kind: AndesDialogMethodKind): Promise<void> {
-    const [title, content] = this.copy[kind];
+    const [title, content] = must(this.copy[kind], 'the copy for the kind');
     await this.dialogs[kind]({ title, content }).result;
     this.last.set(`${kind} acknowledged.`);
   }

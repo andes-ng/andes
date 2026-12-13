@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, type Provider, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Meta, StoryObj } from '@storybook/angular';
@@ -15,6 +11,7 @@ import * as statusStories from './qr-code-6-status.stories';
 import * as customisationStories from './qr-code-7-customisation.stories';
 import * as accessibilityStories from './qr-code-8-accessibility.stories';
 import * as compositionStories from './qr-code-9-compositions.stories';
+import { readLibFile } from '../../testing/source-file';
 
 /*
  * Mounts every story of the QR Code, grouped by topic in the sidebar, through Storybook's own
@@ -161,8 +158,6 @@ const NATIVE_CONTROLS = [
 const storiesOf = (module: StoryModule) =>
   Object.entries(module).filter(([name]) => name !== 'default');
 
-const here = dirname(fileURLToPath(import.meta.url));
-
 /** A canvas context that accepts every call, so a story can draw without a real canvas. */
 const context2d = new Proxy(
   {},
@@ -202,7 +197,7 @@ describe('QR Code stories: the sidebar', () => {
   it.each(modules)(
     '%s uses library components for every control',
     (_title, _module, file) => {
-      const source = readFileSync(join(here, `${file}.stories.ts`), 'utf8');
+      const source = readLibFile('qr-code', `${file}.stories.ts`);
 
       for (const element of NATIVE_CONTROLS) {
         expect(source.includes(element)).toBe(false);
@@ -213,7 +208,7 @@ describe('QR Code stories: the sidebar', () => {
   it.each(modules)(
     '%s draws its icons with lucide through ng-icon',
     (_title, _module, file) => {
-      const source = readFileSync(join(here, `${file}.stories.ts`), 'utf8');
+      const source = readLibFile('qr-code', `${file}.stories.ts`);
 
       expect(source.includes('<svg')).toBe(false);
     },

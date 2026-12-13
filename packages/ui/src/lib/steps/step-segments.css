@@ -1,3 +1,8 @@
+:host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-steps-foreground-fallback: #0f172a;
+}
+
 /* The `segments` type: a thin progress bar above every step, then its indicator and title.
    The bar is the step's tail (it is drawn for the last step too) and its fill is the rail, so the
    `tail` and `rail` parts of `classNames` and `styles` reach it. The current step sits in a soft
@@ -169,7 +174,7 @@
   .andes-step__trigger:hover {
   background-color: color-mix(
     in srgb,
-    var(--andes-color-foreground, #0f172a) 5%,
+    var(--andes-color-foreground, var(--andes-steps-foreground-fallback)) 5%,
     transparent
   );
 }

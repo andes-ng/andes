@@ -2,7 +2,7 @@ import {
   qrAlignmentPositions,
   qrBlockLayout,
   qrReedSolomonRemainder,
-  type QrErrorLevel,
+  type AndesQrErrorLevel,
 } from '../lib/qr-code/qr-encoder';
 
 /*
@@ -16,7 +16,7 @@ import {
 
 export interface DecodedQr {
   readonly version: number;
-  readonly errorLevel: QrErrorLevel;
+  readonly errorLevel: AndesQrErrorLevel;
   readonly mask: number;
   readonly text: string;
   /** The modes of the segments, in order. */
@@ -25,7 +25,7 @@ export interface DecodedQr {
   readonly eccValid: boolean;
 }
 
-const LEVEL_FROM_BITS: Record<number, QrErrorLevel> = {
+const LEVEL_FROM_BITS: Record<number, AndesQrErrorLevel> = {
   1: 'L',
   0: 'M',
   3: 'Q',
@@ -53,7 +53,10 @@ function functionMap(version: number): boolean[][] {
   const mark = (x0: number, y0: number, w: number, h: number) => {
     for (let y = y0; y < y0 + h; y++) {
       for (let x = x0; x < x0 + w; x++) {
-        map[y][x] = true;
+        const row = map[y];
+        if (row !== undefined) {
+          row[x] = true;
+        }
       }
     }
   };
@@ -106,7 +109,7 @@ class BitReader {
   read(count: number): number {
     let value = 0;
     for (let i = 0; i < count; i++) {
-      const byte = this.bytes[this.position >>> 3];
+      const byte = this.bytes[this.position >>> 3] ?? 0;
       value = (value << 1) | ((byte >>> (7 - (this.position & 7))) & 1);
       this.position++;
     }
@@ -127,7 +130,7 @@ export function decodeQrModules(
     throw new Error('The grid is not a QR symbol size.');
   }
   const version = (size - 17) / 4;
-  const at = (x: number, y: number) => (modules[y][x] ? 1 : 0);
+  const at = (x: number, y: number) => (modules[y]?.[x] ? 1 : 0);
 
   // Format information, first copy (around the top-left finder).
   let format = 0;
@@ -153,7 +156,14 @@ export function decodeQrModules(
   }
   const data = (format ^ 0x5412) >>> 10;
   const errorLevel = LEVEL_FROM_BITS[data >>> 3];
+  if (errorLevel === undefined) {
+    throw new Error('The format information names no error correction level.');
+  }
   const mask = data & 7;
+  const maskTest = MASKS[mask];
+  if (maskTest === undefined) {
+    throw new Error('The format information names no mask pattern.');
+  }
 
   // Codeword bits in the zigzag order of the specification.
   const isFunction = functionMap(version);
@@ -167,8 +177,8 @@ export function decodeQrModules(
         const x = right - k;
         const upward = ((right + 1) & 2) === 0;
         const y = upward ? size - 1 - step : step;
-        if (!isFunction[y][x]) {
-          bits.push(at(x, y) ^ (MASKS[mask](x, y) ? 1 : 0));
+        if (!isFunction[y]?.[x]) {
+          bits.push(at(x, y) ^ (maskTest(x, y) ? 1 : 0));
         }
       }
     }
@@ -182,7 +192,7 @@ export function decodeQrModules(
   ) {
     let byte = 0;
     for (let j = 0; j < 8; j++) {
-      byte = (byte << 1) | bits[i + j];
+      byte = (byte << 1) | (bits[i + j] ?? 0);
     }
     codewords.push(byte);
   }
@@ -204,7 +214,7 @@ export function decodeQrModules(
   ) {
     for (let block = 0; block < layout.blockCount; block++) {
       if (column < dataLength(block)) {
-        blocks[block].push(codewords[cursor++]);
+        blocks[block]?.push(codewords[cursor++] ?? 0);
       }
     }
   }
@@ -214,12 +224,14 @@ export function decodeQrModules(
   const ecc: number[][] = blocks.map(() => []);
   for (let column = 0; column < layout.eccPerBlock; column++) {
     for (let block = 0; block < layout.blockCount; block++) {
-      ecc[block].push(codewords[eccStart + column * layout.blockCount + block]);
+      ecc[block]?.push(
+        codewords[eccStart + column * layout.blockCount + block] ?? 0,
+      );
     }
   }
   blocks.forEach((block, index) => {
     const expected = qrReedSolomonRemainder(block, layout.eccPerBlock);
-    if (expected.join() !== ecc[index].join()) {
+    if (expected.join() !== ecc[index]?.join()) {
       eccValid = false;
     }
     dataWords.push(...block);
@@ -229,9 +241,9 @@ export function decodeQrModules(
   const reader = new BitReader(dataWords);
   const tier = version <= 9 ? 0 : version <= 26 ? 1 : 2;
   const countBits = {
-    numeric: [10, 12, 14][tier],
-    alphanumeric: [9, 11, 13][tier],
-    byte: [8, 16, 16][tier],
+    numeric: [10, 12, 14][tier] ?? 0,
+    alphanumeric: [9, 11, 13][tier] ?? 0,
+    byte: [8, 16, 16][tier] ?? 0,
   };
   let text = '';
   const modes: DecodedQr['modes'][number][] = [];
@@ -266,11 +278,13 @@ export function decodeQrModules(
       let count = reader.read(countBits.alphanumeric);
       while (count >= 2) {
         const pair = reader.read(11);
-        text += ALPHANUMERIC[Math.floor(pair / 45)] + ALPHANUMERIC[pair % 45];
+        text +=
+          (ALPHANUMERIC[Math.floor(pair / 45)] ?? '') +
+          (ALPHANUMERIC[pair % 45] ?? '');
         count -= 2;
       }
       if (count === 1) {
-        text += ALPHANUMERIC[reader.read(6)];
+        text += ALPHANUMERIC[reader.read(6)] ?? '';
       }
     } else if (indicator === 4) {
       modes.push('byte');

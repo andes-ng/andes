@@ -12,6 +12,7 @@ import { AndesFormControl } from './form-control';
 import { AndesFormError } from './form-error';
 import { AndesFormField } from './form-field';
 import type { AndesFormClassNames, AndesFormStyles } from './form-field-tokens';
+import { must } from '../../testing/must';
 
 /** The value, or a failed test: a lookup the markup guarantees. */
 function present<T>(value: T | null | undefined): T {
@@ -79,7 +80,9 @@ function setup(configure?: (host: PartsHost) => void) {
   const field = (index: number) =>
     el.querySelectorAll<HTMLElement>('.andes-form-field')[index];
   const part = (index: number, name: string) =>
-    field(index).querySelector<HTMLElement>(`.andes-form-field__${name}`);
+    must(field(index), 'field(index)').querySelector<HTMLElement>(
+      `.andes-form-field__${name}`,
+    );
   const showErrors = () => {
     fixture.componentInstance.group.markAllAsTouched();
     fixture.detectChanges();
@@ -99,8 +102,8 @@ describe('AndesFormField - classNames and styles', () => {
   it('adds no class and no style until some are given', () => {
     const { field, part } = setup();
 
-    expect(field(0).className).not.toContain('undefined');
-    expect(field(0).getAttribute('style')).toBeNull();
+    expect(must(field(0), 'field(0)').className).not.toContain('undefined');
+    expect(must(field(0), 'field(0)').getAttribute('style')).toBeNull();
     expect(part(0, 'label')?.getAttribute('style')).toBeNull();
     expect(part(0, 'control')?.getAttribute('style')).toBeNull();
     expect(part(0, 'label')?.className).toBe('andes-form-field__label');
@@ -117,9 +120,9 @@ describe('AndesFormField - classNames and styles', () => {
       }),
     );
 
-    expect(field(0).classList).toContain('andes-form-field');
-    expect(field(0).classList).toContain('r1');
-    expect(field(0).classList).toContain('r2');
+    expect(must(field(0), 'field(0)').classList).toContain('andes-form-field');
+    expect(must(field(0), 'field(0)').classList).toContain('r1');
+    expect(must(field(0), 'field(0)').classList).toContain('r2');
     expect(part(0, 'label')?.classList).toContain('andes-form-field__label');
     expect(part(0, 'label')?.classList).toContain('l');
     expect(part(0, 'control')?.classList).toContain('c');
@@ -130,13 +133,17 @@ describe('AndesFormField - classNames and styles', () => {
     const { field, update, showErrors } = setup();
     update((h) => h.fieldClassNames.set({ root: 'a' }));
     showErrors();
-    expect(field(0).classList).toContain('andes-form-field--invalid');
+    expect(must(field(0), 'field(0)').classList).toContain(
+      'andes-form-field--invalid',
+    );
 
     update((h) => h.fieldClassNames.set({ root: 'b' }));
 
-    expect(field(0).classList).toContain('andes-form-field--invalid');
-    expect(field(0).classList).toContain('b');
-    expect(field(0).classList).not.toContain('a');
+    expect(must(field(0), 'field(0)').classList).toContain(
+      'andes-form-field--invalid',
+    );
+    expect(must(field(0), 'field(0)').classList).toContain('b');
+    expect(must(field(0), 'field(0)').classList).not.toContain('a');
   });
 
   it('sets a field’s inline styles on each part', () => {
@@ -150,7 +157,7 @@ describe('AndesFormField - classNames and styles', () => {
       }),
     );
 
-    expect(field(0).style.backgroundColor).toBe('yellow');
+    expect(must(field(0), 'field(0)').style.backgroundColor).toBe('yellow');
     expect(part(0, 'label')?.style.fontWeight).toBe('700');
     expect(part(0, 'control')?.style.paddingBlock).toBe('2px');
     expect(part(0, 'extra')?.style.fontStyle).toBe('italic');
@@ -160,7 +167,7 @@ describe('AndesFormField - classNames and styles', () => {
     const { field, update } = setup();
     update((h) => h.fieldStyles.set({ root: { 'row-gap': '4px' } }));
 
-    expect(field(0).style.rowGap).toBe('4px');
+    expect(must(field(0), 'field(0)').style.rowGap).toBe('4px');
   });
 
   it('styles the generated error messages as the error part, and help text and warnings as help', () => {
@@ -243,7 +250,7 @@ describe('AndesForm - classNames and styles', () => {
     const { field, update } = setup();
     update((h) => h.formClassNames.set({ root: 'form-root' }));
 
-    expect(field(0).classList).not.toContain('form-root');
+    expect(must(field(0), 'field(0)').classList).not.toContain('form-root');
   });
 
   it('adds the field’s classes to the form’s, and lets the field’s styles win', () => {

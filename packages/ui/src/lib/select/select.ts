@@ -34,10 +34,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 import { AndesSelectContent } from './select-content';
 import {
   AndesSelectState,
@@ -65,12 +62,12 @@ import {
   type AndesSelectTag,
   type AndesSelectTagContext,
   type AndesSelectVariant,
-  matchTriggerWidthAttribute,
 } from './select-state';
 import { AndesSelectTrigger } from './select-trigger';
 import { AndesSelectValue } from './select-value';
 import { andesSelectScrolledOutOfView } from './select-visibility';
-import { AndesTagOverflowHost } from './tag-overflow';
+import { matchTriggerWidthAttribute } from '../match-trigger-width';
+import { AndesTagOverflowHost } from '../tag-overflow';
 
 let nextUniqueId = 0;
 
@@ -699,8 +696,9 @@ export class AndesSelect
         return {
           kind: 'group' as const,
           label: textOf(entry[groupLabelKey]),
-          title:
-            typeof entry['title'] === 'string' ? entry['title'] : undefined,
+          ...(typeof entry['title'] === 'string'
+            ? { title: entry['title'] }
+            : {}),
           options: children.map((child) => toOption(child)),
         };
       }
@@ -727,7 +725,10 @@ export class AndesSelect
       return entries.map((entry) =>
         entry.kind === 'group'
           ? { ...entry, options: [...entry.options].sort(compare) }
-          : { kind: 'option' as const, option: sortedTop[next++] },
+          : {
+              kind: 'option' as const,
+              option: sortedTop[next++] ?? entry.option,
+            },
       );
     },
   );
@@ -1701,8 +1702,10 @@ export class AndesSelect
         direction > 0
           ? items.indexOf(item) <= targetIndex
           : items.indexOf(item) >= targetIndex,
-      ) ?? ordered[ordered.length - 1];
-    this.navigation.focusItem(target);
+      ) ?? ordered.at(-1);
+    if (target !== undefined) {
+      this.navigation.focusItem(target);
+    }
     this._cursorVisible.set(true);
   }
 

@@ -13,6 +13,7 @@ import { AndesComboboxContent } from './combobox-content';
 import { AndesComboboxEmpty } from './combobox-empty';
 import { AndesComboboxInput } from './combobox-input';
 import { AndesComboboxItem } from './combobox-item';
+import { must } from '../../testing/must';
 
 const FRUITS = ['Apple', 'Apricot', 'Banana', 'Cherry'] as const;
 
@@ -132,7 +133,7 @@ describe('AndesCombobox - opening again after a close', () => {
     {
       name: 'picking an option',
       close: () =>
-        options()[1].dispatchEvent(
+        must(options()[1], 'options()[1]').dispatchEvent(
           new MouseEvent('mousedown', { bubbles: true, cancelable: true }),
         ),
     },

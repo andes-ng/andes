@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { AndesTabs } from './tabs';
 import type { AndesTabsItem } from './tabs-types';
+import { must } from '../../testing/must';
 
 /*
   Tabs draw lucide icons through `<ng-icon>` and register them themselves: this test bed never
@@ -93,7 +94,10 @@ describe('tabs icons', () => {
       Object.defineProperty(scroller, key, { configurable: true, value });
     }
     stubRect(scroller, { left: 0, width: 200, height: 40 });
-    const [a, b, c] = Array.from(root.querySelectorAll('andes-tabs-trigger'));
+    const aItems = Array.from(root.querySelectorAll('andes-tabs-trigger'));
+    const a = must(aItems[0], 'a');
+    const b = must(aItems[1], 'b');
+    const c = must(aItems[2], 'c');
     stubRect(a, { left: -60, width: 60, height: 40 });
     stubRect(b, { left: 0, width: 100, height: 40 });
     stubRect(c, { left: 160, width: 100, height: 40 });

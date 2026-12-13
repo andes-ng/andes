@@ -36,10 +36,7 @@ import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleX, lucidePlus, lucideX } from '@ng-icons/lucide';
 
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 import { AndesComboboxContent } from './combobox-content';
 import { AndesComboboxEmpty } from './combobox-empty';
 import { AndesComboboxInput } from './combobox-input';
@@ -1421,7 +1418,7 @@ export class AndesCombobox<T = string> implements ControlValueAccessor {
     const viewport = this.overlay
       .panelElement()
       ?.querySelector<HTMLElement>('.andes-combobox-content');
-    const rowHeight = (active ?? enabled[0]).element.offsetHeight;
+    const rowHeight = (active ?? enabled[0])?.element.offsetHeight ?? 0;
     const pageSize =
       viewport && rowHeight > 0 && viewport.clientHeight > 0
         ? Math.max(1, Math.floor(viewport.clientHeight / rowHeight) - 1)
@@ -1443,8 +1440,10 @@ export class AndesCombobox<T = string> implements ControlValueAccessor {
         direction > 0
           ? items.indexOf(item) <= targetIndex
           : items.indexOf(item) >= targetIndex,
-      ) ?? ordered[ordered.length - 1];
-    this.navigation.focusItem(target);
+      ) ?? ordered.at(-1);
+    if (target !== undefined) {
+      this.navigation.focusItem(target);
+    }
     this.cursorOrigin = 'keyboard';
     this.backfillActiveItem();
     return true;

@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -21,12 +17,10 @@ import {
   AndesInputVariant,
 } from './input';
 import { AndesInputSearch } from './input-search';
+import { must } from '../../testing/must';
+import { readLibFile } from '../../testing/source-file';
 
-const inputCss = () =>
-  readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), 'input.css'),
-    'utf-8',
-  );
+const inputCss = () => readLibFile('input', 'input.css');
 
 @Component({
   imports: [AndesInput],
@@ -295,10 +289,7 @@ describe('AndesInput', () => {
     });
 
     it('keeps the clear button visible while loading, so no gap is left beside the spinner', () => {
-      const sheet = readFileSync(
-        join(dirname(fileURLToPath(import.meta.url)), 'input.css'),
-        'utf-8',
-      );
+      const sheet = readLibFile('input', 'input.css');
 
       expect(sheet).toContain(
         '.andes-input-wrapper:has(.andes-input__spinner) .andes-input__clear',
@@ -306,10 +297,7 @@ describe('AndesInput', () => {
     });
 
     it('animates the spinner and slows it under reduced motion', () => {
-      const sheet = readFileSync(
-        join(dirname(fileURLToPath(import.meta.url)), 'input.css'),
-        'utf-8',
-      );
+      const sheet = readLibFile('input', 'input.css');
 
       expect(sheet).toContain(
         'animation: andes-input-spin 0.8s linear infinite',
@@ -405,10 +393,7 @@ describe('AndesInput', () => {
     // values are compared as authored. The stylesheet is read directly where the point is which selector carries a
     // declaration.
     const css = () =>
-      readFileSync(
-        join(dirname(fileURLToPath(import.meta.url)), 'input.css'),
-        'utf-8',
-      ).replace(/\/\*[\s\S]*?\*\//g, '');
+      readLibFile('input', 'input.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
     it("hides the browser's own search cross on every field, so a clearable search shows one", () => {
       const sheet = css();
@@ -966,7 +951,12 @@ describe('AndesInput', () => {
       input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 
       expect(fixture.componentInstance.events).toHaveLength(1);
-      expect(fixture.componentInstance.events[0].key).toBe('Enter');
+      expect(
+        must(
+          fixture.componentInstance.events[0],
+          'fixture.componentInstance.events[0]',
+        ).key,
+      ).toBe('Enter');
     });
 
     it('does not emit for an Enter that commits an IME composition', () => {
@@ -1028,12 +1018,9 @@ describe('AndesInput', () => {
       expect(getComputedStyle(wrapper).fontFamily).toBe(
         'var(--andes-font-family), sans-serif',
       );
-      expect(
-        readFileSync(
-          join(dirname(fileURLToPath(import.meta.url)), 'input.css'),
-          'utf-8',
-        ),
-      ).toMatch(/\.andes-input__control\s*{[^}]*font: inherit;/);
+      expect(readLibFile('input', 'input.css')).toMatch(
+        /\.andes-input__control\s*{[^}]*font: inherit;/,
+      );
       expect(input).toBeTruthy();
     });
   });
@@ -1202,10 +1189,7 @@ describe('AndesInput clearIcon', () => {
 
 describe('AndesInput clear button design', () => {
   const css = () =>
-    readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), 'input.css'),
-      'utf-8',
-    ).replace(/\/\*[\s\S]*?\*\//g, '');
+    readLibFile('input', 'input.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
   @Component({
     imports: [AndesInput],
@@ -1312,12 +1296,7 @@ describe('AndesInput focused / blurred', () => {
 
 describe('AndesInput text alignment hook', () => {
   it('aligns the typed text from --andes-input-text-align, start by default', () => {
-    expect(
-      readFileSync(
-        join(dirname(fileURLToPath(import.meta.url)), 'input.css'),
-        'utf-8',
-      ),
-    ).toMatch(
+    expect(readLibFile('input', 'input.css')).toMatch(
       /\.andes-input__control\s*{[^}]*text-align:\s*var\(--andes-input-text-align,\s*start\);/,
     );
   });
@@ -1345,10 +1324,7 @@ describe('AndesInput group parts', () => {
   class PartsHost {}
 
   const css = () =>
-    readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), 'input.css'),
-      'utf-8',
-    ).replace(/\/\*[\s\S]*?\*\//g, '');
+    readLibFile('input', 'input.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
   function createParts() {
     const fixture = TestBed.createComponent(PartsHost);

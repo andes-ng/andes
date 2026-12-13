@@ -321,9 +321,10 @@ export class AndesColorPanelController {
       this.sortedStops()[0],
   );
   /** Index of the selected stop in position order. */
-  readonly activeIndex = computed(() =>
-    this.sortedStops().indexOf(this.activeStop()),
-  );
+  readonly activeIndex = computed(() => {
+    const active = this.activeStop();
+    return active === undefined ? -1 : this.sortedStops().indexOf(active);
+  });
   readonly workingGradient = computed(
     () =>
       AndesGradient.create(
@@ -334,7 +335,9 @@ export class AndesColorPanelController {
 
   /** The colour the area, sliders and fields edit: in gradient mode, the selected stop's. */
   readonly editColor = computed(() =>
-    this.isGradient() ? this.activeStop().color : this.working(),
+    this.isGradient()
+      ? (this.activeStop()?.color ?? this.working())
+      : this.working(),
   );
 
   readonly editRgb = computed(() => this.editColor().toRgb());
@@ -644,6 +647,9 @@ export class AndesColorPanelController {
 
     if (this.isGradient()) {
       const active = this.activeStop();
+      if (active === undefined) {
+        return;
+      }
       const previous = active.color;
       this.stops.update((stops) =>
         stops.map((stop) =>
@@ -800,7 +806,7 @@ export class AndesColorPanelController {
   /** Fraction digits a number field keeps. */
   channelPrecision(channel: AndesColorChannel): number {
     const step = this.channelStep(channel);
-    return step >= 1 ? 0 : String(step).split('.')[1].length;
+    return step >= 1 ? 0 : (String(step).split('.')[1]?.length ?? 0);
   }
 
   /** A number field reports a value (each keystroke that reads as a number, a step). */
@@ -892,7 +898,9 @@ export class AndesColorPanelController {
       this.activeStopId() === id ||
       !this.stops().some((s) => s.id === this.activeStopId())
     ) {
-      this.activeStopId.set(neighbour.id);
+      if (neighbour !== undefined) {
+        this.activeStopId.set(neighbour.id);
+      }
     }
     this.emitCurrent();
     this.completeEdit();
@@ -1175,14 +1183,17 @@ export class AndesColorPanelController {
     const states =
       ids.length === gradient.stops.length
         ? gradient.stops.map((stop, index) => ({
-            id: ids[index],
+            id: ids[index] ?? this.nextStopId++,
             color: stop.color,
             position: stop.position,
           }))
         : this.toStopStates(gradient);
     this.stops.set(states);
     this.angle.set(gradient.angle);
-    this.activeStopId.set(states[Math.min(activeIndex, states.length - 1)].id);
+    const active = states[Math.min(activeIndex, states.length - 1)];
+    if (active !== undefined) {
+      this.activeStopId.set(active.id);
+    }
   }
 
   private toStopStates(gradient: AndesGradient): AndesGradientStopState[] {
@@ -1198,9 +1209,10 @@ export class AndesColorPanelController {
     let best = { start: 0, size: -1 };
     const edges = [0, ...positions, 100];
     for (let index = 1; index < edges.length; index++) {
-      const size = edges[index] - edges[index - 1];
+      const start = edges[index - 1] ?? 0;
+      const size = (edges[index] ?? 0) - start;
       if (size > best.size) {
-        best = { start: edges[index - 1], size };
+        best = { start, size };
       }
     }
     return best.start + best.size / 2;

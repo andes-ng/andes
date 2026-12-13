@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 import { readFileSync } from 'node:fs';
 
 import { declaredValue } from '../../testing/computed-style';
-import { AndesDropdownMenu } from '../dropdown-menu/dropdown-menu';
+import { AndesDropdownMenu } from '../dropdown-menu';
 import {
   AndesBreadcrumb,
   AndesBreadcrumbEllipsis,
@@ -26,6 +26,7 @@ import type {
   AndesBreadcrumbSeparatorContent,
   AndesBreadcrumbStyles,
 } from './breadcrumb-items';
+import { must } from '../../testing/must';
 
 /**
  * jsdom reports zero geometry for every element, which makes CDK's `InteractivityChecker` treat
@@ -213,10 +214,12 @@ describe('Breadcrumb', () => {
     const links = Array.from(nav.querySelectorAll('a')) as HTMLAnchorElement[];
 
     expect(links).toHaveLength(2);
-    expect(links[0].getAttribute('href')).toBe('/');
-    expect(links[0].textContent?.trim()).toBe('Home');
-    expect(links[0].classList).toContain('andes-breadcrumb-link');
-    expect(links[1].getAttribute('href')).toBe('/library');
+    expect(must(links[0], 'links[0]').getAttribute('href')).toBe('/');
+    expect(must(links[0], 'links[0]').textContent?.trim()).toBe('Home');
+    expect(must(links[0], 'links[0]').classList).toContain(
+      'andes-breadcrumb-link',
+    );
+    expect(must(links[1], 'links[1]').getAttribute('href')).toBe('/library');
   });
 
   it('marks only the last crumb as the current page with aria-current', () => {
@@ -556,7 +559,7 @@ describe('Breadcrumb', () => {
 
     it('opens a menu listing exactly the hidden crumbs when the ellipsis is clicked', async () => {
       const { fixture, trigger, menu, menuItems } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       expect(menu()).toBeTruthy();
@@ -569,11 +572,11 @@ describe('Breadcrumb', () => {
 
     it('renders each href-carrying crumb as a real <a> with the breadcrumb link class', async () => {
       const { fixture, trigger, menu } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       const anchors = Array.from(
-        menu()!.querySelectorAll('a.andes-breadcrumb-link'),
+        must(menu(), 'menu').querySelectorAll('a.andes-breadcrumb-link'),
       ) as HTMLAnchorElement[];
 
       expect(anchors.map((anchor) => anchor.getAttribute('href'))).toEqual([
@@ -592,21 +595,21 @@ describe('Breadcrumb', () => {
       const { fixture, host, trigger, menu, menuItems } = createCollapsed();
       host.hidden.set([{ label: 'Documentación' }, { label: 'Componentes' }]);
       fixture.detectChanges();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       expect(menuItems().map((item) => item.textContent?.trim())).toEqual([
         'Documentación',
         'Componentes',
       ]);
-      expect(menu()!.querySelector('a')).toBeNull();
+      expect(must(menu(), 'menu').querySelector('a')).toBeNull();
     });
 
     it('marks a disabled crumb aria-disabled and does not activate it', async () => {
       const { fixture, host, trigger, menuItems } = createCollapsed();
       host.hidden.set([{ label: 'Archived', disabled: true }]);
       fixture.detectChanges();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       const item = menuItems()[0] as HTMLElement;
@@ -621,7 +624,7 @@ describe('Breadcrumb', () => {
 
     it('emits (itemSelected) with the clicked crumb and closes the menu', async () => {
       const { fixture, host, trigger, menu, menuItems } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       (menuItems()[1] as HTMLElement).click();
@@ -636,16 +639,18 @@ describe('Breadcrumb', () => {
 
     it('activates the focused crumb on Enter, forwarding it to that crumb’s anchor', async () => {
       const { fixture, host, trigger, menu, menuItems } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
-      const anchor = menu()!.querySelector('a') as HTMLAnchorElement;
+      const anchor = must(menu(), 'menu').querySelector(
+        'a',
+      ) as HTMLAnchorElement;
       const clickSpy = vi.spyOn(anchor, 'click');
 
       // Keyboard activation lands on the role="menuitem" host, never on the anchor - forwarding
       // it is what makes Enter navigate the same way a click does, including through whatever
       // router directive the consumer attached to the anchor.
-      pressKey(menuItems()[0], 'Enter');
+      pressKey(must(menuItems()[0], 'menuItems()[0]'), 'Enter');
       fixture.detectChanges();
 
       expect(clickSpy).toHaveBeenCalledTimes(1);
@@ -654,10 +659,12 @@ describe('Breadcrumb', () => {
 
     it('does not re-click the anchor when the anchor itself was the click target', async () => {
       const { fixture, trigger, menu } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
-      const anchor = menu()!.querySelector('a') as HTMLAnchorElement;
+      const anchor = must(menu(), 'menu').querySelector(
+        'a',
+      ) as HTMLAnchorElement;
       const clickSpy = vi.spyOn(anchor, 'click');
       anchor.dispatchEvent(
         new MouseEvent('click', { bubbles: true, cancelable: true }),
@@ -671,12 +678,12 @@ describe('Breadcrumb', () => {
 
     it('moves focus between crumbs with the arrow keys', async () => {
       const { fixture, trigger, menuItems } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       expect(document.activeElement).toBe(menuItems()[0]);
 
-      pressKey(document.activeElement!, 'ArrowDown');
+      pressKey(must(document.activeElement, 'active element'), 'ArrowDown');
       fixture.detectChanges();
 
       expect(document.activeElement).toBe(menuItems()[1]);
@@ -684,8 +691,8 @@ describe('Breadcrumb', () => {
 
     it('closes on Escape and returns focus to the ellipsis trigger', async () => {
       const { fixture, trigger, menu } = createCollapsed();
-      trigger()!.focus();
-      trigger()!.click();
+      must(trigger(), 'trigger').focus();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       expect(menu()).toBeTruthy();
@@ -699,7 +706,7 @@ describe('Breadcrumb', () => {
 
     it('closes on an outside click', async () => {
       const { fixture, trigger, menu, outside } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       expect(menu()).toBeTruthy();
@@ -995,7 +1002,7 @@ describe('Breadcrumb', () => {
 
     it('adds an item className to its li without dropping the item class', async () => {
       const { children } = await render();
-      const last = children()[4];
+      const last = must(children()[4], 'children()[4]');
 
       expect(last.classList).toContain('is-user');
       expect(last.classList).toContain('andes-breadcrumb-item');
@@ -1003,15 +1010,19 @@ describe('Breadcrumb', () => {
 
     it('renders the default chevron, a string or a template separator', async () => {
       const { host, children, update } = await render();
-      expect(children()[1].querySelector('svg')).toBeTruthy();
+      expect(
+        must(children()[1], 'children()[1]').querySelector('svg'),
+      ).toBeTruthy();
 
       host.separator.set('/');
       await update();
-      expect(children()[1].textContent).toBe('/');
+      expect(must(children()[1], 'children()[1]').textContent).toBe('/');
 
       host.separator.set(host.dot());
       await update();
-      expect(children()[1].querySelector('i.dot')).toBeTruthy();
+      expect(
+        must(children()[1], 'children()[1]').querySelector('i.dot'),
+      ).toBeTruthy();
     });
 
     it('lets a separator entry override one position', async () => {
@@ -1044,10 +1055,14 @@ describe('Breadcrumb', () => {
 
       expect(onClick).toHaveBeenCalledTimes(1);
       expect(host.clicks).toHaveLength(1);
-      expect(host.clicks[0].item.title).toBe('Home');
-      expect(host.clicks[0].index).toBe(0);
-      expect(host.clicks[0].event).toBeInstanceOf(MouseEvent);
-      expect(host.clicks[0].event.defaultPrevented).toBe(true);
+      expect(must(host.clicks[0], 'host.clicks[0]').item.title).toBe('Home');
+      expect(must(host.clicks[0], 'host.clicks[0]').index).toBe(0);
+      expect(must(host.clicks[0], 'host.clicks[0]').event).toBeInstanceOf(
+        MouseEvent,
+      );
+      expect(
+        must(host.clicks[0], 'host.clicks[0]').event.defaultPrevented,
+      ).toBe(true);
     });
 
     it('renders a crumb with onClick but no href as a keyboard-reachable button', async () => {
@@ -1071,7 +1086,7 @@ describe('Breadcrumb', () => {
 
       button.click();
       expect(onClick).toHaveBeenCalledTimes(1);
-      expect(host.clicks[0].item.title).toBe('Action');
+      expect(must(host.clicks[0], 'host.clicks[0]').item.title).toBe('Action');
     });
 
     it('hands each crumb to itemRender with title, params, paths and last', async () => {
@@ -1095,7 +1110,7 @@ describe('Breadcrumb', () => {
         'false',
         'true',
       ]);
-      expect(custom[0].dataset['id']).toBe('42');
+      expect(must(custom[0], 'custom[0]').dataset['id']).toBe('42');
       // The template owns the crumb: no default link/page is rendered around it.
       expect(root.querySelector('a')).toBeNull();
     });
@@ -1134,8 +1149,12 @@ describe('Breadcrumb', () => {
           expect(icon?.querySelector('svg.test-icon')).toBeTruthy();
           expect(holder.firstElementChild).toBe(icon);
         }
-        expect(holders[1].textContent?.trim()).toBe('Users');
-        expect(holders[4].classList).toContain('andes-breadcrumb-page');
+        expect(must(holders[1], 'holders[1]').textContent?.trim()).toBe(
+          'Users',
+        );
+        expect(must(holders[4], 'holders[4]').classList).toContain(
+          'andes-breadcrumb-page',
+        );
       });
 
       it('names an icon-only crumb with visually hidden ariaLabel text', async () => {
@@ -1192,7 +1211,9 @@ describe('Breadcrumb', () => {
           ) as HTMLElement
         ).click();
         await update();
-        expect(entries()[0].textContent?.trim()).toBe('Settings');
+        expect(must(entries()[0], 'entries()[0]').textContent?.trim()).toBe(
+          'Settings',
+        );
       });
     });
 
@@ -1265,18 +1286,26 @@ describe('Breadcrumb', () => {
           'Layout',
           'Archived',
         ]);
-        expect(entries()[0].querySelector('a')?.getAttribute('href')).toBe(
-          '/general',
-        );
+        expect(
+          must(entries()[0], 'entries()[0]')
+            .querySelector('a')
+            ?.getAttribute('href'),
+        ).toBe('/general');
 
-        entries()[1].click();
+        must(entries()[1], 'entries()[1]').click();
         await update();
 
         expect(onEntry).toHaveBeenCalledTimes(1);
         expect(host.menuClicks).toHaveLength(1);
-        expect(host.menuClicks[0].item.title).toBe('Component');
-        expect(host.menuClicks[0].menuItem.label).toBe('Layout');
-        expect(host.menuClicks[0].event).toBeInstanceOf(MouseEvent);
+        expect(must(host.menuClicks[0], 'host.menuClicks[0]').item.title).toBe(
+          'Component',
+        );
+        expect(
+          must(host.menuClicks[0], 'host.menuClicks[0]').menuItem.label,
+        ).toBe('Layout');
+        expect(
+          must(host.menuClicks[0], 'host.menuClicks[0]').event,
+        ).toBeInstanceOf(MouseEvent);
         expect(document.querySelector('[role="menu"]')).toBeNull();
       });
 
@@ -1290,7 +1319,7 @@ describe('Breadcrumb', () => {
         trigger.click();
         await update();
 
-        pressKey(entries()[0], 'Enter');
+        pressKey(must(entries()[0], 'entries()[0]'), 'Enter');
         await update();
 
         expect(host.menuClicks.map((c) => c.menuItem.label)).toEqual([
@@ -1308,7 +1337,9 @@ describe('Breadcrumb', () => {
         trigger.click();
         await update();
 
-        const anchor = entries()[2].querySelector('a') as HTMLAnchorElement;
+        const anchor = must(entries()[2], 'entries()[2]').querySelector(
+          'a',
+        ) as HTMLAnchorElement;
         const click = new MouseEvent('click', {
           bubbles: true,
           cancelable: true,
@@ -1381,24 +1412,35 @@ describe('Breadcrumb', () => {
           'Delete',
         ]);
         expect(
-          entries[0].querySelector(
+          must(entries[0], 'entries[0]').querySelector(
             '.andes-breadcrumb-menu-entry__icon[aria-hidden="true"] svg.test-icon',
           ),
         ).toBeTruthy();
-        expect(entries[3].getAttribute('data-variant')).toBe('destructive');
-        expect(entries[0].getAttribute('data-variant')).toBe('default');
+        expect(
+          must(entries[3], 'entries[3]').getAttribute('data-variant'),
+        ).toBe('destructive');
+        expect(
+          must(entries[0], 'entries[0]').getAttribute('data-variant'),
+        ).toBe('default');
 
-        const table = entries[1].querySelector('a') as HTMLAnchorElement;
+        const table = must(entries[1], 'entries[1]').querySelector(
+          'a',
+        ) as HTMLAnchorElement;
         expect(table.hasAttribute('target')).toBe(false);
         expect(table.hasAttribute('rel')).toBe(false);
-        const docs = entries[2].querySelector('a') as HTMLAnchorElement;
+        const docs = must(entries[2], 'entries[2]').querySelector(
+          'a',
+        ) as HTMLAnchorElement;
         expect(docs.getAttribute('target')).toBe('_blank');
         expect(docs.getAttribute('rel')).toBe('noopener noreferrer');
 
-        entries[0].click();
+        must(entries[0], 'entries[0]').click();
         await result.update();
         expect(onEntry).toHaveBeenCalledTimes(1);
-        expect(result.host.menuClicks[0].menuItem.key).toBe('general');
+        expect(
+          must(result.host.menuClicks[0], 'result.host.menuClicks[0]').menuItem
+            .key,
+        ).toBe('general');
       });
 
       it('disables the trigger through dropdownProps.disabled', async () => {
@@ -1578,13 +1620,15 @@ describe('Breadcrumb', () => {
         ).click();
         await update();
 
-        pressKey(entries()[1], 'Enter');
+        pressKey(must(entries()[1], 'entries()[1]'), 'Enter');
         await update();
 
         expect(onClick).toHaveBeenCalledTimes(1);
         expect(host.clicks).toHaveLength(1);
-        expect(host.clicks[0].item.title).toBe('Guides');
-        expect(host.clicks[0].index).toBe(2);
+        expect(must(host.clicks[0], 'host.clicks[0]').item.title).toBe(
+          'Guides',
+        );
+        expect(must(host.clicks[0], 'host.clicks[0]').index).toBe(2);
       });
 
       it('lists a disabled hidden crumb as a disabled entry and keeps its link target', async () => {
@@ -1611,13 +1655,19 @@ describe('Breadcrumb', () => {
         ).click();
         await update();
 
-        expect(entries()[0].hasAttribute('data-disabled')).toBe(true);
-        expect(entries()[1].querySelector('a')?.getAttribute('target')).toBe(
-          '_blank',
-        );
-        expect(entries()[1].querySelector('a')?.getAttribute('rel')).toBe(
-          'noopener noreferrer',
-        );
+        expect(
+          must(entries()[0], 'entries()[0]').hasAttribute('data-disabled'),
+        ).toBe(true);
+        expect(
+          must(entries()[1], 'entries()[1]')
+            .querySelector('a')
+            ?.getAttribute('target'),
+        ).toBe('_blank');
+        expect(
+          must(entries()[1], 'entries()[1]')
+            .querySelector('a')
+            ?.getAttribute('rel'),
+        ).toBe('noopener noreferrer');
       });
     });
 
@@ -1631,9 +1681,12 @@ describe('Breadcrumb', () => {
             { title: 'Here' },
           ]),
         );
-        const [blank, self, plain] = Array.from(
+        const blankItems = Array.from(
           root.querySelectorAll('a'),
         ) as HTMLAnchorElement[];
+        const blank = must(blankItems[0], 'blank');
+        const self = must(blankItems[1], 'self');
+        const plain = must(blankItems[2], 'plain');
 
         expect(blank.getAttribute('target')).toBe('_blank');
         expect(blank.getAttribute('rel')).toBe('noopener noreferrer');
@@ -1860,8 +1913,12 @@ describe('Breadcrumb', () => {
         const current = Array.from(root.querySelectorAll('[aria-current]'));
 
         expect(current).toHaveLength(1);
-        expect(current[0].getAttribute('aria-current')).toBe('page');
-        expect(current[0].closest('li')?.nextElementSibling).toBeNull();
+        expect(
+          must(current[0], 'current[0]').getAttribute('aria-current'),
+        ).toBe('page');
+        expect(
+          must(current[0], 'current[0]').closest('li')?.nextElementSibling,
+        ).toBeNull();
       });
     });
   });
@@ -2178,7 +2235,7 @@ describe('Breadcrumb', () => {
         expect(item.style.letterSpacing).toBe('1px');
       }
       // The item's own `className` stays next to the part's class.
-      expect(items[0].classList).toContain('own-item');
+      expect(must(items[0], 'items[0]').classList).toContain('own-item');
 
       const separators = all('li.andes-breadcrumb-separator');
       expect(separators).toHaveLength(4);
@@ -2232,7 +2289,7 @@ describe('Breadcrumb', () => {
         expect(trigger.classList).toContain('my-link');
         expect(trigger.style.fontWeight).toBe('700');
       }
-      expect(triggers[0].classList).toContain(
+      expect(must(triggers[0], 'triggers[0]').classList).toContain(
         'andes-breadcrumb-menu-trigger--caret',
       );
       // The link beside the caret is a link too.
@@ -2667,11 +2724,15 @@ describe('Breadcrumb', () => {
       // `side: 'right'` is the end of the text, which here is the left; the page is
       // left-to-right, so the overlay's `start` would be the left: mirrored to `end` it sits on
       // the right, where this trail starts.
-      expect(overlays[0].config().positioning).toMatchObject({
+      expect(
+        must(overlays[0], 'overlays[0]').config().positioning,
+      ).toMatchObject({
         side: 'left',
         align: 'end',
       });
-      expect(overlays[1].config().positioning).toMatchObject({
+      expect(
+        must(overlays[1], 'overlays[1]').config().positioning,
+      ).toMatchObject({
         side: 'bottom',
         align: 'end',
       });
@@ -2679,7 +2740,9 @@ describe('Breadcrumb', () => {
 
     it('takes the placement again, before the menu opens, when the direction changes', async () => {
       const { fixture, overlays, root, update } = await renderDirection('ltr');
-      expect(overlays[1].config().positioning).toMatchObject({
+      expect(
+        must(overlays[1], 'overlays[1]').config().positioning,
+      ).toMatchObject({
         align: 'start',
       });
 
@@ -2692,7 +2755,9 @@ describe('Breadcrumb', () => {
       ).click();
       await update();
 
-      expect(overlays[1].config().positioning).toMatchObject({
+      expect(
+        must(overlays[1], 'overlays[1]').config().positioning,
+      ).toMatchObject({
         side: 'bottom',
         align: 'end',
       });
@@ -2706,11 +2771,15 @@ describe('Breadcrumb', () => {
     it('does not mirror the placement of a left-to-right trail', async () => {
       const { overlays } = await renderDirection('ltr');
 
-      expect(overlays[0].config().positioning).toMatchObject({
+      expect(
+        must(overlays[0], 'overlays[0]').config().positioning,
+      ).toMatchObject({
         side: 'right',
         align: 'start',
       });
-      expect(overlays[1].config().positioning).toMatchObject({
+      expect(
+        must(overlays[1], 'overlays[1]').config().positioning,
+      ).toMatchObject({
         side: 'bottom',
         align: 'start',
       });
@@ -2723,11 +2792,15 @@ describe('Breadcrumb', () => {
       it('leaves the placement to the overlay, which already lays start and end out by it', async () => {
         const { overlays } = await renderDirection(null);
 
-        expect(overlays[0].config().positioning).toMatchObject({
+        expect(
+          must(overlays[0], 'overlays[0]').config().positioning,
+        ).toMatchObject({
           side: 'right',
           align: 'start',
         });
-        expect(overlays[1].config().positioning).toMatchObject({
+        expect(
+          must(overlays[1], 'overlays[1]').config().positioning,
+        ).toMatchObject({
           side: 'bottom',
           align: 'start',
         });

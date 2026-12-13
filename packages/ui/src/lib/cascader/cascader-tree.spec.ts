@@ -9,6 +9,7 @@ import {
   searchPaths,
 } from './cascader-tree';
 import type { AndesCascaderOption } from './cascader-types';
+import { must } from '../../testing/must';
 
 const OPTIONS: AndesCascaderOption[] = [
   {
@@ -45,8 +46,12 @@ describe('cascader tree', () => {
     const lake = findNode(tree, ['zhejiang', 'hangzhou', 'xihu']);
     expect(lake?.level).toBe(2);
     expect(lake?.parent?.value).toBe('hangzhou');
-    expect(nodeValues(lake!)).toEqual(['zhejiang', 'hangzhou', 'xihu']);
-    expect(nodePath(lake!).map((node) => node.label)).toEqual([
+    expect(nodeValues(must(lake, 'lake'))).toEqual([
+      'zhejiang',
+      'hangzhou',
+      'xihu',
+    ]);
+    expect(nodePath(must(lake, 'lake')).map((node) => node.label)).toEqual([
       'Zhejiang',
       'Hangzhou',
       'West Lake',
@@ -60,7 +65,7 @@ describe('cascader tree', () => {
   it('keeps the original option objects and the disabled flag', () => {
     const tree = buildTree(OPTIONS);
 
-    expect(tree.roots[0].option).toBe(OPTIONS[0]);
+    expect(must(tree.roots[0], 'tree.roots[0]').option).toBe(OPTIONS[0]);
     expect(findNode(tree, ['zhejiang', 'ningbo'])?.disabled).toBe(true);
     expect(findNode(tree, ['zhejiang', 'hangzhou'])?.disabled).toBe(false);
   });
@@ -97,7 +102,7 @@ describe('cascader tree', () => {
     expect(beta?.label).toBe('Beta');
     expect(beta?.disabled).toBe(true);
     expect(beta?.isLeaf).toBe(true);
-    expect(tree.roots[0].hasChildrenField).toBe(true);
+    expect(must(tree.roots[0], 'tree.roots[0]').hasChildrenField).toBe(true);
   });
 
   it('falls back to the value as the label and skips options without a usable value', () => {
@@ -120,8 +125,8 @@ describe('cascader tree', () => {
   it('distinguishes a missing children field from an empty one', () => {
     const tree = buildTree([{ value: 'a' }, { value: 'b', children: [] }]);
 
-    expect(tree.roots[0].hasChildrenField).toBe(false);
-    expect(tree.roots[1].hasChildrenField).toBe(true);
+    expect(must(tree.roots[0], 'tree.roots[0]').hasChildrenField).toBe(false);
+    expect(must(tree.roots[1], 'tree.roots[1]').hasChildrenField).toBe(true);
   });
 
   describe('collectTerminals', () => {
@@ -131,19 +136,21 @@ describe('cascader tree', () => {
         node.children.length > 0;
 
       expect(
-        collectTerminals(tree.roots[0], isBranch).map((node) => node.value),
+        collectTerminals(must(tree.roots[0], 'tree.roots[0]'), isBranch).map(
+          (node) => node.value,
+        ),
       ).toEqual(['xihu', 'ningbo']);
-      expect(collectTerminals(tree.roots[2], isBranch)).toEqual([
-        tree.roots[2],
-      ]);
+      expect(
+        collectTerminals(must(tree.roots[2], 'tree.roots[2]'), isBranch),
+      ).toEqual([tree.roots[2]]);
     });
 
     it('stops at a node the predicate calls a leaf', () => {
       const tree = buildTree(OPTIONS);
 
-      expect(collectTerminals(tree.roots[0], alwaysLeaf)).toEqual([
-        tree.roots[0],
-      ]);
+      expect(
+        collectTerminals(must(tree.roots[0], 'tree.roots[0]'), alwaysLeaf),
+      ).toEqual([tree.roots[0]]);
     });
   });
 
@@ -159,9 +166,11 @@ describe('cascader tree', () => {
         'Zhejiang/Hangzhou/West Lake',
         'Zhejiang/Ningbo',
       ]);
-      expect(results[1].disabled).toBe(true);
-      expect(results[0].disabled).toBe(false);
-      expect(results[0].key).toBe(pathKey(['zhejiang', 'hangzhou', 'xihu']));
+      expect(must(results[1], 'results[1]').disabled).toBe(true);
+      expect(must(results[0], 'results[0]').disabled).toBe(false);
+      expect(must(results[0], 'results[0]').key).toBe(
+        pathKey(['zhejiang', 'hangzhou', 'xihu']),
+      );
     });
 
     it('matches a label further down the path', () => {
@@ -193,7 +202,10 @@ describe('cascader tree', () => {
         search: {
           filter: (_text, path) => {
             seen.push(path.map((option) => String(option['value'])));
-            return path[path.length - 1]['value'] === 'nanjing';
+            return (
+              must(path[path.length - 1], 'path[path.length - 1]')['value'] ===
+              'nanjing'
+            );
           },
         },
       });
@@ -209,8 +221,10 @@ describe('cascader tree', () => {
         isCandidate: leavesOnly,
         search: {
           sort: (a, b) =>
-            String(b[b.length - 1]['label']).localeCompare(
-              String(a[a.length - 1]['label']),
+            String(
+              must(b[b.length - 1], 'b[b.length - 1]')['label'],
+            ).localeCompare(
+              String(must(a[a.length - 1], 'a[a.length - 1]')['label']),
             ),
         },
       });

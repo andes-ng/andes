@@ -1,7 +1,3 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { AndesColor } from './color';
 import {
   clamp,
@@ -27,6 +23,8 @@ import {
   roundTo,
   wrapHue,
 } from './color-math';
+import { must } from '../../testing/must';
+import { libDir, readLibFile } from '../../testing/source-file';
 
 describe('color math', () => {
   describe('helpers', () => {
@@ -54,7 +52,7 @@ describe('color math', () => {
       [[0, 0, 0], { h: 0, s: 0, b: 0 }],
       [[128, 128, 128], { h: 0, s: 0, b: 50.2 }],
     ])('turns rgb %j into hsb', ([r, g, b], expected) => {
-      const hsb = rgbToHsb(r, g, b);
+      const hsb = rgbToHsb(must(r, 'red'), must(g, 'green'), must(b, 'blue'));
       expect(hsb.h).toBeCloseTo(expected.h, 5);
       expect(hsb.s).toBeCloseTo(expected.s, 5);
       expect(hsb.b).toBeCloseTo(expected.b, 1);
@@ -94,7 +92,11 @@ describe('color math', () => {
       for (let r = 0; r <= 255; r += 17) {
         for (let g = 0; g <= 255; g += 17) {
           for (let b = 0; b <= 255; b += 17) {
-            const hsb = rgbToHsb(r, g, b);
+            const hsb = rgbToHsb(
+              must(r, 'red'),
+              must(g, 'green'),
+              must(b, 'blue'),
+            );
             const back = hsbToRgb(hsb.h, hsb.s, hsb.b);
             expect([
               Math.round(back.r),
@@ -112,6 +114,33 @@ describe('color math', () => {
           }
         }
       }
+    });
+  });
+
+  describe('a color component', () => {
+    it.each([
+      ['rgb(12.5 -.5e2 40%)', { r: 13, g: 0, b: 102, a: 1 }],
+      ['rgb(255 0 0 / 50%)', { r: 255, g: 0, b: 0, a: 0.5 }],
+      ['rgb(255 0 0 / 1e-1)', { r: 255, g: 0, b: 0, a: 0.1 }],
+    ])('reads the number and the unit of %s', (text, expected) => {
+      expect(parseColor(text)).toEqual(expected);
+    });
+
+    it('reads the hue unit in any case and an exponent before it', () => {
+      expect(parseColor('hsl(90DEG 50% 50%)')?.hsb?.h).toBe(90);
+      expect(parseColor('hsl(1e2deg 50% 50% / .5)')?.hsb?.h).toBe(100);
+      expect(parseColor('hsl(1e2deg 50% 50% / .5)')?.a).toBe(0.5);
+    });
+
+    it.each([
+      'hsl(1edeg 50% 50%)',
+      'rgb(1e 0 0)',
+      'rgb(255 0 0 / 10deg)',
+      'rgb(1.2.3 0 0)',
+      'rgb(50%% 0 0)',
+      'rgb(deg 0 0)',
+    ])('rejects %s', (text) => {
+      expect(parseColor(text)).toBeNull();
     });
   });
 
@@ -611,15 +640,12 @@ describe('parsing functional notation', () => {
 
 describe('parsing source', () => {
   it('never builds a regular expression at run time', () => {
-    const folder = dirname(fileURLToPath(import.meta.url));
-    const sources = readdirSync(folder).filter(
+    const sources = libDir('color-picker').filter(
       (file) => file.endsWith('.ts') && !file.endsWith('.spec.ts'),
     );
     expect(sources.length).toBeGreaterThan(5);
     for (const file of sources) {
-      expect(readFileSync(join(folder, file), 'utf-8')).not.toMatch(
-        /new RegExp\(/,
-      );
+      expect(readLibFile('color-picker', file)).not.toMatch(/new RegExp\(/);
     }
   });
 });

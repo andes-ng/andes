@@ -8,8 +8,8 @@ import {
 } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
-import { ANDES_DIALOG_IMPORTS } from '../dialog/dialog';
+import { AndesButton } from '../button';
+import { ANDES_DIALOG_IMPORTS } from '../dialog';
 import { AndesImage } from './image';
 import { AndesImageGroup } from './image-group';
 import { AndesImagePreview } from './image-preview';
@@ -18,6 +18,7 @@ import type {
   AndesImagePreviewItem,
   AndesImageToolbarContext,
 } from './image-types';
+import { must } from '../../testing/must';
 
 /**
  * Scenic placeholders drawn as SVG so the stories need no network and look the same
@@ -52,7 +53,10 @@ const PALETTES = [
 ];
 
 function scene(index: number, width = 1200, height = 800): string {
-  const p = PALETTES[Math.abs(index) % PALETTES.length];
+  const p = must(
+    PALETTES[Math.abs(index) % PALETTES.length],
+    'PALETTES[Math.abs(index) % PALETTES.length]',
+  );
   const h = height;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
   <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[0]}"/><stop offset="1" stop-color="${p.sky[1]}"/></linearGradient></defs>
@@ -77,8 +81,8 @@ const NAMES = [
 
 const GALLERY: readonly AndesImagePreviewItem[] = LARGE.map((src, i) => ({
   src,
-  alt: NAMES[i],
-  name: `${NAMES[i].toLowerCase().replace(/\s+/g, '-')}.svg`,
+  alt: must(NAMES[i], 'NAMES[i]'),
+  name: `${must(NAMES[i], 'NAMES[i]').toLowerCase().replace(/\s+/g, '-')}.svg`,
 }));
 
 const imports = [AndesImage, AndesImageGroup, AndesImagePreview, AndesButton];
@@ -109,8 +113,8 @@ const meta: Meta<AndesImage> = {
     labels: { control: false },
   },
   args: {
-    src: THUMBS[0],
-    alt: NAMES[0],
+    src: must(THUMBS[0], 'THUMBS[0]'),
+    alt: must(NAMES[0], 'NAMES[0]'),
     width: 240,
     height: 160,
     fit: 'cover',

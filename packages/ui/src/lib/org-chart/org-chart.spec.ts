@@ -34,6 +34,7 @@ import {
   AndesOrgChartNodeTemplate,
   AndesOrgChartToolbarTemplate,
 } from './org-chart-templates';
+import { must } from '../../testing/must';
 
 interface Person {
   id: string;
@@ -321,7 +322,7 @@ class FakeResizeObserver {
 
 async function sized(s: Setup, width = 800, height = 600): Promise<void> {
   FakeResizeObserver.resize(width, height);
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   s.render();
 }
 
@@ -454,8 +455,8 @@ describe('AndesOrgChart', () => {
       ]);
       const children = (index: number) =>
         (nested[index] as unknown as { children: { name: string }[] }).children;
-      expect(children(0)[0].name).toBe('Child');
-      expect(children(2)[0].name).toBe('Loop B');
+      expect(must(children(0)[0], 'children(0)[0]').name).toBe('Child');
+      expect(must(children(2)[0], 'children(2)[0]').name).toBe('Loop B');
     });
 
     it('skips items without a key and repeated keys', () => {
@@ -616,9 +617,10 @@ describe('AndesOrgChart', () => {
       const secondary = () =>
         s.el.querySelectorAll('[data-slot="org-chart-secondary-link"]');
       expect(secondary()).toHaveLength(1);
-      expect(secondary()[0].querySelector('title')?.textContent).toBe(
-        'Works with',
-      );
+      expect(
+        must(secondary()[0], 'secondary()[0]').querySelector('title')
+          ?.textContent,
+      ).toBe('Works with');
       s.host.chart().expandPath('intern');
       s.render();
       expect(secondary()).toHaveLength(2);
@@ -883,8 +885,10 @@ describe('AndesOrgChart', () => {
       s.render();
       expect(s.host.selected()).toEqual(['cto']);
       expect(s.card('cto').hasAttribute('data-selected')).toBe(true);
-      expect(s.host.clicks[0].node.key).toBe('cto');
-      expect(s.host.clicks[0].node.data.name).toBe('Bruno Díaz');
+      expect(must(s.host.clicks[0], 's.host.clicks[0]').node.key).toBe('cto');
+      expect(must(s.host.clicks[0], 's.host.clicks[0]').node.data.name).toBe(
+        'Bruno Díaz',
+      );
       expect(s.host.selects.map((e) => [e.node.key, e.selected])).toEqual([
         ['cto', true],
       ]);
@@ -1248,11 +1252,13 @@ describe('AndesOrgChart', () => {
     it('zooms with the controls within the scale extent', async () => {
       const s = setup();
       await sized(s);
-      const [zoomIn, zoomOut] = [
+      const zoomInItems = [
         ...s.el.querySelectorAll<HTMLButtonElement>(
           '[data-slot="org-chart-controls"] button',
         ),
       ];
+      const zoomIn = must(zoomInItems[0], 'zoomIn');
+      const zoomOut = must(zoomInItems[1], 'zoomOut');
       zoomIn.click();
       s.render();
       expect(canvasView(s.el).scale).toBeCloseTo(1.25, 5);
@@ -1466,7 +1472,7 @@ describe('AndesOrgChart', () => {
         'intern',
       ]);
       expect(s.host.chart().partiallySelected()).toEqual(['ceo']);
-      const event = s.host.selects[0];
+      const event = must(s.host.selects[0], 's.host.selects[0]');
       expect(event.node.key).toBe('cto');
       expect(event.selected).toBe(true);
       expect([...event.selectedKeys].sort()).toEqual([
@@ -1680,7 +1686,7 @@ describe('AndesOrgChart', () => {
       const fixture = TestBed.createComponent(AllHost);
       fixture.detectChanges();
       FakeResizeObserver.resize(800, 600);
-      await new Promise((resolve) => setTimeout(resolve, 40));
+      await new Promise((resolve) => setTimeout(resolve, 0));
       fixture.detectChanges();
       const el = fixture.nativeElement as HTMLElement;
       expect(el.querySelectorAll('[data-slot="org-chart-node"]')).toHaveLength(
@@ -1933,7 +1939,9 @@ describe('AndesOrgChart', () => {
       ).toBe('(3)');
       const links = el.querySelectorAll('path.custom-link');
       expect(links.length).toBe(6);
-      expect(links[0].namespaceURI).toBe('http://www.w3.org/2000/svg');
+      expect(must(links[0], 'links[0]').namespaceURI).toBe(
+        'http://www.w3.org/2000/svg',
+      );
       (el.querySelector('.tool') as HTMLButtonElement).click();
       fixture.detectChanges();
       expect(el.querySelectorAll('[data-slot="org-chart-node"]')).toHaveLength(

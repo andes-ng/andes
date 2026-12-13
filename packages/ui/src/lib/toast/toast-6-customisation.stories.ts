@@ -18,10 +18,10 @@ import {
   withDescription,
   withToastKit,
 } from '../../testing/toast-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesInputNumber } from '../input-number/input-number';
-import { AndesSwitch } from '../switch/switch';
-import { AndesTag } from '../tag/tag';
+import { AndesButton } from '../button';
+import { AndesInputNumber } from '../input-number';
+import { AndesSwitch } from '../switch';
+import { AndesTag } from '../tag';
 import type {
   AndesToastPart,
   AndesToastSeverity,

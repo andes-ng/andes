@@ -28,7 +28,7 @@ import {
   lucideChevronsRight,
 } from '@ng-icons/lucide';
 
-import { AndesSelect } from '../select/select';
+import { AndesSelect } from '../select';
 
 import {
   addDays,
@@ -39,6 +39,7 @@ import {
   clampDate,
   clampWeekday,
   coerceDate,
+  coerceDisabledSides,
   compareDays,
   comparePeriods,
   endOfMonth,
@@ -65,7 +66,7 @@ import {
   type AndesOpenDateRange,
   type AndesPickerType,
   type AndesWeekday,
-} from './date-utils';
+} from '../date-utils';
 
 export type {
   AndesCalendarView,
@@ -73,7 +74,7 @@ export type {
   AndesOpenDateRange,
   AndesPickerType,
   AndesWeekday,
-} from './date-utils';
+} from '../date-utils';
 
 /**
  * Whether the calendar selects one day, a span of days, or any number of separate
@@ -218,19 +219,6 @@ interface MonthPanel {
   readonly caption: string;
   readonly gridLabel: string;
   readonly rows: readonly CellRow[];
-}
-
-/**
- * `disabled` accepts a boolean or a per-side `[start, end]` pair. Each entry of a
- * pair goes through `booleanAttribute`, so `['true', '']` reads as `[true, true]`.
- */
-export function coerceDisabledSides(
-  value: unknown,
-): boolean | readonly [boolean, boolean] {
-  if (Array.isArray(value)) {
-    return [booleanAttribute(value[0]), booleanAttribute(value[1])];
-  }
-  return booleanAttribute(value);
 }
 
 /** A whole number from an attribute or binding, or `undefined` when unset or not a number. */
@@ -979,9 +967,10 @@ export class AndesCalendar {
         rows: buildCalendarWeeks(month, weekStartsOn, this.fixedWeeks()).map(
           (week) => ({
             key: week.key,
-            weekNumber: this.showWeekNumbers()
-              ? weekOfYear(week.days[0].date, weekStartsOn).week
-              : null,
+            weekNumber:
+              this.showWeekNumbers() && week.days[0] !== undefined
+                ? weekOfYear(week.days[0].date, weekStartsOn).week
+                : null,
             cells: week.days.map((day) =>
               day.outside && hideOutside
                 ? null
@@ -1070,7 +1059,10 @@ export class AndesCalendar {
     const rows: CellRow[] = [];
     for (let index = 0; index < cells.length; index += columns) {
       const slice = cells.slice(index, index + columns);
-      rows.push({ key: slice[0].key, weekNumber: null, cells: slice });
+      const head = slice[0];
+      if (head !== undefined) {
+        rows.push({ key: head.key, weekNumber: null, cells: slice });
+      }
     }
     return rows;
   });

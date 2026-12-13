@@ -1,4 +1,8 @@
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-segmented-foreground-fallback: #0f172a;
+  --andes-segmented-focus-ring-fallback: #2563eb;
+
   position: relative;
   z-index: 1;
   display: flex;
@@ -22,7 +26,8 @@
   background-color: transparent;
   color: color-mix(
     in srgb,
-    var(--andes-color-foreground, #0f172a) 65%,
+    var(--andes-color-foreground, var(--andes-segmented-foreground-fallback))
+      65%,
     transparent
   );
   font: inherit;
@@ -38,22 +43,32 @@
 
 /* The selected label color follows the group's variant (white on the filled thumb). */
 :host([data-state='checked']) .andes-segmented-option__button {
-  color: var(--_thumb-fg, var(--andes-color-foreground, #0f172a));
+  color: var(
+    --_thumb-fg,
+    var(--andes-color-foreground, var(--andes-segmented-foreground-fallback))
+  );
 }
 
 /* A read-only group will not select, so it does not light up on hover either. */
 :host([data-state='unchecked']:not([data-disabled]):not([data-readonly]))
   .andes-segmented-option__button:hover {
-  color: var(--andes-color-foreground, #0f172a);
+  color: var(
+    --andes-color-foreground,
+    var(--andes-segmented-foreground-fallback)
+  );
   background-color: color-mix(
     in srgb,
-    var(--andes-color-foreground, #0f172a) 6%,
+    var(--andes-color-foreground, var(--andes-segmented-foreground-fallback)) 6%,
     transparent
   );
 }
 
 .andes-segmented-option__button:focus-visible {
-  outline: 2px solid var(--_focus, var(--andes-color-focus-ring, #2563eb));
+  outline: 2px solid
+    var(
+      --_focus,
+      var(--andes-color-focus-ring, var(--andes-segmented-focus-ring-fallback))
+    );
   outline-offset: var(--_focus-offset, 1px);
 }
 

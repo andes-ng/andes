@@ -531,7 +531,7 @@ export class AndesCarouselScroller {
     drag.samples.push({ t: event.timeStamp, x: event.clientX });
     while (
       drag.samples.length > 2 &&
-      event.timeStamp - drag.samples[0].t > VELOCITY_WINDOW_MS
+      event.timeStamp - (drag.samples[0]?.t ?? Number.NaN) > VELOCITY_WINDOW_MS
     ) {
       drag.samples.shift();
     }
@@ -561,7 +561,7 @@ export class AndesCarouselScroller {
     const first = drag.samples[0];
     const last = drag.samples[drag.samples.length - 1];
     const speed =
-      event.type === 'pointerup'
+      event.type === 'pointerup' && first !== undefined && last !== undefined
         ? ((last.x - first.x) * -this.axisSign()) /
           Math.max(1, last.t - first.t)
         : 0;

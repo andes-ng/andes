@@ -15,9 +15,9 @@ import {
   withPopoverKit,
   wideStage,
 } from '../../testing/popover-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesPopconfirmTrigger } from '../popover/popover-trigger';
-import { ANDES_POPOVER_PRESET_COLORS } from '../popover/popover-types';
+import { AndesButton } from '../button';
+import { AndesPopconfirmTrigger } from '../popover';
+import { ANDES_POPOVER_PRESET_COLORS } from '../popover';
 import { AndesPopconfirm } from './popconfirm';
 
 const MOTION_CSS = `
@@ -37,7 +37,7 @@ const MOTION_CSS = `
       <div style="${bar}">
         @for (index of indexes; track index) {
           <andes-popconfirm
-            [open]="states()[index]"
+            [open]="states()[index] ?? false"
             [trigger]="['hover']"
             [openDelay]="0"
             [closeDelay]="0"

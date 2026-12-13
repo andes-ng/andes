@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@andes-ng/*": ["packages/*/src/index.ts"]
+    }
+  }
+}

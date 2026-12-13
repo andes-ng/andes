@@ -51,10 +51,15 @@ export class AndesTooltipProvider implements AndesTooltipConfigSource {
   /** Default `instantReopenWindow`, in ms, for the tooltips inside. */
   readonly instantReopenWindow = input<number | undefined>(undefined);
 
-  readonly config = computed<AndesTooltipConfig>(() => ({
-    unique: this.unique(),
-    openDelay: this.openDelay(),
-    closeDelay: this.closeDelay(),
-    instantReopenWindow: this.instantReopenWindow(),
-  }));
+  readonly config = computed<AndesTooltipConfig>(() => {
+    const openDelay = this.openDelay();
+    const closeDelay = this.closeDelay();
+    const instantReopenWindow = this.instantReopenWindow();
+    return {
+      unique: this.unique(),
+      ...(openDelay === undefined ? {} : { openDelay }),
+      ...(closeDelay === undefined ? {} : { closeDelay }),
+      ...(instantReopenWindow === undefined ? {} : { instantReopenWindow }),
+    };
+  });
 }

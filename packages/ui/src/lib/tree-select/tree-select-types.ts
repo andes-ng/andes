@@ -1,6 +1,6 @@
 import type { TemplateRef } from '@angular/core';
 
-import type { AndesTreeKey, AndesTreeNode } from '../tree/tree-types';
+import type { AndesTreeKey, AndesTreeNode } from '../tree';
 
 export type AndesTreeSelectSize = 'sm' | 'md' | 'lg';
 export type AndesTreeSelectVariant =

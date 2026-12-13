@@ -6,7 +6,7 @@ concurrency:
 
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main]
   schedule:
     - cron: '0 6 * * 1'
 
@@ -14,7 +14,7 @@ jobs:
   analyze:
     name: Analyze (JavaScript/TypeScript)
     runs-on: ubuntu-latest
-    if: ${{ vars.CODEQL_ENABLED == 'true' && !(github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || startsWith(github.head_ref, 'hotfix/') || github.head_ref == 'main')) }}
+    if: ${{ vars.CODEQL_ENABLED == 'true' }}
     permissions:
       actions: read
       contents: read
@@ -26,6 +26,7 @@ jobs:
         uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           languages: javascript-typescript
+          config-file: ./.github/codeql/codeql-config.yml
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3

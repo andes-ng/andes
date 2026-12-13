@@ -244,7 +244,32 @@ export interface AndesParsedColor extends AndesRgba {
   hsb?: { h: number; s: number; b: number };
 }
 
-const COMPONENT = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%|deg)?$/i;
+/**
+ * Splits a color component such as `12.5`, `-.5e2`, `40%` or `90deg` into its number text and
+ * unit. The unit is cut off the end and the exponent off the number before each is checked on its
+ * own, so no pattern repeats a repeated group.
+ */
+function splitComponent(text: string): [number: string, unit: string] | null {
+  let body = text;
+  let unit = '';
+  if (text.endsWith('%')) {
+    unit = '%';
+    body = text.slice(0, -1);
+  } else if (text.toLowerCase().endsWith('deg')) {
+    unit = text.slice(-3);
+    body = text.slice(0, -3);
+  }
+  const e = body.search(/e/i);
+  const mantissa = e < 0 ? body : body.slice(0, e);
+  const exponent = e < 0 ? undefined : body.slice(e + 1);
+  if (
+    !/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(mantissa) ||
+    (exponent !== undefined && !/^[+-]?\d+$/.test(exponent))
+  ) {
+    return null;
+  }
+  return [body, unit];
+}
 const HEX_DIGITS = /^[\da-f]+$/i;
 
 interface ParsedComponent {
@@ -253,17 +278,17 @@ interface ParsedComponent {
 }
 
 function parseComponent(text: string): ParsedComponent | null {
-  const match = COMPONENT.exec(text);
+  const match = splitComponent(text);
   if (!match) {
     return null;
   }
-  const value = Number(match[1]);
+  const value = Number(match[0]);
   if (!Number.isFinite(value)) {
     return null;
   }
   return {
     value,
-    unit: (match[2]?.toLowerCase() ?? '') as ParsedComponent['unit'],
+    unit: match[1].toLowerCase() as ParsedComponent['unit'],
   };
 }
 
@@ -307,11 +332,10 @@ function parseFunctional(
   if (args.length < 3 || args.length > 4) {
     return null;
   }
-  const parts = args.map(parseComponent);
-  if (parts.some((part) => part === null)) {
+  const [first, second, third, fourth] = args.map(parseComponent);
+  if (!first || !second || !third || fourth === null) {
     return null;
   }
-  const [first, second, third, fourth] = parts as ParsedComponent[];
   const a = parseAlpha(fourth);
   if (a === null) {
     return null;

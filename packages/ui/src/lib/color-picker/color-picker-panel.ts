@@ -26,16 +26,16 @@ import {
   lucidePlus,
 } from '@ng-icons/lucide';
 
-import { AndesButton, type AndesButtonSize } from '../button/button';
-import { provideAndesFieldBoundary } from '../form-field/field-binding';
-import { AndesInput } from '../input/input';
+import { AndesButton, type AndesButtonSize } from '../button';
+import { provideAndesFieldBoundary } from '../form-field';
+import { AndesInput } from '../input';
 import {
   AndesInputNumber,
   type AndesInputNumberSize,
   type AndesInputNumberValue,
-} from '../input-number/input-number';
-import { AndesSelect } from '../select/select';
-import type { AndesSelectSize } from '../select/select-state';
+} from '../input-number';
+import { AndesSelect } from '../select';
+import type { AndesSelectSize } from '../select';
 import { clamp, type AndesColorFormat } from './color-math';
 import { AndesColorAngle } from './color-picker-angle';
 import { AndesColorArea, type AndesColorAreaChange } from './color-picker-area';
@@ -337,8 +337,9 @@ export class AndesColorPickerPanel implements ControlValueAccessor {
   }
 
   protected onStopPositionValue(value: AndesInputNumberValue): void {
-    if (typeof value === 'number') {
-      this.ctl.moveStop(this.ctl.activeStop().id, value);
+    const active = this.ctl.activeStop();
+    if (typeof value === 'number' && active !== undefined) {
+      this.ctl.moveStop(active.id, value);
     }
   }
 
@@ -362,7 +363,10 @@ export class AndesColorPickerPanel implements ControlValueAccessor {
   }
 
   protected removeActiveStop(): void {
-    this.ctl.removeStop(this.ctl.activeStop().id);
+    const active = this.ctl.activeStop();
+    if (active !== undefined) {
+      this.ctl.removeStop(active.id);
+    }
   }
 
   /** Escape in an inline confirm panel discards the staged edits. */

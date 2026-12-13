@@ -11,6 +11,7 @@ import {
   AndesStepsSize,
   AndesStepsType,
 } from './steps-types';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesSteps, AndesStep],
@@ -125,7 +126,7 @@ describe('AndesSteps', () => {
       expect(
         items().every((el) => el.getAttribute('role') === 'listitem'),
       ).toBe(true);
-      expect(items()[0].parentElement).toBe(list);
+      expect(must(items()[0], 'items()[0]').parentElement).toBe(list);
     });
 
     it('does not leave the aria-label on the host element', () => {
@@ -158,13 +159,15 @@ describe('AndesSteps', () => {
     it('does not keep a static title attribute on the step host', () => {
       const { items } = create();
 
-      expect(items()[0].hasAttribute('title')).toBe(false);
+      expect(must(items()[0], 'items()[0]').hasAttribute('title')).toBe(false);
     });
 
     it('announces the status as visually hidden text', () => {
       const { items } = create();
       const text = (i: number) =>
-        items()[i].querySelector('.andes-step__title')?.textContent?.trim();
+        must(items()[i], 'items()[i]')
+          .querySelector('.andes-step__title')
+          ?.textContent?.trim();
 
       expect(text(0)).toContain('Account');
       expect(text(0)).toContain('Completed');
@@ -176,12 +179,12 @@ describe('AndesSteps', () => {
       const { items } = create();
 
       expect(
-        items()[0]
+        must(items()[0], 'items()[0]')
           .querySelector('.andes-step__marker')
           ?.getAttribute('aria-hidden'),
       ).toBe('true');
       expect(
-        items()[0]
+        must(items()[0], 'items()[0]')
           .querySelector('.andes-step__tail')
           ?.getAttribute('aria-hidden'),
       ).toBe('true');
@@ -192,7 +195,7 @@ describe('AndesSteps', () => {
       host.clickable.set(true);
       flush(fixture);
 
-      const button = buttons()[0];
+      const button = must(buttons()[0], 'buttons()[0]');
       const description = fixture.nativeElement.querySelector(
         `#${button.getAttribute('aria-describedby')}`,
       ) as HTMLElement;
@@ -244,8 +247,10 @@ describe('AndesSteps', () => {
       host.reviewStatus.set('error');
       flush(fixture);
 
-      expect(items()[2].getAttribute('data-status')).toBe('error');
-      expect(items()[2].textContent).toContain('Error');
+      expect(must(items()[2], 'items()[2]').getAttribute('data-status')).toBe(
+        'error',
+      );
+      expect(must(items()[2], 'items()[2]').textContent).toContain('Error');
     });
 
     it('treats an out-of-range current as everything finished', () => {
@@ -263,22 +268,28 @@ describe('AndesSteps', () => {
     it('shows the number for upcoming and in-progress steps', () => {
       const { items } = create();
 
-      expect(items()[1].querySelector('.andes-step__number')?.textContent).toBe(
-        '2',
-      );
-      expect(items()[2].querySelector('.andes-step__number')?.textContent).toBe(
-        '3',
-      );
+      expect(
+        must(items()[1], 'items()[1]').querySelector('.andes-step__number')
+          ?.textContent,
+      ).toBe('2');
+      expect(
+        must(items()[2], 'items()[2]').querySelector('.andes-step__number')
+          ?.textContent,
+      ).toBe('3');
     });
 
     it("shows lucide's check for finished and its x for error", () => {
       const { fixture, host, items } = create();
       const glyph = (index: number) =>
-        items()[index].querySelector('ng-icon.andes-step__glyph');
+        must(items()[index], 'items()[index]').querySelector(
+          'ng-icon.andes-step__glyph',
+        );
 
       expect(glyph(0)?.getAttribute('name')).toBe('lucideCheck');
       expect(glyph(0)?.querySelector('svg')).toBeTruthy();
-      expect(items()[0].querySelector('.andes-step__number')).toBeNull();
+      expect(
+        must(items()[0], 'items()[0]').querySelector('.andes-step__number'),
+      ).toBeNull();
 
       host.status.set('error');
       flush(fixture);
@@ -290,34 +301,45 @@ describe('AndesSteps', () => {
     it('renders a custom icon template with status, index and current', () => {
       const { items } = create();
 
-      expect(items()[3].querySelector('.custom-icon')?.textContent).toBe(
-        'wait-3-false',
-      );
-      expect(items()[3].querySelector('.andes-step__number')).toBeNull();
+      expect(
+        must(items()[3], 'items()[3]').querySelector('.custom-icon')
+          ?.textContent,
+      ).toBe('wait-3-false');
+      expect(
+        must(items()[3], 'items()[3]').querySelector('.andes-step__number'),
+      ).toBeNull();
     });
 
     it('renders a template title and projected content', () => {
       const { items } = create();
 
-      expect(items()[3].querySelector('.rich')?.textContent).toBe('Done');
-      expect(items()[3].querySelector('.extra')).toBeTruthy();
+      expect(
+        must(items()[3], 'items()[3]').querySelector('.rich')?.textContent,
+      ).toBe('Done');
+      expect(
+        must(items()[3], 'items()[3]').querySelector('.extra'),
+      ).toBeTruthy();
     });
 
     it('renders subtitle and description text', () => {
       const { items } = create();
 
       expect(
-        items()[0].querySelector('.andes-step__subtitle')?.textContent,
+        must(items()[0], 'items()[0]').querySelector('.andes-step__subtitle')
+          ?.textContent,
       ).toBe('2 min');
       expect(
-        items()[0].querySelector('.andes-step__description')?.textContent,
+        must(items()[0], 'items()[0]').querySelector('.andes-step__description')
+          ?.textContent,
       ).toContain('Create a login');
-      expect(items()[1].querySelector('.andes-step__subtitle')).toBeNull();
+      expect(
+        must(items()[1], 'items()[1]').querySelector('.andes-step__subtitle'),
+      ).toBeNull();
     });
 
     it('leaves an empty description wrapper collapsible', () => {
       const { items } = create();
-      const description = items()[1].querySelector(
+      const description = must(items()[1], 'items()[1]').querySelector(
         '.andes-step__description',
       ) as HTMLElement;
 
@@ -327,10 +349,18 @@ describe('AndesSteps', () => {
     it('omits the tail after the last step', () => {
       const { items } = create();
 
-      expect(items()[2].querySelector('.andes-step__tail')).toBeTruthy();
-      expect(items()[3].querySelector('.andes-step__tail')).toBeNull();
-      expect(items()[3].hasAttribute('data-last')).toBe(true);
-      expect(items()[0].hasAttribute('data-first')).toBe(true);
+      expect(
+        must(items()[2], 'items()[2]').querySelector('.andes-step__tail'),
+      ).toBeTruthy();
+      expect(
+        must(items()[3], 'items()[3]').querySelector('.andes-step__tail'),
+      ).toBeNull();
+      expect(must(items()[3], 'items()[3]').hasAttribute('data-last')).toBe(
+        true,
+      );
+      expect(must(items()[0], 'items()[0]').hasAttribute('data-first')).toBe(
+        true,
+      );
     });
   });
 
@@ -345,9 +375,15 @@ describe('AndesSteps', () => {
       expect(root.getAttribute('data-orientation')).toBe('vertical');
       expect(root.getAttribute('data-type')).toBe('navigation');
       expect(root.getAttribute('data-size')).toBe('small');
-      expect(items()[0].getAttribute('data-orientation')).toBe('vertical');
-      expect(items()[0].getAttribute('data-type')).toBe('navigation');
-      expect(items()[0].getAttribute('data-size')).toBe('small');
+      expect(
+        must(items()[0], 'items()[0]').getAttribute('data-orientation'),
+      ).toBe('vertical');
+      expect(must(items()[0], 'items()[0]').getAttribute('data-type')).toBe(
+        'navigation',
+      );
+      expect(must(items()[0], 'items()[0]').getAttribute('data-size')).toBe(
+        'small',
+      );
     });
 
     it('puts the title below the marker for the dot type', () => {
@@ -355,9 +391,15 @@ describe('AndesSteps', () => {
       host.type.set('dot');
       flush(fixture);
 
-      expect(items()[0].getAttribute('data-title-placement')).toBe('vertical');
-      expect(items()[0].querySelector('.andes-step__number')).toBeNull();
-      expect(items()[0].querySelector('.andes-step__marker')).toBeTruthy();
+      expect(
+        must(items()[0], 'items()[0]').getAttribute('data-title-placement'),
+      ).toBe('vertical');
+      expect(
+        must(items()[0], 'items()[0]').querySelector('.andes-step__number'),
+      ).toBeNull();
+      expect(
+        must(items()[0], 'items()[0]').querySelector('.andes-step__marker'),
+      ).toBeTruthy();
     });
 
     it('renders no marker for the navigation and inline types', () => {
@@ -366,8 +408,10 @@ describe('AndesSteps', () => {
       for (const type of ['navigation', 'inline'] as const) {
         host.type.set(type);
         flush(fixture);
-        expect(items()[0].querySelector('.andes-step__marker')).toBeNull();
-        expect(items()[0].textContent).toContain('Account');
+        expect(
+          must(items()[0], 'items()[0]').querySelector('.andes-step__marker'),
+        ).toBeNull();
+        expect(must(items()[0], 'items()[0]').textContent).toContain('Account');
       }
     });
 
@@ -376,7 +420,9 @@ describe('AndesSteps', () => {
       host.titlePlacement.set('vertical');
       flush(fixture);
 
-      expect(items()[0].getAttribute('data-title-placement')).toBe('vertical');
+      expect(
+        must(items()[0], 'items()[0]').getAttribute('data-title-placement'),
+      ).toBe('vertical');
     });
   });
 
@@ -386,22 +432,30 @@ describe('AndesSteps', () => {
       host.percent.set(40);
       flush(fixture);
 
-      const arc = items()[1].querySelector('.andes-step__ring-arc');
+      const arc = must(items()[1], 'items()[1]').querySelector(
+        '.andes-step__ring-arc',
+      );
       expect(arc?.getAttribute('stroke-dasharray')).toBe('40 100');
-      expect(items()[1].textContent).toContain('40%');
-      expect(items()[0].querySelector('.andes-step__ring')).toBeNull();
-      expect(items()[2].querySelector('.andes-step__ring')).toBeNull();
+      expect(must(items()[1], 'items()[1]').textContent).toContain('40%');
+      expect(
+        must(items()[0], 'items()[0]').querySelector('.andes-step__ring'),
+      ).toBeNull();
+      expect(
+        must(items()[2], 'items()[2]').querySelector('.andes-step__ring'),
+      ).toBeNull();
     });
 
     it('clamps out-of-range values and omits the ring without percent', () => {
       const { fixture, host, items } = create();
 
-      expect(items()[1].querySelector('.andes-step__ring')).toBeNull();
+      expect(
+        must(items()[1], 'items()[1]').querySelector('.andes-step__ring'),
+      ).toBeNull();
 
       host.percent.set(250);
       flush(fixture);
       expect(
-        items()[1]
+        must(items()[1], 'items()[1]')
           .querySelector('.andes-step__ring-arc')
           ?.getAttribute('stroke-dasharray'),
       ).toBe('100 100');
@@ -409,7 +463,7 @@ describe('AndesSteps', () => {
       host.percent.set(-5);
       flush(fixture);
       expect(
-        items()[1]
+        must(items()[1], 'items()[1]')
           .querySelector('.andes-step__ring-arc')
           ?.getAttribute('stroke-dasharray'),
       ).toBe('0 100');
@@ -421,7 +475,9 @@ describe('AndesSteps', () => {
       host.status.set('error');
       flush(fixture);
 
-      expect(items()[1].querySelector('.andes-step__ring')).toBeNull();
+      expect(
+        must(items()[1], 'items()[1]').querySelector('.andes-step__ring'),
+      ).toBeNull();
     });
   });
 
@@ -441,7 +497,7 @@ describe('AndesSteps', () => {
       flush(fixture);
 
       expect(buttons()).toHaveLength(4);
-      expect(buttons()[0].type).toBe('button');
+      expect(must(buttons()[0], 'buttons()[0]').type).toBe('button');
     });
 
     it('selects the clicked step, updates current and emits changed', () => {
@@ -449,12 +505,14 @@ describe('AndesSteps', () => {
       host.clickable.set(true);
       flush(fixture);
 
-      buttons()[2].click();
+      must(buttons()[2], 'buttons()[2]').click();
       flush(fixture);
 
       expect(host.current()).toBe(2);
       expect(host.changes).toEqual([2]);
-      expect(items()[2].getAttribute('aria-current')).toBe('step');
+      expect(must(items()[2], 'items()[2]').getAttribute('aria-current')).toBe(
+        'step',
+      );
     });
 
     it('does not emit when the current step is clicked again', () => {
@@ -462,7 +520,7 @@ describe('AndesSteps', () => {
       host.clickable.set(true);
       flush(fixture);
 
-      buttons()[1].click();
+      must(buttons()[1], 'buttons()[1]').click();
 
       expect(host.changes).toEqual([]);
     });
@@ -473,10 +531,12 @@ describe('AndesSteps', () => {
       host.billingDisabled.set(true);
       flush(fixture);
 
-      expect(buttons()[1].disabled).toBe(true);
-      expect(items()[1].hasAttribute('data-disabled')).toBe(true);
+      expect(must(buttons()[1], 'buttons()[1]').disabled).toBe(true);
+      expect(must(items()[1], 'items()[1]').hasAttribute('data-disabled')).toBe(
+        true,
+      );
 
-      buttons()[1].click();
+      must(buttons()[1], 'buttons()[1]').click();
       expect(host.changes).toEqual([]);
     });
 
@@ -486,7 +546,7 @@ describe('AndesSteps', () => {
       host.billingDisabled.set(true);
       flush(fixture);
 
-      buttons()[0].focus();
+      must(buttons()[0], 'buttons()[0]').focus();
       const press = (key: string) =>
         buttons()
           .find((b) => b === document.activeElement)
@@ -533,8 +593,8 @@ describe('AndesSteps', () => {
       host.clickable.set(true);
       flush(fixture);
 
-      buttons()[1].focus();
-      buttons()[1].dispatchEvent(
+      must(buttons()[1], 'buttons()[1]').focus();
+      must(buttons()[1], 'buttons()[1]').dispatchEvent(
         new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }),
       );
 
@@ -546,8 +606,8 @@ describe('AndesSteps', () => {
       host.clickable.set(true);
       flush(fixture);
 
-      buttons()[0].focus();
-      buttons()[0].dispatchEvent(
+      must(buttons()[0], 'buttons()[0]').focus();
+      must(buttons()[0], 'buttons()[0]').dispatchEvent(
         new KeyboardEvent('keydown', {
           key: 'ArrowRight',
           ctrlKey: true,
@@ -617,7 +677,10 @@ describe('AndesSteps', () => {
       expect(root.hasAttribute('data-collapsed')).toBe(true);
 
       stubWidth(root, 900);
-      FakeResizeObserver.instances[0].trigger();
+      must(
+        FakeResizeObserver.instances[0],
+        'FakeResizeObserver.instances[0]',
+      ).trigger();
       flush(fixture);
 
       expect(root.getAttribute('data-orientation')).toBe('horizontal');
@@ -658,7 +721,10 @@ describe('AndesSteps', () => {
       fixture.detectChanges();
       fixture.destroy();
 
-      expect(FakeResizeObserver.instances[0].disconnected).toBe(true);
+      expect(
+        must(FakeResizeObserver.instances[0], 'FakeResizeObserver.instances[0]')
+          .disconnected,
+      ).toBe(true);
     });
 
     it('works without ResizeObserver', () => {

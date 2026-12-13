@@ -12,11 +12,11 @@ import {
   EMPTY_SURFACE,
   emptyGrid,
 } from '../../testing/empty-story-layout';
-import { AndesButton } from '../button/button';
-import { AndesCascader } from '../cascader/cascader';
-import { AndesCheckbox } from '../checkbox/checkbox';
-import { AndesSelect } from '../select/select';
-import { AndesTreeSelect } from '../tree-select/tree-select';
+import { AndesButton } from '../button';
+import { AndesCascader } from '../cascader';
+import { AndesCheckbox } from '../checkbox';
+import { AndesSelect } from '../select';
+import { AndesTreeSelect } from '../tree-select';
 import { AndesEmpty } from './empty';
 import { AndesEmptyProvider } from './empty-config';
 import type { AndesEmptyStyleInfo } from './empty-types';

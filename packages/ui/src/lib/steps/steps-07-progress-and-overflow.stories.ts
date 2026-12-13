@@ -18,8 +18,8 @@ import {
   withDescription,
   withStepsKit,
 } from '../../testing/steps-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesSegmented } from '../segmented/segmented';
+import { AndesButton } from '../button';
+import { AndesSegmented } from '../segmented';
 import { AndesStep } from './step';
 import { AndesSteps } from './steps';
 

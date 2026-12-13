@@ -35,15 +35,12 @@ import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideCircleX, lucideX } from '@ng-icons/lucide';
 
-import { AndesEmpty } from '../empty/empty';
-import { AndesSelectOverflow } from '../select/select-overflow';
-import { matchTriggerWidthAttribute } from '../select/select-state';
-import {
-  andesMeasureTagFit,
-  AndesTagOverflowHost,
-} from '../select/tag-overflow';
-import { AndesTree, type AndesTreeExpandAction } from '../tree/tree';
-import { AndesTreeNodeTemplate } from '../tree/tree-node-template';
+import { AndesEmpty } from '../empty';
+import { AndesSelectOverflow } from '../select';
+import { matchTriggerWidthAttribute } from '../match-trigger-width';
+import { andesMeasureTagFit, AndesTagOverflowHost } from '../tag-overflow';
+import { AndesTree, type AndesTreeExpandAction } from '../tree';
+import { AndesTreeNodeTemplate } from '../tree';
 import type {
   AndesTreeCheckedStrategy,
   AndesTreeCheckEvent,
@@ -54,14 +51,14 @@ import type {
   AndesTreeNodeContext,
   AndesTreeNodeEvent,
   AndesTreeSelectEvent,
-} from '../tree/tree-types';
+} from '../tree';
 import {
   andesCheckedKeysByStrategy,
   andesConductCheck,
   andesCreateTreeIndex,
   andesGetExpandableKeys,
   andesToggleCheck,
-} from '../tree/tree-utils';
+} from '../tree';
 import type {
   AndesTreeSelectLabeledValue,
   AndesTreeSelectLabels,
@@ -1148,12 +1145,13 @@ export class AndesTreeSelect
       element.contains(event.target as Node),
     );
     const next = tabbables[here + (event.shiftKey ? -1 : 1)];
-    if (here === -1 || !next) {
+    const current = tabbables[here];
+    if (here === -1 || !next || !current) {
       return false;
     }
     const inExtras = (element: HTMLElement) =>
       !!element.closest('.andes-tree-select__panel-extra');
-    return inExtras(tabbables[here]) || inExtras(next);
+    return inExtras(current) || inExtras(next);
   }
 
   protected onSearchKeydown(event: KeyboardEvent): void {

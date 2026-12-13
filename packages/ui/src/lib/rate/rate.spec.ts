@@ -18,6 +18,7 @@ import {
   AndesRateStatus,
 } from './rate';
 import { AndesRateCharacter } from './rate-character';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesRate],
@@ -207,6 +208,20 @@ describe('AndesRate', () => {
       expect(slider.getAttribute('aria-valuetext')).toBe('Good');
     });
 
+    it.each([
+      ['12', '12px'],
+      ['12.5', '12.5px'],
+      [' 12 ', '12px'],
+      ['12.', '12.'],
+      ['.5', '.5'],
+      ['1.5rem', '1.5rem'],
+    ])('sizes by the text %j as %s', (size, expected) => {
+      const { fixture, host } = create();
+      fixture.componentInstance.size.set(size);
+      fixture.detectChanges();
+      expect(host.style.getPropertyValue('--andes-rate-size')).toBe(expected);
+    });
+
     it('sizes by preset, number or CSS length', () => {
       const { fixture, host } = create();
       expect(host.style.getPropertyValue('--andes-rate-size')).toBe('20px');
@@ -263,7 +278,7 @@ describe('AndesRate', () => {
       fixture.detectChanges();
 
       expect(fills(stars)).toEqual(['100%', '100%', '100%', '70%', '0%']);
-      expect(stars()[3].dataset['state']).toBe('partial');
+      expect(must(stars()[3], 'stars()[3]').dataset['state']).toBe('partial');
     });
 
     it('fills a half character at 50%', () => {
@@ -279,7 +294,7 @@ describe('AndesRate', () => {
   describe('pointer', () => {
     it('sets the value on click and emits through the model', () => {
       const { fixture, stars } = create();
-      stars()[3].dispatchEvent(pointer('click'));
+      must(stars()[3], 'stars()[3]').dispatchEvent(pointer('click'));
       fixture.detectChanges();
 
       expect(fixture.componentInstance.value()).toBe(4);
@@ -287,8 +302,8 @@ describe('AndesRate', () => {
 
     it('clears when the same character is clicked again (allowClear)', () => {
       const { fixture, stars } = create();
-      stars()[2].dispatchEvent(pointer('click'));
-      stars()[2].dispatchEvent(pointer('click'));
+      must(stars()[2], 'stars()[2]').dispatchEvent(pointer('click'));
+      must(stars()[2], 'stars()[2]').dispatchEvent(pointer('click'));
       fixture.detectChanges();
 
       expect(fixture.componentInstance.value()).toBe(0);
@@ -298,8 +313,8 @@ describe('AndesRate', () => {
       const { fixture, stars } = create();
       fixture.componentInstance.allowClear.set(false);
       fixture.detectChanges();
-      stars()[2].dispatchEvent(pointer('click'));
-      stars()[2].dispatchEvent(pointer('click'));
+      must(stars()[2], 'stars()[2]').dispatchEvent(pointer('click'));
+      must(stars()[2], 'stars()[2]').dispatchEvent(pointer('click'));
 
       expect(fixture.componentInstance.value()).toBe(3);
     });
@@ -308,12 +323,12 @@ describe('AndesRate', () => {
       const { fixture, stars } = create();
       fixture.componentInstance.allowHalf.set(true);
       fixture.detectChanges();
-      stubRect(stars()[1], 100, 20);
+      stubRect(must(stars()[1], 'stars()[1]'), 100, 20);
 
-      stars()[1].dispatchEvent(pointer('click', 104));
+      must(stars()[1], 'stars()[1]').dispatchEvent(pointer('click', 104));
       expect(fixture.componentInstance.value()).toBe(1.5);
 
-      stars()[1].dispatchEvent(pointer('click', 116));
+      must(stars()[1], 'stars()[1]').dispatchEvent(pointer('click', 116));
       expect(fixture.componentInstance.value()).toBe(2);
     });
 
@@ -322,13 +337,13 @@ describe('AndesRate', () => {
       host.setAttribute('dir', 'rtl');
       fixture.componentInstance.allowHalf.set(true);
       fixture.detectChanges();
-      stubRect(stars()[1], 100, 20);
+      stubRect(must(stars()[1], 'stars()[1]'), 100, 20);
 
       // Near the right edge is the START of the character in RTL: a half.
-      stars()[1].dispatchEvent(pointer('click', 116));
+      must(stars()[1], 'stars()[1]').dispatchEvent(pointer('click', 116));
       expect(fixture.componentInstance.value()).toBe(1.5);
 
-      stars()[1].dispatchEvent(pointer('click', 104));
+      must(stars()[1], 'stars()[1]').dispatchEvent(pointer('click', 104));
       expect(fixture.componentInstance.value()).toBe(2);
     });
 
@@ -337,11 +352,14 @@ describe('AndesRate', () => {
       fixture.componentInstance.value.set(1);
       fixture.detectChanges();
 
-      stars()[3].dispatchEvent(pointer('pointermove'));
+      must(stars()[3], 'stars()[3]').dispatchEvent(pointer('pointermove'));
       fixture.detectChanges();
       expect(
-        (stars()[3].querySelector('.andes-rate__layer--filled') as HTMLElement)
-          .style.inlineSize,
+        (
+          must(stars()[3], 'stars()[3]').querySelector(
+            '.andes-rate__layer--filled',
+          ) as HTMLElement
+        ).style.inlineSize,
       ).toBe('100%');
       expect(fixture.componentInstance.hovers).toEqual([4]);
       expect(slider.getAttribute('aria-valuenow')).toBe('1');
@@ -349,8 +367,11 @@ describe('AndesRate', () => {
       slider.dispatchEvent(new MouseEvent('pointerleave'));
       fixture.detectChanges();
       expect(
-        (stars()[3].querySelector('.andes-rate__layer--filled') as HTMLElement)
-          .style.inlineSize,
+        (
+          must(stars()[3], 'stars()[3]').querySelector(
+            '.andes-rate__layer--filled',
+          ) as HTMLElement
+        ).style.inlineSize,
       ).toBe('0%');
       expect(fixture.componentInstance.hovers).toEqual([4, undefined]);
     });
@@ -361,7 +382,7 @@ describe('AndesRate', () => {
       fixture.detectChanges();
       expect(host.querySelector('[data-slot="rate-tooltip"]')).toBeNull();
 
-      stars()[2].dispatchEvent(pointer('pointermove'));
+      must(stars()[2], 'stars()[2]').dispatchEvent(pointer('pointermove'));
       fixture.detectChanges();
       expect(
         host.querySelector('[data-slot="rate-tooltip"]')?.textContent,
@@ -372,7 +393,7 @@ describe('AndesRate', () => {
       const { fixture, stars } = create();
       const touch = new MouseEvent('pointermove', { bubbles: true });
       Object.defineProperty(touch, 'pointerType', { value: 'touch' });
-      stars()[2].dispatchEvent(touch);
+      must(stars()[2], 'stars()[2]').dispatchEvent(touch);
 
       expect(fixture.componentInstance.hovers).toEqual([]);
     });
@@ -385,8 +406,8 @@ describe('AndesRate', () => {
       fixture.componentInstance.readonly.set(true);
       fixture.detectChanges();
 
-      stars()[4].dispatchEvent(pointer('click'));
-      stars()[4].dispatchEvent(pointer('pointermove'));
+      must(stars()[4], 'stars()[4]').dispatchEvent(pointer('click'));
+      must(stars()[4], 'stars()[4]').dispatchEvent(pointer('pointermove'));
 
       expect(fixture.componentInstance.value()).toBe(2);
       expect(fixture.componentInstance.hovers).toEqual([]);
@@ -399,7 +420,7 @@ describe('AndesRate', () => {
       fixture.componentInstance.disabled.set(true);
       fixture.detectChanges();
 
-      stars()[1].dispatchEvent(pointer('click'));
+      must(stars()[1], 'stars()[1]').dispatchEvent(pointer('click'));
       press('ArrowRight');
 
       expect(fixture.componentInstance.value()).toBe(0);
@@ -492,8 +513,10 @@ describe('AndesRate', () => {
   describe('focus', () => {
     it('focuses and blurs the slider through the public methods', () => {
       const { fixture, slider } = create();
-      const rate = fixture.debugElement.children[0]
-        .componentInstance as AndesRate;
+      const rate = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as AndesRate;
       rate.focus();
       expect(document.activeElement).toBe(slider);
       rate.blur();
@@ -504,7 +527,12 @@ describe('AndesRate', () => {
       const { fixture, slider } = create();
       fixture.componentInstance.disabled.set(true);
       fixture.detectChanges();
-      (fixture.debugElement.children[0].componentInstance as AndesRate).focus();
+      (
+        must(
+          fixture.debugElement.children[0],
+          'fixture.debugElement.children[0]',
+        ).componentInstance as AndesRate
+      ).focus();
 
       expect(document.activeElement).not.toBe(slider);
     });
@@ -622,7 +650,7 @@ describe('AndesRate', () => {
       fixture.detectChanges();
 
       expect(fills(stars)).toEqual(['100%', '100%', '100%', '100%', '30%']);
-      expect(stars()[4].dataset['state']).toBe('partial');
+      expect(must(stars()[4], 'stars()[4]').dataset['state']).toBe('partial');
       expect(slider.getAttribute('aria-valuenow')).toBe('4.3');
       expect(slider.getAttribute('aria-valuetext')).toBe('4.3 of 5');
     });
@@ -695,7 +723,7 @@ describe('AndesRate', () => {
       fixture.componentInstance.readonly.set(true);
       fixture.detectChanges();
 
-      const filled = stars()[1].querySelector(
+      const filled = must(stars()[1], 'stars()[1]').querySelector(
         '.andes-rate__layer--filled',
       ) as HTMLElement;
       expect(filled.style.inlineSize).toBe('40%');
@@ -774,8 +802,10 @@ describe('AndesRate', () => {
 
     it('reports focus and blur through the public methods', () => {
       const { fixture, slider } = createFocused(() => undefined);
-      const rate = fixture.debugElement.children[0]
-        .componentInstance as AndesRate;
+      const rate = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as AndesRate;
       rate.focus({ preventScroll: true });
       expect(document.activeElement).toBe(slider);
       rate.blur();
@@ -828,7 +858,7 @@ describe('AndesRate', () => {
       fixture.componentInstance.name.set('score');
       fixture.componentInstance.value.set(2);
       fixture.detectChanges();
-      stars()[4].dispatchEvent(pointer('pointermove'));
+      must(stars()[4], 'stars()[4]').dispatchEvent(pointer('pointermove'));
       fixture.detectChanges();
 
       expect(hidden(host)?.value).toBe('2');
@@ -879,9 +909,10 @@ describe('AndesRate', () => {
       const fixture = TestBed.createComponent(ModelHostComponent);
       fixture.detectChanges();
       await fixture.whenStable();
-      const form = fixture.debugElement.children[0].injector.get(
-        NgForm,
-      ) as NgForm;
+      const form = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).injector.get(NgForm) as NgForm;
       expect(form.valid).toBe(false);
 
       const slider = fixture.nativeElement.querySelector(
@@ -1011,7 +1042,7 @@ describe('AndesRate', () => {
       fixture.detectChanges();
       expect(colorOf(host)).toBe('red');
 
-      stars()[4].dispatchEvent(pointer('pointermove'));
+      must(stars()[4], 'stars()[4]').dispatchEvent(pointer('pointermove'));
       fixture.detectChanges();
       expect(colorOf(host)).toBe('green');
 

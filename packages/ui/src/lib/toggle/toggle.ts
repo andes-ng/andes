@@ -18,10 +18,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 import {
   ANDES_TOGGLE_GROUP,
   AndesToggleSize,
@@ -30,10 +27,6 @@ import {
 } from './toggle-types';
 
 export type {
-  AndesToggleGroupChange,
-  AndesToggleGroupLimit,
-  AndesToggleGroupOrientation,
-  AndesToggleGroupType,
   AndesToggleSize,
   AndesToggleStatus,
   AndesToggleVariant,

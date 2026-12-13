@@ -22,10 +22,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
 import {
   AndesSliderMarkTemplate,
   AndesSliderThumbContext,
@@ -230,6 +227,11 @@ function roundTo(value: number, decimals: number): number {
 
 function sameValues(a: readonly number[], b: readonly number[]): boolean {
   return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+/** The number at `index`; an absent one reads as `NaN`, as arithmetic on `undefined` always did. */
+function num(list: readonly number[], index: number): number {
+  return list[index] ?? Number.NaN;
 }
 
 function clamp(value: number, low: number, high: number): number {
@@ -712,9 +714,9 @@ export class AndesSlider implements ControlValueAccessor {
       if (this.isRange()) {
         return values.length < 2
           ? null
-          : [values[0], values[values.length - 1]];
+          : [num(values, 0), num(values, values.length - 1)];
       }
-      return [this.min(), values[0]];
+      return [this.min(), num(values, 0)];
     },
   );
 
@@ -725,7 +727,7 @@ export class AndesSlider implements ControlValueAccessor {
     if (!this.included() || (this.isRange() && offsets.length < 2)) {
       anchor = head;
     } else if (this.isRange()) {
-      anchor = offsets[0];
+      anchor = num(offsets, 0);
     } else {
       anchor = this.reverse() ? 100 : 0;
     }
@@ -935,8 +937,8 @@ export class AndesSlider implements ControlValueAccessor {
       pressedThumb === null &&
       this.draggableTrack() &&
       values.length >= 2 &&
-      raw > values[0] &&
-      raw < values[values.length - 1] &&
+      raw > num(values, 0) &&
+      raw < num(values, values.length - 1) &&
       values.every((_, index) => !this.isThumbDisabled(index))
     ) {
       this.drag = { kind: 'track', startRaw: raw, startValues: values };
@@ -1017,12 +1019,15 @@ export class AndesSlider implements ControlValueAccessor {
     const next = this.pointerValue(raw);
     let index = this.activeIndex();
     if (drag.tied) {
-      const current = this.values()[index];
+      const current = num(this.values(), index);
       if (next === current) {
         return;
       }
       // Stacked handles: whichever can actually travel in the drag direction takes over.
-      index = next < current ? drag.tied[0] : drag.tied[drag.tied.length - 1];
+      index =
+        next < current
+          ? num(drag.tied, 0)
+          : num(drag.tied, drag.tied.length - 1);
       this.drag = { kind: 'thumb', tied: null };
       this.activeIndex.set(index);
       this.thumbRefs()[index]?.nativeElement.focus();
@@ -1060,7 +1065,7 @@ export class AndesSlider implements ControlValueAccessor {
         ? { index: ANDES_SLIDER_TRACK_DRAG, value: [...values] }
         : {
             index: this.activeIndex(),
-            value: values[this.activeIndex()] ?? values[0],
+            value: values[this.activeIndex()] ?? num(values, 0),
           };
 
     this.dragging.set(false);
@@ -1110,8 +1115,8 @@ export class AndesSlider implements ControlValueAccessor {
     const { startRaw, startValues } = drag;
     const low = Math.min(this.min(), this.max());
     const high = Math.max(this.min(), this.max());
-    const lowest = low - startValues[0];
-    const highest = high - startValues[startValues.length - 1];
+    const lowest = low - num(startValues, 0);
+    const highest = high - num(startValues, startValues.length - 1);
 
     let delta = clamp(raw - startRaw, lowest, highest);
     const step = this.step();
@@ -1219,7 +1224,7 @@ export class AndesSlider implements ControlValueAccessor {
     const rightSign = (rtl ? -1 : 1) * (!vertical && reverse ? -1 : 1);
     // Up/Down act on the block axis, which `reverse` only owns in vertical orientation.
     const upSign = vertical && reverse ? -1 : 1;
-    const current = this.values()[index];
+    const current = num(this.values(), index);
 
     let next: number;
     switch (event.key) {
@@ -1288,7 +1293,7 @@ export class AndesSlider implements ControlValueAccessor {
         }
       });
       const target = clamp(nearest + Math.sign(delta), 0, values.length - 1);
-      return values[target];
+      return num(values, target);
     }
 
     return current + delta;
@@ -1306,7 +1311,8 @@ export class AndesSlider implements ControlValueAccessor {
         : [];
 
     if (!this.isRange()) {
-      return [this.snap(Number.isFinite(list[0]) ? list[0] : this.min())];
+      const first = num(list, 0);
+      return [this.snap(Number.isFinite(first) ? first : this.min())];
     }
 
     // A non-finite entry inherits its predecessor (or `min`), so `[NaN, 50]` reads as
@@ -1334,7 +1340,7 @@ export class AndesSlider implements ControlValueAccessor {
     } else {
       counted = filled.length > 0 ? filled : [this.min()];
       if (counted.length === 1) {
-        counted = [counted[0], counted[0]];
+        counted = [num(counted, 0), num(counted, 0)];
       }
     }
 
@@ -1421,15 +1427,17 @@ export class AndesSlider implements ControlValueAccessor {
     const low = Math.min(this.min(), this.max());
     const out = [...values];
     for (let i = 1; i < out.length; i++) {
-      out[i] = Math.max(out[i], this.ceilToGrid(out[i - 1] + gap));
+      out[i] = Math.max(num(out, i), this.ceilToGrid(num(out, i - 1) + gap));
     }
     if (out.every((value) => value <= high)) {
       return out;
     }
 
-    out[out.length - 1] = this.floorToGrid(Math.min(out[out.length - 1], high));
+    out[out.length - 1] = this.floorToGrid(
+      Math.min(num(out, out.length - 1), high),
+    );
     for (let i = out.length - 2; i >= 0; i--) {
-      out[i] = Math.min(out[i], this.floorToGrid(out[i + 1] - gap));
+      out[i] = Math.min(num(out, i), this.floorToGrid(num(out, i + 1) - gap));
     }
     return out.every((value) => Number.isFinite(value) && value >= low)
       ? out
@@ -1458,11 +1466,11 @@ export class AndesSlider implements ControlValueAccessor {
     const high = Math.max(this.min(), this.max());
     const lo =
       index > 0
-        ? this.ceilToGrid(values[index - 1] + distance)
+        ? this.ceilToGrid(num(values, index - 1) + distance)
         : this.ceilToGrid(low);
     const hi =
       index < values.length
-        ? this.floorToGrid(values[index] - distance)
+        ? this.floorToGrid(num(values, index) - distance)
         : this.floorToGrid(high);
     return lo > hi ? null : clamp(wanted, lo, hi);
   }
@@ -1498,7 +1506,7 @@ export class AndesSlider implements ControlValueAccessor {
       return this.markValues().reduce(
         (best, mark) =>
           Math.abs(mark - value) < Math.abs(best - value) ? mark : best,
-        this.markValues()[0],
+        num(this.markValues(), 0),
       );
     }
 
@@ -1520,18 +1528,18 @@ export class AndesSlider implements ControlValueAccessor {
     let floor = Number.NEGATIVE_INFINITY;
     let ceiling = Number.POSITIVE_INFINITY;
     if (gap === 0) {
-      floor = index > 0 ? values[index - 1] : floor;
-      ceiling = index < values.length - 1 ? values[index + 1] : ceiling;
+      floor = index > 0 ? num(values, index - 1) : floor;
+      ceiling = index < values.length - 1 ? num(values, index + 1) : ceiling;
     } else {
-      floor = index > 0 ? this.ceilToGrid(values[index - 1] + gap) : floor;
+      floor = index > 0 ? this.ceilToGrid(num(values, index - 1) + gap) : floor;
       ceiling =
         index < values.length - 1
-          ? this.floorToGrid(values[index + 1] - gap)
+          ? this.floorToGrid(num(values, index + 1) - gap)
           : ceiling;
     }
     // No grid position between the neighbours: the handle stays where it is.
     return floor > ceiling
-      ? values[index]
+      ? num(values, index)
       : clamp(this.snap(next), floor, ceiling);
   }
 
@@ -1565,7 +1573,7 @@ export class AndesSlider implements ControlValueAccessor {
   }
 
   private publicValue(values: readonly number[]): AndesSliderValue {
-    return this.isRange() ? [...values] : values[0];
+    return this.isRange() ? [...values] : num(values, 0);
   }
 
   private isThumbDisabled(index: number): boolean {
@@ -1607,7 +1615,7 @@ export class AndesSlider implements ControlValueAccessor {
       if (this.isThumbDisabled(index)) {
         continue;
       }
-      const candidate = values[index];
+      const candidate = num(values, index);
       const distance = Math.abs(candidate - value);
       if (distance < bestDistance) {
         best = index;
@@ -1615,7 +1623,7 @@ export class AndesSlider implements ControlValueAccessor {
       } else if (
         distance === bestDistance &&
         best !== null &&
-        (candidate !== values[best] || value >= candidate)
+        (candidate !== num(values, best) || value >= candidate)
       ) {
         // Equidistant between two handles: the higher one. Same stack: moving up, so the
         // last handle of the stack is the one that can move.

@@ -1,3 +1,13 @@
+:host {
+  /*
+ Default colors, used when no theme token supplies them; override per instance or per page.
+ */
+  --andes-tooltip-shadow: drop-shadow(0 6px 16px rgb(0 0 0 / 8%))
+    drop-shadow(0 3px 6px rgb(0 0 0 / 12%))
+    drop-shadow(0 9px 28px rgb(0 0 0 / 5%));
+  --andes-tooltip-light-shadow-ink: rgb(0 0 0 / 0.15);
+  --andes-tooltip-container-fg: #fff;
+}
 /*
  * Disabled-trigger wrapper: browsers do not reliably send pointer events to
  * a disabled form control, so while the trigger is disabled it is made
@@ -41,9 +51,7 @@
   --_andes-tooltip-surface: light-dark(rgb(0 0 0 / 85%), #424242);
   --_andes-tooltip-ink: #fff;
   /* Drop-shadows rather than box-shadow so the arrow is lifted with the container. */
-  filter: drop-shadow(0 6px 16px rgb(0 0 0 / 8%))
-    drop-shadow(0 3px 6px rgb(0 0 0 / 12%))
-    drop-shadow(0 9px 28px rgb(0 0 0 / 5%));
+  filter: var(--andes-tooltip-shadow);
   /* With `disableHoverablePopup` the tooltip lets the pointer pass straight through
      to whatever is beneath it. */
   pointer-events: none;
@@ -114,7 +122,7 @@
     drop-shadow(-1px 0 0 var(--_andes-tooltip-edge))
     drop-shadow(0 1px 0 var(--_andes-tooltip-edge))
     drop-shadow(0 -1px 0 var(--_andes-tooltip-edge))
-    drop-shadow(0 4px 6px rgb(0 0 0 / 0.15));
+    drop-shadow(0 4px 6px var(--andes-tooltip-light-shadow-ink));
 }
 
 /*
@@ -265,7 +273,7 @@
  */
 .andes-tooltip--custom-color > .andes-tooltip__container,
 .andes-tooltip--hue > .andes-tooltip__container {
-  color: #fff;
+  color: var(--andes-tooltip-container-fg);
   color: oklch(
     from var(--andes-tooltip-background) clamp(0, (0.7 - l) * 1000, 1) 0 0
   );

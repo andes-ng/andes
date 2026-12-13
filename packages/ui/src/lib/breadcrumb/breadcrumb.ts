@@ -37,14 +37,14 @@ import {
   lucideEllipsis,
 } from '@ng-icons/lucide';
 
-import { AndesDropdownMenu } from '../dropdown-menu/dropdown-menu';
-import { renderAndesIcon } from '../icons/render-icon';
-import { AndesDropdownMenuContent } from '../dropdown-menu/dropdown-menu-content';
-import { AndesDropdownMenuItem } from '../dropdown-menu/dropdown-menu-item';
-import { AndesDropdownMenuLabel } from '../dropdown-menu/dropdown-menu-label';
-import { AndesDropdownMenuSeparator } from '../dropdown-menu/dropdown-menu-separator';
-import { AndesDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu-trigger';
-import type { AndesDropdownMenuPlacement } from '../dropdown-menu/dropdown-menu-types';
+import { AndesDropdownMenu } from '../dropdown-menu';
+import { renderAndesIcon } from '../icons';
+import { AndesDropdownMenuContent } from '../dropdown-menu';
+import { AndesDropdownMenuItem } from '../dropdown-menu';
+import { AndesDropdownMenuLabel } from '../dropdown-menu';
+import { AndesDropdownMenuSeparator } from '../dropdown-menu';
+import { AndesDropdownMenuTrigger } from '../dropdown-menu';
+import type { AndesDropdownMenuPlacement } from '../dropdown-menu';
 import {
   type AndesBreadcrumbClassNames,
   type AndesBreadcrumbDropdownAlign,
@@ -1202,15 +1202,18 @@ export class AndesBreadcrumb implements AndesBreadcrumbContext {
           return {
             kind: 'ellipsis',
             key: node.key,
-            entries: node.hidden.map((crumb) => ({
-              key: crumb.key,
-              label: crumb.title || (crumb.item.ariaLabel ?? ''),
-              href: crumb.href,
-              target: crumb.item.target,
-              icon: crumb.item.icon,
-              disabled: crumb.item.disabled,
-              onClick: (event: MouseEvent) => this.onCrumbClick(crumb, event),
-            })),
+            entries: node.hidden.map((crumb) => {
+              const { target, icon, disabled } = crumb.item;
+              return {
+                key: crumb.key,
+                label: crumb.title || (crumb.item.ariaLabel ?? ''),
+                ...(crumb.href === undefined ? {} : { href: crumb.href }),
+                ...(target === undefined ? {} : { target }),
+                ...(icon === undefined ? {} : { icon }),
+                ...(disabled === undefined ? {} : { disabled }),
+                onClick: (event: MouseEvent) => this.onCrumbClick(crumb, event),
+              };
+            }),
           };
         default:
           return node;

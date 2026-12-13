@@ -11,9 +11,9 @@ import {
   itBindsToTheField,
   touchFirst,
 } from '../../testing/form-field-contract';
-import { AndesForm } from '../form-field/form';
-import { AndesFormDescription } from '../form-field/form-description';
-import { AndesFormField } from '../form-field/form-field';
+import { AndesForm } from '../form-field';
+import { AndesFormDescription } from '../form-field';
+import { AndesFormField } from '../form-field';
 import { AndesSelect } from './select';
 import { AndesSelectContent } from './select-content';
 import { AndesSelectItem } from './select-item';

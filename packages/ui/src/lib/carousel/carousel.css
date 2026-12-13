@@ -16,6 +16,14 @@
 /* The host is a 5 x 5 grid: slides in the middle cell, with a track on every side for
    arrows and dots that sit outside the slides (a track with nothing in it is 0 wide). */
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-carousel-foreground-fallback: #0f172a;
+  --andes-carousel-focus-ring-fallback: #2563eb;
+  --andes-carousel-overlay-fallback: rgb(15 23 42 / 45%);
+  --andes-carousel-primary-foreground-fallback: #fff;
+  --andes-carousel-border-fallback: #e2e8f0;
+  --andes-carousel-background-fallback: #fff;
+
   /* Slides lay out along the inline axis: +1 left-to-right, -1 right-to-left. */
   --andes-carousel-dir: 1;
 
@@ -27,7 +35,10 @@
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-text-font-size, 0.875rem);
   line-height: var(--andes-text-line-height, 1.375rem);
-  color: var(--andes-color-foreground, #0f172a);
+  color: var(
+    --andes-color-foreground,
+    var(--andes-carousel-foreground-fallback)
+  );
 
   /* A `<number>` custom property only interpolates if something transitions it. */
   transition: --andes-carousel-position var(--andes-carousel-speed, 550ms)
@@ -87,7 +98,8 @@
 }
 
 .andes-carousel__viewport:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-carousel-focus-ring-fallback));
   outline-offset: -2px;
 }
 
@@ -100,8 +112,14 @@
   z-index: 2;
   grid-area: 3 / 3;
   box-sizing: border-box;
-  background: var(--andes-color-overlay, rgb(15 23 42 / 45%));
-  color: var(--andes-color-primary-foreground, #fff);
+  background: var(
+    --andes-color-overlay,
+    var(--andes-carousel-overlay-fallback)
+  );
+  color: var(
+    --andes-color-primary-foreground,
+    var(--andes-carousel-primary-foreground-fallback)
+  );
 }
 
 .andes-carousel__arrow,
@@ -169,9 +187,16 @@
   position: static;
   align-self: center;
   margin: 0 var(--andes-space-2, 0.5rem);
-  border: 1px solid var(--andes-color-border, #e2e8f0);
-  background: var(--andes-color-background, #fff);
-  color: var(--andes-color-foreground, #0f172a);
+  border: 1px solid
+    var(--andes-color-border, var(--andes-carousel-border-fallback));
+  background: var(
+    --andes-color-background,
+    var(--andes-carousel-background-fallback)
+  );
+  color: var(
+    --andes-color-foreground,
+    var(--andes-carousel-foreground-fallback)
+  );
 }
 
 .andes-carousel__arrow--previous[data-outside] {
@@ -260,7 +285,8 @@
 .andes-carousel__arrow:focus-visible,
 .andes-carousel__control:focus-visible,
 .andes-carousel__dot:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-carousel-focus-ring-fallback));
   outline-offset: 2px;
 }
 
@@ -345,7 +371,10 @@
   align-self: center;
   padding: var(--andes-space-2, 0.5rem);
   transform: none;
-  color: var(--andes-color-foreground, #0f172a);
+  color: var(
+    --andes-color-foreground,
+    var(--andes-carousel-foreground-fallback)
+  );
 }
 
 .andes-carousel__dots[data-outside][data-position='bottom'] {

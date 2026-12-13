@@ -42,26 +42,26 @@ export interface AndesUploadFile<TResponse = unknown> {
   uid: string;
   name: string;
   /** Bytes. */
-  size?: number;
+  size?: number | undefined;
   /** MIME type. */
-  type?: string;
+  type?: string | undefined;
   /** Absent means `done` (a file that was already on the server). */
-  status?: AndesUploadStatus;
+  status?: AndesUploadStatus | undefined;
   /** 0-100 while `uploading`. */
-  percent?: number;
+  percent?: number | undefined;
   /** Whatever the transport reported on success (parsed JSON when possible). */
-  response?: TResponse;
+  response?: TResponse | undefined;
   /** The failure of the last attempt. */
-  error?: unknown;
+  error?: unknown | undefined;
   /** Replaces the generic failure text next to a failed file. */
-  errorMessage?: string;
+  errorMessage?: string | undefined;
   /** Where the uploaded file can be opened or downloaded. */
-  url?: string;
+  url?: string | undefined;
   /** Picture used by the picture list types; generated from the file when missing. */
-  thumbUrl?: string;
+  thumbUrl?: string | undefined;
   /** The file (or the blob `beforeUpload` turned it into) that is sent. */
-  originFileObj?: File | Blob;
-  lastModified?: number;
+  originFileObj?: File | Blob | undefined;
+  lastModified?: number | undefined;
 }
 
 export interface AndesUploadChangeEvent<TResponse = unknown> {
@@ -332,6 +332,3 @@ export interface AndesUploadIconContext {
   status: AndesUploadStatus;
   thumbUrl: string | undefined;
 }
-
-export type AndesUploadItemTemplate = TemplateRef<AndesUploadItemContext>;
-export type AndesUploadIconTemplate = TemplateRef<AndesUploadIconContext>;

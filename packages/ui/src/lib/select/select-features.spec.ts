@@ -6,6 +6,7 @@ import { AndesSelect } from './select';
 import { AndesSelectContent } from './select-content';
 import { AndesSelectItem } from './select-item';
 import { AndesSelectTrigger } from './select-trigger';
+import { matchTriggerWidthAttribute } from '../match-trigger-width';
 import { AndesSelectValue } from './select-value';
 import type {
   AndesSelectFieldNames,
@@ -14,6 +15,7 @@ import type {
   AndesSelectMode,
   AndesSelectPanelContext,
 } from './select-state';
+import { must } from '../../testing/must';
 
 /** See `select.spec.ts`: the CDK's key manager reads `keyCode`, which jsdom leaves at 0. */
 const KEY_CODES: Record<string, number> = {
@@ -202,7 +204,7 @@ describe('AndesSelect data options', () => {
       document.querySelector('[data-slot="select-label"]')?.textContent?.trim(),
     ).toBe('Team');
 
-    options()[1].click();
+    must(options()[1], 'options()[1]').click();
     detect();
 
     expect(host.value()).toBe(2);
@@ -239,8 +241,12 @@ describe('AndesSelect data options', () => {
     const { openPanel } = setup();
     openPanel();
 
-    expect(options()[0].getAttribute('title')).toBe('A red fruit');
-    expect(options()[1].hasAttribute('title')).toBe(false);
+    expect(must(options()[0], 'options()[0]').getAttribute('title')).toBe(
+      'A red fruit',
+    );
+    expect(must(options()[1], 'options()[1]').hasAttribute('title')).toBe(
+      false,
+    );
     expect(
       document
         .querySelector('[data-slot="select-group"]')
@@ -277,7 +283,9 @@ describe('AndesSelect projected item title', () => {
     ).click();
     fixture.detectChanges();
 
-    expect(options()[0].getAttribute('title')).toBe('Full name');
+    expect(must(options()[0], 'options()[0]').getAttribute('title')).toBe(
+      'Full name',
+    );
     expect(
       document.querySelector('andes-select-item')?.hasAttribute('title'),
     ).toBe(false);
@@ -627,5 +635,29 @@ describe('AndesSelect responsive tags', () => {
 
     expect(visibleTags(root)).toHaveLength(1);
     expect(visibleRest(root)).toBe('+ 1 ...');
+  });
+});
+
+describe('matchTriggerWidthAttribute', () => {
+  it.each([
+    ['120', 120],
+    ['120.5', 120.5],
+    [' 80 ', 80],
+    [64, 64],
+  ])('reads %j as the width %s', (value, expected) => {
+    expect(matchTriggerWidthAttribute(value)).toBe(expected);
+  });
+
+  it.each([
+    ['', true],
+    ['false', false],
+    ['true', true],
+    ['1.', true],
+    ['.5', true],
+    ['12px', true],
+    [undefined, undefined],
+    [null, undefined],
+  ])('reads %j as the flag %s', (value, expected) => {
+    expect(matchTriggerWidthAttribute(value)).toBe(expected);
   });
 });

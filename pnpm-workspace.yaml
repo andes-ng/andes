@@ -30,6 +30,11 @@ trustPolicyExclude:
 trustPolicyIgnoreAfter: 525600
 
 overrides:
+  # attw pins its own TypeScript release candidate; one TypeScript in the lockfile keeps every type check on the same compiler.
+  '@arethetypeswrong/core>typescript': '$typescript'
+  'cross-spawn@<7.1.1': '>=7.1.1'
+  'http-proxy-middleware@>=4.0.0-beta.0 <4.2.2': '>=4.2.2'
+  'websocket-driver@<0.8.3': '>=0.8.3'
   'smol-toml@<1.8.1': '>=1.8.1'
   'webpack-dev-middleware@<7.4.6': '7.4.6'
   'webpack-dev-middleware@>=8.0.0 <8.3.0': '>=8.3.0'

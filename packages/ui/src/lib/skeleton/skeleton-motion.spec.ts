@@ -20,6 +20,7 @@ import {
   staggerAttribute,
   staggerStep,
 } from './skeleton-utils';
+import { must } from '../../testing/must';
 
 const fillCss = () =>
   readFileSync('packages/ui/src/lib/skeleton/skeleton-fill.css', 'utf8');
@@ -530,18 +531,22 @@ describe('AndesSkeletonText (stagger)', () => {
     const { indexes, lines } = create();
 
     expect(indexes()).toEqual(['', '', '', '']);
-    expect(lines[0].style.getPropertyValue('--andes-skeleton-stagger')).toBe(
-      '',
-    );
+    expect(
+      must(lines[0], 'lines[0]').style.getPropertyValue(
+        '--andes-skeleton-stagger',
+      ),
+    ).toBe('');
   });
 
   it('starts each line one step after the one above it', () => {
     const { indexes, lines } = create((h) => h.stagger.set(120));
 
     expect(indexes()).toEqual(['', '1', '2', '3']);
-    expect(lines[1].style.getPropertyValue('--andes-skeleton-stagger')).toBe(
-      '120ms',
-    );
+    expect(
+      must(lines[1], 'lines[1]').style.getPropertyValue(
+        '--andes-skeleton-stagger',
+      ),
+    ).toBe('120ms');
   });
 
   it('offsets the whole block by its own index', () => {

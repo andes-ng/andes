@@ -59,7 +59,7 @@ export function stepOffset(
       const hidden = ahead.find((t) => t.box.end > from + client + EPSILON);
       return hidden ? hidden.offset : max;
     }
-    return ahead[0].offset;
+    return ahead[0]?.offset ?? null;
   }
 
   const behind = targets.filter((t) => t.offset < from - EPSILON);
@@ -69,7 +69,7 @@ export function stepOffset(
   if (paging === 'view') {
     const wanted = from - client;
     const first = behind.find((t) => t.offset >= wanted - EPSILON);
-    return (first ?? behind[behind.length - 1]).offset;
+    return (first ?? behind.at(-1))?.offset ?? null;
   }
-  return behind[behind.length - 1].offset;
+  return behind.at(-1)?.offset ?? null;
 }

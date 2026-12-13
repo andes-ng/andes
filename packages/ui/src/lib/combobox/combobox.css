@@ -1,3 +1,11 @@
+:host {
+  /*
+ Default colors, used when no theme token supplies them; override per instance or per page.
+ */
+  --andes-combobox-shadow-popover-fallback:
+    0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
+    0 9px 28px 8px rgb(0 0 0 / 5%);
+}
 /*
  * Every visual part of this component (the input, the popup, the options) is content
  * projected in through a directive, not rendered by AndesCombobox's own template - so
@@ -509,9 +517,7 @@ ng-icon.andes-combobox-tag__remove-icon {
   /* The same elevation as the Select panel. */
   box-shadow: var(
     --andes-shadow-popover,
-    0 6px 16px 0 rgb(0 0 0 / 8%),
-    0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 9px 28px 8px rgb(0 0 0 / 5%)
+    var(--andes-combobox-shadow-popover-fallback)
   );
 }
 

@@ -19,6 +19,7 @@ import type {
   AndesFormRequiredMark,
   AndesFormRequiredMarkPosition,
 } from './form-field-tokens';
+import { must } from '../../testing/must';
 
 const CSS = readFileSync(
   'packages/ui/src/lib/form-field/form-field.css',
@@ -77,9 +78,10 @@ function setup(configure?: (host: MarkHost) => void) {
   };
   /** The i-th field's label. */
   const label = (index: number) =>
-    el
-      .querySelectorAll('andes-form-field')
-      [index].querySelector('label') as HTMLLabelElement;
+    must(
+      el.querySelectorAll('andes-form-field')[index],
+      'el .querySelectorAll("andes-form-field") [index]',
+    ).querySelector('label') as HTMLLabelElement;
   const star = (index: number) =>
     label(index).querySelector<HTMLElement>('.andes-form-label__required');
   /** Whether the asterisk comes before the label text. */

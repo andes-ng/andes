@@ -9,13 +9,12 @@ import {
 } from '@angular/core';
 
 import { AndesTag } from './tag';
+import { resolveSemantic, toStyleMap } from '../semantic-style';
+import type { AndesStyleMap } from '../semantic-style';
 import {
   AndesCheckableTagGroupClassNames,
   AndesCheckableTagGroupSemantic,
   AndesCheckableTagGroupStyles,
-  AndesStyleMap,
-  resolveSemantic,
-  toStyleMap,
 } from './tag-semantic';
 
 export type AndesCheckableTagValue = string | number;
@@ -102,9 +101,10 @@ export class AndesCheckableTagGroup {
   );
 
   /** The tag-level classes shared by every option (`item`). */
-  protected readonly itemClassNames = computed(() => ({
-    root: this.semanticClasses().item,
-  }));
+  protected readonly itemClassNames = computed(() => {
+    const root = this.semanticClasses().item;
+    return root === undefined ? {} : { root };
+  });
 
   /** Each option with the styles of its tag, merged from `item` and the option's own `style`. */
   protected readonly items = computed(() =>

@@ -20,8 +20,8 @@ import {
   withAlertKit,
   withDescription,
 } from '../../testing/alert-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
 import { AndesAlert } from './alert';
 
 const meta: Meta<AndesAlert> = {

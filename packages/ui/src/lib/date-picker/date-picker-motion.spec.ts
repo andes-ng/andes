@@ -667,7 +667,7 @@ describe('AndesDatePicker motion and layout', () => {
   describe('time columns', () => {
     const FEB_15_0930 = new Date(2024, 1, 15, 9, 30);
 
-    const column = (view: Awaited<ReturnType<typeof create>>, unit: string) =>
+    const column = (_view: Awaited<ReturnType<typeof create>>, unit: string) =>
       document.querySelector<HTMLElement>(
         `[data-slot="date-picker-time"] [data-unit="${unit}"]`,
       ) as HTMLElement;

@@ -13,9 +13,9 @@ import {
   withPopoverKit,
   wideStage,
 } from '../../testing/popover-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesPopconfirmTrigger } from '../popover/popover-trigger';
-import { ANDES_POPOVER_PRESET_COLORS } from '../popover/popover-types';
+import { AndesButton } from '../button';
+import { AndesPopconfirmTrigger } from '../popover';
+import { ANDES_POPOVER_PRESET_COLORS } from '../popover';
 import { AndesPopconfirm } from './popconfirm';
 
 const STORY_CSS = `

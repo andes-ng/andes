@@ -2,6 +2,9 @@
    `inline` host would sit them in a line box at the page's line-height. A card is a full-width
    row, so it takes a block-level host (class set from the `variant` input). */
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-switch-thumb-shadow-fallback: 0 1px 2px rgb(0 0 0 / 15%);
+
   display: inline-flex;
 }
 
@@ -401,7 +404,10 @@
     --andes-switch-thumb-color,
     var(--andes-color-primary-foreground)
   );
-  box-shadow: var(--andes-switch-thumb-shadow, 0 1px 2px rgb(0 0 0 / 15%));
+  box-shadow: var(
+    --andes-switch-thumb-shadow,
+    var(--andes-switch-thumb-shadow-fallback)
+  );
   transform: translateY(-50%);
   /* Eased at both ends so the knob glides across and settles, rather than darting. */
   transition:

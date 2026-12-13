@@ -10,17 +10,35 @@ export default [
       '**/out-tsc',
       '**/test-output',
       '**/vitest.config.*.timestamp*',
+      // Throwaway trees that break the rules on purpose: only the proofs read them.
+      'tools/architecture/fixtures/**',
     ],
   },
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
     rules: {
+      // A leading underscore marks a parameter that a signature requires and the body does not use.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+        },
+      ],
       '@nx/enforce-module-boundaries': [
         'error',
         {
           enforceBuildableLibDependency: true,
-          allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
+          allow: [
+            '^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$',
+            '^.*/eslint-rules/index\\.mjs$',
+          ],
           depConstraints: [
+            {
+              sourceTag: 'scope:tooling',
+              onlyDependOnLibsWithTags: ['scope:tooling'],
+            },
             {
               sourceTag: 'type:app',
               onlyDependOnLibsWithTags: ['type:ui', 'type:tokens'],

@@ -1,5 +1,6 @@
 import { AndesColor } from './color';
 import { AndesGradient } from './gradient';
+import { must } from '../../testing/must';
 
 const hexes = (gradient: AndesGradient | null) =>
   gradient?.stops.map((stop) => [stop.color.toHex(), stop.position]);
@@ -76,7 +77,9 @@ describe('AndesGradient', () => {
       expect(gradient?.stops.map((stop) => stop.position)).toEqual([
         0, 25, 100,
       ]);
-      expect(gradient?.stops[2].color.toHex()).toBe('#0000ff80');
+      expect(must(gradient?.stops[2], 'gradient?.stops[2]').color.toHex()).toBe(
+        '#0000ff80',
+      );
       expect(
         AndesGradient.parse(
           'linear-gradient(oklch(62.8% 0.2577 29.23), hsl(240 100% 50%) 100%)',
@@ -226,7 +229,12 @@ describe('AndesGradient', () => {
           { color: '#0000ff', position: 33.33 },
         ],
       });
-      expect(gradient.toValue('rgb').stops[1].color).toBe('rgb(0, 0, 255)');
+      expect(
+        must(
+          gradient.toValue('rgb').stops[1],
+          'gradient.toValue("rgb").stops[1]',
+        ).color,
+      ).toBe('rgb(0, 0, 255)');
     });
 
     it('compares by what is visible, and copies with another angle or opaque', () => {
@@ -242,7 +250,12 @@ describe('AndesGradient', () => {
         ),
       ).toBe(false);
       expect(gradient.withAngle(90).angle).toBe(90);
-      expect(gradient.opaque().stops[0].color.toHex()).toBe('#ff0000');
+      expect(
+        must(
+          gradient.opaque().stops[0],
+          'gradient.opaque().stops[0]',
+        ).color.toHex(),
+      ).toBe('#ff0000');
     });
   });
 });

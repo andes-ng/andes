@@ -1,4 +1,4 @@
-import { patternParts } from '../calendar/date-format';
+import { patternParts } from '../date-utils';
 
 /** One number of a mask: where it sits in the text and which values it takes. */
 export interface DateMaskCell {
@@ -150,6 +150,9 @@ export class DateMask {
     typed: string,
   ): { readonly text: string; readonly done: boolean } {
     const cell = this.cells[index];
+    if (cell === undefined) {
+      return { text, done: false };
+    }
     const width = cell.end - cell.start;
     let value = Number(typed);
     const full = typed.length >= width;
@@ -166,6 +169,9 @@ export class DateMask {
   /** Moves cell `index` by `delta`, from its number or, when it is empty, from `seed`. */
   step(text: string, index: number, delta: number, seed: Date): string {
     const cell = this.cells[index];
+    if (cell === undefined) {
+      return text;
+    }
     const current = text.slice(cell.start, cell.end);
     if (!isDigits(current)) {
       return this.write(text, index, fieldOf(seed, cell.token));
@@ -183,11 +189,17 @@ export class DateMask {
   /** Empties cell `index`, back to its token. */
   clear(text: string, index: number): string {
     const cell = this.cells[index];
+    if (cell === undefined) {
+      return text;
+    }
     return text.slice(0, cell.start) + cell.token + text.slice(cell.end);
   }
 
   private write(text: string, index: number, value: number): string {
     const cell = this.cells[index];
+    if (cell === undefined) {
+      return text;
+    }
     const digits = String(value).padStart(cell.end - cell.start, '0');
     return text.slice(0, cell.start) + digits + text.slice(cell.end);
   }

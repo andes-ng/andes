@@ -9,12 +9,12 @@ import {
 } from '@angular/forms';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
-import { AndesCheckbox } from '../checkbox/checkbox';
-import { AndesInput } from '../input/input';
-import { AndesInputNumber } from '../input-number/input-number';
-import { AndesSelect } from '../select/select';
-import { AndesTextarea } from '../textarea/textarea';
+import { AndesButton } from '../button';
+import { AndesCheckbox } from '../checkbox';
+import { AndesInput } from '../input';
+import { AndesInputNumber } from '../input-number';
+import { AndesSelect } from '../select';
+import { AndesTextarea } from '../textarea';
 import { AndesForm } from './form';
 import { AndesFormControl } from './form-control';
 import { AndesFormDescription } from './form-description';

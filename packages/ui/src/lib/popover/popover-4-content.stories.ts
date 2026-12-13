@@ -10,12 +10,12 @@ import {
   withPopoverKit,
   wideStage,
 } from '../../testing/popover-story-kit';
-import { AndesAvatar } from '../avatar/avatar';
-import { AndesAvatarFallback } from '../avatar/avatar-fallback';
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
-import { AndesSwitch } from '../switch/switch';
-import { AndesTag } from '../tag/tag';
+import { AndesAvatar } from '../avatar';
+import { AndesAvatarFallback } from '../avatar';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
+import { AndesSwitch } from '../switch';
+import { AndesTag } from '../tag';
 import { AndesPopover } from './popover';
 import { AndesPopoverContent } from './popover-content';
 import { AndesPopoverClose } from './popover-parts';

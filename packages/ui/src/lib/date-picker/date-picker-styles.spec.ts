@@ -1,14 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { atRule, collapsed } from '../../testing/at-rule';
 import { declaredValue } from '../../testing/computed-style';
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { resolveLiteralVars } from '../../testing/resolve-literals';
+import { readLibFile } from '../../testing/source-file';
 
 /** The stylesheet as authored, for `declaredValue` lookups. */
-const source = readFileSync(join(here, 'date-picker.css'), 'utf-8');
+const source = resolveLiteralVars(
+  readLibFile('date-picker', 'date-picker.css'),
+);
 
 /** The stylesheet with comments dropped and whitespace collapsed, for contract checks. */
 const css = collapsed(source);

@@ -154,7 +154,7 @@ function fileNameOf(item: AndesImagePreviewItem, url: string): string {
     const type = /^data:image\/([a-z0-9.+-]+)/i.exec(url)?.[1] ?? 'png';
     return `image.${type === 'svg+xml' ? 'svg' : type}`;
   }
-  const path = url.split(/[?#]/)[0];
+  const path = url.split(/[?#]/)[0] ?? '';
   const last = path.slice(path.lastIndexOf('/') + 1);
   return last || 'image';
 }

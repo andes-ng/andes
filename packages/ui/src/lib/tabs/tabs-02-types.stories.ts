@@ -13,6 +13,7 @@ import {
 } from '../../testing/tabs-story-kit';
 import { AndesTabs } from './tabs';
 import type { AndesTabsEditEvent } from './tabs-types';
+import { must } from '../../testing/must';
 
 /*
  * The five looks of the bar: the line, the card, the pill and segmented types with a gliding
@@ -388,7 +389,11 @@ export const ThumbDynamic: Story = {
           tabs.update((list) =>
             list.length > 1 ? list.filter((name) => name !== active()) : list,
           ),
-        rotate: () => tabs.update(([first, ...rest]) => [...rest, first]),
+        rotate: () =>
+          tabs.update((list) => [
+            ...list.slice(1),
+            must(list[0], 'the first tab'),
+          ]),
       },
       template: `
         <div [style]="column">

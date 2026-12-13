@@ -32,15 +32,12 @@ import {
   type AndesButtonShape,
   type AndesButtonSize,
   type AndesButtonVariant,
-} from '../button/button';
-import {
-  AndesPopoverBase,
-  andesPopoverRenderable,
-} from '../popover/popover-base';
-import { AndesPopoverOverlayContainer } from '../popover/popover-container';
-import { AndesPopoverContent } from '../popover/popover-content';
-import { AndesPopoverOutlet } from '../popover/popover-outlet';
-import type { AndesPopoverContentInput } from '../popover/popover-types';
+} from '../button';
+import { AndesPopoverBase, andesPopoverRenderable } from '../popover';
+import { AndesPopoverOverlayContainer } from '../popover';
+import { AndesPopoverContent } from '../popover';
+import { AndesPopoverOutlet } from '../popover';
+import type { AndesPopoverContentInput } from '../popover';
 
 /**
  * Called when OK is pressed. Returning a promise keeps the OK button loading

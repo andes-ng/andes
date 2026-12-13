@@ -11,6 +11,7 @@ import {
   type AndesMentionsResizeEvent,
 } from './mentions';
 import type { AndesMentionOption } from './mentions-context';
+import { must } from '../../testing/must';
 
 /** jsdom reports zero geometry; a nominal size lets the overlay attach and position. */
 function withElementGeometry() {
@@ -447,7 +448,9 @@ describe('AndesMentions features', () => {
       ctx.panel()?.dispatchEvent(new Event('scroll'));
 
       expect(ctx.host.scrolls.length).toBe(1);
-      expect(ctx.host.scrolls[0].type).toBe('scroll');
+      expect(must(ctx.host.scrolls[0], 'ctx.host.scrolls[0]').type).toBe(
+        'scroll',
+      );
     });
   });
 
@@ -459,11 +462,13 @@ describe('AndesMentions features', () => {
       const rows = Array.from(
         document.querySelectorAll<HTMLElement>('.andes-mentions-option'),
       );
-      expect(rows[0].classList).toContain('vip');
-      expect(rows[0].classList).toContain('andes-mentions-option');
-      expect(rows[1].classList).toContain('team');
-      expect(rows[1].classList).toContain('remote');
-      expect(rows[2].classList.contains('vip')).toBe(false);
+      expect(must(rows[0], 'rows[0]').classList).toContain('vip');
+      expect(must(rows[0], 'rows[0]').classList).toContain(
+        'andes-mentions-option',
+      );
+      expect(must(rows[1], 'rows[1]').classList).toContain('team');
+      expect(must(rows[1], 'rows[1]').classList).toContain('remote');
+      expect(must(rows[2], 'rows[2]').classList.contains('vip')).toBe(false);
     });
   });
 });

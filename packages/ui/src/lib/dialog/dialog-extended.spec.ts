@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, Directive, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import type { AndesButtonVariant } from '../button/button';
+import type { AndesButtonVariant } from '../button';
 import { ANDES_ALERT_DIALOG_IMPORTS } from './alert-dialog';
 import { ANDES_DIALOG_IMPORTS, AndesDialog } from './dialog';
 import type {
@@ -932,7 +932,7 @@ describe('AndesDialog - footer button settings, focus and mask options', () => {
   });
 
   it('returns focus to the trigger on close unless restoreFocus is off', async () => {
-    for (const restore of [true, false]) {
+    const closeAndFocus = async (restore: boolean) => {
       const { fixture, action, open } = createHost((h) =>
         h.restoreFocus.set(restore),
       );
@@ -947,13 +947,15 @@ describe('AndesDialog - footer button settings, focus and mask options', () => {
       fixture.detectChanges();
       await fixture.whenStable();
 
-      if (restore) {
-        expect(document.activeElement).toBe(trigger);
-      } else {
-        expect(document.activeElement).not.toBe(trigger);
-      }
+      const focused = document.activeElement;
       fixture.destroy();
-    }
+      return { trigger, focused };
+    };
+
+    const restored = await closeAndFocus(true);
+    expect(restored.focused).toBe(restored.trigger);
+    const left = await closeAndFocus(false);
+    expect(left.focused).not.toBe(left.trigger);
   });
 
   it('can release the focus trap while still moving focus into the surface', async () => {

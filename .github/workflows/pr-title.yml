@@ -1,0 +1,28 @@
+name: pr-title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  title:
+    name: Pull request title
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # The pull request is squashed into one commit that takes this title, so it must be a Conventional Commit.
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          MAX: '72'
+        run: |
+          set -euo pipefail
+          pattern="^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .{1,${MAX}}$"
+          if [[ "$TITLE" =~ ^Revert\ \" ]] || [[ "$TITLE" =~ $pattern ]]; then exit 0; fi
+          echo "::error::Pull request title rejected: '${TITLE}'"
+          echo "::error::Expected <type>(<optional-scope>): <subject>; types: feat fix docs style refactor perf test build ci chore revert; subject up to ${MAX} characters"
+          exit 1

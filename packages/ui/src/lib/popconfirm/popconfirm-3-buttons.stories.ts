@@ -10,9 +10,9 @@ import {
   withPopoverKit,
   wideStage,
 } from '../../testing/popover-story-kit';
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
-import { AndesPopconfirmTrigger } from '../popover/popover-trigger';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
+import { AndesPopconfirmTrigger } from '../popover';
 import { AndesPopconfirm } from './popconfirm';
 
 const meta: Meta<AndesPopconfirm> = {

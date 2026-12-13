@@ -13,7 +13,7 @@ import {
   withDescription,
   withStepsKit,
 } from '../../testing/steps-story-kit';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesStep } from './step';
 import { AndesStepPanel } from './step-panel';
 import { AndesSteps } from './steps';

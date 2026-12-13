@@ -9,8 +9,8 @@ import type { Meta, StoryObj } from '@storybook/angular';
 
 import { signal } from '@angular/core';
 
-import { AndesButton } from '../button/button';
-import { ANDES_PALETTE_COLORS } from '../palette/palette';
+import { AndesButton } from '../button';
+import { ANDES_PALETTE_COLORS } from '../palette';
 import { AndesBadge } from './badge';
 
 const meta: Meta<AndesBadge> = {

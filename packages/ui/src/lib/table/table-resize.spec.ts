@@ -7,6 +7,7 @@ import { AndesTableCell } from './table-cell';
 import { AndesTableHead } from './table-head';
 import { AndesTableHeader } from './table-header';
 import { AndesTableRow } from './table-row';
+import { must } from '../../testing/must';
 
 /*
  * Resizing follows the pointer: the width is the width at the start of the drag plus the pointer
@@ -129,7 +130,12 @@ describe('column resizing follows the pointer', () => {
         );
         fixture.detectChanges();
         widths.push(
-          fixture.componentInstance.widths()[['name', 'role', 'email'][index]],
+          must(
+            fixture.componentInstance.widths()[
+              must(['name', 'role', 'email'][index], 'the column key')
+            ],
+            'the width of the dragged column',
+          ),
         );
       }
       document.dispatchEvent(new PointerEvent('pointerup'));
@@ -171,7 +177,11 @@ describe('column resizing follows the pointer', () => {
     const widths = drag(1, path);
 
     for (let i = 1; i < widths.length; i++) {
-      expect(Math.abs(widths[i] - widths[i - 1])).toBeLessThanOrEqual(4);
+      expect(
+        Math.abs(
+          must(widths[i], 'widths[i]') - must(widths[i - 1], 'widths[i - 1]'),
+        ),
+      ).toBeLessThanOrEqual(4);
     }
     expect(Math.min(...widths)).toBe(100);
     expect(Math.max(...widths)).toBeLessThanOrEqual(180);

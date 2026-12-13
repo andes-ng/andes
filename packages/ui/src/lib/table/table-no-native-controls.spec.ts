@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { must } from '../../testing/must';
 
 /*
  * The library draws every control with its own components, never with a native one. This guard
@@ -93,7 +94,10 @@ function tagsOf(source: string): [string, string][] {
       }
       const tag = source.slice(from, end + 1);
       let nameEnd = 1;
-      while (nameEnd < tag.length && /[a-z0-9-]/i.test(tag[nameEnd])) {
+      while (
+        nameEnd < tag.length &&
+        /[a-z0-9-]/i.test(must(tag[nameEnd], 'tag[nameEnd]'))
+      ) {
         nameEnd++;
       }
       found.push([tag.slice(1, nameEnd).toLowerCase(), tag]);

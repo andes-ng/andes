@@ -20,6 +20,7 @@ import {
   fillOrgChartText,
   resolveOrgChartControls,
 } from './org-chart-toolbar';
+import { must } from '../../testing/must';
 
 interface Person {
   id: string;
@@ -575,7 +576,7 @@ describe('AndesOrgChart toolbar', () => {
         'Level 3',
         'Level 4',
       ]);
-      items[0].click();
+      must(items[0], 'items[0]').click();
       s.render();
       expect(s.el.querySelectorAll('[data-slot="org-chart-node"]').length).toBe(
         1,
@@ -939,7 +940,7 @@ describe('AndesOrgChart toolbar', () => {
         'WebP image',
         'SVG vector',
       ]);
-      items[3].click();
+      must(items[3], 'items[3]').click();
       await s.settle();
       await new Promise((resolve) => setTimeout(resolve, 20));
       expect(saved).toEqual(['org-chart.svg']);
@@ -1182,11 +1183,15 @@ describe('AndesOrgChart toolbar', () => {
         'Focus on this team',
         'Copy name',
       ]);
-      entries[1].click();
+      must(entries[1], 'entries[1]').click();
       s.render();
       expect(s.host.actionsTaken).toHaveLength(1);
-      expect(s.host.actionsTaken[0].action).toBe('copy');
-      expect(s.host.actionsTaken[0].node.key).toBe('cto');
+      expect(
+        must(s.host.actionsTaken[0], 's.host.actionsTaken[0]').action,
+      ).toBe('copy');
+      expect(
+        must(s.host.actionsTaken[0], 's.host.actionsTaken[0]').node.key,
+      ).toBe('cto');
     });
 
     it('builds the entries per card when given a function, and skips a card with none', async () => {
@@ -1278,7 +1283,7 @@ describe('AndesOrgChart toolbar', () => {
           '[data-slot="org-chart-trail"] a, [data-slot="org-chart-trail"] button',
         ),
       ];
-      links[0].click();
+      must(links[0], 'links[0]').click();
       s.render();
       expect(s.host.focused()).toBeNull();
       expect(keysOf(s)).toHaveLength(6);

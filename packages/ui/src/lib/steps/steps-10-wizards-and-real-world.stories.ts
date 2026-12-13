@@ -44,6 +44,7 @@ import { AndesTag } from '../tag/tag';
 import { AndesStep } from './step';
 import { AndesStepPanel } from './step-panel';
 import { AndesSteps } from './steps';
+import { must } from '../../testing/must';
 
 const PANEL_STYLE = 'display: block; padding-block: 1.5rem;';
 
@@ -679,7 +680,9 @@ class RouterDemo {
   }
 
   protected go(index: number): void {
-    void this.router.navigateByUrl(`/${ROUTES[index].path}`);
+    void this.router.navigateByUrl(
+      `/${must(ROUTES[index], 'ROUTES[index]').path}`,
+    );
   }
 }
 

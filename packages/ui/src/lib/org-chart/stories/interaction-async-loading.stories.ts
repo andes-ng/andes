@@ -41,12 +41,14 @@ const FIRST_LEVEL: SamplePerson = {
   name: 'Elena Vargas',
   title: 'Founder & CEO',
   avatar: sampleAvatar('Elena Vargas'),
-  children: [
-    ['cto', 'Priya Raman', 'Chief Technology Officer'],
-    ['design', 'Sofia Lindqvist', 'Head of Design'],
-    ['people', 'Camila Restrepo', 'Head of People'],
-    ['cfo', 'David Cohen', 'Chief Financial Officer'],
-  ].map(([id, name, title]) => ({
+  children: (
+    [
+      ['cto', 'Priya Raman', 'Chief Technology Officer'],
+      ['design', 'Sofia Lindqvist', 'Head of Design'],
+      ['people', 'Camila Restrepo', 'Head of People'],
+      ['cfo', 'David Cohen', 'Chief Financial Officer'],
+    ] as const
+  ).map(([id, name, title]) => ({
     id,
     name,
     title,

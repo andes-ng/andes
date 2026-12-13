@@ -15,6 +15,7 @@ import type {
   AndesStepsType,
   AndesStepStatus,
 } from './steps-types';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesSteps, AndesStep],
@@ -108,7 +109,9 @@ describe('Steps: segments type and the steps upgrade', () => {
         fixture.nativeElement.querySelectorAll('andes-step'),
       ) as HTMLElement[];
     const marker = (index: number) =>
-      items()[index].querySelector('.andes-step__marker') as HTMLElement | null;
+      must(items()[index], 'items()[index]').querySelector(
+        '.andes-step__marker',
+      ) as HTMLElement | null;
     return { fixture, host: fixture.componentInstance, root, items, marker };
   }
 
@@ -142,7 +145,10 @@ describe('Steps: segments type and the steps upgrade', () => {
     flush(fixture);
     const resize = (next: number) => {
       stubWidth(root, next);
-      FakeResizeObserver.instances[0].trigger();
+      must(
+        FakeResizeObserver.instances[0],
+        'FakeResizeObserver.instances[0]',
+      ).trigger();
       flush(fixture);
     };
     return { fixture, host: fixture.componentInstance, root, resize };
@@ -175,7 +181,9 @@ describe('Steps: segments type and the steps upgrade', () => {
     it('keeps the bar of the default type off the last step', () => {
       const { items } = create((host) => host.type.set('default'));
 
-      expect(items()[4].querySelector('.andes-step__tail')).toBeNull();
+      expect(
+        must(items()[4], 'items()[4]').querySelector('.andes-step__tail'),
+      ).toBeNull();
     });
 
     it('shows a check when done, a ring while current and the number ahead', () => {
@@ -192,9 +200,15 @@ describe('Steps: segments type and the steps upgrade', () => {
     it('marks the current step for the pill and keeps aria-current', () => {
       const { items } = create();
 
-      expect(items()[2].hasAttribute('data-current')).toBe(true);
-      expect(items()[2].getAttribute('aria-current')).toBe('step');
-      expect(items()[3].hasAttribute('data-current')).toBe(false);
+      expect(must(items()[2], 'items()[2]').hasAttribute('data-current')).toBe(
+        true,
+      );
+      expect(must(items()[2], 'items()[2]').getAttribute('aria-current')).toBe(
+        'step',
+      );
+      expect(must(items()[3], 'items()[3]').hasAttribute('data-current')).toBe(
+        false,
+      );
     });
 
     it('follows `current` as the user moves on', () => {
@@ -211,7 +225,8 @@ describe('Steps: segments type and the steps upgrade', () => {
 
       expect(marker(2)?.getAttribute('data-marker')).toBe('cross');
       expect(
-        items()[2].querySelector('.andes-step__sr')?.textContent,
+        must(items()[2], 'items()[2]').querySelector('.andes-step__sr')
+          ?.textContent,
       ).toContain('Error');
     });
 
@@ -230,12 +245,19 @@ describe('Steps: segments type and the steps upgrade', () => {
       host.percent.set(40);
       flush(fixture);
 
-      expect(items()[2].style.getPropertyValue('--_percent')).toBe('40%');
       expect(
-        items()[2].querySelector('.andes-step__status-text')?.textContent,
+        must(items()[2], 'items()[2]').style.getPropertyValue('--_percent'),
+      ).toBe('40%');
+      expect(
+        must(items()[2], 'items()[2]').querySelector('.andes-step__status-text')
+          ?.textContent,
       ).toContain('40%');
-      expect(items()[2].querySelector('.andes-step__ring')).toBeNull();
-      expect(items()[1].style.getPropertyValue('--_percent')).toBe('');
+      expect(
+        must(items()[2], 'items()[2]').querySelector('.andes-step__ring'),
+      ).toBeNull();
+      expect(
+        must(items()[1], 'items()[1]').style.getPropertyValue('--_percent'),
+      ).toBe('');
     });
 
     it.each(['horizontal', 'vertical'] as const)(
@@ -249,7 +271,9 @@ describe('Steps: segments type and the steps upgrade', () => {
 
         expect(root.getAttribute('data-orientation')).toBe(orientation);
         expect(root.getAttribute('data-size')).toBe('small');
-        expect(items()[0].getAttribute('data-size')).toBe('small');
+        expect(must(items()[0], 'items()[0]').getAttribute('data-size')).toBe(
+          'small',
+        );
         expect(host.current()).toBe(2);
       },
     );
@@ -266,10 +290,14 @@ describe('Steps: segments type and the steps upgrade', () => {
       );
 
       expect(
-        items()[0].querySelector('.andes-step__tail.my-bar'),
+        must(items()[0], 'items()[0]').querySelector(
+          '.andes-step__tail.my-bar',
+        ),
       ).not.toBeNull();
       expect(
-        items()[4].querySelector('.andes-step__rail.my-fill'),
+        must(items()[4], 'items()[4]').querySelector(
+          '.andes-step__rail.my-fill',
+        ),
       ).not.toBeNull();
     });
   });
@@ -331,14 +359,21 @@ describe('Steps: segments type and the steps upgrade', () => {
       );
 
       expect(marker(2)?.getAttribute('data-marker')).toBe('warning');
-      expect(items()[2].querySelector('ng-icon')?.getAttribute('name')).toBe(
-        'lucideTriangleAlert',
-      );
-      expect(items()[2].getAttribute('data-status')).toBe('warning');
       expect(
-        items()[2].querySelector('.andes-step__sr')?.textContent,
+        must(items()[2], 'items()[2]')
+          .querySelector('ng-icon')
+          ?.getAttribute('name'),
+      ).toBe('lucideTriangleAlert');
+      expect(must(items()[2], 'items()[2]').getAttribute('data-status')).toBe(
+        'warning',
+      );
+      expect(
+        must(items()[2], 'items()[2]').querySelector('.andes-step__sr')
+          ?.textContent,
       ).toContain('Warning');
-      expect(items()[2].hasAttribute('aria-busy')).toBe(false);
+      expect(must(items()[2], 'items()[2]').hasAttribute('aria-busy')).toBe(
+        false,
+      );
     });
 
     it('turns the marker into a spinner and announces a busy step', () => {
@@ -348,18 +383,27 @@ describe('Steps: segments type and the steps upgrade', () => {
 
       expect(marker(2)?.getAttribute('data-marker')).toBe('spinner');
       expect(marker(2)?.querySelector('ng-icon')).toBeNull();
-      expect(items()[2].getAttribute('aria-busy')).toBe('true');
+      expect(must(items()[2], 'items()[2]').getAttribute('aria-busy')).toBe(
+        'true',
+      );
       expect(
-        items()[2].querySelector('.andes-step__sr')?.textContent,
+        must(items()[2], 'items()[2]').querySelector('.andes-step__sr')
+          ?.textContent,
       ).toContain('Loading');
-      expect(items()[1].hasAttribute('aria-busy')).toBe(false);
+      expect(must(items()[1], 'items()[1]').hasAttribute('aria-busy')).toBe(
+        false,
+      );
     });
 
     it('applies the trail status to the current step', () => {
       const { items } = create((host) => host.status.set('warning'));
 
-      expect(items()[2].getAttribute('data-status')).toBe('warning');
-      expect(items()[3].getAttribute('data-status')).toBe('wait');
+      expect(must(items()[2], 'items()[2]').getAttribute('data-status')).toBe(
+        'warning',
+      );
+      expect(must(items()[3], 'items()[3]').getAttribute('data-status')).toBe(
+        'wait',
+      );
     });
 
     it.each(['default', 'panel', 'dot', 'navigation', 'inline'] as const)(
@@ -370,7 +414,9 @@ describe('Steps: segments type and the steps upgrade', () => {
           host.paymentStatus.set('warning');
         });
 
-        expect(items()[2].getAttribute('data-status')).toBe('warning');
+        expect(must(items()[2], 'items()[2]').getAttribute('data-status')).toBe(
+          'warning',
+        );
       },
     );
 
@@ -381,7 +427,8 @@ describe('Steps: segments type and the steps upgrade', () => {
       });
 
       expect(
-        items()[2].querySelector('.andes-step__sr')?.textContent,
+        must(items()[2], 'items()[2]').querySelector('.andes-step__sr')
+          ?.textContent,
       ).toContain('Cargando');
     });
   });
@@ -390,7 +437,9 @@ describe('Steps: segments type and the steps upgrade', () => {
     it('shows text at the end of the title row', () => {
       const { items } = create((host) => host.end.set('2 min'));
 
-      const end = items()[3].querySelector('.andes-step__end');
+      const end = must(items()[3], 'items()[3]').querySelector(
+        '.andes-step__end',
+      );
 
       expect(end?.textContent?.trim()).toBe('2 min');
       expect(end?.closest('.andes-step__main')).not.toBeNull();
@@ -409,14 +458,16 @@ describe('Steps: segments type and the steps upgrade', () => {
     it('draws nothing without it, and takes a class', () => {
       const { fixture, host, items } = create();
 
-      expect(items()[3].querySelector('.andes-step__end')).toBeNull();
+      expect(
+        must(items()[3], 'items()[3]').querySelector('.andes-step__end'),
+      ).toBeNull();
 
       host.classNames.set({ end: 'my-end' });
       host.end.set('Now');
       flush(fixture);
 
       expect(
-        items()[3].querySelector('.andes-step__end.my-end'),
+        must(items()[3], 'items()[3]').querySelector('.andes-step__end.my-end'),
       ).not.toBeNull();
     });
   });
@@ -428,7 +479,9 @@ describe('Steps: segments type and the steps upgrade', () => {
         const { root, items } = create((host) => host.density.set(density));
 
         expect(root.getAttribute('data-density')).toBe(density);
-        expect(items()[0].getAttribute('data-density')).toBe(density);
+        expect(
+          must(items()[0], 'items()[0]').getAttribute('data-density'),
+        ).toBe(density);
       },
     );
 
@@ -537,7 +590,9 @@ describe('Steps: segments type and the steps upgrade', () => {
       expect(controls(plain.root)).toHaveLength(0);
 
       const { root } = createMeasured(400, (host) => host.clickable.set(true));
-      const [previous, next] = controls(root);
+      const previousItems = controls(root);
+      const previous = must(previousItems[0], 'previous');
+      const next = must(previousItems[1], 'next');
 
       expect(previous.getAttribute('aria-label')).toBe('Previous step');
       expect(next.getAttribute('aria-label')).toBe('Next step');
@@ -558,14 +613,14 @@ describe('Steps: segments type and the steps upgrade', () => {
         h.clickable.set(true),
       );
 
-      controls(root)[1].click();
+      must(controls(root)[1], 'controls(root)[1]').click();
       flush(fixture);
 
       expect(host.current()).toBe(3);
       expect(host.changes).toEqual([3]);
 
-      controls(root)[0].click();
-      controls(root)[0].click();
+      must(controls(root)[0], 'controls(root)[0]').click();
+      must(controls(root)[0], 'controls(root)[0]').click();
       flush(fixture);
 
       expect(host.current()).toBe(1);
@@ -579,7 +634,7 @@ describe('Steps: segments type and the steps upgrade', () => {
         h.shippingDisabled.set(true);
       });
 
-      controls(root)[0].click();
+      must(controls(root)[0], 'controls(root)[0]').click();
       flush(fixture);
 
       expect(host.current()).toBe(0);
@@ -591,14 +646,14 @@ describe('Steps: segments type and the steps upgrade', () => {
         h.current.set(0);
       });
 
-      expect(controls(root)[0].disabled).toBe(true);
-      expect(controls(root)[1].disabled).toBe(false);
+      expect(must(controls(root)[0], 'controls(root)[0]').disabled).toBe(true);
+      expect(must(controls(root)[1], 'controls(root)[1]').disabled).toBe(false);
 
       host.current.set(4);
       flush(fixture);
 
-      expect(controls(root)[0].disabled).toBe(false);
-      expect(controls(root)[1].disabled).toBe(true);
+      expect(must(controls(root)[0], 'controls(root)[0]').disabled).toBe(false);
+      expect(must(controls(root)[1], 'controls(root)[1]').disabled).toBe(true);
     });
 
     it('asks `beforeChange` first', () => {
@@ -608,7 +663,7 @@ describe('Steps: segments type and the steps upgrade', () => {
         h.beforeChange.set(guard);
       });
 
-      controls(root)[1].click();
+      must(controls(root)[1], 'controls(root)[1]').click();
       flush(fixture);
 
       expect(guard).toHaveBeenCalledWith(3, 2);

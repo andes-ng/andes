@@ -13,6 +13,7 @@ import {
 } from './badge';
 import { ANDES_PALETTE_COLORS } from '../palette/palette';
 import { expectLength, px, toPx } from '../../testing/computed-style';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesBadge],
@@ -1031,11 +1032,17 @@ describe('AndesBadge motion', () => {
       'utf8',
     );
     const beziers = [...css.matchAll(/cubic-bezier\(([^)]*)\)/g)].map((m) =>
-      m[1].split(',').map(Number),
+      must(m[1], 'm[1]').split(',').map(Number),
     );
 
     // An overshooting curve has a control point past 1 on the progress axis.
-    expect(beziers.every(([, y1, , y2]) => y1 <= 1 && y2 <= 1)).toBe(true);
+    expect(
+      beziers.every(
+        (points) =>
+          must(points[1], 'the first y') <= 1 &&
+          must(points[3], 'the second y') <= 1,
+      ),
+    ).toBe(true);
     expect(css).not.toMatch(/scale: 0;/);
     expect(css).toContain('animation: andes-badge-ping 2s');
   });

@@ -23,6 +23,7 @@ import {
   AndesTabsType,
 } from './tabs-types';
 import { expectLength } from '../../testing/computed-style';
+import { must } from '../../testing/must';
 
 /**
  * `ListKeyManager` (used internally by `AndesListNavigation`) reads the deprecated-but-
@@ -113,12 +114,18 @@ describe('AndesTabs', () => {
     it('selects the first enabled tab before any interaction', () => {
       const { tabs, panels } = createHost();
 
-      expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
-      expect(tabs()[1].getAttribute('aria-selected')).toBe('false');
-      expect(tabs()[2].getAttribute('aria-selected')).toBe('false');
-      expect(panels()[0].hidden).toBe(false);
-      expect(panels()[1].hidden).toBe(true);
-      expect(panels()[2].hidden).toBe(true);
+      expect(must(tabs()[0], 'tabs()[0]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
+      expect(must(tabs()[1], 'tabs()[1]').getAttribute('aria-selected')).toBe(
+        'false',
+      );
+      expect(must(tabs()[2], 'tabs()[2]').getAttribute('aria-selected')).toBe(
+        'false',
+      );
+      expect(must(panels()[0], 'panels()[0]').hidden).toBe(false);
+      expect(must(panels()[1], 'panels()[1]').hidden).toBe(true);
+      expect(must(panels()[2], 'panels()[2]').hidden).toBe(true);
     });
   });
 
@@ -135,7 +142,7 @@ describe('AndesTabs', () => {
       const { tabs, panels } = createHost();
 
       tabs().forEach((tab, i) => {
-        const panel = panels()[i];
+        const panel = must(panels()[i], 'panels()[i]');
         expect(tab.getAttribute('aria-controls')).toBe(panel.id);
         expect(panel.getAttribute('aria-labelledby')).toBe(tab.id);
         expect(tab.id.length).toBeGreaterThan(0);
@@ -158,39 +165,51 @@ describe('AndesTabs', () => {
     it('only the active panel is exposed - inactive ones carry the native hidden attribute', () => {
       const { panels } = createHost();
 
-      expect(panels()[0].hasAttribute('hidden')).toBe(false);
-      expect(panels()[1].hasAttribute('hidden')).toBe(true);
-      expect(panels()[2].hasAttribute('hidden')).toBe(true);
+      expect(must(panels()[0], 'panels()[0]').hasAttribute('hidden')).toBe(
+        false,
+      );
+      expect(must(panels()[1], 'panels()[1]').hasAttribute('hidden')).toBe(
+        true,
+      );
+      expect(must(panels()[2], 'panels()[2]').hasAttribute('hidden')).toBe(
+        true,
+      );
     });
   });
 
   describe('automatic activation (default)', () => {
     it('moves both focus and the active tab together with the arrow keys', () => {
       const { fixture, tabs, panels } = createHost();
-      tabs()[0].focus();
+      must(tabs()[0], 'tabs()[0]').focus();
 
-      pressKey(tabs()[0], 'ArrowRight');
+      pressKey(must(tabs()[0], 'tabs()[0]'), 'ArrowRight');
       fixture.detectChanges();
 
       expect(document.activeElement).toBe(tabs()[1]);
-      expect(tabs()[1].getAttribute('aria-selected')).toBe('true');
-      expect(tabs()[0].getAttribute('aria-selected')).toBe('false');
-      expect(panels()[1].hidden).toBe(false);
-      expect(panels()[0].hidden).toBe(true);
+      expect(must(tabs()[1], 'tabs()[1]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
+      expect(must(tabs()[0], 'tabs()[0]').getAttribute('aria-selected')).toBe(
+        'false',
+      );
+      expect(must(panels()[1], 'panels()[1]').hidden).toBe(false);
+      expect(must(panels()[0], 'panels()[0]').hidden).toBe(true);
     });
 
     it('wraps around and skips disabled tabs', () => {
       const { fixture, tabs } = createHost();
       fixture.componentInstance.bDisabled.set(true);
       fixture.detectChanges();
-      tabs()[0].focus();
+      must(tabs()[0], 'tabs()[0]').focus();
 
-      pressKey(tabs()[0], 'ArrowRight');
+      pressKey(must(tabs()[0], 'tabs()[0]'), 'ArrowRight');
       fixture.detectChanges();
 
       // b is disabled, so focus/selection should skip straight to c.
       expect(document.activeElement).toBe(tabs()[2]);
-      expect(tabs()[2].getAttribute('aria-selected')).toBe('true');
+      expect(must(tabs()[2], 'tabs()[2]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
     });
   });
 
@@ -199,52 +218,64 @@ describe('AndesTabs', () => {
       const { fixture, tabs, panels } = createHost();
       fixture.componentInstance.activationMode.set('manual');
       fixture.detectChanges();
-      tabs()[0].focus();
+      must(tabs()[0], 'tabs()[0]').focus();
 
-      pressKey(tabs()[0], 'ArrowRight');
+      pressKey(must(tabs()[0], 'tabs()[0]'), 'ArrowRight');
       fixture.detectChanges();
 
       expect(document.activeElement).toBe(tabs()[1]);
       // Selection has not moved yet.
-      expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
-      expect(tabs()[1].getAttribute('aria-selected')).toBe('false');
-      expect(panels()[0].hidden).toBe(false);
+      expect(must(tabs()[0], 'tabs()[0]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
+      expect(must(tabs()[1], 'tabs()[1]').getAttribute('aria-selected')).toBe(
+        'false',
+      );
+      expect(must(panels()[0], 'panels()[0]').hidden).toBe(false);
 
-      pressKey(tabs()[1], 'Enter');
+      pressKey(must(tabs()[1], 'tabs()[1]'), 'Enter');
       fixture.detectChanges();
 
-      expect(tabs()[1].getAttribute('aria-selected')).toBe('true');
-      expect(panels()[1].hidden).toBe(false);
+      expect(must(tabs()[1], 'tabs()[1]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
+      expect(must(panels()[1], 'panels()[1]').hidden).toBe(false);
     });
 
     it('activates the focused tab on Space too', () => {
       const { fixture, tabs } = createHost();
       fixture.componentInstance.activationMode.set('manual');
       fixture.detectChanges();
-      tabs()[0].focus();
+      must(tabs()[0], 'tabs()[0]').focus();
 
-      pressKey(tabs()[0], 'ArrowRight');
-      pressKey(tabs()[1], ' ');
+      pressKey(must(tabs()[0], 'tabs()[0]'), 'ArrowRight');
+      pressKey(must(tabs()[1], 'tabs()[1]'), ' ');
       fixture.detectChanges();
 
-      expect(tabs()[1].getAttribute('aria-selected')).toBe('true');
+      expect(must(tabs()[1], 'tabs()[1]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
     });
   });
 
   describe('Home and End', () => {
     it('jumps to the first and last tab', () => {
       const { fixture, tabs } = createHost();
-      tabs()[0].focus();
+      must(tabs()[0], 'tabs()[0]').focus();
 
-      pressKey(tabs()[0], 'End');
+      pressKey(must(tabs()[0], 'tabs()[0]'), 'End');
       fixture.detectChanges();
       expect(document.activeElement).toBe(tabs()[2]);
-      expect(tabs()[2].getAttribute('aria-selected')).toBe('true');
+      expect(must(tabs()[2], 'tabs()[2]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
 
-      pressKey(tabs()[2], 'Home');
+      pressKey(must(tabs()[2], 'tabs()[2]'), 'Home');
       fixture.detectChanges();
       expect(document.activeElement).toBe(tabs()[0]);
-      expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
+      expect(must(tabs()[0], 'tabs()[0]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
     });
   });
 
@@ -254,8 +285,8 @@ describe('AndesTabs', () => {
       fixture.componentInstance.bDisabled.set(true);
       fixture.detectChanges();
 
-      expect(tabs()[1].disabled).toBe(true);
-      expect(tabs()[1].getAttribute('tabindex')).toBe('-1');
+      expect(must(tabs()[1], 'tabs()[1]').disabled).toBe(true);
+      expect(must(tabs()[1], 'tabs()[1]').getAttribute('tabindex')).toBe('-1');
     });
   });
 
@@ -265,11 +296,13 @@ describe('AndesTabs', () => {
       fixture.componentInstance.activationMode.set('manual');
       fixture.detectChanges();
 
-      tabs()[2].click();
+      must(tabs()[2], 'tabs()[2]').click();
       fixture.detectChanges();
 
-      expect(tabs()[2].getAttribute('aria-selected')).toBe('true');
-      expect(panels()[2].hidden).toBe(false);
+      expect(must(tabs()[2], 'tabs()[2]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
+      expect(must(panels()[2], 'panels()[2]').hidden).toBe(false);
     });
   });
 
@@ -278,11 +311,13 @@ describe('AndesTabs', () => {
       const { fixture, tabs } = createHost();
       fixture.componentInstance.orientation.set('vertical');
       fixture.detectChanges();
-      tabs()[0].focus();
+      must(tabs()[0], 'tabs()[0]').focus();
 
-      expect(pressKey(tabs()[0], 'ArrowRight').defaultPrevented).toBe(false);
+      expect(
+        pressKey(must(tabs()[0], 'tabs()[0]'), 'ArrowRight').defaultPrevented,
+      ).toBe(false);
 
-      pressKey(tabs()[0], 'ArrowDown');
+      pressKey(must(tabs()[0], 'tabs()[0]'), 'ArrowDown');
       fixture.detectChanges();
 
       expect(document.activeElement).toBe(tabs()[1]);
@@ -295,9 +330,11 @@ describe('AndesTabs', () => {
       fixture.componentInstance.value.set('c');
       fixture.detectChanges();
 
-      expect(tabs()[2].getAttribute('aria-selected')).toBe('true');
+      expect(must(tabs()[2], 'tabs()[2]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
 
-      tabs()[0].click();
+      must(tabs()[0], 'tabs()[0]').click();
       fixture.detectChanges();
 
       expect(fixture.componentInstance.value()).toBe('a');
@@ -319,10 +356,12 @@ describe('AndesTabs', () => {
       fixture.detectChanges();
       const { tabs } = withHelpers(fixture);
 
-      expect(tabs()[2].getAttribute('aria-selected')).toBe('true');
-      expect(tabs()[0].getAttribute('tabindex')).toBe('-1');
-      expect(tabs()[1].getAttribute('tabindex')).toBe('-1');
-      expect(tabs()[2].getAttribute('tabindex')).toBe('0');
+      expect(must(tabs()[2], 'tabs()[2]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
+      expect(must(tabs()[0], 'tabs()[0]').getAttribute('tabindex')).toBe('-1');
+      expect(must(tabs()[1], 'tabs()[1]').getAttribute('tabindex')).toBe('-1');
+      expect(must(tabs()[2], 'tabs()[2]').getAttribute('tabindex')).toBe('0');
     });
 
     it('does not silently change value when Tab moves focus into the tablist', () => {
@@ -341,30 +380,36 @@ describe('AndesTabs', () => {
 
       expect(document.activeElement).toBe(tabs()[2]);
       expect(fixture.componentInstance.value()).toBe('c');
-      expect(tabs()[2].getAttribute('aria-selected')).toBe('true');
+      expect(must(tabs()[2], 'tabs()[2]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
     });
 
     it('updates when a consumer sets [value] programmatically, without breaking automatic activation for subsequent arrow-key navigation', () => {
       const { fixture, tabs } = createHost();
 
       // Default selection is the first enabled tab; the target starts on A.
-      expect(tabs()[0].getAttribute('tabindex')).toBe('0');
+      expect(must(tabs()[0], 'tabs()[0]').getAttribute('tabindex')).toBe('0');
 
       // Not a click, not a keypress - a plain programmatic value change.
       fixture.componentInstance.value.set('c');
       fixture.detectChanges();
 
-      expect(tabs()[2].getAttribute('tabindex')).toBe('0');
-      expect(tabs()[0].getAttribute('tabindex')).toBe('-1');
-      expect(tabs()[2].getAttribute('aria-selected')).toBe('true');
+      expect(must(tabs()[2], 'tabs()[2]').getAttribute('tabindex')).toBe('0');
+      expect(must(tabs()[0], 'tabs()[0]').getAttribute('tabindex')).toBe('-1');
+      expect(must(tabs()[2], 'tabs()[2]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
 
       // Automatic activation still works normally afterwards: arrowing right from C wraps to A.
-      tabs()[2].focus();
-      pressKey(tabs()[2], 'ArrowRight');
+      must(tabs()[2], 'tabs()[2]').focus();
+      pressKey(must(tabs()[2], 'tabs()[2]'), 'ArrowRight');
       fixture.detectChanges();
 
       expect(document.activeElement).toBe(tabs()[0]);
-      expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
+      expect(must(tabs()[0], 'tabs()[0]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
       expect(fixture.componentInstance.value()).toBe('a');
     });
   });
@@ -488,7 +533,8 @@ class FeatureHost {
     if (this.autoReorder) {
       this.tabs.update((tabs) => {
         const next = [...tabs];
-        const [moved] = next.splice(event.previousIndex, 1);
+        const movedItems = next.splice(event.previousIndex, 1);
+        const moved = must(movedItems[0], 'moved');
         next.splice(event.currentIndex, 0, moved);
         return next;
       });
@@ -627,7 +673,9 @@ describe('AndesTabs (extended features)', () => {
       const { root, triggers, q } = await createFeatureHost();
 
       expect(root.getAttribute('data-type')).toBe('line');
-      expect(triggers()[0].getAttribute('data-variant')).toBe('line');
+      expect(
+        must(triggers()[0], 'triggers()[0]').getAttribute('data-variant'),
+      ).toBe('line');
       expect(q('.andes-tabs__add')).toBeNull();
       expect(q('.andes-tabs__remove')).toBeNull();
     });
@@ -688,19 +736,26 @@ describe('AndesTabs (extended features)', () => {
         expect(button.getAttribute('tabindex')).toBe('-1');
         expect(button.getAttribute('aria-hidden')).toBe('true');
       });
-      expect(tabs()[0].getAttribute('aria-keyshortcuts')).toBe('Delete');
+      expect(
+        must(tabs()[0], 'tabs()[0]').getAttribute('aria-keyshortcuts'),
+      ).toBe('Delete');
     });
 
     it('emits (edit) with action "remove" from the remove button without selecting that tab', async () => {
       const { fixture, qa, tabs } = await createFeatureHost(editable);
 
-      qa('.andes-tabs__remove')[1].click();
+      must(
+        qa('.andes-tabs__remove')[1],
+        'qa(".andes-tabs__remove")[1]',
+      ).click();
       fixture.detectChanges();
 
       expect(fixture.componentInstance.edits).toEqual([
         expect.objectContaining({ action: 'remove', key: 'b' }),
       ]);
-      expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
+      expect(must(tabs()[0], 'tabs()[0]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
     });
 
     it('omits the remove button for closable=false, disabled tabs and a null closeIcon', async () => {
@@ -714,7 +769,11 @@ describe('AndesTabs (extended features)', () => {
       });
 
       expect(qa('.andes-tabs__remove').length).toBe(1);
-      expect(triggers()[2].querySelector('.andes-tabs__remove')).toBeTruthy();
+      expect(
+        must(triggers()[2], 'triggers()[2]').querySelector(
+          '.andes-tabs__remove',
+        ),
+      ).toBeTruthy();
     });
 
     it('renders custom add/remove icons', async () => {
@@ -732,9 +791,9 @@ describe('AndesTabs (extended features)', () => {
         editable(h);
         h.autoRemove = true;
       });
-      tabs()[0].focus();
+      must(tabs()[0], 'tabs()[0]').focus();
 
-      pressKey(tabs()[0], 'Delete');
+      pressKey(must(tabs()[0], 'tabs()[0]'), 'Delete');
       await settle();
 
       expect(fixture.componentInstance.edits).toEqual([
@@ -742,16 +801,16 @@ describe('AndesTabs (extended features)', () => {
       ]);
       expect(tabs().length).toBe(2);
       expect(document.activeElement).toBe(tabs()[0]);
-      expect(tabs()[0].textContent?.trim()).toBe('Tab b');
+      expect(must(tabs()[0], 'tabs()[0]').textContent?.trim()).toBe('Tab b');
       // Automatic activation: the focus move selects the new tab too.
       expect(fixture.componentInstance.value()).toBe('b');
     });
 
     it('ignores Delete outside editable-card', async () => {
       const { fixture, tabs } = await createFeatureHost();
-      tabs()[0].focus();
+      must(tabs()[0], 'tabs()[0]').focus();
 
-      pressKey(tabs()[0], 'Delete');
+      pressKey(must(tabs()[0], 'tabs()[0]'), 'Delete');
 
       expect(fixture.componentInstance.edits).toEqual([]);
     });
@@ -781,9 +840,9 @@ describe('AndesTabs (extended features)', () => {
       expect(q('[role="tablist"]')?.getAttribute('aria-orientation')).toBe(
         'vertical',
       );
-      tabs()[0].focus();
+      must(tabs()[0], 'tabs()[0]').focus();
 
-      pressKey(tabs()[0], 'ArrowDown');
+      pressKey(must(tabs()[0], 'tabs()[0]'), 'ArrowDown');
       fixture.detectChanges();
 
       expect(document.activeElement).toBe(tabs()[1]);
@@ -821,7 +880,9 @@ describe('AndesTabs (extended features)', () => {
   describe('size, centered and tabBarGutter', () => {
     it('forwards size to every trigger', async () => {
       const { fixture, triggers, settle } = await createFeatureHost();
-      expect(triggers()[0].getAttribute('data-size')).toBe('md');
+      expect(
+        must(triggers()[0], 'triggers()[0]').getAttribute('data-size'),
+      ).toBe('md');
 
       fixture.componentInstance.size.set('lg');
       await settle();
@@ -867,7 +928,7 @@ describe('AndesTabs (extended features)', () => {
     it('emits (tabClick) with the clicked key before selecting it', async () => {
       const { fixture, tabs } = await createFeatureHost();
 
-      tabs()[2].click();
+      must(tabs()[2], 'tabs()[2]').click();
       fixture.detectChanges();
 
       expect(fixture.componentInstance.clicked).toEqual(['c']);
@@ -963,7 +1024,10 @@ describe('AndesTabs (extended features)', () => {
         width: 400,
         height: 40,
       });
-      const [a, b, c] = harness.triggers();
+      const aItems = harness.triggers();
+      const a = must(aItems[0], 'a');
+      const b = must(aItems[1], 'b');
+      const c = must(aItems[2], 'c');
       stubRect(a, { left: 100, top: 50, width: 60, height: 40 });
       stubRect(b, { left: 160, top: 90, width: 100, height: 40 });
       stubRect(c, { left: 260, top: 130, width: 80, height: 40 });
@@ -1038,13 +1102,17 @@ describe('AndesTabs (extended features)', () => {
     it('only animates panels when tabPane animation is on', async () => {
       const { fixture, panels, settle } = await createFeatureHost();
       expect(
-        panels()[0].classList.contains('andes-tabs-content--animated'),
+        must(panels()[0], 'panels()[0]').classList.contains(
+          'andes-tabs-content--animated',
+        ),
       ).toBe(false);
 
       fixture.componentInstance.animated.set(true);
       await settle();
       expect(
-        panels()[0].classList.contains('andes-tabs-content--animated'),
+        must(panels()[0], 'panels()[0]').classList.contains(
+          'andes-tabs-content--animated',
+        ),
       ).toBe(true);
     });
   });
@@ -1052,12 +1120,15 @@ describe('AndesTabs (extended features)', () => {
   describe('lazy content and destroyOnHidden', () => {
     it('renders lazy content on first activation and keeps it afterwards', async () => {
       const { fixture, panels, settle } = await createFeatureHost();
-      const lazyIn = (i: number) => panels()[i].querySelector('.lazy');
+      const lazyIn = (i: number) =>
+        must(panels()[i], 'panels()[i]').querySelector('.lazy');
 
       expect(lazyIn(0)).toBeTruthy();
       expect(lazyIn(1)).toBeNull();
       // Plain projected content is always rendered - only hidden.
-      expect(panels()[1].querySelector('.eager')).toBeTruthy();
+      expect(
+        must(panels()[1], 'panels()[1]').querySelector('.eager'),
+      ).toBeTruthy();
 
       fixture.componentInstance.value.set('b');
       await settle();
@@ -1066,7 +1137,7 @@ describe('AndesTabs (extended features)', () => {
       fixture.componentInstance.value.set('a');
       await settle();
       expect(lazyIn(1)).toBeTruthy();
-      expect(panels()[1].hidden).toBe(true);
+      expect(must(panels()[1], 'panels()[1]').hidden).toBe(true);
     });
 
     it('destroys hidden lazy content with destroyOnHidden', async () => {
@@ -1076,8 +1147,12 @@ describe('AndesTabs (extended features)', () => {
 
       fixture.componentInstance.value.set('b');
       await settle();
-      expect(panels()[0].querySelector('.lazy')).toBeNull();
-      expect(panels()[1].querySelector('.lazy')).toBeTruthy();
+      expect(
+        must(panels()[0], 'panels()[0]').querySelector('.lazy'),
+      ).toBeNull();
+      expect(
+        must(panels()[1], 'panels()[1]').querySelector('.lazy'),
+      ).toBeTruthy();
     });
 
     it('lets a panel override the Tabs-level destroyOnHidden', async () => {
@@ -1088,14 +1163,20 @@ describe('AndesTabs (extended features)', () => {
 
       fixture.componentInstance.value.set('b');
       await settle();
-      expect(panels()[0].querySelector('.lazy')).toBeTruthy();
+      expect(
+        must(panels()[0], 'panels()[0]').querySelector('.lazy'),
+      ).toBeTruthy();
     });
 
     it('pre-renders a panel with forceRender', async () => {
       const { panels } = await createFeatureHost((h) => h.forceKey.set('c'));
 
-      expect(panels()[2].querySelector('.lazy')).toBeTruthy();
-      expect(panels()[1].querySelector('.lazy')).toBeNull();
+      expect(
+        must(panels()[2], 'panels()[2]').querySelector('.lazy'),
+      ).toBeTruthy();
+      expect(
+        must(panels()[1], 'panels()[1]').querySelector('.lazy'),
+      ).toBeNull();
     });
   });
 
@@ -1109,7 +1190,7 @@ describe('AndesTabs (extended features)', () => {
 
       // A mouse click on the remove button leaves focus where it was.
       (
-        tabs()[1].parentElement?.querySelector(
+        must(tabs()[1], 'tabs()[1]').parentElement?.querySelector(
           '.andes-tabs__remove',
         ) as HTMLButtonElement
       ).click();
@@ -1119,7 +1200,7 @@ describe('AndesTabs (extended features)', () => {
         'true',
         'false',
       ]);
-      expect(panels()[0].hidden).toBe(false);
+      expect(must(panels()[0], 'panels()[0]').hidden).toBe(false);
     });
   });
 
@@ -1148,7 +1229,9 @@ describe('AndesTabs (extended features)', () => {
       expect(triggers().some((t) => t.hasAttribute('data-draggable'))).toBe(
         false,
       );
-      expect(tabs()[0].getAttribute('aria-keyshortcuts')).toBeNull();
+      expect(
+        must(tabs()[0], 'tabs()[0]').getAttribute('aria-keyshortcuts'),
+      ).toBeNull();
     });
 
     it('makes every enabled tab draggable and advertises the keyboard alternative', async () => {
@@ -1165,9 +1248,9 @@ describe('AndesTabs (extended features)', () => {
         false,
         true,
       ]);
-      expect(tabs()[0].getAttribute('aria-keyshortcuts')).toBe(
-        'Alt+Shift+ArrowLeft Alt+Shift+ArrowRight',
-      );
+      expect(
+        must(tabs()[0], 'tabs()[0]').getAttribute('aria-keyshortcuts'),
+      ).toBe('Alt+Shift+ArrowLeft Alt+Shift+ArrowRight');
     });
 
     it('emits (reorder) when a dragged tab is dropped at a new index', async () => {
@@ -1197,9 +1280,18 @@ describe('AndesTabs (extended features)', () => {
         h.draggable.set(true),
       );
 
-      pressKey(tabs()[0], 'ArrowRight', { altKey: true, shiftKey: true });
-      pressKey(tabs()[0], 'ArrowLeft', { altKey: true, shiftKey: true });
-      pressKey(tabs()[2], 'ArrowRight', { altKey: true, shiftKey: true });
+      pressKey(must(tabs()[0], 'tabs()[0]'), 'ArrowRight', {
+        altKey: true,
+        shiftKey: true,
+      });
+      pressKey(must(tabs()[0], 'tabs()[0]'), 'ArrowLeft', {
+        altKey: true,
+        shiftKey: true,
+      });
+      pressKey(must(tabs()[2], 'tabs()[2]'), 'ArrowRight', {
+        altKey: true,
+        shiftKey: true,
+      });
 
       expect(fixture.componentInstance.reorders).toEqual([
         { key: 'a', previousIndex: 0, currentIndex: 1 },
@@ -1209,7 +1301,10 @@ describe('AndesTabs (extended features)', () => {
     it('ignores Alt+Shift+arrow keys when not draggable', async () => {
       const { fixture, tabs } = await createFeatureHost();
 
-      pressKey(tabs()[0], 'ArrowRight', { altKey: true, shiftKey: true });
+      pressKey(must(tabs()[0], 'tabs()[0]'), 'ArrowRight', {
+        altKey: true,
+        shiftKey: true,
+      });
 
       expect(fixture.componentInstance.reorders).toEqual([]);
     });
@@ -1219,7 +1314,7 @@ describe('AndesTabs (extended features)', () => {
         h.draggable.set(true);
         h.autoReorder = true;
       });
-      const tabA = tabs()[0];
+      const tabA = must(tabs()[0], 'tabs()[0]');
       tabA.focus();
 
       pressKey(tabA, 'ArrowRight', { altKey: true, shiftKey: true });
@@ -1248,7 +1343,10 @@ describe('AndesTabs (extended features)', () => {
       const scroller = harness.q('.andes-tabs__nav-wrap') as HTMLElement;
       stubScroll(scroller, { scrollWidth: 600, clientWidth: 200 });
       stubRect(scroller, { left: 0, width: 200, height: 40 });
-      const [a, b, c] = harness.triggers();
+      const aItems = harness.triggers();
+      const a = must(aItems[0], 'a');
+      const b = must(aItems[1], 'b');
+      const c = must(aItems[2], 'c');
       // "a" is scrolled off the start, "c" sticks out past the end.
       stubRect(a, { left: -60, width: 60, height: 40 });
       stubRect(b, { left: 0, width: 100, height: 40 });
@@ -1305,7 +1403,7 @@ describe('AndesTabs (extended features)', () => {
         'Tab c',
       ]);
 
-      items[1].click();
+      must(items[1], 'items[1]').click();
       await settle();
 
       expect(fixture.componentInstance.value()).toBe('c');
@@ -1352,7 +1450,9 @@ describe('AndesTabs (extended features)', () => {
         menu()?.querySelectorAll('[role="option"]') ?? [],
       ) as HTMLElement[];
       expect(options.map((o) => o.textContent?.trim())).toEqual(['Tab c']);
-      expect(input.getAttribute('aria-activedescendant')).toBe(options[0].id);
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        must(options[0], 'options[0]').id,
+      );
 
       pressKey(input, 'Enter');
       await settle();
@@ -1417,7 +1517,7 @@ describe('AndesTabs (extended features)', () => {
         document.querySelector('.andes-tabs__more-panel')?.getAttribute('role'),
       ).toBe('dialog');
 
-      buttons[0].click();
+      must(buttons[0], 'buttons[0]').click();
       await settle();
       expect(fixture.componentInstance.value()).toBe('a');
     });
@@ -1472,27 +1572,37 @@ describe('AndesTabs (extended features)', () => {
         'Two',
         'Three',
       ]);
-      expect(tabs()[2].disabled).toBe(true);
+      expect(must(tabs()[2], 'tabs()[2]').disabled).toBe(true);
       tabs().forEach((tab, i) => {
-        expect(tab.getAttribute('aria-controls')).toBe(panels()[i].id);
-        expect(panels()[i].getAttribute('aria-labelledby')).toBe(tab.id);
+        expect(tab.getAttribute('aria-controls')).toBe(
+          must(panels()[i], 'panels()[i]').id,
+        );
+        expect(
+          must(panels()[i], 'panels()[i]').getAttribute('aria-labelledby'),
+        ).toBe(tab.id);
       });
-      expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
-      expect(panels()[0].textContent?.trim()).toBe('Plain one');
+      expect(must(tabs()[0], 'tabs()[0]').getAttribute('aria-selected')).toBe(
+        'true',
+      );
+      expect(must(panels()[0], 'panels()[0]').textContent?.trim()).toBe(
+        'Plain one',
+      );
       // Item content is lazy.
-      expect(panels()[1].textContent?.trim()).toBe('');
+      expect(must(panels()[1], 'panels()[1]').textContent?.trim()).toBe('');
     });
 
     it('selects with click and keyboard like projected tabs', async () => {
       const { fixture, tabs, panels, settle } = await createItemsHost();
 
-      tabs()[1].click();
+      must(tabs()[1], 'tabs()[1]').click();
       await settle();
       expect(fixture.componentInstance.value()).toBe('two');
-      expect(panels()[1].textContent?.trim()).toBe('Plain two');
+      expect(must(panels()[1], 'panels()[1]').textContent?.trim()).toBe(
+        'Plain two',
+      );
 
-      tabs()[1].focus();
-      pressKey(tabs()[1], 'ArrowRight');
+      must(tabs()[1], 'tabs()[1]').focus();
+      pressKey(must(tabs()[1], 'tabs()[1]'), 'ArrowRight');
       await settle();
       // "three" is disabled, so focus wraps to "one".
       expect(document.activeElement).toBe(tabs()[0]);

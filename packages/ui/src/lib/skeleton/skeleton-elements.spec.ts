@@ -26,6 +26,7 @@ import {
   rowWidths,
   toStyleMap,
 } from './skeleton-utils';
+import { must } from '../../testing/must';
 
 function render<T>(component: new () => T) {
   const fixture = TestBed.createComponent(component);
@@ -456,7 +457,9 @@ describe('element placeholders: animation, classNames and styles', () => {
     },
   );
 
-  it.each(HOSTS.map((tag, index) => [tag, SLOTS[index]] as const))(
+  it.each(
+    HOSTS.map((tag, index) => [tag, must(SLOTS[index], 'the slot')] as const),
+  )(
     '%s takes root classes on the element and content classes on the box',
     (tag, slot) => {
       const { fixture, part, host, state } = createHost();
@@ -471,21 +474,20 @@ describe('element placeholders: animation, classNames and styles', () => {
     },
   );
 
-  it.each(HOSTS.map((tag, index) => [tag, SLOTS[index]] as const))(
-    '%s takes root and content styles, numbers as pixels',
-    (tag, slot) => {
-      const { fixture, part, host, state } = createHost();
-      state.styles.set({
-        root: { marginLeft: 8 },
-        content: { border: '1px solid #aaa', opacity: 0.5 },
-      });
-      fixture.detectChanges();
+  it.each(
+    HOSTS.map((tag, index) => [tag, must(SLOTS[index], 'the slot')] as const),
+  )('%s takes root and content styles, numbers as pixels', (tag, slot) => {
+    const { fixture, part, host, state } = createHost();
+    state.styles.set({
+      root: { marginLeft: 8 },
+      content: { border: '1px solid #aaa', opacity: 0.5 },
+    });
+    fixture.detectChanges();
 
-      expect(host(tag).style.marginLeft).toBe('8px');
-      expect(part(slot).style.border).toContain('1px solid');
-      expect(part(slot).style.opacity).toBe('0.5');
-    },
-  );
+    expect(host(tag).style.marginLeft).toBe('8px');
+    expect(part(slot).style.border).toContain('1px solid');
+    expect(part(slot).style.opacity).toBe('0.5');
+  });
 
   it('hands the element inputs to a classNames and styles function', () => {
     const seen: AndesSkeletonElementProps[] = [];

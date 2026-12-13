@@ -11,6 +11,7 @@ import {
 } from '../../testing/tabs-story-kit';
 import { AndesTabs } from './tabs';
 import type { AndesTabsEditEvent } from './tabs-types';
+import { must } from '../../testing/must';
 
 /*
  * Tabs as an app uses them: counters and status marks in the labels, avatars, tooltips, panels
@@ -382,7 +383,12 @@ export const Programmatic: Story = {
         order,
         step: (by: number) =>
           active.set(
-            order[(order.indexOf(active()) + by + order.length) % order.length],
+            must(
+              order[
+                (order.indexOf(active()) + by + order.length) % order.length
+              ],
+              'the tab to step to',
+            ),
           ),
       },
       template: `

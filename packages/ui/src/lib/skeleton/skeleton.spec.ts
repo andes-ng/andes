@@ -16,6 +16,7 @@ import {
   AndesSkeletonTitleConfig,
 } from './skeleton';
 import { AndesSkeletonAnimation } from './skeleton-utils';
+import { must } from '../../testing/must';
 
 const cssFile = (name: string) =>
   readFileSync(`packages/ui/src/lib/skeleton/${name}`, 'utf8');
@@ -234,7 +235,9 @@ describe('AndesSkeleton (composite)', () => {
     expect(host.hasAttribute('aria-hidden')).toBe(false);
     const statuses = host.querySelectorAll('[role="status"]');
     expect(statuses).toHaveLength(1);
-    expect(statuses[0].textContent?.trim()).toBe('Loading…');
+    expect(must(statuses[0], 'statuses[0]').textContent?.trim()).toBe(
+      'Loading…',
+    );
     const body = host.querySelector('.andes-skeleton-composite__body');
     expect(body?.getAttribute('aria-hidden')).toBe('true');
     expect(body?.contains(q('skeleton-title'))).toBe(true);
@@ -391,7 +394,7 @@ describe('AndesSkeleton (composite)', () => {
     const { q, rows } = createComposite();
     const css = skeletonCss();
     const title = getComputedStyle(q('skeleton-title') as HTMLElement);
-    const row = getComputedStyle(rows()[0]);
+    const row = getComputedStyle(must(rows()[0], 'rows()[0]'));
 
     expectLength(title.height, '1rem');
     expectLength(title.marginTop, 0);
@@ -575,7 +578,9 @@ describe('AndesSkeleton (rows, animation and semantic parts)', () => {
       expect(q('skeleton-avatar').classList).toContain(
         'andes-skeleton-fill--active',
       );
-      expect(rows()[0].classList).not.toContain('andes-skeleton-fill--active');
+      expect(must(rows()[0], 'rows()[0]').classList).not.toContain(
+        'andes-skeleton-fill--active',
+      );
     });
 
     it('stays still with active false while the rest shimmers', () => {
@@ -587,7 +592,9 @@ describe('AndesSkeleton (rows, animation and semantic parts)', () => {
       expect(q('skeleton-avatar').classList).not.toContain(
         'andes-skeleton-fill--active',
       );
-      expect(rows()[0].classList).toContain('andes-skeleton-fill--active');
+      expect(must(rows()[0], 'rows()[0]').classList).toContain(
+        'andes-skeleton-fill--active',
+      );
     });
   });
 

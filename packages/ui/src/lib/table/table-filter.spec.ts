@@ -15,6 +15,7 @@ import { AndesTableHead } from './table-head';
 import { AndesTableHeader } from './table-header';
 import { AndesTableRow } from './table-row';
 import type { AndesSortState } from './table-sort';
+import { must } from '../../testing/must';
 
 /**
  * jsdom has no Popover API: `showPopover()` does not exist and its user-agent rule
@@ -266,7 +267,7 @@ describe('AndesTableFilter tree mode', () => {
 
     act(button('OK'));
     // A fully checked parent's own value is included.
-    expect([...host.filters()['name']].sort()).toEqual(
+    expect([...must(host.filters()['name'], 'the name filter')].sort()).toEqual(
       ['Black', 'Category 2', 'Green', 'Yellow'].sort(),
     );
   });
@@ -371,7 +372,7 @@ describe('AndesTableFilter search and menu groups', () => {
       'group',
     ]);
     expect(
-      groups[0]
+      must(groups[0], 'groups[0]')
         .querySelector('.andes-table-filter__group-title')
         ?.textContent?.trim(),
     ).toBe('Category 1');

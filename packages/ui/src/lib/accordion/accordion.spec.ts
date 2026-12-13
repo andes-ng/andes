@@ -21,6 +21,7 @@ import { AndesAccordionContent } from './accordion-content';
 import { AndesAccordionItem } from './accordion-item';
 import { AndesAccordionLazy } from './accordion-lazy';
 import { AndesAccordionTrigger } from './accordion-trigger';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [
@@ -79,36 +80,50 @@ describe('AndesAccordion / AndesAccordionItem / AndesAccordionTrigger / AndesAcc
     it('opens a panel when its trigger is clicked', () => {
       const { fixture, triggers, panels } = createHost();
 
-      triggers[0].click();
+      must(triggers[0], 'triggers[0]').click();
       fixture.detectChanges();
 
-      expect(triggers[0].getAttribute('aria-expanded')).toBe('true');
-      expect(panels[0].getAttribute('data-state')).toBe('open');
+      expect(
+        must(triggers[0], 'triggers[0]').getAttribute('aria-expanded'),
+      ).toBe('true');
+      expect(must(panels[0], 'panels[0]').getAttribute('data-state')).toBe(
+        'open',
+      );
     });
 
     it('closes the previously-open panel when a new one opens', () => {
       const { fixture, triggers, panels } = createHost();
 
-      triggers[0].click();
+      must(triggers[0], 'triggers[0]').click();
       fixture.detectChanges();
-      triggers[1].click();
+      must(triggers[1], 'triggers[1]').click();
       fixture.detectChanges();
 
-      expect(triggers[0].getAttribute('aria-expanded')).toBe('false');
-      expect(panels[0].getAttribute('data-state')).toBe('closed');
-      expect(triggers[1].getAttribute('aria-expanded')).toBe('true');
-      expect(panels[1].getAttribute('data-state')).toBe('open');
+      expect(
+        must(triggers[0], 'triggers[0]').getAttribute('aria-expanded'),
+      ).toBe('false');
+      expect(must(panels[0], 'panels[0]').getAttribute('data-state')).toBe(
+        'closed',
+      );
+      expect(
+        must(triggers[1], 'triggers[1]').getAttribute('aria-expanded'),
+      ).toBe('true');
+      expect(must(panels[1], 'panels[1]').getAttribute('data-state')).toBe(
+        'open',
+      );
     });
 
     it('closes the open panel when its own trigger is clicked again', () => {
       const { fixture, triggers } = createHost();
 
-      triggers[0].click();
+      must(triggers[0], 'triggers[0]').click();
       fixture.detectChanges();
-      triggers[0].click();
+      must(triggers[0], 'triggers[0]').click();
       fixture.detectChanges();
 
-      expect(triggers[0].getAttribute('aria-expanded')).toBe('false');
+      expect(
+        must(triggers[0], 'triggers[0]').getAttribute('aria-expanded'),
+      ).toBe('false');
     });
   });
 
@@ -118,13 +133,17 @@ describe('AndesAccordion / AndesAccordionItem / AndesAccordionTrigger / AndesAcc
       fixture.componentInstance.type.set('multiple');
       fixture.detectChanges();
 
-      triggers[0].click();
+      must(triggers[0], 'triggers[0]').click();
       fixture.detectChanges();
-      triggers[1].click();
+      must(triggers[1], 'triggers[1]').click();
       fixture.detectChanges();
 
-      expect(triggers[0].getAttribute('aria-expanded')).toBe('true');
-      expect(triggers[1].getAttribute('aria-expanded')).toBe('true');
+      expect(
+        must(triggers[0], 'triggers[0]').getAttribute('aria-expanded'),
+      ).toBe('true');
+      expect(
+        must(triggers[1], 'triggers[1]').getAttribute('aria-expanded'),
+      ).toBe('true');
     });
 
     it('closes only the toggled panel, leaving others open', () => {
@@ -132,15 +151,19 @@ describe('AndesAccordion / AndesAccordionItem / AndesAccordionTrigger / AndesAcc
       fixture.componentInstance.type.set('multiple');
       fixture.detectChanges();
 
-      triggers[0].click();
+      must(triggers[0], 'triggers[0]').click();
       fixture.detectChanges();
-      triggers[1].click();
+      must(triggers[1], 'triggers[1]').click();
       fixture.detectChanges();
-      triggers[0].click();
+      must(triggers[0], 'triggers[0]').click();
       fixture.detectChanges();
 
-      expect(triggers[0].getAttribute('aria-expanded')).toBe('false');
-      expect(triggers[1].getAttribute('aria-expanded')).toBe('true');
+      expect(
+        must(triggers[0], 'triggers[0]').getAttribute('aria-expanded'),
+      ).toBe('false');
+      expect(
+        must(triggers[1], 'triggers[1]').getAttribute('aria-expanded'),
+      ).toBe('true');
     });
   });
 
@@ -150,11 +173,13 @@ describe('AndesAccordion / AndesAccordionItem / AndesAccordionTrigger / AndesAcc
       fixture.componentInstance.itemADisabled.set(true);
       fixture.detectChanges();
 
-      expect(triggers[0].disabled).toBe(true);
-      triggers[0].click();
+      expect(must(triggers[0], 'triggers[0]').disabled).toBe(true);
+      must(triggers[0], 'triggers[0]').click();
       fixture.detectChanges();
 
-      expect(triggers[0].getAttribute('aria-expanded')).toBe('false');
+      expect(
+        must(triggers[0], 'triggers[0]').getAttribute('aria-expanded'),
+      ).toBe('false');
     });
 
     it('disables every item when the whole accordion is disabled', () => {
@@ -170,10 +195,12 @@ describe('AndesAccordion / AndesAccordionItem / AndesAccordionTrigger / AndesAcc
       fixture.componentInstance.disabled.set(true);
       fixture.detectChanges();
 
-      triggers[1].click();
+      must(triggers[1], 'triggers[1]').click();
       fixture.detectChanges();
 
-      expect(triggers[1].getAttribute('aria-expanded')).toBe('false');
+      expect(
+        must(triggers[1], 'triggers[1]').getAttribute('aria-expanded'),
+      ).toBe('false');
     });
   });
 
@@ -181,38 +208,50 @@ describe('AndesAccordion / AndesAccordionItem / AndesAccordionTrigger / AndesAcc
     it('sets aria-expanded on the trigger reflecting open state', () => {
       const { fixture, triggers } = createHost();
 
-      expect(triggers[0].getAttribute('aria-expanded')).toBe('false');
-      triggers[0].click();
+      expect(
+        must(triggers[0], 'triggers[0]').getAttribute('aria-expanded'),
+      ).toBe('false');
+      must(triggers[0], 'triggers[0]').click();
       fixture.detectChanges();
-      expect(triggers[0].getAttribute('aria-expanded')).toBe('true');
+      expect(
+        must(triggers[0], 'triggers[0]').getAttribute('aria-expanded'),
+      ).toBe('true');
     });
 
     it('gives the content panel role="region"', () => {
       const { panels } = createHost();
 
-      expect(panels[0].getAttribute('role')).toBe('region');
+      expect(must(panels[0], 'panels[0]').getAttribute('role')).toBe('region');
     });
 
     it('cross-links aria-controls on the trigger with the panel id', () => {
       const { triggers, panels } = createHost();
 
-      const controlsId = triggers[0].getAttribute('aria-controls');
+      const controlsId = must(triggers[0], 'triggers[0]').getAttribute(
+        'aria-controls',
+      );
       expect(controlsId).toBeTruthy();
-      expect(panels[0].getAttribute('id')).toBe(controlsId);
+      expect(must(panels[0], 'panels[0]').getAttribute('id')).toBe(controlsId);
     });
 
     it('cross-links aria-labelledby on the panel with the trigger id', () => {
       const { triggers, panels } = createHost();
 
-      const labelledBy = panels[0].getAttribute('aria-labelledby');
+      const labelledBy = must(panels[0], 'panels[0]').getAttribute(
+        'aria-labelledby',
+      );
       expect(labelledBy).toBeTruthy();
-      expect(triggers[0].getAttribute('id')).toBe(labelledBy);
+      expect(must(triggers[0], 'triggers[0]').getAttribute('id')).toBe(
+        labelledBy,
+      );
     });
 
     it('wraps each trigger in an h3 by default', () => {
       const { triggers } = createHost();
 
-      expect(triggers[0].parentElement?.tagName).toBe('H3');
+      expect(must(triggers[0], 'triggers[0]').parentElement?.tagName).toBe(
+        'H3',
+      );
     });
 
     it('honors prefers-reduced-motion for the panel height and the chevron rotation', () => {
@@ -236,7 +275,9 @@ describe('AndesAccordion / AndesAccordionItem / AndesAccordionTrigger / AndesAcc
       const first = createHost();
       const second = createHost();
 
-      expect(first.triggers[0].id).not.toBe(second.triggers[0].id);
+      expect(must(first.triggers[0], 'first.triggers[0]').id).not.toBe(
+        must(second.triggers[0], 'second.triggers[0]').id,
+      );
     });
   });
 
@@ -262,7 +303,7 @@ describe('AndesAccordion / AndesAccordionItem / AndesAccordionTrigger / AndesAcc
       const collapsed = getComputedStyle(icon).transform;
       expect(collapsed === '' || collapsed === 'none').toBe(true);
 
-      triggers[0].click();
+      must(triggers[0], 'triggers[0]').click();
       fixture.detectChanges();
 
       // Expanded: a real 180deg rotation. jsdom reports the declared value, a real browser
@@ -300,7 +341,7 @@ describe('AndesAccordion / AndesAccordionItem / AndesAccordionTrigger / AndesAcc
         for (const match of source.matchAll(/(?:^|\})([^{}]*)\{/g)) {
           // Breaking a selector *list* after a comma is fine - the shim scopes each part
           // separately. It's a combinator chain broken mid-part that mis-compiles.
-          for (const part of match[1].trim().split(',')) {
+          for (const part of must(match[1], 'match[1]').trim().split(',')) {
             if (part.trim().includes('\n')) {
               offenders.push(`${file}: ${part.trim().replace(/\s+/g, ' ')}`);
             }
@@ -314,12 +355,16 @@ describe('AndesAccordion / AndesAccordionItem / AndesAccordionTrigger / AndesAcc
     it('collapses a closed panel to a zero-height track and expands an open one', () => {
       const { fixture, triggers, panels } = createHost();
 
-      expect(getComputedStyle(panels[0]).gridTemplateRows).toBe('0fr');
+      expect(
+        getComputedStyle(must(panels[0], 'panels[0]')).gridTemplateRows,
+      ).toBe('0fr');
 
-      triggers[0].click();
+      must(triggers[0], 'triggers[0]').click();
       fixture.detectChanges();
 
-      expect(getComputedStyle(panels[0]).gridTemplateRows).toBe('1fr');
+      expect(
+        getComputedStyle(must(panels[0], 'panels[0]')).gridTemplateRows,
+      ).toBe('1fr');
     });
 
     it('keeps the collapsing grid item a pure clipping box so a closed panel paints nothing', () => {
@@ -330,10 +375,10 @@ describe('AndesAccordion / AndesAccordionItem / AndesAccordionTrigger / AndesAcc
       // even though `data-state="closed"` and `inert` were both correctly applied. The panel's
       // breathing room must live on an inner, non-clipping box instead.
       const { panels } = createHost();
-      const inner = panels[0].querySelector(
+      const inner = must(panels[0], 'panels[0]').querySelector(
         '.andes-accordion-content__inner',
       ) as HTMLElement;
-      const body = panels[0].querySelector(
+      const body = must(panels[0], 'panels[0]').querySelector(
         '.andes-accordion-content__body',
       ) as HTMLElement;
 
@@ -377,18 +422,22 @@ describe('AndesAccordion / AndesAccordionItem / AndesAccordionTrigger / AndesAcc
 
     it('does nothing special on ArrowDown/ArrowUp - no focus is moved between triggers', () => {
       const { fixture, triggers } = createHost();
-      triggers[0].focus();
+      must(triggers[0], 'triggers[0]').focus();
       expect(document.activeElement).toBe(triggers[0]);
 
-      triggers[0].dispatchEvent(
+      must(triggers[0], 'triggers[0]').dispatchEvent(
         new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
       );
       fixture.detectChanges();
 
       // Focus stays put and no item toggles open as a side effect of the arrow key.
       expect(document.activeElement).toBe(triggers[0]);
-      expect(triggers[0].getAttribute('aria-expanded')).toBe('false');
-      expect(triggers[1].getAttribute('aria-expanded')).toBe('false');
+      expect(
+        must(triggers[0], 'triggers[0]').getAttribute('aria-expanded'),
+      ).toBe('false');
+      expect(
+        must(triggers[1], 'triggers[1]').getAttribute('aria-expanded'),
+      ).toBe('false');
     });
 
     it('moves focus between triggers via native Tab order, not arrow keys', () => {
@@ -399,7 +448,7 @@ describe('AndesAccordion / AndesAccordionItem / AndesAccordionTrigger / AndesAcc
       // part - asserting that manually here would just be re-testing the browser. What this
       // component must not do is intercept Tab/Shift+Tab or manage tabindex itself, which the
       // absence of any keydown handling and of a `tabindex` attribute above already confirms.
-      triggers[0].focus();
+      must(triggers[0], 'triggers[0]').focus();
       expect(document.activeElement).toBe(triggers[0]);
     });
   });
@@ -601,17 +650,19 @@ describe('AndesAccordion - extended features', () => {
       host.activeKey.set(['c']);
       fixture.detectChanges();
 
-      expect(panels()[2].getAttribute('data-state')).toBe('open');
+      expect(must(panels()[2], 'panels()[2]').getAttribute('data-state')).toBe(
+        'open',
+      );
     });
 
     it('writes user toggles back into the bound activeKey', () => {
       const { host, buttons, click } = createFeatureHost();
 
-      click(buttons()[0]);
-      click(buttons()[3]);
+      click(must(buttons()[0], 'buttons()[0]'));
+      click(must(buttons()[3], 'buttons()[3]'));
       expect(host.activeKey()).toEqual(['a', 'd']);
 
-      click(buttons()[0]);
+      click(must(buttons()[0], 'buttons()[0]'));
       expect(host.activeKey()).toEqual(['d']);
     });
 
@@ -622,7 +673,7 @@ describe('AndesAccordion - extended features', () => {
       fixture.detectChanges();
       expect(host.changes).toEqual([]);
 
-      click(buttons()[0]);
+      click(must(buttons()[0], 'buttons()[0]'));
       expect(host.changes).toEqual([['b', 'a']]);
     });
 
@@ -632,10 +683,14 @@ describe('AndesAccordion - extended features', () => {
         h.activeKey.set(['b', 'd']);
       });
 
-      expect(panels()[1].getAttribute('data-state')).toBe('open');
-      expect(panels()[3].getAttribute('data-state')).toBe('closed');
+      expect(must(panels()[1], 'panels()[1]').getAttribute('data-state')).toBe(
+        'open',
+      );
+      expect(must(panels()[3], 'panels()[3]').getAttribute('data-state')).toBe(
+        'closed',
+      );
 
-      click(buttons()[0]);
+      click(must(buttons()[0], 'buttons()[0]'));
       expect(host.activeKey()).toEqual(['a']);
     });
   });
@@ -652,8 +707,10 @@ describe('AndesAccordion - extended features', () => {
 
       expect(root.getAttribute('data-variant')).toBe('default');
       expect(getComputedStyle(root).overflow).not.toBe('hidden');
-      expect(items()[0].getAttribute('data-variant')).toBe('default');
-      expect(items()[0].matches(':last-child')).toBe(false);
+      expect(must(items()[0], 'items()[0]').getAttribute('data-variant')).toBe(
+        'default',
+      );
+      expect(must(items()[0], 'items()[0]').matches(':last-child')).toBe(false);
       expect(declaredValue(itemCss(), ':host', 'border-bottom')).toBe(
         '1px solid var(--andes-color-border)',
       );
@@ -670,10 +727,10 @@ describe('AndesAccordion - extended features', () => {
       // verified in a live Storybook; radius + clipping are the computable half.)
       expect(rootStyle.borderRadius).toContain('var(--andes-radius-lg)');
       expect(rootStyle.overflow).toBe('hidden');
-      expect(getComputedStyle(headers()[0]).backgroundColor).toContain(
-        'var(--andes-color-muted)',
-      );
-      const body = panels()[0].querySelector(
+      expect(
+        getComputedStyle(must(headers()[0], 'headers()[0]')).backgroundColor,
+      ).toContain('var(--andes-color-muted)');
+      const body = must(panels()[0], 'panels()[0]').querySelector(
         '.andes-accordion-content__body',
       ) as HTMLElement;
       expect(body.getAttribute('data-variant')).toBe('bordered');
@@ -710,9 +767,11 @@ describe('AndesAccordion - extended features', () => {
       'applies the %s header min height and font size',
       (size, minHeight, fontSize) => {
         const { headers } = createFeatureHost((h) => h.size.set(size));
-        const style = getComputedStyle(headers()[0]);
+        const style = getComputedStyle(must(headers()[0], 'headers()[0]'));
 
-        expect(headers()[0].getAttribute('data-size')).toBe(size);
+        expect(
+          must(headers()[0], 'headers()[0]').getAttribute('data-size'),
+        ).toBe(size);
         expectLength(style.getPropertyValue('min-block-size'), minHeight);
         expectLength(style.fontSize, fontSize);
       },
@@ -731,7 +790,7 @@ describe('AndesAccordion - extended features', () => {
       ).toBeNull();
       expect(icon().textContent).toBe('a:closed');
 
-      click(buttons()[0]);
+      click(must(buttons()[0], 'buttons()[0]'));
       expect(icon().textContent).toBe('a:open');
     });
 
@@ -754,24 +813,44 @@ describe('AndesAccordion - extended features', () => {
 
       const end = createFeatureHost();
       // The arrow comes after the extra, so it is the same column in every row.
-      expect(order(end.headers()[0])).toEqual(['text', 'extra', 'icon']);
-      expect(order(end.headers()[1])).toEqual(['text', 'extra', 'icon']);
-      expect(order(end.headers()[2])).toEqual(['text', 'extra', 'icon']);
+      expect(order(must(end.headers()[0], 'end.headers()[0]'))).toEqual([
+        'text',
+        'extra',
+        'icon',
+      ]);
+      expect(order(must(end.headers()[1], 'end.headers()[1]'))).toEqual([
+        'text',
+        'extra',
+        'icon',
+      ]);
+      expect(order(must(end.headers()[2], 'end.headers()[2]'))).toEqual([
+        'text',
+        'extra',
+        'icon',
+      ]);
       expect(
-        end.buttons()[0].querySelector('.andes-accordion-trigger__icon'),
+        must(end.buttons()[0], 'end.buttons()[0]').querySelector(
+          '.andes-accordion-trigger__icon',
+        ),
       ).toBeNull();
 
       const start = createFeatureHost((h) => h.iconPosition.set('start'));
-      expect(order(start.headers()[0])).toEqual(['icon', 'text', 'extra']);
+      expect(order(must(start.headers()[0], 'start.headers()[0]'))).toEqual([
+        'icon',
+        'text',
+        'extra',
+      ]);
       expect(
-        start.buttons()[0].querySelector('.andes-accordion-trigger__icon'),
+        must(start.buttons()[0], 'start.buttons()[0]').querySelector(
+          '.andes-accordion-trigger__icon',
+        ),
       ).not.toBeNull();
     });
 
     it('keeps the arrow after the extra in every collapsible mode', () => {
       for (const mode of ['header', 'icon', 'disabled'] as const) {
         const { headers } = createFeatureHost((h) => h.collapsible.set(mode));
-        const header = headers()[0];
+        const header = must(headers()[0], 'headers()[0]');
         const arrow = header.querySelector(
           '.andes-accordion-trigger__icon',
         ) as Element;
@@ -799,7 +878,7 @@ describe('AndesAccordion - extended features', () => {
 
     it('keeps the extra aligned in a showArrow=false row with an empty arrow-sized box', () => {
       const end = createFeatureHost((h) => h.itemAShowArrow.set(false));
-      const endRow = end.headers()[0];
+      const endRow = must(end.headers()[0], 'end.headers()[0]');
       const spacer = endRow.querySelector(
         '.andes-accordion-trigger__icon-spacer',
       ) as HTMLElement;
@@ -815,7 +894,7 @@ describe('AndesAccordion - extended features', () => {
         h.itemAShowArrow.set(false);
         h.iconPosition.set('start');
       });
-      const button = start.buttons()[0];
+      const button = must(start.buttons()[0], 'start.buttons()[0]');
       expect(button.firstElementChild?.className).toContain(
         'andes-accordion-trigger__icon-spacer',
       );
@@ -845,10 +924,14 @@ describe('AndesAccordion - extended features', () => {
       const { headers } = createFeatureHost((h) => h.itemAShowArrow.set(false));
 
       expect(
-        headers()[0].querySelector('.andes-accordion-trigger__icon'),
+        must(headers()[0], 'headers()[0]').querySelector(
+          '.andes-accordion-trigger__icon',
+        ),
       ).toBeNull();
       expect(
-        headers()[1].querySelector('.andes-accordion-trigger__icon'),
+        must(headers()[1], 'headers()[1]').querySelector(
+          '.andes-accordion-trigger__icon',
+        ),
       ).not.toBeNull();
     });
   });
@@ -859,13 +942,17 @@ describe('AndesAccordion - extended features', () => {
 
       // `data-collapsible="full"` is what stretches the button's ::after over the row (jsdom
       // can't compute pseudo-element styles - verified in a live Storybook instead).
-      expect(buttons()[0].getAttribute('data-collapsible')).toBe('full');
+      expect(
+        must(buttons()[0], 'buttons()[0]').getAttribute('data-collapsible'),
+      ).toBe('full');
       // The arrow is the last item of the row (after the extra), not part of the button.
       expect(
-        buttons()[0].querySelector('.andes-accordion-trigger__icon'),
+        must(buttons()[0], 'buttons()[0]').querySelector(
+          '.andes-accordion-trigger__icon',
+        ),
       ).toBeNull();
       expect(
-        buttons()[0]
+        must(buttons()[0], 'buttons()[0]')
           .closest('.andes-accordion-trigger__header')
           ?.querySelector(
             '.andes-accordion-trigger__icon-toggle .andes-accordion-trigger__icon',
@@ -877,13 +964,13 @@ describe('AndesAccordion - extended features', () => {
       const { root, host, headers, buttons, click } = createFeatureHost((h) =>
         h.collapsible.set('header'),
       );
-      const button = buttons()[0];
+      const button = must(buttons()[0], 'buttons()[0]');
 
       expect(button.getAttribute('data-collapsible')).toBe('header');
       // The icon lives outside the (shrunk) text button...
       expect(button.querySelector('.andes-accordion-trigger__icon')).toBeNull();
 
-      click(headers()[0]);
+      click(must(headers()[0], 'headers()[0]'));
       expect(host.activeKey()).toEqual([]);
 
       click(button);
@@ -899,7 +986,7 @@ describe('AndesAccordion - extended features', () => {
       const { host, headers, click } = createFeatureHost((h) =>
         h.collapsible.set('icon'),
       );
-      const header = headers()[0];
+      const header = must(headers()[0], 'headers()[0]');
       const iconButton = header.querySelector(
         '.andes-accordion-trigger__icon-button',
       ) as HTMLButtonElement;
@@ -928,8 +1015,12 @@ describe('AndesAccordion - extended features', () => {
         h.itemAShowArrow.set(false);
       });
 
-      expect(buttons()[0].getAttribute('data-collapsible')).toBe('header');
-      expect(buttons()[0].textContent).toContain('Section A');
+      expect(
+        must(buttons()[0], 'buttons()[0]').getAttribute('data-collapsible'),
+      ).toBe('header');
+      expect(must(buttons()[0], 'buttons()[0]').textContent).toContain(
+        'Section A',
+      );
     });
 
     it('"disabled": the trigger cannot be toggled', () => {
@@ -938,7 +1029,7 @@ describe('AndesAccordion - extended features', () => {
       );
 
       expect(buttons().every((b) => b.disabled)).toBe(true);
-      click(buttons()[0]);
+      click(must(buttons()[0], 'buttons()[0]'));
       expect(host.activeKey()).toEqual([]);
     });
 
@@ -948,16 +1039,20 @@ describe('AndesAccordion - extended features', () => {
         h.itemACollapsible.set('disabled');
       });
 
-      expect(buttons()[0].disabled).toBe(true);
-      expect(buttons()[1].getAttribute('data-collapsible')).toBe('header');
-      expect(buttons()[1].disabled).toBe(false);
+      expect(must(buttons()[0], 'buttons()[0]').disabled).toBe(true);
+      expect(
+        must(buttons()[1], 'buttons()[1]').getAttribute('data-collapsible'),
+      ).toBe('header');
+      expect(must(buttons()[1], 'buttons()[1]').disabled).toBe(false);
     });
   });
 
   describe('extra', () => {
     it('renders projected [andesAccordionExtra] content outside the heading and the button', () => {
       const { host, headers, click } = createFeatureHost();
-      const extra = headers()[0].querySelector('.extra-action') as HTMLElement;
+      const extra = must(headers()[0], 'headers()[0]').querySelector(
+        '.extra-action',
+      ) as HTMLElement;
 
       expect(extra.closest('.andes-accordion-trigger__extra')).toBeTruthy();
       expect(extra.closest('h3')).toBeNull();
@@ -969,7 +1064,7 @@ describe('AndesAccordion - extended features', () => {
 
     it('sits above the stretched row button so clicks reach it', () => {
       const { headers } = createFeatureHost();
-      const slot = headers()[0].querySelector(
+      const slot = must(headers()[0], 'headers()[0]').querySelector(
         '.andes-accordion-trigger__extra',
       ) as HTMLElement;
 
@@ -981,8 +1076,9 @@ describe('AndesAccordion - extended features', () => {
       const { headers } = createFeatureHost();
 
       expect(
-        headers()[1].querySelector('.andes-accordion-trigger__extra')
-          ?.textContent,
+        must(headers()[1], 'headers()[1]').querySelector(
+          '.andes-accordion-trigger__extra',
+        )?.textContent,
       ).toContain('3 files');
     });
   });
@@ -994,15 +1090,15 @@ describe('AndesAccordion - extended features', () => {
       expect(root.textContent).toContain('Eager A');
       expect(root.querySelector('.lazy-a')).toBeNull();
 
-      click(buttons()[0]);
+      click(must(buttons()[0], 'buttons()[0]'));
       expect(root.querySelector('.lazy-a')).not.toBeNull();
     });
 
     it('keeps a lazy body rendered after closing by default', () => {
       const { root, buttons, click } = createFeatureHost();
 
-      click(buttons()[0]);
-      click(buttons()[0]);
+      click(must(buttons()[0], 'buttons()[0]'));
+      click(must(buttons()[0], 'buttons()[0]'));
       expect(root.querySelector('.lazy-a')).not.toBeNull();
     });
 
@@ -1018,10 +1114,10 @@ describe('AndesAccordion - extended features', () => {
         h.destroyOnHidden.set(true),
       );
 
-      click(buttons()[0]);
+      click(must(buttons()[0], 'buttons()[0]'));
       expect(root.querySelector('.lazy-a')).not.toBeNull();
 
-      click(buttons()[0]);
+      click(must(buttons()[0], 'buttons()[0]'));
       // Still there while the panel animates closed...
       expect(root.querySelector('.lazy-a')).not.toBeNull();
 
@@ -1033,7 +1129,9 @@ describe('AndesAccordion - extended features', () => {
       expect(root.querySelector('.lazy-a')).not.toBeNull();
 
       // ...the panel's own collapse finishing does.
-      panels()[0].dispatchEvent(new Event('transitionend', { bubbles: true }));
+      must(panels()[0], 'panels()[0]').dispatchEvent(
+        new Event('transitionend', { bubbles: true }),
+      );
       fixture.detectChanges();
       expect(root.querySelector('.lazy-a')).toBeNull();
     });
@@ -1043,8 +1141,8 @@ describe('AndesAccordion - extended features', () => {
         h.destroyOnHidden.set(true),
       );
 
-      click(buttons()[0]);
-      click(buttons()[0]);
+      click(must(buttons()[0], 'buttons()[0]'));
+      click(must(buttons()[0], 'buttons()[0]'));
       await new Promise((resolve) => setTimeout(resolve, 450));
       fixture.detectChanges();
 
@@ -1077,7 +1175,10 @@ describe('AndesAccordion - extended features', () => {
         h.arrowNavigation.set(true);
         h.itemCDisabled.set(true);
       });
-      const [a, b, , d] = buttons();
+      const aItems = buttons();
+      const a = must(aItems[0], 'a');
+      const b = must(aItems[1], 'b');
+      const d = must(aItems[3], 'd');
       fixture.detectChanges();
 
       a.focus();
@@ -1109,7 +1210,8 @@ describe('AndesAccordion - extended features', () => {
 
     it('leaves arrow keys alone when disabled (the default)', () => {
       const { buttons } = createFeatureHost();
-      const [a] = buttons();
+      const aItems = buttons();
+      const a = must(aItems[0], 'a');
 
       a.focus();
       const event = press(a, 'ArrowDown');
@@ -1277,12 +1379,14 @@ describe('AndesAccordion - extended features', () => {
 
       expect(triggers).toHaveLength(3);
       expect(
-        triggers[0].querySelector('.andes-accordion-trigger__text')
-          ?.textContent,
+        must(triggers[0], 'triggers[0]').querySelector(
+          '.andes-accordion-trigger__text',
+        )?.textContent,
       ).toContain('First');
       expect(
-        triggers[0].querySelector('.andes-accordion-trigger__extra')
-          ?.textContent,
+        must(triggers[0], 'triggers[0]').querySelector(
+          '.andes-accordion-trigger__extra',
+        )?.textContent,
       ).toContain('Extra one');
     });
 
@@ -1292,9 +1396,11 @@ describe('AndesAccordion - extended features', () => {
         root.querySelectorAll('.andes-accordion-trigger__button'),
       ) as HTMLButtonElement[];
 
-      expect(buttons[1].disabled).toBe(true);
+      expect(must(buttons[1], 'buttons[1]').disabled).toBe(true);
       expect(
-        buttons[2].querySelector('.andes-accordion-trigger__icon'),
+        must(buttons[2], 'buttons[2]').querySelector(
+          '.andes-accordion-trigger__icon',
+        ),
       ).toBeNull();
       expect(root.textContent).not.toContain('First body');
       expect(root.textContent).toContain('Third body');
@@ -1427,8 +1533,8 @@ describe('AndesAccordion - item styling and nesting', () => {
         fixture.nativeElement.querySelectorAll('andes-accordion-item'),
       ) as HTMLElement[];
 
-      expect(items[0].style.marginBottom).toBe('12px');
-      expect(items[1].style.backgroundColor).toBe('red');
+      expect(must(items[0], 'items[0]').style.marginBottom).toBe('12px');
+      expect(must(items[1], 'items[1]').style.backgroundColor).toBe('red');
     });
   });
 
@@ -1508,14 +1614,16 @@ describe('accordion motion', () => {
       for (const match of source.matchAll(
         /(?:transition|animation):([^;]+);/g,
       )) {
-        const value = match[1];
+        const value = must(match[1], 'match[1]');
         for (const time of value.matchAll(/([\d.]+)(m?s)\b/g)) {
           const ms = Number(time[1]) * (time[2] === 's' ? 1000 : 1);
           if (ms > 200) offenders.push(`${file}: ${value.trim()}`);
         }
         // A cubic-bezier y control point outside 0..1 overshoots (a bounce).
         for (const curve of value.matchAll(/cubic-bezier\(([^)]*)\)/g)) {
-          const [, y1, , y2] = curve[1].split(',').map(Number);
+          const y1Items = must(curve[1], 'curve[1]').split(',').map(Number);
+          const y1 = must(y1Items[1], 'y1');
+          const y2 = must(y1Items[3], 'y2');
           if (y1 < 0 || y1 > 1 || y2 < 0 || y2 > 1) {
             offenders.push(`${file}: ${value.trim()}`);
           }

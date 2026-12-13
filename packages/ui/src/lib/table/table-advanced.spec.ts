@@ -29,6 +29,7 @@ import {
   andesTreeIndex,
 } from './table-tree';
 import { AndesTableVirtualRows } from './table-virtual';
+import { must } from '../../testing/must';
 
 /**
  * jsdom has no Popover API: `showPopover()` does not exist and its user-agent rule
@@ -452,7 +453,7 @@ describe('AndesTable events and bulk selection', () => {
       'First row only',
     ]);
 
-    act(menuItems()[0]);
+    act(must(menuItems()[0], 'menuItems()[0]'));
     expect(host.selected()).toEqual(['a', 'b', 'd']);
     expect(menuItems()).toEqual([]);
   });
@@ -463,15 +464,15 @@ describe('AndesTable events and bulk selection', () => {
     fixture.detectChanges();
 
     act(menuTrigger());
-    act(menuItems()[1]);
+    act(must(menuItems()[1], 'menuItems()[1]'));
     expect([...host.selected()].sort()).toEqual(['b', 'c', 'd']);
 
     act(menuTrigger());
-    act(menuItems()[2]);
+    act(must(menuItems()[2], 'menuItems()[2]'));
     expect(host.selected()).toEqual(['c']);
 
     act(menuTrigger());
-    act(menuItems()[3]);
+    act(must(menuItems()[3], 'menuItems()[3]'));
     expect(host.selected()).toEqual(['a']);
   });
 
@@ -567,42 +568,52 @@ describe('AndesTable header features', () => {
         disabled(): boolean;
       };
 
-    expect(tip(heads[0]).content()).toBe('Click to sort ascending');
-    expect(tip(heads[0]).disabled()).toBe(false);
-    click(heads[0]);
+    expect(tip(must(heads[0], 'heads[0]')).content()).toBe(
+      'Click to sort ascending',
+    );
+    expect(tip(must(heads[0], 'heads[0]')).disabled()).toBe(false);
+    click(must(heads[0], 'heads[0]'));
     fixture.detectChanges();
-    expect(tip(heads[0]).content()).toBe('Click to sort descending');
-    click(heads[0]);
+    expect(tip(must(heads[0], 'heads[0]')).content()).toBe(
+      'Click to sort descending',
+    );
+    click(must(heads[0], 'heads[0]'));
     fixture.detectChanges();
-    expect(tip(heads[0]).content()).toBe('Click to cancel sorting');
-    expect(tip(heads[1]).disabled()).toBe(true);
-    expect(heads[0].hasAttribute('title')).toBe(false);
+    expect(tip(must(heads[0], 'heads[0]')).content()).toBe(
+      'Click to cancel sorting',
+    );
+    expect(tip(must(heads[1], 'heads[1]')).disabled()).toBe(true);
+    expect(must(heads[0], 'heads[0]').hasAttribute('title')).toBe(false);
   });
 
   it('exposes the header state for a custom sort indicator', () => {
     const { heads, fixture } = setup();
 
-    expect(heads[1].querySelector('.andes-table__sorter')).toBeNull();
-    expect(heads[0].querySelector('.andes-table__sorter')).not.toBeNull();
-    click(heads[0]);
+    expect(
+      must(heads[1], 'heads[1]').querySelector('.andes-table__sorter'),
+    ).toBeNull();
+    expect(
+      must(heads[0], 'heads[0]').querySelector('.andes-table__sorter'),
+    ).not.toBeNull();
+    click(must(heads[0], 'heads[0]'));
     fixture.detectChanges();
-    expect(heads[0].textContent).toContain('Name asc');
+    expect(must(heads[0], 'heads[0]').textContent).toContain('Name asc');
   });
 
   it('resizes a column from the keyboard within its bounds, without sorting', () => {
     const { heads, host, fixture } = setup();
-    const handle = heads[2].querySelector(
+    const handle = must(heads[2], 'heads[2]').querySelector(
       '.andes-table__resize-handle',
     ) as HTMLElement;
 
     expect(handle.getAttribute('role')).toBe('separator');
     expect(handle.textContent?.trim()).toBe('Resize column');
-    expect(heads[2].style.width).toBe('100px');
+    expect(must(heads[2], 'heads[2]').style.width).toBe('100px');
 
     key(handle, 'ArrowRight');
     fixture.detectChanges();
     expect(host.widths()['notes']).toBe(108);
-    expect(heads[2].style.width).toBe('108px');
+    expect(must(heads[2], 'heads[2]').style.width).toBe('108px');
     expect(handle.getAttribute('aria-valuenow')).toBe('108');
 
     key(handle, 'ArrowLeft', { shiftKey: true });
@@ -619,12 +630,14 @@ describe('AndesTable header features', () => {
 
   it("keeps a header's own inline width when it has no bound width", () => {
     const { heads } = setup();
-    expect(heads[1].style.width).toBe('7rem');
+    expect(must(heads[1], 'heads[1]').style.width).toBe('7rem');
   });
 
   it('marks responsive cells with their breakpoint class', () => {
     const { root, heads } = setup();
-    expect(heads[2].classList).toContain('andes-table__hide-below-md');
+    expect(must(heads[2], 'heads[2]').classList).toContain(
+      'andes-table__hide-below-md',
+    );
     expect(root.querySelector('td.andes-table__hide-below-md')).not.toBeNull();
   });
 });
@@ -745,13 +758,13 @@ describe('AndesTable tree filter', () => {
     const { act, input, actions, fixture } = setup();
 
     act(input('Chile'));
-    act(actions()[0]);
+    act(must(actions()[0], 'actions()[0]'));
     expect(input('Lima').checked).toBe(true);
     expect(input('Chile').checked).toBe(false);
-    expect(actions()[0].disabled).toBe(true);
+    expect(must(actions()[0], 'actions()[0]').disabled).toBe(true);
 
     act(input('Cusco'));
-    act(actions()[1]);
+    act(must(actions()[1], 'actions()[1]'));
     fixture.detectChanges();
     expect(fixture.componentInstance.filters()).toEqual({
       region: ['lima', 'cusco', 'peru'],
@@ -911,18 +924,28 @@ describe('AndesTable virtual rows', () => {
 
     // Before any layout the window covers an assumed 800px viewport.
     expect(rendered().length).toBe(22);
-    expect(rendered()[0].getAttribute('data-row-key')).toBe('row-0');
-    expect(rendered()[0].style.height).toBe('40px');
+    expect(
+      must(rendered()[0], 'rendered()[0]').getAttribute('data-row-key'),
+    ).toBe('row-0');
+    expect(must(rendered()[0], 'rendered()[0]').style.height).toBe('40px');
 
-    const [top, bottom] = spacers();
+    const topItems = spacers();
+    const top = must(topItems[0], 'top');
+    const bottom = must(topItems[1], 'bottom');
     expect(top.hidden).toBe(true);
-    expect(bottom.cells[0].style.height).toBe(`${(1000 - 22) * 40}px`);
-    expect(bottom.cells[0].getAttribute('colspan')).toBe('2');
+    expect(must(bottom.cells[0], 'bottom.cells[0]').style.height).toBe(
+      `${(1000 - 22) * 40}px`,
+    );
+    expect(
+      must(bottom.cells[0], 'bottom.cells[0]').getAttribute('colspan'),
+    ).toBe('2');
     expect(bottom.getAttribute('aria-hidden')).toBe('true');
     expect(root.querySelector('table')?.getAttribute('aria-rowcount')).toBe(
       '1001',
     );
-    expect(rendered()[0].getAttribute('aria-rowindex')).toBe('2');
+    expect(
+      must(rendered()[0], 'rendered()[0]').getAttribute('aria-rowindex'),
+    ).toBe('2');
   });
 
   it('moves the window as the container scrolls, reusing the row elements', () => {
@@ -937,10 +960,21 @@ describe('AndesTable virtual rows', () => {
     fixture.detectChanges();
 
     expect(rendered()[0]).toBe(firstElement);
-    expect(rendered()[0].getAttribute('data-row-key')).toBe('row-98');
-    expect(rendered()[0].querySelector('td')?.textContent?.trim()).toBe('98');
-    expect(rendered()[0].getAttribute('aria-rowindex')).toBe('100');
-    expect(spacers()[0].cells[0].style.height).toBe(`${98 * 40}px`);
+    expect(
+      must(rendered()[0], 'rendered()[0]').getAttribute('data-row-key'),
+    ).toBe('row-98');
+    expect(
+      must(rendered()[0], 'rendered()[0]')
+        .querySelector('td')
+        ?.textContent?.trim(),
+    ).toBe('98');
+    expect(
+      must(rendered()[0], 'rendered()[0]').getAttribute('aria-rowindex'),
+    ).toBe('100');
+    expect(
+      must(must(spacers()[0], 'spacers()[0]').cells[0], 'spacers()[0].cells[0]')
+        .style.height,
+    ).toBe(`${98 * 40}px`);
   });
 
   it('follows changes to the row list', () => {

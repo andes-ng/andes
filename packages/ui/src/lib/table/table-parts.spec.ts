@@ -17,6 +17,7 @@ import { AndesTableHeader } from './table-header';
 import { AndesTableRow } from './table-row';
 import { AndesTableSelection } from './table-selection';
 import type { AndesTableClassNamesInput } from './table-semantic';
+import { must } from '../../testing/must';
 
 declare const ng: { getComponent(element: Element): unknown };
 
@@ -146,7 +147,10 @@ describe('table parts, grid and extras', () => {
       'lucidePin',
     );
 
-    const sortable = root.querySelectorAll<HTMLElement>('th')[1];
+    const sortable = must(
+      root.querySelectorAll<HTMLElement>('th')[1],
+      'root.querySelectorAll<HTMLElement>("th")[1]',
+    );
     sortable.click();
     fixture.detectChanges();
     expect(sortable.getAttribute('aria-sort')).toBe('ascending');
@@ -298,7 +302,8 @@ describe('column settings pinning', () => {
         '.andes-table-column-settings__pin',
       );
     expect(pin()).toHaveLength(1);
-    const button = () => pin()[0].querySelector('button') as HTMLElement;
+    const button = () =>
+      must(pin()[0], 'pin()[0]').querySelector('button') as HTMLElement;
     expect(button().getAttribute('aria-label')).toBe('Pin Name');
     button().click();
     fixture.detectChanges();
@@ -306,9 +311,9 @@ describe('column settings pinning', () => {
     expect(fixture.componentInstance.pinned()).toEqual({ name: 'start' });
     // The label carries the state: it changes, so the button is not also a pressed toggle.
     expect(button().getAttribute('aria-label')).toBe('Unpin Name');
-    expect(pin()[0].querySelector('ng-icon')?.getAttribute('name')).toBe(
-      'lucidePinOff',
-    );
+    expect(
+      must(pin()[0], 'pin()[0]').querySelector('ng-icon')?.getAttribute('name'),
+    ).toBe('lucidePinOff');
   });
 });
 
@@ -375,7 +380,10 @@ describe('ellipsis tooltip', () => {
     expect(state().content()).toBe('A very long text that does not fit');
     expect(cell.hasAttribute('title')).toBe(false);
     expect(
-      root.querySelectorAll('tbody td')[1].querySelector('andes-tooltip'),
+      must(
+        root.querySelectorAll('tbody td')[1],
+        'root.querySelectorAll("tbody td")[1]',
+      ).querySelector('andes-tooltip'),
     ).toBeNull();
   });
 });

@@ -26,6 +26,7 @@ import { AndesTableHead } from './table-head';
 import { AndesTableHeader } from './table-header';
 import { AndesTableRow } from './table-row';
 import type { AndesSortState } from './table-sort';
+import { must } from '../../testing/must';
 
 interface Invoice {
   readonly id: string;
@@ -312,7 +313,9 @@ describe('ready-made filter panels', () => {
     const triggerHost = (index: number) =>
       root.querySelectorAll<HTMLElement>('.andes-table-filter__trigger')[index];
     const trigger = (index: number) =>
-      triggerHost(index).querySelector('button') as HTMLButtonElement;
+      must(triggerHost(index), 'triggerHost(index)').querySelector(
+        'button',
+      ) as HTMLButtonElement;
     // The panel is the filter's popover, drawn in the overlay layer.
     const panel = () =>
       document.querySelector<HTMLElement>('.andes-table-filter__panel');
@@ -343,7 +346,10 @@ describe('ready-made filter panels', () => {
     };
     const operator = () => component('andes-select').value();
     const setDate = (index: number, iso: string | null) => {
-      const [y, m, d] = (iso ?? '').split('-').map(Number);
+      const yItems = (iso ?? '').split('-').map(Number);
+      const y = must(yItems[0], 'y');
+      const m = must(yItems[1], 'm');
+      const d = must(yItems[2], 'd');
       component('andes-date-picker', index).valueChange.emit(
         iso ? new Date(y, m - 1, d) : null,
       );
@@ -396,9 +402,13 @@ describe('ready-made filter panels', () => {
     const { root, host, fixture, triggerHost } = setup();
 
     expect(
-      triggerHost(0).querySelector('.andes-table-filter__icon'),
+      must(triggerHost(0), 'triggerHost(0)').querySelector(
+        '.andes-table-filter__icon',
+      ),
     ).toBeNull();
-    expect(triggerHost(0).querySelector('.custom-icon')).not.toBeNull();
+    expect(
+      must(triggerHost(0), 'triggerHost(0)').querySelector('.custom-icon'),
+    ).not.toBeNull();
     expect(root.querySelector('.custom-icon--on')).toBeNull();
 
     host.filters.set({ client: ['contains', 'and'] });
@@ -423,16 +433,16 @@ describe('ready-made filter panels', () => {
       setup();
 
     open(0);
-    type(inputs()[0], 'jose');
+    type(must(inputs()[0], 'inputs()[0]'), 'jose');
     ok();
     expect(host.filters()).toEqual({ client: ['contains', 'jose'] });
     expect(visibleIds()).toEqual(['a']);
 
     open(0);
-    expect(inputs()[0].value).toBe('jose');
+    expect(must(inputs()[0], 'inputs()[0]').value).toBe('jose');
     expect(operator()).toBe('contains');
     setOperator('startsWith');
-    type(inputs()[0], 'and');
+    type(must(inputs()[0], 'inputs()[0]'), 'and');
     ok();
     expect(host.filters()).toEqual({ client: ['startsWith', 'and'] });
     expect(visibleIds()).toEqual(['b', 'd']);
@@ -442,8 +452,8 @@ describe('ready-made filter panels', () => {
     const { host, fixture, inputs, button, type, open } = setup();
 
     open(0);
-    type(inputs()[0], 'tamci');
-    inputs()[0].dispatchEvent(
+    type(must(inputs()[0], 'inputs()[0]'), 'tamci');
+    must(inputs()[0], 'inputs()[0]').dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
     );
     fixture.detectChanges();
@@ -452,7 +462,7 @@ describe('ready-made filter panels', () => {
     open(0);
     button('Reset').click();
     fixture.detectChanges();
-    expect(inputs()[0].value).toBe('');
+    expect(must(inputs()[0], 'inputs()[0]').value).toBe('');
     button('OK').click();
     fixture.detectChanges();
     expect(host.filters()).toEqual({});
@@ -462,14 +472,14 @@ describe('ready-made filter panels', () => {
     const { host, inputs, type, open, ok, visibleIds } = setup();
 
     open(1);
-    type(inputs()[0], '100');
-    type(inputs()[1], '250,5');
+    type(must(inputs()[0], 'inputs()[0]'), '100');
+    type(must(inputs()[1], 'inputs()[1]'), '250,5');
     ok();
     expect(host.filters()).toEqual({ amount: [100, 250.5] });
     expect(visibleIds()).toEqual(['a', 'b']);
 
     open(1);
-    type(inputs()[0], '');
+    type(must(inputs()[0], 'inputs()[0]'), '');
     ok();
     expect(host.filters()).toEqual({ amount: [null, 250.5] });
   });
@@ -478,16 +488,20 @@ describe('ready-made filter panels', () => {
     const { host, fixture, root, inputs, button, type, open, panel } = setup();
 
     open(1);
-    type(inputs()[0], '500');
-    type(inputs()[1], '100');
+    type(must(inputs()[0], 'inputs()[0]'), '500');
+    type(must(inputs()[1], 'inputs()[1]'), '100');
 
     expect(button('OK').disabled).toBe(true);
-    expect(inputs()[0].getAttribute('aria-invalid')).toBe('true');
+    expect(must(inputs()[0], 'inputs()[0]').getAttribute('aria-invalid')).toBe(
+      'true',
+    );
 
-    type(inputs()[1], 'abc');
-    expect(inputs()[1].getAttribute('aria-invalid')).toBe('true');
+    type(must(inputs()[1], 'inputs()[1]'), 'abc');
+    expect(must(inputs()[1], 'inputs()[1]').getAttribute('aria-invalid')).toBe(
+      'true',
+    );
     // The half-typed text stays in the field.
-    expect(inputs()[1].value).toBe('abc');
+    expect(must(inputs()[1], 'inputs()[1]').value).toBe('abc');
 
     clickOutside(root.querySelector('.outside') as HTMLElement);
     fixture.detectChanges();
@@ -526,7 +540,7 @@ describe('ready-made filter panels', () => {
     const { host, fixture, root, inputs, type, open, panel } = setup();
 
     open(0);
-    type(inputs()[0], 'peru');
+    type(must(inputs()[0], 'inputs()[0]'), 'peru');
     clickOutside(root.querySelector('.outside') as HTMLElement);
     fixture.detectChanges();
 
@@ -544,8 +558,10 @@ describe('ready-made filter panels', () => {
 
   it('clears filters and sort through the table API with one event each', () => {
     const { host, fixture, root } = setup();
-    const table = fixture.debugElement.children[0]
-      .componentInstance as AndesTable;
+    const table = must(
+      fixture.debugElement.children[0],
+      'fixture.debugElement.children[0]',
+    ).componentInstance as AndesTable;
     host.filters.set({ client: ['contains', 'a'], amount: [1, null] });
     host.sort.set({ columnId: 'client', direction: 'asc' });
     fixture.detectChanges();

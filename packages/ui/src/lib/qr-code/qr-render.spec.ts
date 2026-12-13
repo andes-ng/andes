@@ -8,6 +8,7 @@ import {
   type QrCanvasContext,
   type QrIconSpec,
 } from './qr-render';
+import { must } from '../../testing/must';
 
 const ICON: QrIconSpec = {
   src: 'data:image/svg+xml,%3Csvg/%3E',
@@ -22,9 +23,12 @@ function pathToGrid(path: string, side: number): boolean[][] {
     new Array<boolean>(side).fill(false),
   );
   for (const match of path.matchAll(/M(\d+) (\d+)h(\d+)v1h-\d+z/g)) {
-    const [x, y, length] = [match[1], match[2], match[3]].map(Number);
+    const xItems = [match[1], match[2], match[3]].map(Number);
+    const x = must(xItems[0], 'x');
+    const y = must(xItems[1], 'y');
+    const length = must(xItems[2], 'length');
     for (let i = 0; i < length; i++) {
-      grid[y][x + i] = true;
+      must(grid[y], 'grid[y]')[x + i] = true;
     }
   }
   return grid;
@@ -53,7 +57,9 @@ describe('QR rendering helpers', () => {
             const my = y - quietZone;
             const inside =
               mx >= 0 && my >= 0 && mx < matrix.size && my < matrix.size;
-            expect(grid[y][x]).toBe(inside && matrix.modules[my][mx]);
+            expect(must(grid[y], 'grid[y]')[x]).toBe(
+              inside && must(matrix.modules[my], 'matrix.modules[my]')[mx],
+            );
           }
         }
       }
@@ -86,7 +92,7 @@ describe('QR rendering helpers', () => {
       const grid = pathToGrid(layout.path, layout.modules);
       for (let y = knockout.y; y < knockout.y + knockout.height; y++) {
         for (let x = knockout.x; x < knockout.x + knockout.width; x++) {
-          expect(grid[y][x]).toBe(false);
+          expect(must(grid[y], 'grid[y]')[x]).toBe(false);
         }
       }
       expect(layout.coverage).toBeCloseTo(
@@ -249,10 +255,14 @@ describe('QR rendering helpers', () => {
         new Array<boolean>(333).fill(false),
       );
       for (const { args } of runs) {
-        const [x, y, w, h] = args as number[];
+        const xItems = args as number[];
+        const x = must(xItems[0], 'x');
+        const y = must(xItems[1], 'y');
+        const w = must(xItems[2], 'w');
+        const h = must(xItems[3], 'h');
         for (let j = y; j < y + h; j++) {
           for (let i = x; i < x + w; i++) {
-            pixels[j][i] = true;
+            must(pixels[j], 'pixels[j]')[i] = true;
           }
         }
       }
@@ -261,7 +271,9 @@ describe('QR rendering helpers', () => {
         for (let mx = 0; mx < matrix.size; mx++) {
           const px = Math.floor((mx + 2 + 0.5) * scale);
           const py = Math.floor((my + 2 + 0.5) * scale);
-          expect(pixels[py][px]).toBe(matrix.modules[my][mx]);
+          expect(must(pixels[py], 'pixels[py]')[px]).toBe(
+            must(matrix.modules[my], 'matrix.modules[my]')[mx],
+          );
         }
       }
     });

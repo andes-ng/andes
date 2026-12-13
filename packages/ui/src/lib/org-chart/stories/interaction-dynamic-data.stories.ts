@@ -17,6 +17,7 @@ import {
 } from '../../../testing/org-chart-story-kit';
 import { AndesOrgChart } from '../org-chart';
 import type { AndesOrgChartKey } from '../org-chart-layout';
+import { must } from '../../../testing/must';
 
 const meta: Meta<AndesOrgChart> = {
   title: 'Data Display/Org Chart/Interaction/Dynamic data',
@@ -56,7 +57,10 @@ export const AddRenameRemove: Story = {
           if (!key) {
             return;
           }
-          const name = hires[counter % hires.length];
+          const name = must(
+            hires[counter % hires.length],
+            'hires[counter % hires.length]',
+          );
           const id = `hire-${counter++}`;
           org.set(
             updateNode(org(), key, (node) => ({
@@ -97,7 +101,8 @@ export const AddRenameRemove: Story = {
         reset() {
           org.set(SAMPLE_ORG);
         },
-        selectedName: () => (current() ? find(org(), current())?.name : null),
+        selectedName: () =>
+          current() ? find(org(), must(current(), 'current()'))?.name : null,
       },
       template: `
         <div style="${STACK}">

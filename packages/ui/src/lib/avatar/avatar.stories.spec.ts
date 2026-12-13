@@ -23,6 +23,7 @@ import * as buttonPressStories from '../button/button-05-press-and-motion.storie
 import * as buttonLoadingStories from '../button/button-06-loading-and-actions.stories';
 import * as buttonGroupStories from '../button/button-07-groups.stories';
 import * as buttonAccessibilityStories from '../button/button-08-accessibility.stories';
+import { must } from '../../testing/must';
 
 /**
  * Regression coverage for the meta-level decorator in avatar.stories.ts.
@@ -135,7 +136,9 @@ function reachableSelectors(
  */
 function andesElementsIn(template: string): string[] {
   const matches = template.matchAll(/<(andes-[a-z0-9-]*)/g);
-  return [...new Set([...matches].map((match) => match[1]))];
+  return [
+    ...new Set([...matches].map((match) => must(match[1], 'the tag name'))),
+  ];
 }
 
 function collectStories(file: string, module: StoryModule): ResolvedStory[] {

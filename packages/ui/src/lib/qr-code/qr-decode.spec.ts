@@ -11,6 +11,7 @@ import {
   type QrFinderShape,
   type QrModuleShape,
 } from './qr-render';
+import { must } from '../../testing/must';
 
 /*
  * Scannability: a symbol is only worth drawing if a reader gets the text back. The reader here
@@ -52,7 +53,10 @@ function gridFromPath(
   };
   if (shape === 'square') {
     for (const match of path.matchAll(/M(\d+) (\d+)h(\d+)v1h-\d+z/g)) {
-      const [x, y, length] = [match[1], match[2], match[3]].map(Number);
+      const xItems = [match[1], match[2], match[3]].map(Number);
+      const x = must(xItems[0], 'x');
+      const y = must(xItems[1], 'y');
+      const length = must(xItems[2], 'length');
       for (let i = 0; i < length; i++) {
         mark(x + i, y);
       }
@@ -77,12 +81,12 @@ function withFinders(grid: boolean[][]): boolean[][] {
     [0, 0],
     [size - 7, 0],
     [0, size - 7],
-  ]) {
+  ] as const) {
     for (let y = 0; y < 7; y++) {
       for (let x = 0; x < 7; x++) {
         const ring = x === 0 || x === 6 || y === 0 || y === 6;
         const eye = x >= 2 && x <= 4 && y >= 2 && y <= 4;
-        grid[fy + y][fx + x] = ring || eye;
+        must(grid[fy + y], 'grid[fy + y]')[fx + x] = ring || eye;
       }
     }
   }
@@ -112,7 +116,7 @@ describe('QR round trip through an independent reader', () => {
   it.each([0, 1, 2, 3, 4, 5, 6, 7])(
     'reads back with mask %i forced',
     (mask) => {
-      const matrix = encodeQr(SAMPLES['url'], { mask });
+      const matrix = encodeQr(must(SAMPLES['url'], 'SAMPLES["url"]'), { mask });
       const decoded = decodeQrModules(matrix.modules);
 
       expect(decoded.mask).toBe(mask);
@@ -180,7 +184,7 @@ describe('QR round trip through an independent reader', () => {
   it('rejects a grid whose two format copies disagree', () => {
     const matrix = encodeQr('damaged');
     const modules = matrix.modules.map((row) => [...row]);
-    modules[8][0] = !modules[8][0];
+    must(modules[8], 'modules[8]')[0] = !must(modules[8], 'modules[8]')[0];
 
     expect(() => decodeQrModules(modules)).toThrow('format');
   });
@@ -188,13 +192,15 @@ describe('QR round trip through an independent reader', () => {
   it('notices a flipped module near the end of the read order through the correction codewords', () => {
     const matrix = encodeQr('https://andes.example/pay/42');
     const modules = matrix.modules.map((row) => [...row]);
-    modules[12][0] = !modules[12][0];
+    must(modules[12], 'modules[12]')[0] = !must(modules[12], 'modules[12]')[0];
 
     expect(decodeQrModules(modules).eccValid).toBe(false);
   });
 
   describe('reading the rendered path data', () => {
-    const matrix = encodeQr(SAMPLES['wifi'], { errorLevel: 'Q' });
+    const matrix = encodeQr(must(SAMPLES['wifi'], 'SAMPLES["wifi"]'), {
+      errorLevel: 'Q',
+    });
 
     it.each([0, 2, 4])(
       'reads square modules back from the path with a quiet zone of %i',

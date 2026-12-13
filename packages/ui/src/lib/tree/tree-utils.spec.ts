@@ -18,6 +18,7 @@ import {
   andesTreeFromFlat,
   andesTreeTitleMatches,
 } from './tree-utils';
+import { must } from '../../testing/must';
 
 function sample(): AndesTreeNode[] {
   return [
@@ -424,7 +425,9 @@ describe('tree utils', () => {
     it('creates a children array when dropping inside a leaf', () => {
       const moved = andesMoveTreeNode(sample(), 'b', 'c', 'inside')!;
       expect(moved.map((n) => n.key)).toEqual(['a', 'c']);
-      expect(moved[1].children?.map((n) => n.key)).toEqual(['b']);
+      expect(must(moved[1], 'moved[1]').children?.map((n) => n.key)).toEqual([
+        'b',
+      ]);
     });
 
     it('moves between levels and shares the untouched branches', () => {
@@ -432,7 +435,9 @@ describe('tree utils', () => {
       const moved = andesMoveTreeNode(nodes, 'a1x', 'b1', 'after')!;
       const b = moved.find((n) => n.key === 'b')!;
       expect(b.children?.map((n) => n.key)).toEqual(['b1', 'a1x']);
-      const a1 = moved[0].children?.find((n) => n.key === 'a1');
+      const a1 = must(moved[0], 'moved[0]').children?.find(
+        (n) => n.key === 'a1',
+      );
       expect(a1?.children?.map((n) => n.key)).toEqual(['a1y']);
       expect(moved[2]).toBe(nodes[2]);
     });
@@ -441,18 +446,21 @@ describe('tree utils', () => {
       // The target is copied on the way (its child list changes), so it must still be found.
       const moved = andesMoveTreeNode(sample(), 'b1', 'b', 'after')!;
       expect(moved.map((n) => n.key)).toEqual(['a', 'b', 'b1', 'c']);
-      expect(moved[1].children).toEqual([]);
+      expect(must(moved[1], 'moved[1]').children).toEqual([]);
       const up = andesMoveTreeNode(sample(), 'a1x', 'a', 'before')!;
       expect(up.map((n) => n.key)).toEqual(['a1x', 'a', 'b', 'c']);
       const inward = andesMoveTreeNode(sample(), 'a1y', 'a', 'inside')!;
-      expect(inward[0].children?.map((n) => n.key)).toEqual([
+      expect(must(inward[0], 'inward[0]').children?.map((n) => n.key)).toEqual([
         'a1y',
         'a1',
         'a2',
       ]);
-      expect(inward[0].children?.[1].children?.map((n) => n.key)).toEqual([
-        'a1x',
-      ]);
+      expect(
+        must(
+          must(inward[0], 'inward[0]').children?.[1],
+          'inward[0].children?.[1]',
+        ).children?.map((n) => n.key),
+      ).toEqual(['a1x']);
     });
 
     it('refuses a drop onto itself or into its own subtree', () => {
@@ -474,7 +482,9 @@ describe('tree utils', () => {
         { key: 'id', title: 'name', children: 'items' },
       )!;
       expect(
-        (moved[0]['items'] as AndesTreeNode[]).map((n) => n['id']),
+        (must(moved[0], 'moved[0]')['items'] as AndesTreeNode[]).map(
+          (n) => n['id'],
+        ),
       ).toEqual([3, 2]);
     });
   });
@@ -491,11 +501,13 @@ describe('andesTreeFromFlat', () => {
     const tree = andesTreeFromFlat(items, { rootPId: 0 });
 
     expect(tree.map((node) => node.key)).toEqual([1, 3]);
-    expect(tree[0].children?.map((node) => node.title)).toEqual([
-      'Miraflores',
-      'Barranco',
-    ]);
-    expect(tree[0].children?.[0]).toMatchObject({ key: 2, zone: 'south' });
+    expect(
+      must(tree[0], 'tree[0]').children?.map((node) => node.title),
+    ).toEqual(['Miraflores', 'Barranco']);
+    expect(must(tree[0], 'tree[0]').children?.[0]).toMatchObject({
+      key: 2,
+      zone: 'south',
+    });
     // A leaf gets no children array, so lazy loading and isLeaf behave as for nested data.
     expect('children' in (tree[1] as object)).toBe(false);
     // The input is not mutated.
@@ -511,8 +523,10 @@ describe('andesTreeFromFlat', () => {
       { id: 'code', pId: 'parent' },
     );
     expect(tree).toHaveLength(1);
-    expect(tree[0].key).toBe('root-a');
-    expect(tree[0].children?.[0].key).toBe('b');
+    expect(must(tree[0], 'tree[0]').key).toBe('root-a');
+    expect(
+      must(must(tree[0], 'tree[0]').children?.[0], 'tree[0].children?.[0]').key,
+    ).toBe('b');
   });
 
   it('roots an item whose parent is unknown or itself, and leaves a cycle out', () => {

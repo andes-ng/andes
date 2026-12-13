@@ -24,6 +24,7 @@ import type { AndesTableRowKey } from './table-context';
 import { andesPaginateRows } from './table-data';
 import { andesSortRows, type AndesSortState } from './table-sort';
 import { andesFlattenTableTree } from './table-tree';
+import { must } from '../../testing/must';
 
 /*
  * Whole screens built from the table and the library's other components: an admin list of users,
@@ -180,7 +181,9 @@ export const OrdersTable: Story = {
   ),
   render: () => {
     const orders = makeOrders(8);
-    const expanded = signal<readonly AndesTableRowKey[]>([orders[1].id]);
+    const expanded = signal<readonly AndesTableRowKey[]>([
+      must(orders[1], 'orders[1]').id,
+    ]);
     return {
       props: {
         orders,

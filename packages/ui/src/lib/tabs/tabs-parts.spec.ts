@@ -22,6 +22,7 @@ import type {
   AndesTabsSize,
   AndesTabsType,
 } from './tabs-types';
+import { must } from '../../testing/must';
 
 /*
  * The pill and segmented types, stretching, the per-part classes and styles, the indicator
@@ -406,19 +407,25 @@ describe('AndesTabs parts and types', () => {
           document.querySelectorAll<HTMLElement>('andes-tabs-content'),
         );
       expect(
-        panels()[2].classList.contains('andes-tabs-content--backward'),
+        must(panels()[2], 'panels()[2]').classList.contains(
+          'andes-tabs-content--backward',
+        ),
       ).toBe(false);
 
       host.value.set('a');
       await settle();
       expect(
-        panels()[0].classList.contains('andes-tabs-content--backward'),
+        must(panels()[0], 'panels()[0]').classList.contains(
+          'andes-tabs-content--backward',
+        ),
       ).toBe(true);
 
       host.value.set('c');
       await settle();
       expect(
-        panels()[2].classList.contains('andes-tabs-content--backward'),
+        must(panels()[2], 'panels()[2]').classList.contains(
+          'andes-tabs-content--backward',
+        ),
       ).toBe(false);
       expect(q('andes-tabs')).not.toBeNull();
     });
@@ -789,8 +796,12 @@ describe('AndesTabs parts and types', () => {
         root.querySelectorAll<HTMLElement>('[role="tab"]'),
       );
 
-      expect(buttons[1].getAttribute('aria-label')).toBe('Second tab');
-      expect(buttons[0].hasAttribute('aria-label')).toBe(false);
+      expect(must(buttons[1], 'buttons[1]').getAttribute('aria-label')).toBe(
+        'Second tab',
+      );
+      expect(must(buttons[0], 'buttons[0]').hasAttribute('aria-label')).toBe(
+        false,
+      );
     });
   });
 });

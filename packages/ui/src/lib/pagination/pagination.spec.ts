@@ -10,6 +10,7 @@ import {
   AndesPaginationSize,
   AndesPaginationSizeChange,
 } from './pagination';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesPagination, NgTemplateOutlet],
@@ -372,7 +373,9 @@ describe('AndesPagination', () => {
         h.totalPages.set(20);
         h.current.set(10);
       });
-      const [jumpPrev, jumpNext] = jumpers();
+      const jumpPrevItems = jumpers();
+      const jumpPrev = must(jumpPrevItems[0], 'jumpPrev');
+      const jumpNext = must(jumpPrevItems[1], 'jumpNext');
       expect(jumpPrev.getAttribute('aria-label')).toBe('Previous 5 pages');
       expect(jumpNext.getAttribute('aria-label')).toBe('Next 5 pages');
 
@@ -387,8 +390,10 @@ describe('AndesPagination', () => {
         h.current.set(10);
         h.showLessItems.set(true);
       });
-      expect(jumpers()[0].getAttribute('aria-label')).toBe('Previous 3 pages');
-      jumpers()[0].click();
+      expect(
+        must(jumpers()[0], 'jumpers()[0]').getAttribute('aria-label'),
+      ).toBe('Previous 3 pages');
+      must(jumpers()[0], 'jumpers()[0]').click();
       fixture.detectChanges();
       expect(host.current()).toBe(7);
     });
@@ -580,7 +585,7 @@ describe('AndesPagination', () => {
           h.showSizeChanger.set(true);
           h.withSizeChangerRender.set(true);
         });
-        customButtons(root)[2].click();
+        must(customButtons(root)[2], 'customButtons(root)[2]').click();
         fixture.detectChanges();
 
         expect(host.pageSize()).toBe(50);
@@ -1014,7 +1019,7 @@ describe('AndesPagination', () => {
         h.current.set(6);
       });
       // From page 6, jumping back 5 lands on page 1, where there is no start ellipsis.
-      const jumpPrev = jumpers()[0];
+      const jumpPrev = must(jumpers()[0], 'jumpers()[0]');
       activate(fixture, jumpPrev);
       expect(jumpPrev.isConnected).toBe(false);
       expect(document.activeElement).toBe(pageButton(1));
@@ -1040,7 +1045,7 @@ describe('AndesPagination', () => {
         h.current.set(12);
       });
       // 12 + 5 = 17, which renders 16-20 directly with no end ellipsis.
-      const jumpNext = jumpers()[1];
+      const jumpNext = must(jumpers()[1], 'jumpers()[1]');
       activate(fixture, jumpNext);
       expect(jumpNext.isConnected).toBe(false);
       expect(document.activeElement).toBe(pageButton(17));

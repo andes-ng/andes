@@ -15,8 +15,8 @@ import {
   wideStage,
 } from '../../testing/popover-story-kit';
 import { AndesButton } from '../button';
-import { AndesAvatar } from '../avatar/avatar';
-import { AndesAvatarFallback } from '../avatar/avatar-fallback';
+import { AndesAvatar } from '../avatar';
+import { AndesAvatarFallback } from '../avatar';
 import { AndesInput } from '../input';
 import { AndesInputNumber } from '../input-number';
 import { AndesSelect } from '../select';

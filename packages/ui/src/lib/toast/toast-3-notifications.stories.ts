@@ -13,7 +13,7 @@ import {
 import { AndesAvatar } from '../avatar';
 import { AndesAvatarFallback } from '../avatar';
 import { AndesButton } from '../button';
-import { AndesSegmented } from '../segmented/segmented';
+import { AndesSegmented } from '../segmented';
 import { AndesTag } from '../tag';
 import type {
   AndesToastConfig,

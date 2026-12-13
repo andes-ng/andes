@@ -11,7 +11,7 @@ import {
 } from '../../testing/toast-story-kit';
 import { AndesButton } from '../button';
 import { AndesInput } from '../input';
-import { AndesSegmented } from '../segmented/segmented';
+import { AndesSegmented } from '../segmented';
 import { AndesSwitch } from '../switch';
 import { AndesTag } from '../tag';
 import type { AndesToastRole, AndesToastSeverity } from './toast.types';

@@ -31,7 +31,7 @@ import { AndesInputNumber } from '../input-number';
 import { AndesRadio } from '../radio-group';
 import { AndesRadioGroup } from '../radio-group';
 import { AndesRate } from '../rate/rate';
-import { AndesSegmented } from '../segmented/segmented';
+import { AndesSegmented } from '../segmented';
 import { AndesSelect } from '../select';
 import { AndesSlider } from '../slider/slider';
 import { AndesSwitch } from '../switch';

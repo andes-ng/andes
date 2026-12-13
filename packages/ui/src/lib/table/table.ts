@@ -21,7 +21,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLoaderCircle } from '@ng-icons/lucide';
 import clsx from 'clsx';
 
-import { AndesSkeletonText } from '../skeleton/skeleton-text';
+import { AndesSkeletonText } from '../skeleton';
 
 import {
   ANDES_TABLE_FILTERABLE,

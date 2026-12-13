@@ -161,13 +161,12 @@ export function andesTreeDescendants(
   const result: AndesTableRowKey[] = [];
   const stack = [...(tree.childrenOf.get(key) ?? [])].reverse();
 
-  while (stack.length > 0) {
-    const next = stack.pop() as AndesTableRowKey;
+  for (let next = stack.pop(); next !== undefined; next = stack.pop()) {
     result.push(next);
     const children = tree.childrenOf.get(next);
     if (children) {
-      for (let i = children.length - 1; i >= 0; i--) {
-        stack.push(children[i]);
+      for (const child of [...children].reverse()) {
+        stack.push(child);
       }
     }
   }

@@ -859,7 +859,7 @@ export const FilterInTreeData: Story = {
       return wanted.length === 0 ||
         wanted.includes(node.kind) ||
         children.length > 0
-        ? { ...node, children: node.children ? children : undefined }
+        ? { ...node, ...(node.children ? { children } : {}) }
         : null;
     };
     const nodes = computed(() => {

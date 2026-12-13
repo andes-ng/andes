@@ -76,6 +76,9 @@ export function andesFilterRows<TRow>(
   return rows.filter((row) =>
     active.every(([column, values]) => {
       const test = predicates[column];
+      if (test === undefined) {
+        return true;
+      }
       return typeof test === 'function'
         ? values.some((value) => test(value, row))
         : test.matches(values, row);
@@ -343,7 +346,7 @@ export function andesOrderColumns<TColumn>(
     .sort((a, b) => (rankOf(a) as number) - (rankOf(b) as number));
   let next = 0;
   return columns.map((column) =>
-    rankOf(column) === undefined ? column : ordered[next++],
+    rankOf(column) === undefined ? column : (ordered[next++] ?? column),
   );
 }
 

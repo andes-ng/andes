@@ -321,7 +321,11 @@ describe('AndesTable resizable columns', () => {
       return new DOMRect(0, 0, text === 'A rather long note' ? 150 : 40, 20);
     };
     onTestFinished(() => {
-      proto.getBoundingClientRect = original;
+      if (original) {
+        proto.getBoundingClientRect = original;
+      } else {
+        delete proto.getBoundingClientRect;
+      }
     });
 
     (handle(1) as HTMLElement).dispatchEvent(

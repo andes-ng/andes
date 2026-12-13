@@ -119,6 +119,9 @@ export class AndesSidebar {
     }
     const first = items[0];
     const last = items[items.length - 1];
+    if (!first || !last) {
+      return;
+    }
     const active = this.document.activeElement;
     if (
       event.shiftKey &&

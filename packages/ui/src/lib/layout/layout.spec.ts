@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
+import { must } from '../../testing/must';
 import { AndesLayout } from './layout';
 import { AndesLayoutContent } from './layout-content';
 import { AndesLayoutFooter } from './layout-footer';
@@ -390,7 +391,7 @@ describe('classic layout', () => {
         const fixture = TestBed.createComponent(Host);
         fixture.componentInstance.breakpoint.set('md');
         fixture.detectChanges();
-        const list = viewport.lists[0];
+        const list = must(viewport.lists[0], 'the media query list');
         expect(list.listenerCount).toBe(1);
         fixture.componentInstance.breakpoint.set(undefined);
         fixture.detectChanges();

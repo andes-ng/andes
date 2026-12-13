@@ -5,6 +5,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
+import { must } from '../../testing/must';
 import { AndesSidebar } from './sidebar';
 import { AndesSidebarMenuButton } from './sidebar-menu-button';
 import {
@@ -514,8 +515,11 @@ describe('mobile overlay', () => {
           'a[href], button:not([disabled]), input',
         ),
       );
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
+      const first = must(focusables[0], 'the first focusable');
+      const last = must(
+        focusables[focusables.length - 1],
+        'the last focusable',
+      );
 
       last.focus();
       const forward = press('Tab', {}, last);

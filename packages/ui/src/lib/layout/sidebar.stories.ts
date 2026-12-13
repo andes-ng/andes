@@ -10,8 +10,8 @@ import {
   lucideUsers,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
 import { AndesSidebar } from './sidebar';
 import { AndesSidebarMenuButton } from './sidebar-menu-button';
 import {

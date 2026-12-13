@@ -32,7 +32,7 @@ import {
   withDescription,
   withStepsKit,
 } from '../../testing/steps-story-kit';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox/checkbox';
 import { ANDES_DIALOG_IMPORTS } from '../dialog/dialog';
 import { AndesForm } from '../form-field/form';

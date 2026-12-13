@@ -12,7 +12,7 @@ import {
   EMPTY_SURFACE,
   emptyGrid,
 } from '../../testing/empty-story-layout';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesCascader } from '../cascader/cascader';
 import { AndesCheckbox } from '../checkbox/checkbox';
 import { AndesSelect } from '../select/select';

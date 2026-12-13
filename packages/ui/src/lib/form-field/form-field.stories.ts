@@ -9,7 +9,7 @@ import {
 } from '@angular/forms';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox/checkbox';
 import { AndesInput } from '../input/input';
 import { AndesInputNumber } from '../input-number/input-number';

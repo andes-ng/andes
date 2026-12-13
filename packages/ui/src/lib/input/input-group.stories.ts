@@ -1,4 +1,4 @@
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesInput } from './input';
 import { AndesInputGroup } from './input-group';
 import { AndesInputSearch } from './input-search';

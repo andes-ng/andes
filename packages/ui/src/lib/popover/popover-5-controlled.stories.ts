@@ -14,7 +14,7 @@ import {
   withPopoverKit,
   wideStage,
 } from '../../testing/popover-story-kit';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesInput } from '../input/input';
 import { AndesSwitch } from '../switch/switch';
 import { AndesPopover } from './popover';

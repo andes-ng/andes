@@ -17,7 +17,7 @@ import {
   type AndesPopconfirmHandler,
   type AndesPopconfirmInitialFocus,
 } from './popconfirm';
-import type { AndesButtonVariant } from '../button/button';
+import type { AndesButtonVariant } from '../button';
 
 /** jsdom has no layout, which makes CDK treat every element as untabbable (see popover.spec.ts). */
 function withElementGeometry() {

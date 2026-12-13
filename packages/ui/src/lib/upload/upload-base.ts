@@ -20,7 +20,7 @@ import {
 import { ControlValueAccessor } from '@angular/forms';
 import clsx from 'clsx';
 
-import type { AndesButtonContext } from '../button/button-context';
+import type { AndesButtonContext } from '../button';
 import type {
   AndesImageLabels,
   AndesImagePreviewConfig,

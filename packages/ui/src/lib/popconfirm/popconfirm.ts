@@ -32,7 +32,7 @@ import {
   type AndesButtonShape,
   type AndesButtonSize,
   type AndesButtonVariant,
-} from '../button/button';
+} from '../button';
 import {
   AndesPopoverBase,
   andesPopoverRenderable,

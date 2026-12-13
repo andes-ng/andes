@@ -14,7 +14,7 @@ import {
   withDescription,
   withStepsKit,
 } from '../../testing/steps-story-kit';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesTag } from '../tag/tag';
 import { AndesStep } from './step';
 import { AndesSteps } from './steps';

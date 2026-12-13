@@ -19,7 +19,7 @@ import {
 } from '@angular/forms/signals';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox/checkbox';
 import { AndesCheckboxGroup } from '../checkbox/checkbox-group';
 import { AndesColorPicker } from '../color-picker/color-picker';

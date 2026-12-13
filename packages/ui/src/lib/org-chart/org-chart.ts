@@ -55,7 +55,7 @@ import {
 
 import { AndesBreadcrumb } from '../breadcrumb/breadcrumb';
 import type { AndesBreadcrumbItemType } from '../breadcrumb/breadcrumb-items';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox/checkbox';
 import { AndesDropdownMenu } from '../dropdown-menu/dropdown-menu';
 import { AndesDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu-trigger';

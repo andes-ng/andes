@@ -29,7 +29,7 @@ import {
 } from '@ng-icons/lucide';
 import clsx from 'clsx';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import {
   makeQrSegmentList,
   QrCapacityError,

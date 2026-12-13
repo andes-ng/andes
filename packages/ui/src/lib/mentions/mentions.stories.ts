@@ -7,7 +7,7 @@ import { lucideX } from '@ng-icons/lucide';
 import type { Meta, StoryObj } from '@storybook/angular';
 
 import { AndesAvatar, AndesAvatarFallback } from '../avatar';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesMentions, type AndesMentionsSearchEvent } from './mentions';
 import {
   andesMentionsGetMentions,

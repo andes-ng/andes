@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesInput, AndesInputSize } from './input';
 import { AndesInputGroup } from './input-group';
 

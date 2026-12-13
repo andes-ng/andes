@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesCalendar } from '../calendar/calendar';
 import { AndesDatePicker } from './date-picker';
 import { must } from '../../testing/must';

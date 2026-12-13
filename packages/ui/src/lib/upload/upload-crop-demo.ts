@@ -24,7 +24,7 @@ import {
   lucideZoomOut,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { ANDES_DIALOG_IMPORTS } from '../dialog/dialog';
 import { AndesSegmented } from '../segmented/segmented';
 import type { AndesSegmentedOptionInput } from '../segmented/segmented-types';

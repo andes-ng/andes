@@ -13,7 +13,7 @@ import {
   withAlertKit,
   withDescription,
 } from '../../testing/alert-story-kit';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesTag } from '../tag/tag';
 import { AndesAlert } from './alert';
 

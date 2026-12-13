@@ -20,7 +20,7 @@ import {
   withAlertKit,
   withDescription,
 } from '../../testing/alert-story-kit';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesInput } from '../input/input';
 import { AndesAlert } from './alert';
 

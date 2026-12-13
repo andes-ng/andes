@@ -22,7 +22,7 @@ import {
   lucidePinOff,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox/checkbox';
 import { AndesPopover } from '../popover/popover';
 import { AndesPopoverContent } from '../popover/popover-content';

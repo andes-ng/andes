@@ -9,7 +9,7 @@ import {
   EMPTY_SURFACE,
   emptyGrid,
 } from '../../testing/empty-story-layout';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesEmpty } from './empty';
 
 const meta: Meta<AndesEmpty> = {

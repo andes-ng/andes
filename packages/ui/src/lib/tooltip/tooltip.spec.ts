@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { readFileSync } from 'node:fs';
 import { By } from '@angular/platform-browser';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import {
   ANDES_TOOLTIP_HANDOFF_DURATION,
   ANDES_TOOLTIP_HUE_COLORS,

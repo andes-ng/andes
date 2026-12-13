@@ -10,7 +10,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox/checkbox';
 import { AndesDropdownMenu } from '../dropdown-menu/dropdown-menu';
 import { AndesDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu-trigger';

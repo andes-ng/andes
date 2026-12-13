@@ -15,7 +15,7 @@ import {
 } from '../../testing/popover-story-kit';
 import { AndesAvatar } from '../avatar/avatar';
 import { AndesAvatarFallback } from '../avatar/avatar-fallback';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesInput } from '../input/input';
 import { AndesPopover } from '../popover/popover';
 import { AndesPopoverContent } from '../popover/popover-content';

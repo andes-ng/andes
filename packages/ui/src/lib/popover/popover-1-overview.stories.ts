@@ -8,7 +8,7 @@ import {
   withDescription,
   withPopoverKit,
 } from '../../testing/popover-story-kit';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesInput } from '../input/input';
 import { AndesPopover } from './popover';
 import { AndesPopoverContent } from './popover-content';

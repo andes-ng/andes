@@ -23,8 +23,8 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 
-import { ANDES_BUTTON_CONTEXT } from '../button/button-context';
-import { AndesButton } from '../button/button';
+import { ANDES_BUTTON_CONTEXT } from '../button';
+import { AndesButton } from '../button';
 import { AndesImagePreview } from '../image/image-preview';
 import { AndesUploadBase } from './upload-base';
 

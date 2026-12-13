@@ -23,7 +23,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideStar, lucideUpload } from '@ng-icons/lucide';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesImage } from '../image/image';
 import { AndesInput } from '../input/input';
 import { AndesSwitch } from '../switch/switch';

@@ -10,7 +10,7 @@ import {
 } from '@angular/forms';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesSwitch } from '../switch/switch';
 import { AndesDatePicker } from './date-picker';
 import { FIELD_ROW } from '../../testing/story-layout';

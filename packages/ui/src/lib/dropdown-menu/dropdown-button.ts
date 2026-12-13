@@ -19,7 +19,7 @@ import {
   AndesButton,
   type AndesButtonSize,
   type AndesButtonVariant,
-} from '../button/button';
+} from '../button';
 import { AndesDropdownMenu } from './dropdown-menu';
 import { AndesDropdownMenuContent } from './dropdown-menu-content';
 import { AndesDropdownMenuItems } from './dropdown-menu-items';

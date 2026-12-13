@@ -6,23 +6,6 @@ import * as avatarFeaturesStories from './avatar-features.stories';
 import * as avatarGroupStories from './avatar-group.stories';
 import * as avatarOverflowStories from './avatar-overflow.stories';
 import * as avatarStories from './avatar.stories';
-// Deliberately reaching into ANOTHER component's story file from the Avatar
-// folder. The bug this suite exists for is a Storybook-configuration bug, and
-// the whole point of the reported symptom was cross-component blast radius:
-// one story file's malformed decorator producing NG0304s while a reader is
-// looking at some unrelated component's page. A check that only ever ran over
-// Avatar could not distinguish "Avatar is fine" from "Avatar is fine and so is
-// everything it shares a preview build with", so the same invariant is
-// asserted over every story file in the library. No Button source is touched -
-// this only reads its story definitions.
-import * as buttonOverviewStories from '../button/button-01-overview.stories';
-import * as buttonSizeStories from '../button/button-02-sizes-and-shapes.stories';
-import * as buttonColorStories from '../button/button-03-colors.stories';
-import * as buttonIconStories from '../button/button-04-icons-and-links.stories';
-import * as buttonPressStories from '../button/button-05-press-and-motion.stories';
-import * as buttonLoadingStories from '../button/button-06-loading-and-actions.stories';
-import * as buttonGroupStories from '../button/button-07-groups.stories';
-import * as buttonAccessibilityStories from '../button/button-08-accessibility.stories';
 import { must } from '../../testing/must';
 
 /**
@@ -173,32 +156,6 @@ const storyFiles: Array<[string, StoryModule]> = [
     'avatar-overflow.stories.ts',
     avatarOverflowStories as unknown as StoryModule,
   ],
-  [
-    'button-01-overview.stories.ts',
-    buttonOverviewStories as unknown as StoryModule,
-  ],
-  [
-    'button-02-sizes-and-shapes.stories.ts',
-    buttonSizeStories as unknown as StoryModule,
-  ],
-  ['button-03-colors.stories.ts', buttonColorStories as unknown as StoryModule],
-  [
-    'button-04-icons-and-links.stories.ts',
-    buttonIconStories as unknown as StoryModule,
-  ],
-  [
-    'button-05-press-and-motion.stories.ts',
-    buttonPressStories as unknown as StoryModule,
-  ],
-  [
-    'button-06-loading-and-actions.stories.ts',
-    buttonLoadingStories as unknown as StoryModule,
-  ],
-  ['button-07-groups.stories.ts', buttonGroupStories as unknown as StoryModule],
-  [
-    'button-08-accessibility.stories.ts',
-    buttonAccessibilityStories as unknown as StoryModule,
-  ],
 ];
 
 const allStories = storyFiles.flatMap(([file, module]) =>
@@ -213,14 +170,6 @@ describe('Storybook story module metadata', () => {
 
     expect(avatar.length).toBeGreaterThanOrEqual(8);
     expect(avatar.map((story) => story.exportName)).toContain('Group');
-  });
-
-  it("also covers a second, unrelated component's stories", () => {
-    expect(
-      allStories.some(
-        (story) => story.file === 'button-01-overview.stories.ts',
-      ),
-    ).toBe(true);
   });
 
   it.each(

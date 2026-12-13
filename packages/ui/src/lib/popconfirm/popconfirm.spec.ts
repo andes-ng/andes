@@ -8,7 +8,7 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import type { AndesButtonVariant } from '../button/button';
+import type { AndesButtonVariant } from '../button';
 import { AndesPopconfirmTrigger } from '../popover/popover-trigger';
 import type { AndesPopoverRenderable } from '../popover/popover-types';
 import { AndesPopconfirm, type AndesPopconfirmHandler } from './popconfirm';

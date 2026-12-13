@@ -24,7 +24,7 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import type {
   AndesToast,
   AndesToastAction,

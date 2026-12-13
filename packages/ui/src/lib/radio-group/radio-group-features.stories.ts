@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesInput } from '../input/input';
 import { AndesRadio } from './radio';
 import { AndesRadioGroup } from './radio-group';

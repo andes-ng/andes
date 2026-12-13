@@ -12,7 +12,7 @@ import {
 } from '@ng-icons/lucide';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesInput } from '../input/input';
 import { AndesCascader } from './cascader';
 import type { AndesCascaderOption } from './cascader-types';

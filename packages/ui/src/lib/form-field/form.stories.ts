@@ -13,7 +13,7 @@ import { AndesInput } from '../input/input';
 import { AndesInputPassword } from '../input/input-password';
 import { AndesRadio } from '../radio-group/radio';
 import { AndesRadioGroup } from '../radio-group/radio-group';
-import { AndesSelect } from '../select/select';
+import { AndesSelect } from '../select';
 import { AndesSwitch } from '../switch/switch';
 import { AndesForm } from './form';
 import { AndesFormField } from './form-field';

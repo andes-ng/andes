@@ -24,7 +24,7 @@ import {
   AndesPopconfirmTrigger,
   AndesPopoverTrigger,
 } from '../popover/popover-trigger';
-import { AndesTag } from '../tag/tag';
+import { AndesTag } from '../tag';
 import { AndesPopconfirm } from './popconfirm';
 
 const meta: Meta<AndesPopconfirm> = {

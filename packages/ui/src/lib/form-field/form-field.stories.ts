@@ -13,7 +13,7 @@ import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox/checkbox';
 import { AndesInput } from '../input/input';
 import { AndesInputNumber } from '../input-number/input-number';
-import { AndesSelect } from '../select/select';
+import { AndesSelect } from '../select';
 import { AndesTextarea } from '../textarea/textarea';
 import { AndesForm } from './form';
 import { AndesFormControl } from './form-control';

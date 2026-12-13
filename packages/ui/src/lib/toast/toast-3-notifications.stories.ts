@@ -14,7 +14,7 @@ import { AndesAvatar } from '../avatar/avatar';
 import { AndesAvatarFallback } from '../avatar/avatar-fallback';
 import { AndesButton } from '../button';
 import { AndesSegmented } from '../segmented/segmented';
-import { AndesTag } from '../tag/tag';
+import { AndesTag } from '../tag';
 import type {
   AndesToastConfig,
   AndesToastSeverity,

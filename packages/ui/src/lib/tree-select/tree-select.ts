@@ -36,12 +36,9 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideCircleX, lucideX } from '@ng-icons/lucide';
 
 import { AndesEmpty } from '../empty/empty';
-import { AndesSelectOverflow } from '../select/select-overflow';
+import { AndesSelectOverflow } from '../select';
 import { matchTriggerWidthAttribute } from '../select/select-state';
-import {
-  andesMeasureTagFit,
-  AndesTagOverflowHost,
-} from '../select/tag-overflow';
+import { andesMeasureTagFit, AndesTagOverflowHost } from '../tag-overflow';
 import { AndesTree, type AndesTreeExpandAction } from '../tree/tree';
 import { AndesTreeNodeTemplate } from '../tree/tree-node-template';
 import type {

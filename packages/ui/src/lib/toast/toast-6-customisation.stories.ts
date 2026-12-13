@@ -21,7 +21,7 @@ import {
 import { AndesButton } from '../button';
 import { AndesInputNumber } from '../input-number/input-number';
 import { AndesSwitch } from '../switch/switch';
-import { AndesTag } from '../tag/tag';
+import { AndesTag } from '../tag';
 import type {
   AndesToastPart,
   AndesToastSeverity,

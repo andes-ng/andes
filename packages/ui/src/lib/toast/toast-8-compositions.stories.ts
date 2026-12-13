@@ -20,7 +20,7 @@ import { AndesAvatarFallback } from '../avatar/avatar-fallback';
 import { AndesButton } from '../button';
 import { AndesInput } from '../input/input';
 import { AndesSwitch } from '../switch/switch';
-import { AndesTag } from '../tag/tag';
+import { AndesTag } from '../tag';
 import type { AndesToastTemplateContext } from './toast.types';
 import { AndesToastViewport } from './toast-viewport';
 

@@ -34,8 +34,8 @@ import {
   type AndesInputNumberSize,
   type AndesInputNumberValue,
 } from '../input-number/input-number';
-import { AndesSelect } from '../select/select';
-import type { AndesSelectSize } from '../select/select-state';
+import { AndesSelect } from '../select';
+import type { AndesSelectSize } from '../select';
 import { clamp, type AndesColorFormat } from './color-math';
 import { AndesColorAngle } from './color-picker-angle';
 import { AndesColorArea, type AndesColorAreaChange } from './color-picker-area';

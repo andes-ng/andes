@@ -17,7 +17,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 
 import { about, withDescription } from '../../testing/dialog-story-kit';
 import { AndesButton } from '../button';
-import { AndesTag } from '../tag/tag';
+import { AndesTag } from '../tag';
 import type { AndesAlertDialog } from './alert-dialog';
 import type { AndesDialogFooterContext } from './dialog-base';
 import {

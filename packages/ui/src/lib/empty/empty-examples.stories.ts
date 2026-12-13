@@ -16,7 +16,7 @@ import { AndesButton } from '../button';
 import { AndesCascader } from '../cascader/cascader';
 import { AndesCheckbox } from '../checkbox';
 import { AndesSelect } from '../select';
-import { AndesTreeSelect } from '../tree-select/tree-select';
+import { AndesTreeSelect } from '../tree-select';
 import { AndesEmpty } from './empty';
 import { AndesEmptyProvider } from './empty-config';
 import type { AndesEmptyStyleInfo } from './empty-types';

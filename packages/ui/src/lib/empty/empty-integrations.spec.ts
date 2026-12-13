@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { AndesCascader } from '../cascader/cascader';
 import { AndesSelect } from '../select';
-import { AndesTreeSelect } from '../tree-select/tree-select';
+import { AndesTreeSelect } from '../tree-select';
 import { AndesEmptyProvider, type AndesEmptyConfig } from './empty-config';
 
 @Component({

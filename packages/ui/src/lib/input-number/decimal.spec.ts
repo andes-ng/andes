@@ -38,6 +38,28 @@ describe('decimal helpers', () => {
     });
   });
 
+  describe('forms of a decimal', () => {
+    it.each([
+      ['1e3', '1000'],
+      ['1E2', '100'],
+      ['.5', '0.5'],
+      ['5.', '5'],
+      ['+.5e-2', '0.005'],
+      ['-0.0e0', '0.0'],
+      [' 12 ', '12'],
+    ])('reads %j as %s', (input, expected) => {
+      expect(isDecimal(input)).toBe(true);
+      expect(normalizeDecimal(input)).toBe(expected);
+    });
+
+    it.each(['e5', '1e', '1e+', '1.2.3', '1.5e3.4', '--1', '.', 'e', '1e1001'])(
+      'rejects %j',
+      (input) => {
+        expect(isDecimal(input)).toBe(false);
+      },
+    );
+  });
+
   describe('normalizeDecimal', () => {
     it('strips signs of positives and leading zeros but keeps fraction zeros', () => {
       expect(normalizeDecimal('+007.500')).toBe('7.500');

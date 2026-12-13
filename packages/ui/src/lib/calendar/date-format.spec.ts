@@ -12,6 +12,51 @@ const keyOf = (date: Date | null) => (date ? toDateKey(date) : null);
 const en = { locale: 'en-US', weekStartsOn: 0 } as const;
 const iso = { locale: 'en-GB', weekStartsOn: 1 } as const;
 
+const es = { locale: 'es', weekStartsOn: 1 } as const;
+
+/**
+ * The cases below were taken from the behavior of the matcher that was a regular expression
+ * built from the pattern, so a matcher written without one is held to the same answers.
+ */
+describe('date-format pattern matching', () => {
+  it.each([
+    ['MMM D, YYYY', 'Feb. 5, 2024', en, '2024-02-05'],
+    ['MMM D, YYYY', 'FEB 5 2024', en, '2024-02-05'],
+    ['MMMM D, YYYY', 'March 5, 2024', en, '2024-03-05'],
+    ['MMMM D, YYYY', 'Mar 5, 2024', en, '2024-03-05'],
+    ['D [de] MMMM [de] YYYY', '5 DE Febrero DE 2024', es, '2024-02-05'],
+    ['D MMM YYYY', '5 sept. 2024', es, '2024-09-05'],
+    ['dddd, MMMM D, YYYY', 'Mon. February 5 2024', en, '2024-02-05'],
+    ['ddd D MMM YYYY', 'lun. 5 feb. 2024', es, '2024-02-05'],
+    ['YYYY-MM-DD', ' 2024-02-05 ', en, '2024-02-05'],
+    ['YYYY-MM-DD', '2024-2-5', en, '2024-02-05'],
+    ['D/M/YYYY', '05/02/2024', en, '2024-02-05'],
+    ['[Q]Q YYYY', 'q4  2024', en, '2024-10-01'],
+  ] as const)('reads %s from %j', (pattern, text, context, expected) => {
+    expect(keyOf(parseWithPattern(text, pattern, context))).toBe(expected);
+  });
+
+  it.each([
+    ['MMMM D, YYYY', 'Marchx 5, 2024', en],
+    ['YYYY-MM-DD', '2024-02-30', en],
+    ['YYYY-MM-DD', '2024 - 02 - 05', en],
+    ['D/M/YYYY', '123/2/2024', en],
+    ['[Q]Q YYYY', 'Q5 2024', en],
+    ['dddd, MMMM D, YYYY', '5 February 2024', en],
+  ] as const)('does not read %s from %j', (pattern, text, context) => {
+    expect(parseWithPattern(text, pattern, context)).toBeNull();
+  });
+
+  it('reads a time of day, with a day period of any spelling', () => {
+    for (const text of ['2/5/24, 1:07:09 PM', '2/5/24 1:07:09 pm']) {
+      const parsed = parseWithPattern(text, 'M/D/YY, h:mm:ss A', en);
+      expect(parsed?.getHours()).toBe(13);
+      expect(parsed?.getMinutes()).toBe(7);
+      expect(parsed?.getSeconds()).toBe(9);
+    }
+  });
+});
+
 describe('date-format', () => {
   describe('formatWithPattern', () => {
     const date = new Date(2024, 1, 5, 14, 7, 9);

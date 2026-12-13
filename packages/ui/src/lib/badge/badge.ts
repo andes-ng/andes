@@ -72,7 +72,12 @@ function toNumericCount(count: unknown): number | undefined {
   if (typeof count === 'number') {
     return Number.isFinite(count) ? count : undefined;
   }
-  if (typeof count === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(count)) {
+  // A whole number or one with a decimal part, written as two flat patterns so no group repeats
+  // a repeated run of digits.
+  if (
+    typeof count === 'string' &&
+    (/^\s*-?\d+\s*$/.test(count) || /^\s*-?\d+\.\d+\s*$/.test(count))
+  ) {
     return Number(count);
   }
   return undefined;

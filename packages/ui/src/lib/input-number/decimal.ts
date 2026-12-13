@@ -19,7 +19,32 @@ interface ParsedDecimal {
   readonly frac: string;
 }
 
-const DECIMAL_PATTERN = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i;
+/**
+ * Splits `text` into its sign, integer digits, fraction digits and exponent, or `null` when it is
+ * not a plain decimal (`[+-]digits[.digits][e[+-]digits]`, either digit run may be empty). The
+ * parts are cut at the `e` and the `.` and each is checked on its own, so no pattern repeats a
+ * repeated group.
+ */
+function splitDecimal(
+  text: string,
+):
+  | [sign: string, int: string, frac: string, exponent: string | undefined]
+  | null {
+  const e = text.search(/e/i);
+  const mantissa = e < 0 ? text : text.slice(0, e);
+  const exponent = e < 0 ? undefined : text.slice(e + 1);
+  if (exponent !== undefined && !/^[+-]?\d+$/.test(exponent)) {
+    return null;
+  }
+  const dot = mantissa.indexOf('.');
+  const head = dot < 0 ? mantissa : mantissa.slice(0, dot);
+  const frac = dot < 0 ? '' : mantissa.slice(dot + 1);
+  const whole = /^([+-]?)(\d*)$/.exec(head);
+  if (!whole || !/^\d*$/.test(frac)) {
+    return null;
+  }
+  return [whole[1] ?? '', whole[2] ?? '', frac, exponent];
+}
 
 /** Drops the zeros at the end of `digits`; a scan from the end, so a long run of zeros stays linear. */
 function stripTrailingZeros(digits: string): string {
@@ -52,11 +77,11 @@ function parse(input: DecimalInput | null | undefined): ParsedDecimal | null {
     return null;
   }
   const text = String(input).trim();
-  const match = DECIMAL_PATTERN.exec(text);
-  if (!match) {
+  const parts = splitDecimal(text);
+  if (!parts) {
     return null;
   }
-  const [, sign, intPart = '', fracPart = '', exponentPart] = match;
+  const [sign, intPart, fracPart, exponentPart] = parts;
   if (intPart === '' && fracPart === '') {
     return null;
   }

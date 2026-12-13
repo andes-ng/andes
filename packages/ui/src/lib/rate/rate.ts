@@ -342,7 +342,9 @@ export class AndesRate implements ControlValueAccessor, Validator {
       return `${SIZE_PRESETS[size as AndesRateSizePreset]}px`;
     }
     const trimmed = size.trim();
-    return /^\d+(\.\d+)?$/.test(trimmed) ? `${trimmed}px` : trimmed || null;
+    return /^\d+$/.test(trimmed) || /^\d+\.\d+$/.test(trimmed)
+      ? `${trimmed}px`
+      : trimmed || null;
   });
 
   protected readonly valueText = computed(() => {

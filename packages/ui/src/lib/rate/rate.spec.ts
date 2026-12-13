@@ -208,6 +208,20 @@ describe('AndesRate', () => {
       expect(slider.getAttribute('aria-valuetext')).toBe('Good');
     });
 
+    it.each([
+      ['12', '12px'],
+      ['12.5', '12.5px'],
+      [' 12 ', '12px'],
+      ['12.', '12.'],
+      ['.5', '.5'],
+      ['1.5rem', '1.5rem'],
+    ])('sizes by the text %j as %s', (size, expected) => {
+      const { fixture, host } = create();
+      fixture.componentInstance.size.set(size);
+      fixture.detectChanges();
+      expect(host.style.getPropertyValue('--andes-rate-size')).toBe(expected);
+    });
+
     it('sizes by preset, number or CSS length', () => {
       const { fixture, host } = create();
       expect(host.style.getPropertyValue('--andes-rate-size')).toBe('20px');

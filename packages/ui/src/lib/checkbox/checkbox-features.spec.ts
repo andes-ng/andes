@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
@@ -12,12 +8,12 @@ import type {
   AndesCheckboxStatus,
   AndesCheckboxVariant,
 } from './checkbox-types';
+import { readLibFile } from '../../testing/source-file';
 
 /** The checkbox's styles: its own sheet and the shared check motion holding its keyframes. */
 function checkboxStyles(): string {
-  const dir = dirname(fileURLToPath(import.meta.url));
   return ['checkbox.css', 'check-motion.css']
-    .map((file) => readFileSync(join(dir, file), 'utf-8'))
+    .map((file) => readLibFile('checkbox', file))
     .join('\n');
 }
 

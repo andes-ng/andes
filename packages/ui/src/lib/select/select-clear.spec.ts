@@ -1,14 +1,11 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AndesSelect } from './select';
+import { readLibFile } from '../../testing/source-file';
 
 const css = (file: string) =>
-  readFileSync(join(dirname(fileURLToPath(import.meta.url)), file), 'utf-8')
+  readLibFile('select', file)
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ');
 

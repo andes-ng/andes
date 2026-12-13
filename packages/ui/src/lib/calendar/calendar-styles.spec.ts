@@ -1,14 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { atRule, collapsed } from '../../testing/at-rule';
 import { declaredValue } from '../../testing/computed-style';
+import { readLibFile } from '../../testing/source-file';
 
-const source = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), 'calendar.css'),
-  'utf-8',
-);
+const source = readLibFile('calendar', 'calendar.css');
 const css = collapsed(source);
 
 describe('AndesCalendar styles', () => {

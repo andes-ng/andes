@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
@@ -25,6 +21,7 @@ import {
   type AndesWeekday,
 } from '../date-utils';
 import { must } from '../../testing/must';
+import { readLibFile } from '../../testing/source-file';
 
 /** Local-midnight constructor, with a human month number. */
 function d(year: number, month1: number, day: number): Date {
@@ -460,10 +457,7 @@ describe('AndesCalendar', () => {
 
       // A native button would otherwise fall back to the UA font. Read from the
       // stylesheet: jsdom 28+ resolves `inherit` to the parent's family.
-      const css = readFileSync(
-        join(dirname(fileURLToPath(import.meta.url)), 'calendar.css'),
-        'utf-8',
-      );
+      const css = readLibFile('calendar', 'calendar.css');
       expect(declaredValue(css, '.andes-calendar__nav', 'font-family')).toBe(
         'inherit',
       );
@@ -749,10 +743,7 @@ describe('AndesCalendar', () => {
     });
 
     it('paints the range band with a primary tint, not the accent that vanishes in dark', () => {
-      const css = readFileSync(
-        join(dirname(fileURLToPath(import.meta.url)), 'calendar.css'),
-        'utf-8',
-      )
+      const css = readLibFile('calendar', 'calendar.css')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/\s+/g, ' ');
 

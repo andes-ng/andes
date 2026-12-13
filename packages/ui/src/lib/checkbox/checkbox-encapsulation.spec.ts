@@ -1,11 +1,10 @@
 import { encapsulateStyle } from '@angular/compiler';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 import { AndesCheckbox } from './checkbox';
 import { must } from '../../testing/must';
+import { readLibFile } from '../../testing/source-file';
 
 /**
  * Regression suite for the icon-visibility bug: a checked checkbox rendered as a plain solid
@@ -27,15 +26,14 @@ import { must } from '../../testing/must';
  * The checkbox's styles: its own sheet, then the shared check motion holding the keyframes
  * it animates with (own sheet first, so a lookup of its first at-rule still finds its own).
  */
-const CSS_PATHS = [
-  join(process.cwd(), new URL('./checkbox.css', import.meta.url).pathname),
-  join(process.cwd(), new URL('./check-motion.css', import.meta.url).pathname),
-];
+const CSS_FILES = ['checkbox.css', 'check-motion.css'];
 /** Stand-in for the `%COMP%` placeholder Angular fills with the component's own id. */
 const SCOPE = 'andes-test-scope';
 
 function runtimeScopedCss(): string {
-  return CSS_PATHS.map((path) => encapsulateStyle(readFileSync(path, 'utf8')))
+  return CSS_FILES.map((file) =>
+    encapsulateStyle(readLibFile('checkbox', file)),
+  )
     .join('\n')
     .split('%COMP%')
     .join(SCOPE);
@@ -43,7 +41,7 @@ function runtimeScopedCss(): string {
 
 /** The raw stylesheet source, for the contract tests that read it as text. */
 function rawCss(): string {
-  return CSS_PATHS.map((path) => readFileSync(path, 'utf8')).join('\n');
+  return CSS_FILES.map((file) => readLibFile('checkbox', file)).join('\n');
 }
 
 /**
@@ -265,7 +263,7 @@ describe('AndesCheckbox style encapsulation', () => {
       // The animations live in the shared check motion, next to the keyframes they play
       // (Angular scopes keyframe names one stylesheet at a time); the checkbox's own sheet
       // has none.
-      const ownItems = CSS_PATHS.map((path) => readFileSync(path, 'utf8'));
+      const ownItems = CSS_FILES.map((file) => readLibFile('checkbox', file));
       const own = must(ownItems[0], 'own');
       const shared = must(ownItems[1], 'shared');
       expect(indicesOf(own, 'animation:')).toEqual([]);

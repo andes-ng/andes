@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -18,10 +14,10 @@ import type {
   AndesCascaderSearch,
 } from './cascader-types';
 import { must } from '../../testing/must';
+import { readLibFile } from '../../testing/source-file';
 
 /** A stylesheet of this folder, as written. */
-const stylesheet = (file: string) =>
-  readFileSync(join(dirname(fileURLToPath(import.meta.url)), file), 'utf-8');
+const stylesheet = (file: string) => readLibFile('cascader', file);
 
 /** The same, without comments and with whitespace collapsed, for plain text checks. */
 const css = (file: string) =>

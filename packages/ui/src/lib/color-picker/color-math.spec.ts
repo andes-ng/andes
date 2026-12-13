@@ -1,7 +1,3 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { AndesColor } from './color';
 import {
   clamp,
@@ -28,6 +24,7 @@ import {
   wrapHue,
 } from './color-math';
 import { must } from '../../testing/must';
+import { libDir, readLibFile } from '../../testing/source-file';
 
 describe('color math', () => {
   describe('helpers', () => {
@@ -643,15 +640,12 @@ describe('parsing functional notation', () => {
 
 describe('parsing source', () => {
   it('never builds a regular expression at run time', () => {
-    const folder = dirname(fileURLToPath(import.meta.url));
-    const sources = readdirSync(folder).filter(
+    const sources = libDir('color-picker').filter(
       (file) => file.endsWith('.ts') && !file.endsWith('.spec.ts'),
     );
     expect(sources.length).toBeGreaterThan(5);
     for (const file of sources) {
-      expect(readFileSync(join(folder, file), 'utf-8')).not.toMatch(
-        /new RegExp\(/,
-      );
+      expect(readLibFile('color-picker', file)).not.toMatch(/new RegExp\(/);
     }
   });
 });

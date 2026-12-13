@@ -1,7 +1,6 @@
 import { encapsulateStyle } from '@angular/compiler';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { must } from '../../testing/must';
+import { readLibFile } from '../../testing/source-file';
 
 /**
  * Stylesheet contract tests for the radio family. They read the real `.css` sources as text
@@ -13,21 +12,15 @@ import { must } from '../../testing/must';
 const SCOPE = 'andes-test-scope';
 
 function read(file: string): string {
-  const path = new URL(file, import.meta.url).pathname;
-  // The builder reports the module URL relative to the workspace root in some setups and as an
-  // absolute path in others.
-  return readFileSync(
-    existsSync(path) ? path : join(process.cwd(), path),
-    'utf8',
-  );
+  return readLibFile('radio-group', file);
 }
 
 function radioCss(): string {
-  return read('./radio.css');
+  return read('radio.css');
 }
 
 function groupCss(): string {
-  return read('./radio-group.css');
+  return read('radio-group.css');
 }
 
 function runtimeScopedCss(): string {

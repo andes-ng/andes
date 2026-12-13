@@ -53,8 +53,8 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 
-import { AndesBreadcrumb } from '../breadcrumb/breadcrumb';
-import type { AndesBreadcrumbItemType } from '../breadcrumb/breadcrumb-items';
+import { AndesBreadcrumb } from '../breadcrumb';
+import type { AndesBreadcrumbItemType } from '../breadcrumb';
 import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox';
 import { AndesDropdownMenu } from '../dropdown-menu';

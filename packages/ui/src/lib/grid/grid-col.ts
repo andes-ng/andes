@@ -38,7 +38,19 @@ function toCount(
   return Number.isFinite(count) ? count : undefined;
 }
 
-const LENGTH = /^\d+(\.\d+)?(px|em|rem|%|vw|vh|ch)$/;
+const DIGITS = /^\d+$/;
+const LENGTH_UNITS = ['px', 'em', 'rem', '%', 'vw', 'vh', 'ch'];
+
+/** A non-negative decimal number followed by one of the units (`200px`, `1.5rem`, `50%`). */
+function isBareLength(text: string): boolean {
+  return LENGTH_UNITS.some((unit) => {
+    if (!text.endsWith(unit)) {
+      return false;
+    }
+    const parts = text.slice(0, text.length - unit.length).split('.');
+    return parts.length <= 2 && parts.every((part) => DIGITS.test(part));
+  });
+}
 
 /**
  * The CSS `flex` value for the `flex` input: a number grows proportionally (`flex: 1 1 auto`
@@ -53,7 +65,7 @@ export function andesColFlex(value: AndesColFlex): string | null {
   if (text === '') {
     return null;
   }
-  return LENGTH.test(text) ? `0 0 ${text}` : text;
+  return isBareLength(text) ? `0 0 ${text}` : text;
 }
 
 function normalize(
@@ -116,14 +128,22 @@ export class AndesCol {
   readonly xl = input<AndesColBreakpointSize | undefined>(undefined);
   readonly xxl = input<AndesColBreakpointSize | undefined>(undefined);
 
-  private readonly base = computed<AndesColSize>(() => ({
-    span: this.span(),
-    offset: this.offset(),
-    order: this.order(),
-    push: this.push(),
-    pull: this.pull(),
-    flex: this.flex(),
-  }));
+  private readonly base = computed<AndesColSize>(() => {
+    const size: AndesColSize = {};
+    const span = this.span();
+    const offset = this.offset();
+    const order = this.order();
+    const push = this.push();
+    const pull = this.pull();
+    const flex = this.flex();
+    if (span !== undefined) size.span = span;
+    if (offset !== undefined) size.offset = offset;
+    if (order !== undefined) size.order = order;
+    if (push !== undefined) size.push = push;
+    if (pull !== undefined) size.pull = pull;
+    if (flex !== undefined) size.flex = flex;
+    return size;
+  });
 
   private readonly perBreakpoint = computed(
     (): Record<AndesBreakpoint, AndesColSize> => ({

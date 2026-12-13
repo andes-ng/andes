@@ -1,4 +1,7 @@
 const ANDES_ALERT_DIALOG_IMPORTS
+const ANDES_BREAKPOINT_NAMES
+const ANDES_BREAKPOINT_SSR_DEFAULT
+const ANDES_BREAKPOINTS
 const ANDES_BUTTON_CONTEXT
 const ANDES_BUTTON_GROUP
 const ANDES_CAROUSEL_LABELS
@@ -466,6 +469,11 @@ interface AndesBreadcrumbSeparatorItem
   .separator
   .type
 type AndesBreadcrumbStyles
+type AndesBreakpoint
+function andesBreakpointForWidth
+class AndesBreakpointService
+  .atLeast
+  .current
 class AndesButton
   .ariaCurrent
   .ariaDescribedby
@@ -1053,6 +1061,22 @@ type AndesCheckboxStatus
 type AndesCheckboxValue
 type AndesCheckboxVariant
 function andesCheckedKeysByStrategy
+class AndesCol
+  .flex
+  .lg
+  .md
+  .offset
+  .order
+  .pull
+  .push
+  .sm
+  .span
+  .xl
+  .xs
+  .xxl
+type AndesColBreakpointSize
+function andesColFlex
+type AndesColFlex
 class AndesColor
   .alpha
   .brightness
@@ -1236,6 +1260,13 @@ interface AndesColorPreset
   .defaultOpen
   .gradients
   .label
+interface AndesColSize
+  .flex
+  .offset
+  .order
+  .pull
+  .push
+  .span
 interface AndesColumnFilterMatcher
   .matches
 class AndesCombobox
@@ -2342,6 +2373,8 @@ interface AndesGradientStop
 interface AndesGradientValue
   .angle
   .stops
+type AndesGutter
+type AndesGutterValue
 function andesHighlightSegments
 interface AndesHsba
   .a
@@ -3976,11 +4009,24 @@ type AndesRateSizePreset
 function andesReadDateRangeFilter
 function andesReadRangeFilter
 function andesReadTextFilter
+type AndesResponsive
 interface AndesRgba
   .a
   .b
   .g
   .r
+class AndesRow
+  .align
+  .breakpoint
+  .breakpointChange
+  .breakpointSource
+  .containerBreakpoint
+  .gutter
+  .justify
+  .wrap
+type AndesRowAlign
+type AndesRowBreakpointSource
+type AndesRowJustify
 function andesRowsToCsv
 class AndesSegmented
   .ariaDescribedby
@@ -6457,6 +6503,7 @@ function injectAndesFormDisabled
 function injectAndesFormSize
 function injectAndesFormVariant
 function isAndesDropdownMenuSubmenu
+function isAndesResponsiveMap
 function provideAndesEmpty
 function provideAndesFieldBoundary
 function provideAndesFormErrorMessages

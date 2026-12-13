@@ -3982,6 +3982,39 @@ interface AndesRgba
   .g
   .r
 function andesRowsToCsv
+class AndesScrollArea
+  .ariaLabel
+  .ariaLabelledby
+  .contentClass
+  .edgeShadow
+  .focusable
+  .hideDelay
+  .minThumbSize
+  .orientation
+  .scrollBy
+  .scrollTo
+  .scrollToBottom
+  .scrollToTop
+  .scrollbarClass
+  .scrolled
+  .thumbClass
+  .type
+  .update
+  .viewport
+  .viewportClass
+type AndesScrollAreaOrientation
+type AndesScrollAreaType
+interface AndesScrollPosition
+  .atBottom
+  .atEnd
+  .atStart
+  .atTop
+  .clientHeight
+  .clientWidth
+  .left
+  .scrollHeight
+  .scrollWidth
+  .top
 class AndesSegmented
   .ariaDescribedby
   .ariaInvalid

@@ -11,7 +11,23 @@ import {
 export type AndesAspectRatioFit =
   'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
 
-const FRACTION = /^(\d*\.?\d+)\s*[/:]\s*(\d*\.?\d+)$/;
+/** A plain decimal: `12`, `12.5` or `.5`. Each form is its own simple test, so none can backtrack. */
+function plainNumber(text: string): number | null {
+  const plain =
+    /^\d+$/.test(text) || /^\d+\.\d+$/.test(text) || /^\.\d+$/.test(text);
+  return plain ? Number(text) : null;
+}
+
+/** `16/9` or `4:3` with optional spaces around the separator, as its two numbers. */
+function fractionOf(text: string): [number, number] | null {
+  const at = text.search(/[/:]/);
+  if (at < 0) {
+    return null;
+  }
+  const width = plainNumber(text.slice(0, at).trim());
+  const height = plainNumber(text.slice(at + 1).trim());
+  return width === null || height === null ? null : [width, height];
+}
 
 /**
  * Turns a ratio into the value of the CSS `aspect-ratio` property.
@@ -31,9 +47,9 @@ export function andesAspectRatioToCss(
   }
 
   const text = value.trim();
-  const fraction = FRACTION.exec(text);
+  const fraction = fractionOf(text);
   if (fraction) {
-    const [width, height] = [Number(fraction[1]), Number(fraction[2])];
+    const [width, height] = fraction;
     return width > 0 && height > 0 ? `${width} / ${height}` : '1';
   }
 

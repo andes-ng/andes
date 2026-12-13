@@ -13,6 +13,7 @@ import {
   AndesToggleVariant,
 } from './toggle-types';
 import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 function key(target: HTMLElement, name: string, init: KeyboardEventInit = {}) {
   const event = new KeyboardEvent('keydown', {
@@ -434,10 +435,11 @@ describe('AndesToggleGroup forms integration', () => {
 });
 
 describe('toggle stylesheet contract', () => {
-  const toggle = readFileSync('packages/ui/src/lib/toggle/toggle.css', 'utf8');
-  const group = readFileSync(
-    'packages/ui/src/lib/toggle/toggle-group.css',
-    'utf8',
+  const toggle = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/toggle/toggle.css', 'utf8'),
+  );
+  const group = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/toggle/toggle-group.css', 'utf8'),
   );
 
   it('sizes the control 24 / 32 / 40px with 14px text (16px at lg)', () => {
@@ -453,7 +455,9 @@ describe('toggle stylesheet contract', () => {
     expect(toggle).toMatch(
       /data-variant='outline'\][^{]*\{[^}]*--andes-color-input/,
     );
-    expect(toggle).toContain('outline: 2px solid var(--andes-color-focus-ring');
+    expect(toggle).toMatch(
+      /outline: 2px solid\s+var\(--andes-color-focus-ring/,
+    );
   });
 
   it('shares borders in a joined group with logical properties', () => {

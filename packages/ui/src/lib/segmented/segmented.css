@@ -1,6 +1,12 @@
 /* Sizes are custom properties on the group so the projected/generated options (separate
    components) inherit them: control height 24/32/40 = segment height + 2 x 2px padding. */
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-segmented-foreground-fallback: #0f172a;
+  --andes-segmented-mask-opaque: #000;
+  --andes-segmented-danger-fallback: #dc2626;
+  --andes-segmented-warning-hover-fallback: #d97706;
+
   --_pad: 2px;
   --_h: 1.75rem;
   --_px: 0.6875rem;
@@ -33,7 +39,10 @@
   border-radius: var(--_radius);
   background-color: var(--_track-bg);
   box-shadow: inset 0 0 0 1px var(--_ring);
-  color: var(--andes-color-foreground, #0f172a);
+  color: var(
+    --andes-color-foreground,
+    var(--andes-segmented-foreground-fallback)
+  );
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--_fs);
   vertical-align: middle;
@@ -151,8 +160,8 @@
   mask-image: linear-gradient(
     to right,
     transparent,
-    #000 var(--_fade-before),
-    #000 calc(100% - var(--_fade-after)),
+    var(--andes-segmented-mask-opaque) var(--_fade-before),
+    var(--andes-segmented-mask-opaque) calc(100% - var(--_fade-after)),
     transparent
   );
 }
@@ -166,8 +175,8 @@
   mask-image: linear-gradient(
     to bottom,
     transparent,
-    #000 var(--_fade-before),
-    #000 calc(100% - var(--_fade-after)),
+    var(--andes-segmented-mask-opaque) var(--_fade-before),
+    var(--andes-segmented-mask-opaque) calc(100% - var(--_fade-after)),
     transparent
   );
 }
@@ -250,11 +259,17 @@
   }
 
   :host([data-status='error']) {
-    outline-color: var(--andes-color-danger, #dc2626);
+    outline-color: var(
+      --andes-color-danger,
+      var(--andes-segmented-danger-fallback)
+    );
   }
 
   :host([data-status='warning']) {
-    outline-color: var(--andes-color-warning-hover, #d97706);
+    outline-color: var(
+      --andes-color-warning-hover,
+      var(--andes-segmented-warning-hover-fallback)
+    );
   }
 
   .andes-segmented__thumb {

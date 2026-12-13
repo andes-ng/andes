@@ -15,6 +15,7 @@ import {
   AndesSegmentedVariant,
 } from './segmented-types';
 import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 function radios(root: HTMLElement): HTMLButtonElement[] {
   return Array.from(root.querySelectorAll('button[role="radio"]'));
@@ -730,13 +731,11 @@ describe('AndesSegmented option description', () => {
 });
 
 describe('segmented features stylesheet contract', () => {
-  const group = readFileSync(
-    'packages/ui/src/lib/segmented/segmented.css',
-    'utf8',
+  const group = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/segmented/segmented.css', 'utf8'),
   );
-  const option = readFileSync(
-    'packages/ui/src/lib/segmented/segmented-option.css',
-    'utf8',
+  const option = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/segmented/segmented-option.css', 'utf8'),
   );
 
   it('styles every variant from tokens', () => {
@@ -758,7 +757,7 @@ describe('segmented features stylesheet contract', () => {
     expect(group).toMatch(
       /data-status='error'\]\)\s*\{[^}]*--_focus: var\(--andes-color-danger/,
     );
-    expect(option).toContain('outline: 2px solid var(--_focus');
+    expect(option).toMatch(/outline: 2px solid\s+var\(--_focus/);
   });
 
   it('declares the variants before the status so a status wins', () => {

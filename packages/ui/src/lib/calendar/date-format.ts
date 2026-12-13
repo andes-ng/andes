@@ -1,7 +1,7 @@
 /**
  * Token-based date formatting and parsing for `AndesDatePicker`'s typed input.
  *
- * Built on `Intl` and plain regular expressions — no date library, matching
+ * Built on `Intl` and a small pattern matcher — no date library, matching
  * `date-utils.ts`. The token vocabulary is the widely used `YYYY`/`MM`/`DD` one, so
  * common format strings work unchanged:
  *
@@ -236,10 +236,6 @@ function normalizeDigits(text: string): string {
 /** ASCII, Arabic-Indic, Extended Arabic-Indic, Devanagari, Bengali, Thai, fullwidth. */
 const DIGIT_ZEROS = [0x30, 0x660, 0x6f0, 0x966, 0x9e6, 0xe50, 0xff10];
 
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 /** Month names for the locale, lower-cased and without trailing dots, index = month. */
 function monthNameTable(locale: string | undefined): string[][] {
   return Array.from({ length: 12 }, (_, month) => {
@@ -255,19 +251,193 @@ function monthNameTable(locale: string | undefined): string[][] {
   });
 }
 
-function literalToRegExp(text: string): string {
-  return Array.from(text.replace(BIDI_MARKS, ''))
-    .map((char) => {
-      if (/\s/.test(char)) {
-        return '\\s*';
+/**
+ * One step of the pattern matcher `parseWithPattern` runs. The steps stand for the same text a
+ * regular expression would, and the matcher tries them in the same order of preference (greedy
+ * where a quantifier is greedy, lazy where it is lazy) and backs up the same way, but the pattern
+ * is never turned into a regular expression: it holds the user's own format text, and a dynamic
+ * `RegExp` would be built from it.
+ */
+type Piece =
+  | { readonly kind: 'digits'; readonly min: number; readonly max: number }
+  | { readonly kind: 'quarter' }
+  | { readonly kind: 'month'; readonly names: readonly string[] }
+  | { readonly kind: 'weekday' }
+  | { readonly kind: 'period' }
+  | { readonly kind: 'space' }
+  | { readonly kind: 'comma' }
+  | { readonly kind: 'char'; readonly char: string };
+
+/** Pieces that capture their text, in the order of the field tokens that produced them. */
+const CAPTURING = new Set<Piece['kind']>([
+  'digits',
+  'quarter',
+  'month',
+  'weekday',
+  'period',
+]);
+
+function literalPieces(text: string): Piece[] {
+  return Array.from(text.replace(BIDI_MARKS, '')).map((char): Piece => {
+    if (/\s/.test(char)) {
+      return { kind: 'space' };
+    }
+    // A comma is easy to leave out when typing and never disambiguates a date.
+    if (char === ',') {
+      return { kind: 'comma' };
+    }
+    return { kind: 'char', char };
+  });
+}
+
+const isLetter = (char: string | undefined) =>
+  char !== undefined && /^[\p{L}\p{M}]$/u.test(char);
+const isSpace = (char: string | undefined) =>
+  char !== undefined && /\s/.test(char);
+const isDigit = (char: string | undefined) =>
+  char !== undefined && char >= '0' && char <= '9';
+
+/** How far a run of characters that pass `test` goes from `from`. */
+function runLength(
+  chars: readonly string[],
+  from: number,
+  test: (char: string | undefined) => boolean,
+): number {
+  let length = 0;
+  while (test(chars[from + length])) {
+    length++;
+  }
+  return length;
+}
+
+interface Candidate {
+  /** Where the piece ends. */
+  readonly end: number;
+  /** The text it captured, when that is not everything it consumed. */
+  readonly text?: string;
+}
+
+/** Every way `piece` can match at `pos`, the most preferred first. */
+function candidates(
+  piece: Piece,
+  chars: readonly string[],
+  pos: number,
+): Candidate[] {
+  const at = (end: number, text?: string): Candidate =>
+    text === undefined ? { end } : { end, text };
+  switch (piece.kind) {
+    case 'digits': {
+      const available = Math.min(runLength(chars, pos, isDigit), piece.max);
+      const found: Candidate[] = [];
+      for (let length = available; length >= piece.min; length--) {
+        found.push(at(pos + length));
       }
-      // A comma is easy to leave out when typing and never disambiguates a date.
-      if (char === ',') {
-        return ',?';
+      return found;
+    }
+    case 'quarter':
+      return chars[pos] !== undefined && '1234'.includes(chars[pos])
+        ? [at(pos + 1)]
+        : [];
+    case 'month': {
+      const found: Candidate[] = [];
+      for (const name of piece.names) {
+        const length = Array.from(name).length;
+        const written = chars.slice(pos, pos + length).join('');
+        if (written.length > 0 && written.toLowerCase() === name) {
+          // The name is captured without the dot an abbreviation may carry.
+          if (chars[pos + length] === '.') {
+            found.push(at(pos + length + 1, written));
+          }
+          found.push(at(pos + length, written));
+        }
       }
-      return escapeRegExp(char);
-    })
-    .join('');
+      return found;
+    }
+    case 'weekday': {
+      const found: Candidate[] = [];
+      for (
+        let length = runLength(chars, pos, isLetter);
+        length >= 1;
+        length--
+      ) {
+        const end = pos + length;
+        if (chars[end] === '.') {
+          found.push(at(end + 1));
+        }
+        found.push(at(end));
+      }
+      return found;
+    }
+    case 'period': {
+      const letterOrDot = (char: string | undefined) =>
+        isLetter(char) || char === '.' || isSpace(char);
+      const found: Candidate[] = [];
+      for (
+        let length = 1;
+        length <= runLength(chars, pos, letterOrDot);
+        length++
+      ) {
+        found.push(at(pos + length));
+      }
+      return found;
+    }
+    case 'space': {
+      const found: Candidate[] = [];
+      for (let length = runLength(chars, pos, isSpace); length >= 0; length--) {
+        found.push(at(pos + length));
+      }
+      return found;
+    }
+    case 'comma':
+      return chars[pos] === ',' ? [at(pos + 1), at(pos)] : [at(pos)];
+    case 'char': {
+      const written = chars[pos];
+      return written !== undefined &&
+        written.toLowerCase() === piece.char.toLowerCase()
+        ? [at(pos + 1)]
+        : [];
+    }
+  }
+}
+
+/**
+ * Matches the whole of `chars` (leading and trailing whitespace aside) against `pieces` and
+ * returns the text each capturing piece took, or `null` when they cannot all match.
+ */
+function matchPieces(
+  chars: readonly string[],
+  pieces: readonly Piece[],
+): string[] | null {
+  const attempt = (
+    index: number,
+    pos: number,
+    captures: readonly string[],
+  ): string[] | null => {
+    const piece = pieces[index];
+    if (piece === undefined) {
+      return chars.slice(pos).every(isSpace) ? [...captures] : null;
+    }
+    for (const candidate of candidates(piece, chars, pos)) {
+      const taken = CAPTURING.has(piece.kind)
+        ? [
+            ...captures,
+            candidate.text ?? chars.slice(pos, candidate.end).join(''),
+          ]
+        : captures;
+      const found = attempt(index + 1, candidate.end, taken);
+      if (found) {
+        return found;
+      }
+    }
+    return null;
+  };
+  for (let start = runLength(chars, 0, isSpace); start >= 0; start--) {
+    const found = attempt(0, start, []);
+    if (found) {
+      return found;
+    }
+  }
+  return null;
 }
 
 /**
@@ -287,53 +457,51 @@ export function parseWithPattern(
 
   const tokens = tokenize(pattern);
   const fields: string[] = [];
-  let source = '';
+  const pieces: Piece[] = [];
   let months: string[][] | null = null;
 
   for (const token of tokens) {
     if (token.kind === 'literal') {
-      source += literalToRegExp(token.text);
+      pieces.push(...literalPieces(token.text));
       continue;
     }
     fields.push(token.token);
     switch (token.token) {
       case 'YYYY':
       case 'BBBB':
-        source += '(\\d{4})';
+        pieces.push({ kind: 'digits', min: 4, max: 4 });
         break;
       case 'YY':
       case 'BB':
-        source += '(\\d{2})';
+        pieces.push({ kind: 'digits', min: 2, max: 2 });
         break;
       case 'Q':
-        source += '([1-4])';
+        pieces.push({ kind: 'quarter' });
         break;
       case 'MMMM':
       case 'MMM': {
         months ??= monthNameTable(context.locale);
-        const names = [...new Set(months.flat())]
-          .sort((a, b) => b.length - a.length)
-          .map(escapeRegExp);
-        source += `(${names.join('|')})\\.?`;
+        // Longest first, so `March` is not read as `Mar` followed by `ch`.
+        const names = [...new Set(months.flat())].sort(
+          (a, b) => b.length - a.length,
+        );
+        pieces.push({ kind: 'month', names });
         break;
       }
       case 'dddd':
       case 'ddd':
-        source += '([\\p{L}\\p{M}]+\\.?)';
+        pieces.push({ kind: 'weekday' });
         break;
       case 'A':
       case 'a':
-        source += '([\\p{L}\\p{M}.\\s]+?)';
+        pieces.push({ kind: 'period' });
         break;
       default:
-        source += '(\\d{1,2})';
+        pieces.push({ kind: 'digits', min: 1, max: 2 });
     }
   }
 
-  // Every literal in `source` went through escapeRegExp and the rest is fixed token classes, so the
-  // pattern never contains user text.
-  // nosemgrep
-  const match = new RegExp(`^\\s*${source}\\s*$`, 'iu').exec(input);
+  const match = matchPieces(Array.from(input), pieces);
   if (!match) {
     return null;
   }
@@ -350,7 +518,7 @@ export function parseWithPattern(
   let twelveHour = false;
 
   fields.forEach((token, index) => {
-    const raw = match[index + 1];
+    const raw = match[index];
     const value = Number(raw);
     switch (token) {
       case 'YYYY':

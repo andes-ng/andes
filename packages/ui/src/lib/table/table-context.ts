@@ -57,7 +57,9 @@ export function andesCssLength(
   if (value === null || value === undefined || value === '') {
     return null;
   }
-  return typeof value === 'number' || /^-?\d+(\.\d+)?$/.test(value)
+  return typeof value === 'number' ||
+    /^-?\d+$/.test(value) ||
+    /^-?\d+\.\d+$/.test(value)
     ? `${value}px`
     : value;
 }

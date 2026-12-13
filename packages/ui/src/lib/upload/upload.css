@@ -1,4 +1,20 @@
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-upload-foreground-fallback: #0f172a;
+  --andes-upload-focus-ring-fallback: #2563eb;
+  --andes-upload-border-fallback: #d1d5db;
+  --andes-upload-background-fallback: #ffffff;
+  --andes-upload-muted-fallback: #f1f5f9;
+  --andes-upload-primary-fallback: #2563eb;
+  --andes-upload-muted-foreground-fallback: #64748b;
+  --andes-upload-accent-fallback: #f3f4f6;
+  --andes-upload-danger-fallback: #dc2626;
+  --andes-upload-overlay-fallback: rgb(15 23 42 / 45%);
+  --andes-upload-action-fg: #ffffff;
+  --andes-upload-action-outline: #ffffff;
+  --andes-upload-accent-hover-fallback: #e5e7eb;
+  --andes-upload-secondary-fallback: #e5e7eb;
+
   display: block;
 }
 
@@ -26,7 +42,7 @@
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-text-font-size, 0.875rem);
   line-height: var(--andes-text-line-height, 1.375rem);
-  color: var(--andes-color-foreground, #0f172a);
+  color: var(--andes-color-foreground, var(--andes-upload-foreground-fallback));
 }
 
 .andes-upload--lg {
@@ -71,7 +87,8 @@
 
 /* The content stands in for the whole control, so it shows the focus ring. */
 .andes-upload__select:has(.andes-upload__input:focus-visible) {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-upload-focus-ring-fallback));
   outline-offset: 2px;
   border-radius: var(--andes-radius-md, 0.375rem);
 }
@@ -103,12 +120,13 @@
   align-items: center;
   justify-content: center;
   padding: var(--andes-space-4, 1rem);
-  border: 1px dashed var(--andes-color-border, #d1d5db);
+  border: 1px dashed
+    var(--andes-color-border, var(--andes-upload-border-fallback));
   border-radius: var(--andes-radius-lg, 0.5rem);
   background-color: color-mix(
     in srgb,
-    var(--andes-color-muted, #f1f5f9) 55%,
-    var(--andes-color-background, #ffffff)
+    var(--andes-color-muted, var(--andes-upload-muted-fallback)) 55%,
+    var(--andes-color-background, var(--andes-upload-background-fallback))
   );
   text-align: center;
   transition:
@@ -118,18 +136,28 @@
 
 .andes-upload__select--drag:not([data-disabled]):hover,
 .andes-upload__select--drag[data-dragging] {
-  border-color: var(--andes-color-primary, #2563eb);
+  border-color: var(
+    --andes-color-primary,
+    var(--andes-upload-primary-fallback)
+  );
 }
 
 .andes-upload__select--drag[data-dragging] {
   background-color: var(
     --andes-color-primary-subtle,
-    color-mix(in srgb, var(--andes-color-primary, #2563eb) 8%, transparent)
+    color-mix(
+      in srgb,
+      var(--andes-color-primary, var(--andes-upload-primary-fallback)) 8%,
+      transparent
+    )
   );
 }
 
 .andes-upload__select--drag[data-disabled] {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-upload-muted-foreground-fallback)
+  );
 }
 
 .andes-upload__drag {
@@ -143,7 +171,10 @@
   display: inline-flex;
   margin-block-end: var(--andes-space-4, 1rem);
   font-size: 3rem;
-  color: var(--andes-color-primary-text, var(--andes-color-primary, #2563eb));
+  color: var(
+    --andes-color-primary-text,
+    var(--andes-color-primary, var(--andes-upload-primary-fallback))
+  );
 }
 
 .andes-upload__select--drag[data-disabled] .andes-upload__drag-icon {
@@ -162,7 +193,10 @@
 }
 
 .andes-upload__drag-hint {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-upload-muted-foreground-fallback)
+  );
 }
 
 /* ------------------------------------------------------------------ list */
@@ -206,7 +240,10 @@
 }
 
 .andes-upload__item:hover .andes-upload__row {
-  background-color: var(--andes-color-accent, #f3f4f6);
+  background-color: var(
+    --andes-color-accent,
+    var(--andes-upload-accent-fallback)
+  );
 }
 
 /* The file icon of a text row is 14px (the row's text size, whatever the control's size):
@@ -217,7 +254,10 @@
   align-items: center;
   justify-content: center;
   font-size: 0.875rem;
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-upload-muted-foreground-fallback)
+  );
 }
 
 .andes-upload__img {
@@ -248,7 +288,10 @@
 }
 
 .andes-upload__name--link {
-  color: var(--andes-color-primary-text, var(--andes-color-primary, #2563eb));
+  color: var(
+    --andes-color-primary-text,
+    var(--andes-color-primary, var(--andes-upload-primary-fallback))
+  );
 }
 
 .andes-upload__name--link:hover {
@@ -272,7 +315,8 @@
 }
 
 .andes-upload__name--link:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-upload-focus-ring-fallback));
   outline-offset: 2px;
   border-radius: var(--andes-radius-sm, 0.25rem);
 }
@@ -280,7 +324,10 @@
 .andes-upload__caption,
 .andes-upload__extra,
 .andes-upload__error {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-upload-muted-foreground-fallback)
+  );
 }
 
 .andes-upload__caption {
@@ -301,7 +348,10 @@
   flex: 1 1 8rem;
   min-inline-size: 0;
   overflow-wrap: anywhere;
-  color: var(--andes-color-danger-text, var(--andes-color-danger, #dc2626));
+  color: var(
+    --andes-color-danger-text,
+    var(--andes-color-danger, var(--andes-upload-danger-fallback))
+  );
 }
 
 .andes-upload__actions {
@@ -322,7 +372,10 @@
   border: 0;
   border-radius: var(--andes-radius-sm, 0.25rem);
   background: transparent;
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-upload-muted-foreground-fallback)
+  );
   font: inherit;
   cursor: pointer;
   transition: color var(--_andes-upload-duration) ease;
@@ -338,11 +391,12 @@
 }
 
 .andes-upload__action:hover {
-  color: var(--andes-color-foreground, #0f172a);
+  color: var(--andes-color-foreground, var(--andes-upload-foreground-fallback));
 }
 
 .andes-upload__action:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-upload-focus-ring-fallback));
   outline-offset: 1px;
 }
 
@@ -352,7 +406,10 @@
 .andes-upload:not(.andes-upload--card)
   .andes-upload__item[data-status='error']
   .andes-upload__action {
-  color: var(--andes-color-danger-text, var(--andes-color-danger, #dc2626));
+  color: var(
+    --andes-color-danger-text,
+    var(--andes-color-danger, var(--andes-upload-danger-fallback))
+  );
 }
 
 /* -------------------------------------------------------------- progress */
@@ -370,7 +427,7 @@
   border-radius: var(--andes-radius-full, 9999px);
   background-color: color-mix(
     in srgb,
-    var(--andes-color-foreground, #0f172a) 6%,
+    var(--andes-color-foreground, var(--andes-upload-foreground-fallback)) 6%,
     transparent
   );
 }
@@ -381,7 +438,7 @@
   border-radius: inherit;
   background-color: var(
     --andes-upload-progress-color,
-    var(--andes-color-primary, #2563eb)
+    var(--andes-color-primary, var(--andes-upload-primary-fallback))
   );
   background-image: var(--andes-upload-progress-fill, none);
   transition: inline-size var(--_andes-upload-fill) var(--_andes-upload-ease);
@@ -399,7 +456,7 @@
   border-radius: inherit;
   background-color: var(
     --andes-upload-progress-color,
-    var(--andes-color-primary, #2563eb)
+    var(--andes-color-primary, var(--andes-upload-primary-fallback))
   );
   background-image: var(--andes-upload-progress-fill, none);
 }
@@ -427,17 +484,24 @@
    modifier classes instead of long descendant chains. */
 
 .andes-upload__row--boxed {
-  border: 1px solid var(--andes-color-border, #d1d5db);
+  border: 1px solid
+    var(--andes-color-border, var(--andes-upload-border-fallback));
   border-radius: var(--andes-radius-lg, 0.5rem);
-  background-color: var(--andes-color-background, #ffffff);
+  background-color: var(
+    --andes-color-background,
+    var(--andes-upload-background-fallback)
+  );
 }
 
 .andes-upload__item:hover .andes-upload__row--boxed {
-  background-color: var(--andes-color-background, #ffffff);
+  background-color: var(
+    --andes-color-background,
+    var(--andes-upload-background-fallback)
+  );
 }
 
 .andes-upload__item[data-status='error'] .andes-upload__row--boxed {
-  border-color: var(--andes-color-danger, #dc2626);
+  border-color: var(--andes-color-danger, var(--andes-upload-danger-fallback));
 }
 
 .andes-upload__item[data-status='uploading'] .andes-upload__row--boxed {
@@ -450,8 +514,8 @@
   .andes-upload__row--boxed {
   background-color: color-mix(
     in srgb,
-    var(--andes-color-muted, #f1f5f9) 55%,
-    var(--andes-color-background, #ffffff)
+    var(--andes-color-muted, var(--andes-upload-muted-fallback)) 55%,
+    var(--andes-color-background, var(--andes-upload-background-fallback))
   );
 }
 
@@ -473,7 +537,10 @@
 .andes-upload--picture
   .andes-upload__item[data-status='uploading']
   .andes-upload__thumb {
-  color: var(--andes-color-primary-text, var(--andes-color-primary, #2563eb));
+  color: var(
+    --andes-color-primary-text,
+    var(--andes-color-primary, var(--andes-upload-primary-fallback))
+  );
 }
 
 .andes-upload--picture .andes-upload__meta {
@@ -527,23 +594,30 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  border: 1px dashed var(--andes-color-border, #d1d5db);
+  border: 1px dashed
+    var(--andes-color-border, var(--andes-upload-border-fallback));
   border-radius: var(--andes-radius-lg, 0.5rem);
   background-color: color-mix(
     in srgb,
-    var(--andes-color-muted, #f1f5f9) 55%,
-    var(--andes-color-background, #ffffff)
+    var(--andes-color-muted, var(--andes-upload-muted-fallback)) 55%,
+    var(--andes-color-background, var(--andes-upload-background-fallback))
   );
   text-align: center;
   transition: border-color var(--_andes-upload-duration) ease;
 }
 
 .andes-upload__select--card:not([data-disabled]):hover {
-  border-color: var(--andes-color-primary, #2563eb);
+  border-color: var(
+    --andes-color-primary,
+    var(--andes-upload-primary-fallback)
+  );
 }
 
 .andes-upload__select--card[data-disabled] {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-upload-muted-foreground-fallback)
+  );
 }
 
 .andes-upload__select--card[data-circle] {
@@ -610,7 +684,7 @@
   font-size: var(--andes-text-font-size, 0.875rem);
   line-height: 3.75rem;
   text-align: center;
-  color: var(--andes-color-foreground, #0f172a);
+  color: var(--andes-color-foreground, var(--andes-upload-foreground-fallback));
 }
 
 /* The name sits 54px under the top of the square (22px above its bottom edge); with a
@@ -666,7 +740,10 @@
   z-index: 2;
   justify-content: center;
   margin: 0;
-  background-color: var(--andes-color-overlay, rgb(15 23 42 / 45%));
+  background-color: var(
+    --andes-color-overlay,
+    var(--andes-upload-overlay-fallback)
+  );
   opacity: 0;
   transition: opacity var(--_andes-upload-duration) ease;
 }
@@ -688,15 +765,15 @@
 
 .andes-upload--card .andes-upload__action {
   font-size: 1rem;
-  color: #ffffff;
+  color: var(--andes-upload-action-fg);
 }
 
 .andes-upload--card .andes-upload__action:hover {
-  color: #ffffff;
+  color: var(--andes-upload-action-fg);
 }
 
 .andes-upload--card .andes-upload__action:focus-visible {
-  outline-color: #ffffff;
+  outline-color: var(--andes-upload-action-outline);
 }
 
 /* The line runs along the square (9px in from the tile's edges) and ends 33px above the bottom. */
@@ -720,7 +797,7 @@
 .andes-upload__select--drag.andes-upload__select--invalid[data-dragging],
 .andes-upload__select--card.andes-upload__select--invalid,
 .andes-upload__select--card.andes-upload__select--invalid:hover {
-  border-color: var(--andes-color-danger, #dc2626);
+  border-color: var(--andes-color-danger, var(--andes-upload-danger-fallback));
 }
 
 /* ----------------------------------------------------------------- field */
@@ -758,7 +835,7 @@
   border: 1px solid var(--_andes-upload-field-border);
   border-radius: var(--_andes-upload-field-radius);
   background-color: var(--_andes-upload-field-bg);
-  color: var(--andes-color-foreground, #0f172a);
+  color: var(--andes-color-foreground, var(--andes-upload-foreground-fallback));
   font-size: var(--andes-control-font-size-md, 0.875rem);
   line-height: var(--andes-control-line-height, 1.375rem);
   cursor: pointer;
@@ -829,7 +906,10 @@
 .andes-upload__field[data-disabled] {
   --_andes-upload-field-bg: var(--andes-color-muted, #f1f5f9);
   --_andes-upload-field-border-hover: var(--_andes-upload-field-border);
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-upload-muted-foreground-fallback)
+  );
   cursor: not-allowed;
 }
 
@@ -844,7 +924,10 @@
   max-inline-size: 60%;
   padding-inline: var(--_andes-upload-field-padding-x);
   border-inline-end: 1px solid var(--_andes-upload-field-border);
-  background-color: var(--andes-color-muted, #f1f5f9);
+  background-color: var(
+    --andes-color-muted,
+    var(--andes-upload-muted-fallback)
+  );
   font-weight: 500;
   white-space: nowrap;
   transition:
@@ -861,8 +944,8 @@
 .andes-upload__field:not([data-blocked]):hover .andes-upload__field-button {
   background-color: color-mix(
     in srgb,
-    var(--andes-color-muted, #f1f5f9),
-    var(--andes-color-foreground, #0f172a) 6%
+    var(--andes-color-muted, var(--andes-upload-muted-fallback)),
+    var(--andes-color-foreground, var(--andes-upload-foreground-fallback)) 6%
   );
 }
 
@@ -891,11 +974,17 @@
 
 /* The placeholder reads like a text field's placeholder. */
 .andes-upload__field[data-empty] .andes-upload__field-name {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-upload-muted-foreground-fallback)
+  );
 }
 
 .andes-upload__field[data-status='error'] .andes-upload__field-text {
-  color: var(--andes-color-danger-text, var(--andes-color-danger, #dc2626));
+  color: var(
+    --andes-color-danger-text,
+    var(--andes-color-danger, var(--andes-upload-danger-fallback))
+  );
 }
 
 .andes-upload__field-alert {
@@ -907,7 +996,10 @@
   font-size: 0.75rem;
   line-height: 1.25rem;
   font-variant-numeric: tabular-nums;
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-upload-muted-foreground-fallback)
+  );
 }
 
 /* Sits at the end with the text field's clear-button hit area (24px). */
@@ -925,7 +1017,10 @@
   border: 0;
   border-radius: var(--andes-radius-sm, 0.25rem);
   background: transparent;
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-upload-muted-foreground-fallback)
+  );
   font: inherit;
   cursor: pointer;
   transition:
@@ -934,12 +1029,16 @@
 }
 
 .andes-upload__field-clear:hover {
-  background-color: var(--andes-color-accent-hover, #e5e7eb);
-  color: var(--andes-color-foreground, #0f172a);
+  background-color: var(
+    --andes-color-accent-hover,
+    var(--andes-upload-accent-hover-fallback)
+  );
+  color: var(--andes-color-foreground, var(--andes-upload-foreground-fallback));
 }
 
 .andes-upload__field-clear:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-upload-focus-ring-fallback));
   outline-offset: -2px;
 }
 
@@ -949,7 +1048,10 @@
   inset-inline: 0;
   inset-block-end: 0;
   block-size: 2px;
-  background-color: var(--andes-color-secondary, #e5e7eb);
+  background-color: var(
+    --andes-color-secondary,
+    var(--andes-upload-secondary-fallback)
+  );
   pointer-events: none;
 }
 
@@ -958,7 +1060,7 @@
   block-size: 100%;
   background-color: var(
     --andes-upload-progress-color,
-    var(--andes-color-primary, #2563eb)
+    var(--andes-color-primary, var(--andes-upload-primary-fallback))
   );
   background-image: var(--andes-upload-progress-fill, none);
   transition: inline-size var(--_andes-upload-fill) var(--_andes-upload-ease);
@@ -978,7 +1080,10 @@
 
 .andes-upload--disabled .andes-upload__name,
 .andes-upload--disabled .andes-upload__row {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-upload-muted-foreground-fallback)
+  );
 }
 
 .andes-upload__live {

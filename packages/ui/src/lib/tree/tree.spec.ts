@@ -28,6 +28,7 @@ import type {
   AndesTreeStyles,
 } from './tree-types';
 import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 function sample(): AndesTreeNode[] {
   return [
@@ -262,7 +263,7 @@ function titles(fixture: Fixture): string[] {
 }
 
 function cssText(name = 'tree.css'): string {
-  return readFileSync(join(__dirname, name), 'utf8');
+  return resolveLiteralVars(readFileSync(join(__dirname, name), 'utf8'));
 }
 
 /**
@@ -2768,11 +2769,22 @@ describe('AndesTree', () => {
 
     it('takes colours from tokens, always with a fallback', () => {
       // Every token reference carries a literal fallback (the font stack is followed by its own).
-      const vars = [...css.matchAll(/var\(--andes-[a-z-]+\)/g)].map(
+      // A literal sits only in the definition of a `--*-fallback` custom property on the host,
+      // which every `var()` that reads it names; the sheet is read as written, not resolved.
+      const raw = readFileSync(join(__dirname, 'tree.css'), 'utf8');
+      const bare = [...raw.matchAll(/var\(--andes-[a-z-]+\)/g)].map(
         (m) => m[0],
       );
-      expect(vars).toEqual(['var(--andes-font-family)']);
-      expect(css).not.toMatch(/#[0-9a-f]{3,8}\b(?![^()]*\))/i);
+      const fallbacks = bare.filter((name) => name.endsWith('-fallback)'));
+      expect(bare.filter((name) => !fallbacks.includes(name))).toEqual([
+        'var(--andes-font-family)',
+      ]);
+      for (const name of new Set(fallbacks)) {
+        expect(raw).toContain(`${name.slice(4, -1)}:`);
+      }
+      expect(raw.replace(/--[\w-]+\s*:[^;]+;/g, '')).not.toMatch(
+        /#[0-9a-f]{3,8}\b(?![^()]*\))/i,
+      );
     });
 
     it('hides a closed branch from assistive technology and the tab order', () => {

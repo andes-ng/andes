@@ -6,6 +6,7 @@ import { declaredValue } from '../../testing/computed-style';
 import { must } from '../../testing/must';
 import { AndesToggle } from './toggle';
 import { AndesToggleGroup } from './toggle-group';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 @Component({
   imports: [AndesToggle, AndesToggleGroup],
@@ -244,10 +245,11 @@ describe('AndesToggleGroup items ring', () => {
 });
 
 describe('toggle motion stylesheet contract', () => {
-  const toggle = readFileSync('packages/ui/src/lib/toggle/toggle.css', 'utf8');
-  const group = readFileSync(
-    'packages/ui/src/lib/toggle/toggle-group.css',
-    'utf8',
+  const toggle = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/toggle/toggle.css', 'utf8'),
+  );
+  const group = resolveLiteralVars(
+    readFileSync('packages/ui/src/lib/toggle/toggle-group.css', 'utf8'),
   );
   const MOTION_MEDIA =
     '@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {';

@@ -322,7 +322,7 @@ class FakeResizeObserver {
 
 async function sized(s: Setup, width = 800, height = 600): Promise<void> {
   FakeResizeObserver.resize(width, height);
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   s.render();
 }
 
@@ -1686,7 +1686,7 @@ describe('AndesOrgChart', () => {
       const fixture = TestBed.createComponent(AllHost);
       fixture.detectChanges();
       FakeResizeObserver.resize(800, 600);
-      await new Promise((resolve) => setTimeout(resolve, 40));
+      await new Promise((resolve) => setTimeout(resolve, 0));
       fixture.detectChanges();
       const el = fixture.nativeElement as HTMLElement;
       expect(el.querySelectorAll('[data-slot="org-chart-node"]')).toHaveLength(

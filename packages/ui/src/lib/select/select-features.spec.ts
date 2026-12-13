@@ -6,6 +6,7 @@ import { AndesSelect } from './select';
 import { AndesSelectContent } from './select-content';
 import { AndesSelectItem } from './select-item';
 import { AndesSelectTrigger } from './select-trigger';
+import { matchTriggerWidthAttribute } from './select-state';
 import { AndesSelectValue } from './select-value';
 import type {
   AndesSelectFieldNames,
@@ -634,5 +635,29 @@ describe('AndesSelect responsive tags', () => {
 
     expect(visibleTags(root)).toHaveLength(1);
     expect(visibleRest(root)).toBe('+ 1 ...');
+  });
+});
+
+describe('matchTriggerWidthAttribute', () => {
+  it.each([
+    ['120', 120],
+    ['120.5', 120.5],
+    [' 80 ', 80],
+    [64, 64],
+  ])('reads %j as the width %s', (value, expected) => {
+    expect(matchTriggerWidthAttribute(value)).toBe(expected);
+  });
+
+  it.each([
+    ['', true],
+    ['false', false],
+    ['true', true],
+    ['1.', true],
+    ['.5', true],
+    ['12px', true],
+    [undefined, undefined],
+    [null, undefined],
+  ])('reads %j as the flag %s', (value, expected) => {
+    expect(matchTriggerWidthAttribute(value)).toBe(expected);
   });
 });

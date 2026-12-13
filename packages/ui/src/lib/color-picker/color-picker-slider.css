@@ -3,6 +3,16 @@
   a thin strip and a ring around it would read as a second border.
 */
 :host {
+  /*
+  Default colors, used when no theme token supplies them; override per instance or per page.
+*/
+  --andes-color-picker-foreground-fallback: #0f172a;
+  --andes-color-picker-thumb-border: #fff;
+  --andes-color-picker-thumb-shadow:
+    0 0 0 1px color-mix(in srgb, #000 28%, transparent),
+    0 1px 3px color-mix(in srgb, #000 28%, transparent);
+  --andes-color-picker-focus-ring-fallback: #2563eb;
+
   --_handle: 1rem;
   --_checker: conic-gradient(
     color-mix(in srgb, var(--andes-color-foreground, #0f172a) 14%, transparent)
@@ -42,7 +52,15 @@
   border-radius: var(--andes-radius-full, 9999px);
   background-color: transparent;
   box-shadow: inset 0 0 1px 0
-    color-mix(in srgb, var(--andes-color-foreground, #0f172a) 45%, transparent);
+    color-mix(
+      in srgb,
+      var(
+          --andes-color-foreground,
+          var(--andes-color-picker-foreground-fallback)
+        )
+        45%,
+      transparent
+    );
 }
 
 /* The alpha rail fades to the colour over a checkerboard, so transparency is visible. */
@@ -61,7 +79,7 @@
   box-sizing: border-box;
   width: var(--_handle);
   height: var(--_handle);
-  border: 2px solid #fff;
+  border: 2px solid var(--andes-color-picker-thumb-border);
   border-radius: var(--andes-radius-full, 9999px);
   background-image:
     linear-gradient(
@@ -72,9 +90,7 @@
   background-size:
     auto,
     0.5rem 0.5rem;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, #000 28%, transparent),
-    0 1px 3px color-mix(in srgb, #000 28%, transparent);
+  box-shadow: var(--andes-color-picker-thumb-shadow);
   transition: transform 120ms var(--andes-motion-ease-out, ease-out);
   pointer-events: none;
 }
@@ -84,7 +100,8 @@
 }
 
 :host(:focus-visible) .andes-color-slider__handle {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-color-picker-focus-ring-fallback));
   outline-offset: 2px;
 }
 

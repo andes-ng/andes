@@ -12,6 +12,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { andesElementSize } from './element-size';
 import { MockAnimationFrames, MockResizeObserver } from './viewport-mocks';
+import { must } from '../../testing/must';
 
 /** A panel that shows its own size, the way a chart or marquee will consume the primitive. */
 @Component({
@@ -83,7 +84,7 @@ describe('andesElementSize', () => {
   it('follows the element once the browser measures it', () => {
     const { fixture, output, box } = createPanel();
 
-    observer().notify(box()!, { width: 320, height: 180 });
+    observer().notify(must(box(), 'box'), { width: 320, height: 180 });
     fixture.detectChanges();
 
     expect(output()).toBe('320x180');
@@ -96,7 +97,7 @@ describe('andesElementSize', () => {
 
   it('writes once per frame while the element is resized rapidly', () => {
     const { fixture, box } = createPanel();
-    const el = box()!;
+    const el = must(box(), 'box');
     observer().notify(el, { width: 100, height: 100 });
     const widths: number[] = [];
     TestBed.runInInjectionContext(() =>
@@ -118,7 +119,7 @@ describe('andesElementSize', () => {
 
   it('does not notify dependents when the size is unchanged', () => {
     const { fixture, box } = createPanel();
-    const el = box()!;
+    const el = must(box(), 'box');
     observer().notify(el, { width: 50, height: 60 });
     const before = fixture.componentInstance.size.size();
 
@@ -130,7 +131,7 @@ describe('andesElementSize', () => {
 
   it('resets to unmeasured when the element is removed, and stops observing it', () => {
     const { fixture, output, box } = createPanel();
-    observer().notify(box()!, { width: 200, height: 100 });
+    observer().notify(must(box(), 'box'), { width: 200, height: 100 });
     fixture.detectChanges();
 
     fixture.componentInstance.shown.set(false);
@@ -144,7 +145,7 @@ describe('andesElementSize', () => {
 
   it('observes a new element when it appears and swaps cleanly', () => {
     const { fixture, output, box } = createPanel();
-    const first = box()!;
+    const first = must(box(), 'box');
     observer().notify(first, { width: 200, height: 100 });
 
     fixture.componentInstance.shown.set(false);
@@ -152,7 +153,7 @@ describe('andesElementSize', () => {
     fixture.componentInstance.shown.set(true);
     fixture.detectChanges();
 
-    const second = box()!;
+    const second = must(box(), 'box');
     expect(second).not.toBe(first);
     expect(output()).toBe('0x0');
     expect(MockResizeObserver.observedCount).toBe(1);
@@ -166,7 +167,7 @@ describe('andesElementSize', () => {
 
   it('ignores late notifications for an element that was swapped out', () => {
     const { fixture, box } = createPanel();
-    const first = box()!;
+    const first = must(box(), 'box');
     observer().notify(first, { width: 10, height: 10 });
     observer().notify(first, { width: 11, height: 11 });
 
@@ -228,7 +229,7 @@ describe('andesElementSize', () => {
   describe('teardown', () => {
     it('disconnects the native observer when the component is destroyed', () => {
       const { fixture, box } = createPanel();
-      observer().notify(box()!, { width: 5, height: 5 });
+      observer().notify(must(box(), 'box'), { width: 5, height: 5 });
       const native = observer();
 
       fixture.destroy();
@@ -239,10 +240,10 @@ describe('andesElementSize', () => {
 
     it('cancels its pending frame', () => {
       const { fixture, box } = createPanel();
-      observer().notify(box()!, { width: 5, height: 5 });
+      observer().notify(must(box(), 'box'), { width: 5, height: 5 });
       // The framework schedules frames of its own, so count only what this adds.
       const before = frames.pending;
-      observer().notify(box()!, { width: 6, height: 6 });
+      observer().notify(must(box(), 'box'), { width: 6, height: 6 });
       expect(frames.pending).toBe(before + 1);
 
       fixture.destroy();

@@ -220,7 +220,7 @@
         [attr.aria-describedby]="ariaDescribedby()"
         [attr.aria-invalid]="invalid() || null"
         [attr.aria-required]="required() || null"
-        (input)="onSearchInput($any($event.target).value)"
+        (input)="onSearchInput(combobox.value)"
         (keydown)="onKeydown($event)"
         (blur)="markTouched()"
       />

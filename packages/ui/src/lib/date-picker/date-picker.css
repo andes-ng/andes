@@ -14,6 +14,13 @@
   `--andes-date-picker-width` sets the width outright. Never wider than its container.
 */
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-date-picker-shadow-popover-fallback:
+    0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
+    0 9px 28px 8px rgb(0 0 0 / 5%);
+  --andes-date-picker-arrow-shadow-up: -2px -2px 5px -1px rgb(0 0 0 / 8%);
+  --andes-date-picker-arrow-shadow-down: 2px 2px 5px -1px rgb(0 0 0 / 8%);
+
   --_date-picker-input-width: 6.5625em;
   display: inline-block;
   width: var(--andes-date-picker-width, auto);
@@ -544,9 +551,7 @@ ng-icon {
   line-height: var(--andes-control-line-height, 1.375rem);
   box-shadow: var(
     --andes-shadow-popover,
-    0 6px 16px 0 rgb(0 0 0 / 8%),
-    0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 9px 28px 8px rgb(0 0 0 / 5%)
+    var(--andes-date-picker-shadow-popover-fallback)
   );
 }
 
@@ -830,9 +835,7 @@ ng-icon {
      custom property is honoured if a popover shadow token is ever added. */
   box-shadow: var(
     --andes-shadow-popover,
-    0 6px 16px 0 rgb(0 0 0 / 8%),
-    0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 9px 28px 8px rgb(0 0 0 / 5%)
+    var(--andes-date-picker-shadow-popover-fallback)
   );
 }
 
@@ -951,7 +954,7 @@ ng-icon {
   border-top-color: var(--andes-color-border);
   border-left-color: var(--andes-color-border);
   background-color: var(--andes-color-popover);
-  box-shadow: -2px -2px 5px -1px rgb(0 0 0 / 8%);
+  box-shadow: var(--andes-date-picker-arrow-shadow-up);
   pointer-events: none;
   transform: translateX(-50%) rotate(45deg);
 }
@@ -967,7 +970,7 @@ ng-icon {
   border-color: transparent;
   border-right-color: var(--andes-color-border);
   border-bottom-color: var(--andes-color-border);
-  box-shadow: 2px 2px 5px -1px rgb(0 0 0 / 8%);
+  box-shadow: var(--andes-date-picker-arrow-shadow-down);
 }
 
 @keyframes andes-date-picker-arrow-enter {

@@ -1,4 +1,9 @@
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-carousel-muted-fallback: #f1f5f9;
+  --andes-carousel-primary-fallback: #2563eb;
+  --andes-carousel-focus-ring-fallback: #2563eb;
+
   display: block;
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-text-font-size, 0.875rem);
@@ -28,7 +33,7 @@
   overflow: hidden;
   border: 2px solid transparent;
   border-radius: var(--andes-radius-md, 0.375rem);
-  background: var(--andes-color-muted, #f1f5f9);
+  background: var(--andes-color-muted, var(--andes-carousel-muted-fallback));
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -43,12 +48,16 @@
 }
 
 .andes-carousel-thumbs__thumb--active {
-  border-color: var(--andes-color-primary, #2563eb);
+  border-color: var(
+    --andes-color-primary,
+    var(--andes-carousel-primary-fallback)
+  );
   opacity: 1;
 }
 
 .andes-carousel-thumbs__thumb:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid
+    var(--andes-color-focus-ring, var(--andes-carousel-focus-ring-fallback));
   outline-offset: 2px;
 }
 

@@ -457,11 +457,11 @@ export class AndesAlert {
   }));
 
   protected readonly partClassNames = computed<AndesAlertClassNames>(() =>
-    resolveSemantic(this.classNames(), this.semanticInfo()),
+    resolveSemantic(this.classNames(), this.semanticInfo(), {}),
   );
 
   protected readonly partStyles = computed<AndesAlertStyles>(() =>
-    resolveSemantic(this.styles(), this.semanticInfo()),
+    resolveSemantic(this.styles(), this.semanticInfo(), {}),
   );
 
   protected onFocusOut(event: FocusEvent): void {
@@ -603,9 +603,10 @@ function isTabbable(el: HTMLElement): boolean {
 function resolveSemantic<T extends object>(
   value: AndesAlertSemanticValue<T>,
   info: AndesAlertSemanticInfo,
+  none: T,
 ): T {
   const resolved = typeof value === 'function' ? value(info) : value;
-  return resolved ?? ({} as T);
+  return resolved ?? none;
 }
 
 function asTemplate(

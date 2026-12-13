@@ -4,11 +4,14 @@ import { fileURLToPath } from 'node:url';
 
 import { atRule, collapsed } from '../../testing/at-rule';
 import { declaredValue } from '../../testing/computed-style';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
 /** The stylesheet as authored, for `declaredValue` lookups. */
-const source = readFileSync(join(here, 'date-picker.css'), 'utf-8');
+const source = resolveLiteralVars(
+  readFileSync(join(here, 'date-picker.css'), 'utf-8'),
+);
 
 /** The stylesheet with comments dropped and whitespace collapsed, for contract checks. */
 const css = collapsed(source);

@@ -22,11 +22,15 @@ import type {
 } from './color-picker-types';
 import { AndesGradient } from './gradient';
 import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 const read = (file: string) =>
-  readFileSync(join(dirname(fileURLToPath(import.meta.url)), file), 'utf-8')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s+/g, ' ');
+  resolveLiteralVars(
+    readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), file),
+      'utf-8',
+    ).replace(/\/\*[\s\S]*?\*\//g, ''),
+  ).replace(/\s+/g, ' ');
 
 /** jsdom has no clipboard: give `navigator` one for a test (`undefined` for none). */
 function mockClipboard(clipboard: Partial<Clipboard> | undefined): void {
@@ -36,7 +40,8 @@ function mockClipboard(clipboard: Partial<Clipboard> | undefined): void {
   });
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Moves the faked clock; the specs that wait have called `vi.useFakeTimers()` first. */
+const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 
 let current: ComponentFixture<unknown> | null = null;
 
@@ -163,6 +168,7 @@ class FeatureHost {
 describe('AndesColorPicker features', () => {
   afterEach(() => {
     current = null;
+    vi.useRealTimers();
     vi.restoreAllMocks();
     delete (navigator as unknown as { clipboard?: unknown }).clipboard;
   });
@@ -225,6 +231,9 @@ describe('AndesColorPicker features', () => {
   // ----- trigger="hover" -------------------------------------------------------------
 
   describe('hover trigger', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
     it('opens after the delay without taking focus, and closes after leaving', async () => {
       const { trigger, panel, fixture, host } = setup((h) =>
         h.trigger.set('hover'),
@@ -707,6 +716,7 @@ describe('AndesColorPicker features', () => {
     });
 
     it('keeps a hover-opened picker open while its list is up', async () => {
+      vi.useFakeTimers();
       const { combobox, trigger, host, detect, fixture } = await openedList(
         (h) => h.trigger.set('hover'),
       );

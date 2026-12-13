@@ -9,6 +9,9 @@
    `status` draws the empty characters in the danger / warning token (no box around the row). */
 
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-rate-warning-fallback: #f59e0b;
+
   display: inline-block;
   vertical-align: middle;
   font-family: var(--andes-font-family), sans-serif;
@@ -97,7 +100,10 @@
 }
 
 .andes-rate__layer--filled {
-  color: var(--andes-rate-color, var(--andes-color-warning, #f59e0b));
+  color: var(
+    --andes-rate-color,
+    var(--andes-color-warning, var(--andes-rate-warning-fallback))
+  );
 }
 
 /* The clipped layer keeps the full character size so the glyph is cut, never squeezed. */

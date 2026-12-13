@@ -1,4 +1,10 @@
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-qr-code-danger-hover-fallback: #b91c1c;
+  --andes-qr-code-success-hover-fallback: #15803d;
+  --andes-qr-code-success-fallback: #16a34a;
+  --andes-qr-code-primary-fallback: #2563eb;
+
   /* The frame around the code: edge-to-edge when borderless, else a 1px border and padding. */
   --_andes-qr-code-chrome: calc(
     2px + 2 * var(--andes-qr-code-padding, var(--andes-space-3, 0.75rem))
@@ -173,7 +179,10 @@
 }
 
 .andes-qr-code__placeholder[data-reason='error'] {
-  color: var(--andes-color-danger-hover, #b91c1c);
+  color: var(
+    --andes-color-danger-hover,
+    var(--andes-qr-code-danger-hover-fallback)
+  );
 }
 
 /* ------------------------------------------------------------------ status cover */
@@ -202,7 +211,10 @@
 }
 
 .andes-qr-code__cover[data-status='scanned'] .andes-qr-code__message {
-  color: var(--andes-color-success-hover, #15803d);
+  color: var(
+    --andes-color-success-hover,
+    var(--andes-qr-code-success-hover-fallback)
+  );
 }
 
 /* The status marks are lucide icons in an `ng-icon`; as a flex box the svg never sits on a
@@ -221,13 +233,13 @@
 .andes-qr-code__glyph--success {
   width: 1.25rem;
   height: 1.25rem;
-  color: var(--andes-color-success, #16a34a);
+  color: var(--andes-color-success, var(--andes-qr-code-success-fallback));
 }
 
 .andes-qr-code__spinner {
   width: 1.25rem;
   height: 1.25rem;
-  color: var(--andes-color-primary, #2563eb);
+  color: var(--andes-color-primary, var(--andes-qr-code-primary-fallback));
   animation: andes-qr-code-spin 1s linear infinite;
 }
 

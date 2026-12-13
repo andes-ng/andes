@@ -3,6 +3,9 @@
    because each Angular component's styles are independently encapsulated. */
 
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-avatar-shadow: 0 4px 12px rgb(15 23 42 / 12%);
+
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
@@ -128,7 +131,7 @@
   border: 1px solid var(--andes-color-border);
   border-radius: var(--andes-radius-md);
   background-color: var(--andes-color-popover);
-  box-shadow: 0 4px 12px rgb(15 23 42 / 12%);
+  box-shadow: var(--andes-avatar-shadow);
   color: var(--andes-color-popover-foreground);
   /* An absolute rem, not the host's `em`-scaled size step: the panel is
      reading matter, so it must stay legible even hanging off an `xs` chip

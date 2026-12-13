@@ -26,6 +26,7 @@ import type {
   AndesTreeSelectVariant,
 } from './tree-select-types';
 import { must } from '../../testing/must';
+import { resolveLiteralVars } from '../../testing/resolve-literals';
 
 function sample(): AndesTreeNode[] {
   return [
@@ -1195,7 +1196,9 @@ describe('AndesTreeSelect', () => {
   });
 
   describe('stylesheet contract', () => {
-    const css = readFileSync(join(__dirname, 'tree-select.css'), 'utf8');
+    const css = resolveLiteralVars(
+      readFileSync(join(__dirname, 'tree-select.css'), 'utf8'),
+    );
     const noPreference = '@media (prefers-reduced-motion: no-preference)';
 
     /** The text between the braces of every at-rule whose prelude is exactly `header`. */

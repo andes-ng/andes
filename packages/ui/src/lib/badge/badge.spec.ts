@@ -930,6 +930,31 @@ describe('AndesBadge count forms', () => {
     expect(badge()).toBeNull();
   });
 
+  it.each([
+    [' 120 ', '99+'],
+    ['120.5', '99+'],
+    ['7', '7'],
+  ])('reads the count %j as a number', (count, shown) => {
+    const { badge } = create((host) => host.count.set(count));
+
+    expect(badge()?.textContent?.trim()).toBe(shown);
+  });
+
+  it('hides a negative numeric string count, as it hides zero', () => {
+    const { badge } = create((host) => host.count.set('-3'));
+
+    expect(badge()).toBeNull();
+  });
+
+  it.each(['1.', '.5', '12abc', '1.2.3', '1 2'])(
+    'shows the count %j verbatim because it is not a number',
+    (count) => {
+      const { badge } = create((host) => host.count.set(count));
+
+      expect(badge()?.textContent?.trim()).toBe(count);
+    },
+  );
+
   it('renders nothing for a null count', () => {
     const { badge } = create((host) => host.count.set(null));
 

@@ -120,6 +120,33 @@ describe('color math', () => {
     });
   });
 
+  describe('a color component', () => {
+    it.each([
+      ['rgb(12.5 -.5e2 40%)', { r: 13, g: 0, b: 102, a: 1 }],
+      ['rgb(255 0 0 / 50%)', { r: 255, g: 0, b: 0, a: 0.5 }],
+      ['rgb(255 0 0 / 1e-1)', { r: 255, g: 0, b: 0, a: 0.1 }],
+    ])('reads the number and the unit of %s', (text, expected) => {
+      expect(parseColor(text)).toEqual(expected);
+    });
+
+    it('reads the hue unit in any case and an exponent before it', () => {
+      expect(parseColor('hsl(90DEG 50% 50%)')?.hsb?.h).toBe(90);
+      expect(parseColor('hsl(1e2deg 50% 50% / .5)')?.hsb?.h).toBe(100);
+      expect(parseColor('hsl(1e2deg 50% 50% / .5)')?.a).toBe(0.5);
+    });
+
+    it.each([
+      'hsl(1edeg 50% 50%)',
+      'rgb(1e 0 0)',
+      'rgb(255 0 0 / 10deg)',
+      'rgb(1.2.3 0 0)',
+      'rgb(50%% 0 0)',
+      'rgb(deg 0 0)',
+    ])('rejects %s', (text) => {
+      expect(parseColor(text)).toBeNull();
+    });
+  });
+
   describe('parseColor', () => {
     it('reads 3, 4, 6 and 8 digit hex', () => {
       expect(parseColor('#f80')).toEqual({ r: 255, g: 136, b: 0, a: 1 });

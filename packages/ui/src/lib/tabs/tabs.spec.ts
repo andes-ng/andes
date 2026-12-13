@@ -1534,9 +1534,10 @@ describe('AndesTabs (extended features)', () => {
       expect(menu()?.contains(document.activeElement)).toBe(false);
 
       more.dispatchEvent(new MouseEvent('mouseleave'));
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      await settle();
-      expect(menu()).toBeNull();
+      await vi.waitFor(async () => {
+        await settle();
+        expect(menu()).toBeNull();
+      });
     });
   });
 

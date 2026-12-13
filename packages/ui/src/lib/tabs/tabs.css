@@ -1,6 +1,11 @@
 /* The bar and the panels are laid out along the host's own flex axis; `bottom`/`right`
    reverse it visually while keeping the tablist first in DOM (and so in Tab order). */
 :host {
+  /* Default colors, used when no theme token supplies them; override per instance or per page. */
+  --andes-tabs-mask-opaque: #000;
+  --andes-tabs-shadow-md-fallback:
+    0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -2px rgb(0 0 0 / 10%);
+
   display: flex;
   flex-direction: column;
   /* 12px between the tab bar and the panel. */
@@ -185,14 +190,14 @@
   mask-image: linear-gradient(
     var(--andes-tabs-fade-direction),
     transparent,
-    #000 var(--andes-tabs-fade-size)
+    var(--andes-tabs-mask-opaque) var(--andes-tabs-fade-size)
   );
 }
 
 .andes-tabs__nav-wrap--fade-end {
   mask-image: linear-gradient(
     var(--andes-tabs-fade-direction),
-    #000 calc(100% - var(--andes-tabs-fade-size)),
+    var(--andes-tabs-mask-opaque) calc(100% - var(--andes-tabs-fade-size)),
     transparent
   );
 }
@@ -201,8 +206,8 @@
   mask-image: linear-gradient(
     var(--andes-tabs-fade-direction),
     transparent,
-    #000 var(--andes-tabs-fade-size),
-    #000 calc(100% - var(--andes-tabs-fade-size)),
+    var(--andes-tabs-mask-opaque) var(--andes-tabs-fade-size),
+    var(--andes-tabs-mask-opaque) calc(100% - var(--andes-tabs-fade-size)),
     transparent
   );
 }
@@ -467,11 +472,7 @@
   border-radius: var(--andes-radius-lg);
   background-color: var(--andes-color-popover);
   color: var(--andes-color-popover-foreground);
-  box-shadow: var(
-    --andes-shadow-md,
-    0 4px 6px -1px rgb(0 0 0 / 10%),
-    0 2px 4px -2px rgb(0 0 0 / 10%)
-  );
+  box-shadow: var(--andes-shadow-md, var(--andes-tabs-shadow-md-fallback));
   font-family: var(--andes-font-family), sans-serif;
   font-size: 0.875rem;
   line-height: 1.375rem;

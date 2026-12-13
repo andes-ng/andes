@@ -54,6 +54,39 @@ export function splitterBounds(
   return { min, max: Math.max(min, max) };
 }
 
+const NO_SPEC: AndesSplitterPanelSpec = {
+  size: undefined,
+  min: undefined,
+  max: undefined,
+  collapsed: false,
+  collapsedSize: 0,
+};
+
+/** The spec of panel `index`; the lists are parallel, so the fallback only guards the types. */
+export function specAt(
+  specs: readonly AndesSplitterPanelSpec[],
+  index: number,
+): AndesSplitterPanelSpec {
+  return specs[index] ?? NO_SPEC;
+}
+
+const NO_BOUNDS: AndesSplitterBounds = {
+  min: 0,
+  max: Number.POSITIVE_INFINITY,
+};
+
+/** The bounds of panel `index`; the lists are parallel, so the fallback only guards the types. */
+export function boundsAt(
+  bounds: readonly AndesSplitterBounds[],
+  index: number,
+): AndesSplitterBounds {
+  return bounds[index] ?? NO_BOUNDS;
+}
+
+export function sizeAt(sizes: readonly number[], index: number): number {
+  return sizes[index] ?? 0;
+}
+
 function clamp(value: number, bounds: AndesSplitterBounds): number {
   return Math.min(bounds.max, Math.max(bounds.min, value));
 }
@@ -74,7 +107,7 @@ export function fitSizes(
   total: number,
 ): number[] {
   const out = sizes.map((size, i) =>
-    frozen[i] ? size : clamp(size, bounds[i]),
+    frozen[i] ? size : clamp(size, boundsAt(bounds, i)),
   );
   for (let pass = 0; pass <= out.length; pass++) {
     const diff = total - sum(out);
@@ -85,15 +118,19 @@ export function fitSizes(
       (i) =>
         !frozen[i] &&
         (diff > 0
-          ? out[i] < bounds[i].max - EPSILON
-          : out[i] > bounds[i].min + EPSILON),
+          ? sizeAt(out, i) < boundsAt(bounds, i).max - EPSILON
+          : sizeAt(out, i) > boundsAt(bounds, i).min + EPSILON),
     );
     if (flexible.length === 0) {
       break;
     }
-    const weight = sum(flexible.map((i) => Math.max(out[i], 1)));
+    const weight = sum(flexible.map((i) => Math.max(sizeAt(out, i), 1)));
     for (const i of flexible) {
-      out[i] = clamp(out[i] + (diff * Math.max(out[i], 1)) / weight, bounds[i]);
+      const current = sizeAt(out, i);
+      out[i] = clamp(
+        current + (diff * Math.max(current, 1)) / weight,
+        boundsAt(bounds, i),
+      );
     }
   }
   return out;
@@ -160,13 +197,13 @@ export function resizePair(
   if (!before || !after) {
     return out;
   }
-  const pair = start[index] + start[index + 1];
+  const pair = sizeAt(start, index) + sizeAt(start, index + 1);
   const low = Math.max(before.min, pair - after.max);
   const high = Math.min(before.max, pair - after.min);
   if (low > high) {
     return out;
   }
-  const next = Math.min(high, Math.max(low, start[index] + delta));
+  const next = Math.min(high, Math.max(low, sizeAt(start, index) + delta));
   out[index] = next;
   out[index + 1] = pair - next;
   return out;
@@ -178,9 +215,11 @@ export function pairRange(
   bounds: readonly AndesSplitterBounds[],
   index: number,
 ): AndesSplitterBounds {
-  const pair = sizes[index] + sizes[index + 1];
-  const min = Math.max(bounds[index].min, pair - bounds[index + 1].max);
-  const max = Math.min(bounds[index].max, pair - bounds[index + 1].min);
+  const pair = sizeAt(sizes, index) + sizeAt(sizes, index + 1);
+  const before = boundsAt(bounds, index);
+  const after = boundsAt(bounds, index + 1);
+  const min = Math.max(before.min, pair - after.max);
+  const max = Math.min(before.max, pair - after.min);
   return { min, max: Math.max(min, max) };
 }
 
@@ -220,10 +259,10 @@ export function collapsePanel(
 ): AndesSplitterCollapseResult {
   const next = [...sizes];
   const restore = sizes[index];
-  const freed = sizes[index] - collapsedSize;
+  const freed = sizeAt(sizes, index) - collapsedSize;
   next[index] = collapsedSize;
   if (partner !== undefined) {
-    next[partner] += freed;
+    next[partner] = sizeAt(next, partner) + freed;
   }
   const frozen = collapsed.map((flag, i) => flag || i === index);
   return { sizes: fitSizes(next, bounds, frozen, available), restore };
@@ -244,14 +283,17 @@ export function expandPanel(
     bounds.filter((_, i) => i !== index && !collapsed[i]).map((b) => b.min),
   );
   const size = Math.min(
-    clamp(target, bounds[index]),
+    clamp(target, boundsAt(bounds, index)),
     Math.max(0, available - others - minOthers),
   );
   const next = [...sizes];
-  const grow = size - sizes[index];
+  const grow = size - sizeAt(sizes, index);
   next[index] = size;
   if (partner !== undefined) {
-    next[partner] = Math.max(bounds[partner].min, next[partner] - grow);
+    next[partner] = Math.max(
+      boundsAt(bounds, partner).min,
+      sizeAt(next, partner) - grow,
+    );
   }
   const frozen = collapsed.map((flag, i) => (i === index ? true : flag));
   return fitSizes(next, bounds, frozen, available);

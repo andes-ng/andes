@@ -9,7 +9,7 @@
 >
   <ng-container [ngTemplateOutlet]="panel.content()" />
 </div>
-@if (!last) { @let h = handles()[i];
+@if (!last && handles()[i]; as h) {
 <div
   #handle
   class="andes-splitter__handle"

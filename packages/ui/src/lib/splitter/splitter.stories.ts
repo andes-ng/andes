@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesSplitter } from './splitter';
 import { AndesSplitterPanel } from './splitter-panel';
 

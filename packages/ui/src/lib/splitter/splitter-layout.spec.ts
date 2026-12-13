@@ -1,3 +1,5 @@
+import { must } from '../../testing/must';
+
 import {
   collapsePanel,
   expandPanel,
@@ -60,10 +62,12 @@ describe('resolveSizes', () => {
   });
 
   it('scales declared sizes up to fill the container', () => {
-    const [a, b] = resolveSizes(
+    const scaled = resolveSizes(
       [spec({ size: 100 }), spec({ size: 300 })],
       800,
     );
+    const a = must(scaled[0], 'the first size');
+    const b = must(scaled[1], 'the second size');
     expect(a + b).toBeCloseTo(800);
     expect(b / a).toBeCloseTo(3);
   });
@@ -90,6 +94,17 @@ describe('resolveSizes', () => {
 });
 
 describe('fitSizes', () => {
+  it('lets a panel with no bounds absorb what the bounded one cannot hold', () => {
+    const out = fitSizes(
+      [300, 700],
+      [{ min: 0, max: 200 }],
+      [false, false],
+      1000,
+    );
+    expect(out[0]).toBeCloseTo(200);
+    expect(out[1]).toBeCloseTo(800);
+  });
+
   it('shrinks proportionally when the total is too large', () => {
     const out = fitSizes([600, 400], [open, open], [false, false], 500);
     expect(out[0]).toBeCloseTo(300);
@@ -127,8 +142,8 @@ describe('rescaleSizes', () => {
       2000,
     );
     expect(out[0]).toBe(40);
-    expect(out[1] + out[2]).toBeCloseTo(1960);
-    expect(out[2] / out[1]).toBeCloseTo(2.2);
+    expect(must(out[1], 'size 1') + must(out[2], 'size 2')).toBeCloseTo(1960);
+    expect(must(out[2], 'size 2') / must(out[1], 'size 1')).toBeCloseTo(2.2);
   });
 });
 
@@ -214,7 +229,7 @@ describe('collapsing', () => {
     ];
     const out = expandPanel([0, 1000], tight, [true, false], 0, 1, 800, 1000);
     expect(out[1]).toBeGreaterThanOrEqual(500);
-    expect(out[0] + out[1]).toBeCloseTo(1000);
+    expect(must(out[0], 'size 0') + must(out[1], 'size 1')).toBeCloseTo(1000);
   });
 
   it('finds the nearest panel that is still open', () => {

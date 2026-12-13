@@ -22,6 +22,7 @@ import { lucideChevronLeft } from '@ng-icons/lucide';
 
 import { AndesSplitterPanel } from './splitter-panel';
 import {
+  boundsAt,
   collapsePanel,
   expandPanel,
   fitSizes,
@@ -32,6 +33,8 @@ import {
   rescaleSizes,
   resizePair,
   resolveSizes,
+  sizeAt,
+  specAt,
   splitterBounds,
   writeStoredLayout,
   type AndesSplitterBounds,
@@ -174,10 +177,14 @@ export class AndesSplitter {
     const layout = this.activeLayout();
     const panels = this.panels();
     const specs = this.specs();
-    return panels.slice(0, -1).map((panel, i) => {
+    return panels.slice(0, -1).flatMap((panel, i): HandleModel[] => {
       const next = panels[i + 1];
-      const collapsedStart = layout?.collapsed[i] ?? specs[i].collapsed;
-      const collapsedEnd = layout?.collapsed[i + 1] ?? specs[i + 1].collapsed;
+      if (next === undefined) {
+        return [];
+      }
+      const collapsedStart = layout?.collapsed[i] ?? specAt(specs, i).collapsed;
+      const collapsedEnd =
+        layout?.collapsed[i + 1] ?? specAt(specs, i + 1).collapsed;
       const draggable =
         panel.resizable() &&
         next.resizable() &&
@@ -190,27 +197,29 @@ export class AndesSplitter {
       let valueMax = 100;
       if (layout && layout.available > 0) {
         const bounds = layout.sizes.map((_, k) =>
-          splitterBounds(specs[k], layout.available),
+          splitterBounds(specAt(specs, k), layout.available),
         );
         const range = pairRange(layout.sizes, bounds, i);
         const percent = (px: number) =>
           Math.round((Math.min(px, layout.available) / layout.available) * 100);
-        valueNow = percent(layout.sizes[i]);
+        valueNow = percent(sizeAt(layout.sizes, i));
         valueMin = percent(range.min);
         valueMax = percent(range.max);
       }
-      return {
-        controls: panel.id,
-        interactive: draggable || startCollapsible || endCollapsible,
-        draggable,
-        valueNow,
-        valueMin,
-        valueMax,
-        startCollapsible,
-        endCollapsible,
-        startCollapsed: collapsedStart,
-        endCollapsed: collapsedEnd,
-      };
+      return [
+        {
+          controls: panel.id,
+          interactive: draggable || startCollapsible || endCollapsible,
+          draggable,
+          valueNow,
+          valueMin,
+          valueMax,
+          startCollapsible,
+          endCollapsible,
+          startCollapsed: collapsedStart,
+          endCollapsed: collapsedEnd,
+        },
+      ];
     });
   });
 
@@ -270,7 +279,9 @@ export class AndesSplitter {
           !layout ||
           this.drag ||
           requested.length !== layout.sizes.length ||
-          requested.every((size, i) => Math.abs(size - layout.sizes[i]) < 0.5)
+          requested.every(
+            (size, i) => Math.abs(size - sizeAt(layout.sizes, i)) < 0.5,
+          )
         ) {
           return;
         }
@@ -431,15 +442,15 @@ export class AndesSplitter {
     if (stored) {
       effective = specs.map((spec, i) => ({
         ...spec,
-        size: stored.fractions[i] * available,
+        size: sizeAt(stored.fractions, i) * available,
         collapsed: spec.collapsed || stored.collapsed[i] === true,
       }));
       this.restore = stored.restore.map((fraction) =>
         typeof fraction === 'number' ? fraction * available : undefined,
       );
       effective.forEach((spec, i) => {
-        if (spec.collapsed && !specs[i].collapsed) {
-          this.panels()[i].collapsed.set(true);
+        if (spec.collapsed && !specAt(specs, i).collapsed) {
+          this.panels()[i]?.collapsed.set(true);
         }
       });
     } else if (requested && requested.length === specs.length) {
@@ -457,7 +468,7 @@ export class AndesSplitter {
   private bounds(layout: LayoutState): AndesSplitterBounds[] {
     const specs = this.specs();
     return layout.sizes.map((_, i) =>
-      splitterBounds(specs[i], layout.available),
+      splitterBounds(specAt(specs, i), layout.available),
     );
   }
 
@@ -467,7 +478,9 @@ export class AndesSplitter {
     available: number,
   ): number[] {
     const specs = this.specs();
-    const bounds = sizes.map((_, i) => splitterBounds(specs[i], available));
+    const bounds = sizes.map((_, i) =>
+      splitterBounds(specAt(specs, i), available),
+    );
     return fitSizes(sizes, bounds, collapsed, available);
   }
 
@@ -476,7 +489,9 @@ export class AndesSplitter {
     if (!layout) {
       return;
     }
-    if (sizes.every((size, i) => Math.abs(size - layout.sizes[i]) < 0.01)) {
+    if (
+      sizes.every((size, i) => Math.abs(size - sizeAt(layout.sizes, i)) < 0.01)
+    ) {
       return;
     }
     this.layout.set({ ...layout, sizes });
@@ -580,7 +595,7 @@ export class AndesSplitter {
       const target =
         this.restore[index] ??
         declared ??
-        Math.max(bounds[index].min, layout.available * 0.25);
+        Math.max(boundsAt(bounds, index).min, layout.available * 0.25);
       sizes = expandPanel(
         layout.sizes,
         bounds,
@@ -698,7 +713,8 @@ export class AndesSplitter {
           .reduce((total, size) => total + size, 0) +
         drag.index * DEFAULT_HANDLE_LENGTH;
       this.previewOffset.set(
-        handleStart + (next[drag.index] - drag.startSizes[drag.index]),
+        handleStart +
+          (sizeAt(next, drag.index) - sizeAt(drag.startSizes, drag.index)),
       );
       return;
     }
@@ -787,7 +803,9 @@ export class AndesSplitter {
       return;
     }
     const next = resizePair(layout.sizes, this.bounds(layout), index, delta);
-    if (next.every((size, i) => Math.abs(size - layout.sizes[i]) < 0.01)) {
+    if (
+      next.every((size, i) => Math.abs(size - sizeAt(layout.sizes, i)) < 0.01)
+    ) {
       return;
     }
     this.resizeStart.emit({ sizes: [...layout.sizes], handleIndex: index });

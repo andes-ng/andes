@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFileSync } from 'node:fs';
 
+import { must } from '../../testing/must';
 import { AndesSplitter, type AndesSplitterOrientation } from './splitter';
 import { AndesSplitterPanel } from './splitter-panel';
 import type { AndesSplitterSize } from './splitter-layout';
@@ -217,8 +218,8 @@ describe('AndesSplitter', () => {
       axisLength = 0;
       const { panels } = createHost();
 
-      expect(panels()[0].style.flexBasis).toBe('30%');
-      expect(panels()[1].style.flexGrow).toBe('1');
+      expect(must(panels()[0], 'panel 0').style.flexBasis).toBe('30%');
+      expect(must(panels()[1], 'panel 1').style.flexGrow).toBe('1');
     });
   });
 
@@ -241,7 +242,9 @@ describe('AndesSplitter', () => {
     it('controls the first pane and reports its share', () => {
       const { handle, panels } = createHost((h) => h.firstMin.set('10%'));
 
-      expect(handle().getAttribute('aria-controls')).toBe(panels()[0].id);
+      expect(handle().getAttribute('aria-controls')).toBe(
+        must(panels()[0], 'panel 0').id,
+      );
       expect(handle().getAttribute('aria-valuenow')).toBe('30');
       expect(handle().getAttribute('aria-valuemin')).toBe('10');
       // The second pane keeps at least 100px, so the first can reach 900/1000.
@@ -492,8 +495,12 @@ describe('AndesSplitter', () => {
 
       const buttons = root.querySelectorAll('.andes-splitter__collapse');
       expect(buttons).toHaveLength(1);
-      expect(buttons[0].getAttribute('data-side')).toBe('start');
-      expect(buttons[0].getAttribute('title')).toBe('Collapse panel');
+      expect(
+        must(buttons[0], 'the collapse button').getAttribute('data-side'),
+      ).toBe('start');
+      expect(
+        must(buttons[0], 'the collapse button').getAttribute('title'),
+      ).toBe('Collapse panel');
     });
 
     it('collapses and restores with Enter', () => {
@@ -504,7 +511,9 @@ describe('AndesSplitter', () => {
       refresh();
       expect(sizes()).toEqual([0, 1000]);
       expect(component.firstCollapsed()).toBe(true);
-      expect(panels()[0].getAttribute('data-state')).toBe('collapsed');
+      expect(must(panels()[0], 'panel 0').getAttribute('data-state')).toBe(
+        'collapsed',
+      );
       expect(component.collapseEvents).toEqual(['0:true']);
 
       key(handle(), 'Enter');
@@ -545,7 +554,7 @@ describe('AndesSplitter', () => {
       });
 
       expect(sizes()).toEqual([40, 960]);
-      expect(panels()[0].hasAttribute('inert')).toBe(false);
+      expect(must(panels()[0], 'panel 0').hasAttribute('inert')).toBe(false);
     });
 
     it('marks a fully collapsed pane inert', () => {
@@ -554,7 +563,7 @@ describe('AndesSplitter', () => {
         h.firstCollapsed.set(true);
       });
 
-      expect(panels()[0].hasAttribute('inert')).toBe(true);
+      expect(must(panels()[0], 'panel 0').hasAttribute('inert')).toBe(true);
     });
 
     it('reacts to the collapsed model changing from outside', () => {
@@ -598,8 +607,10 @@ describe('AndesSplitter', () => {
 
     it('exposes the imperative API', () => {
       const { fixture, sizes, refresh } = createHost(collapsible);
-      const splitter = fixture.debugElement.children[0].children[0]
-        .componentInstance as AndesSplitter;
+      const splitter = must(
+        must(fixture.debugElement.children[0], 'the host element').children[0],
+        'the splitter element',
+      ).componentInstance as AndesSplitter;
 
       splitter.collapsePanel(0);
       refresh();
@@ -640,8 +651,10 @@ describe('AndesSplitter', () => {
       const { fixture, handle, sizes, refresh } = createHost((h) =>
         h.storageKey.set('layout'),
       );
-      const splitter = fixture.debugElement.children[0].children[0]
-        .componentInstance as AndesSplitter;
+      const splitter = must(
+        must(fixture.debugElement.children[0], 'the host element').children[0],
+        'the splitter element',
+      ).componentInstance as AndesSplitter;
       key(handle(), 'ArrowRight', true);
       refresh();
 

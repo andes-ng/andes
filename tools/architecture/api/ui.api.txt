@@ -1584,6 +1584,7 @@ interface AndesDateRange
   .start
 function andesDateRangeFilter
 type AndesDecimalInput
+function andesDetectKeyPlatform
 class AndesDialog
   .afterOpenChange
   .autoFocusButton
@@ -2798,6 +2799,38 @@ interface AndesInputVisibilityIconContext
   .$implicit
 function andesIsoDate
 function andesIsTreeDescendantOrSelf
+class AndesKbd
+  .key
+  .platform
+  .separator
+  .shortcut
+  .size
+  .variant
+class AndesKbdGroup
+  .ariaLabel
+  .keys
+  .platform
+  .separator
+  .size
+  .variant
+interface AndesKbdKey
+  .isGlyph
+  .name
+  .separator
+  .symbol
+type AndesKbdPlatform
+type AndesKbdSeparator
+function andesKbdSeparatorText
+type AndesKbdSize
+type AndesKbdVariant
+function andesKeyInfo
+interface AndesKeyInfo
+  .isGlyph
+  .name
+  .symbol
+type AndesKeyPlatform
+type AndesKeyPlatformInput
+function andesKeySymbol
 interface AndesLinkedForm
   .canSubmit
   .name
@@ -3447,6 +3480,7 @@ interface AndesPaginationTotalContext
   .total
 type AndesPaginationVariant
 type AndesPaletteColor
+function andesParseShortcut
 type AndesPickerType
 class AndesPopconfirm
   .actionsOn

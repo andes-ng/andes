@@ -4,12 +4,13 @@
   gap: var(--andes-space-1, 0.25rem);
   vertical-align: baseline;
   font-family: var(--andes-font-family), sans-serif;
+  --andes-kbd-separator-fallback: #64748b;
 }
 
 .andes-kbd-group__separator {
   color: var(
     --andes-kbd-separator-color,
-    var(--andes-color-muted-foreground, #64748b)
+    var(--andes-color-muted-foreground, var(--andes-kbd-separator-fallback))
   );
   font-size: 0.75rem;
   line-height: 1.25rem;
@@ -21,7 +22,7 @@
   content: var(--_kbd-separator, '+');
   color: var(
     --andes-kbd-separator-color,
-    var(--andes-color-muted-foreground, #64748b)
+    var(--andes-color-muted-foreground, var(--andes-kbd-separator-fallback))
   );
   font-size: 0.75rem;
   font-weight: 400;

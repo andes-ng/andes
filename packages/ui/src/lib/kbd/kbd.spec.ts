@@ -8,6 +8,7 @@ import {
   AndesKbdSeparator,
   AndesKbdSize,
 } from './kbd';
+import { must } from '../../testing/must';
 import { AndesKbdGroup } from './kbd-group';
 import { andesKeyInfo, andesKeySymbol, andesParseShortcut } from './kbd-key';
 
@@ -130,8 +131,12 @@ describe('AndesKbd', () => {
   it('renders projected content in a single kbd element', () => {
     const { kbds } = setup();
     expect(kbds()).toHaveLength(1);
-    expect(kbds()[0].textContent?.trim()).toBe('Esc');
-    expect(kbds()[0].getAttribute('data-slot')).toBe('kbd-key');
+    expect(must(kbds()[0], 'the first key cap').textContent?.trim()).toBe(
+      'Esc',
+    );
+    expect(must(kbds()[0], 'the first key cap').getAttribute('data-slot')).toBe(
+      'kbd-key',
+    );
   });
 
   it('renders a platform glyph for key with a spoken name', () => {
@@ -139,7 +144,7 @@ describe('AndesKbd', () => {
     host.key.set('Mod');
     fixture.detectChanges();
 
-    const cap = kbds()[0];
+    const cap = must(kbds()[0], 'the first key cap');
     expect(cap.querySelector('[aria-hidden="true"]')?.textContent).toBe('⌘');
     expect(cap.textContent).toContain('Command');
   });
@@ -150,8 +155,12 @@ describe('AndesKbd', () => {
     host.platform.set('windows');
     fixture.detectChanges();
 
-    expect(kbds()[0].querySelector('[aria-hidden]')).toBeNull();
-    expect(kbds()[0].textContent?.trim()).toBe('Ctrl');
+    expect(
+      must(kbds()[0], 'the first key cap').querySelector('[aria-hidden]'),
+    ).toBeNull();
+    expect(must(kbds()[0], 'the first key cap').textContent?.trim()).toBe(
+      'Ctrl',
+    );
   });
 
   it('renders a shortcut as one cap per key with separators', () => {
@@ -163,7 +172,7 @@ describe('AndesKbd', () => {
     expect(kbds().map((k) => k.textContent?.trim())).toEqual(['Ctrl', 'K']);
     const separators = kbd.querySelectorAll('[data-slot="kbd-separator"]');
     expect(separators).toHaveLength(1);
-    expect(separators[0].textContent?.trim()).toBe('+');
+    expect(must(separators[0], 'the separator').textContent?.trim()).toBe('+');
   });
 
   it('omits the separator for none and uses custom text', () => {
@@ -287,5 +296,12 @@ describe('kbd stylesheet contract', () => {
     expect(css).toContain('font-size: var(--_kbd-font-size)');
     expect(css).toContain('--_kbd-height: 1.25rem');
     expect(css).toContain('--_kbd-font-size: 0.75rem');
+  });
+
+  it('keeps the default colours in host properties that the cap reads with var()', () => {
+    for (const role of ['border', 'bg', 'color', 'separator']) {
+      expect(css).toContain(`--andes-kbd-${role}-fallback: #`);
+      expect(css).toContain(`var(--andes-kbd-${role}-fallback)`);
+    }
   });
 });

@@ -6,6 +6,11 @@
   gap: var(--andes-space-1, 0.25rem);
   vertical-align: baseline;
   font-family: var(--andes-font-family), sans-serif;
+  /* The literal values behind the theme tokens, kept as properties so no property holds a colour. */
+  --andes-kbd-border-fallback: #d1d5db;
+  --andes-kbd-bg-fallback: #f1f5f9;
+  --andes-kbd-color-fallback: #64748b;
+  --andes-kbd-separator-fallback: #64748b;
   --_kbd-height: 1.25rem;
   --_kbd-font-size: 0.75rem;
   --_kbd-padding: 0.3125rem;
@@ -32,10 +37,20 @@
   min-width: var(--_kbd-height);
   height: var(--_kbd-height);
   padding-inline: var(--_kbd-padding);
-  border: 1px solid var(--andes-kbd-border, var(--andes-color-border, #d1d5db));
+  border: 1px solid
+    var(
+      --andes-kbd-border,
+      var(--andes-color-border, var(--andes-kbd-border-fallback))
+    );
   border-radius: var(--andes-radius-sm, 0.25rem);
-  background-color: var(--andes-kbd-bg, var(--andes-color-muted, #f1f5f9));
-  color: var(--andes-kbd-color, var(--andes-color-muted-foreground, #64748b));
+  background-color: var(
+    --andes-kbd-bg,
+    var(--andes-color-muted, var(--andes-kbd-bg-fallback))
+  );
+  color: var(
+    --andes-kbd-color,
+    var(--andes-color-muted-foreground, var(--andes-kbd-color-fallback))
+  );
   font-family: var(
     --andes-font-family-mono,
     ui-monospace,
@@ -60,7 +75,7 @@
 .andes-kbd__separator {
   color: var(
     --andes-kbd-separator-color,
-    var(--andes-color-muted-foreground, #64748b)
+    var(--andes-color-muted-foreground, var(--andes-kbd-separator-fallback))
   );
   font-size: var(--_kbd-font-size);
   line-height: var(--_kbd-height);

@@ -1,4 +1,5 @@
 :host {
+  --andes-scroll-area-focus-ring: var(--andes-color-focus-ring, #2563eb);
   --_size: var(--andes-scroll-area-size, 0.625rem);
   --_thumb: var(
     --andes-scroll-area-thumb-color,
@@ -46,7 +47,7 @@
 
 /* The focus ring sits inside the box: the host clips anything drawn outside it. */
 .andes-scroll-area__viewport:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid var(--andes-scroll-area-focus-ring);
   outline-offset: -2px;
 }
 

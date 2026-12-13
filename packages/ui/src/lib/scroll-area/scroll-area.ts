@@ -254,7 +254,12 @@ export class AndesScrollArea {
       return;
     }
     const behavior = this.prefersReducedMotion() ? 'auto' : options.behavior;
-    const resolved = { ...options, behavior };
+    const resolved: ScrollToOptions = { ...options };
+    if (behavior === undefined) {
+      delete resolved.behavior;
+    } else {
+      resolved.behavior = behavior;
+    }
     if (typeof viewport.scrollTo === 'function') {
       viewport.scrollTo(resolved);
     } else {
@@ -273,17 +278,14 @@ export class AndesScrollArea {
     if (!viewport) {
       return;
     }
-    this.scrollTo({
-      ...options,
-      top:
-        options.top === undefined
-          ? undefined
-          : viewport.scrollTop + options.top,
-      left:
-        options.left === undefined
-          ? undefined
-          : viewport.scrollLeft + options.left,
-    });
+    const target: ScrollToOptions = { ...options };
+    if (options.top !== undefined) {
+      target.top = viewport.scrollTop + options.top;
+    }
+    if (options.left !== undefined) {
+      target.left = viewport.scrollLeft + options.left;
+    }
+    this.scrollTo(target);
   }
 
   scrollToTop(behavior: ScrollBehavior = 'auto'): void {

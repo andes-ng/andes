@@ -1,7 +1,7 @@
 import { BidiModule } from '@angular/cdk/bidi';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesScrollArea } from './scroll-area';
 
 const styles = [

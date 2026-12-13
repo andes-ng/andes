@@ -2,6 +2,7 @@ import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFileSync } from 'node:fs';
 
+import { must } from '../../testing/must';
 import {
   AndesScrollArea,
   AndesScrollAreaOrientation,
@@ -372,7 +373,9 @@ describe('AndesScrollArea', () => {
       // thumb occupies 0-40px; a press at 120px is below it
       track.dispatchEvent(pointer('pointerdown', { clientY: 120 }));
       expect(scrollTo).toHaveBeenCalledTimes(1);
-      expect(scrollTo.mock.calls[0][0].top).toBe(200);
+      expect(must(scrollTo.mock.calls[0], 'the scrollTo call')[0].top).toBe(
+        200,
+      );
 
       // a press on the thumb itself is not a page
       track.dispatchEvent(pointer('pointerdown', { clientY: 20 }));
@@ -398,7 +401,8 @@ describe('AndesScrollArea', () => {
     it('scrollTo, scrollToTop and scrollToBottom use the native scroller', async () => {
       const { viewport, area, g } = await setup();
       const scrollTo = vi.fn((options: ScrollToOptions) => {
-        g['scrollTop'] = options.top ?? g['scrollTop'];
+        g['scrollTop'] =
+          options.top ?? must(g['scrollTop'], 'the simulated scrollTop');
       });
       setScrollTo(viewport, scrollTo);
 
@@ -425,7 +429,9 @@ describe('AndesScrollArea', () => {
       const scrollTo = vi.fn();
       setScrollTo(viewport, scrollTo);
       area.scrollToTop('smooth');
-      expect(scrollTo.mock.calls[0][0].behavior).toBe('auto');
+      expect(
+        must(scrollTo.mock.calls[0], 'the scrollTo call')[0].behavior,
+      ).toBe('auto');
     });
 
     it('exposes the native viewport element', async () => {

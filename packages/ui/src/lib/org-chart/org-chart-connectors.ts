@@ -57,20 +57,29 @@ export function andesOrgChartRoundedPath(
   points: readonly AndesOrgChartPoint[],
   radius: number,
 ): string {
-  const clean = points.filter(
-    (p, index) => index === 0 || distance(points[index - 1], p) > 0.01,
-  );
-  if (clean.length === 0) {
+  const clean = points.filter((p, index) => {
+    const before = points[index - 1];
+    return before === undefined || distance(before, p) > 0.01;
+  });
+  const start = clean[0];
+  if (start === undefined) {
     return '';
   }
   if (clean.length === 1) {
-    return `M${point(clean[0])}`;
+    return `M${point(start)}`;
   }
-  let d = `M${point(clean[0])}`;
+  let d = `M${point(start)}`;
   for (let index = 1; index < clean.length - 1; index++) {
     const previous = clean[index - 1];
     const corner = clean[index];
     const following = clean[index + 1];
+    if (
+      previous === undefined ||
+      corner === undefined ||
+      following === undefined
+    ) {
+      continue;
+    }
     const r = Math.max(
       0,
       Math.min(
@@ -86,7 +95,7 @@ export function andesOrgChartRoundedPath(
     d += ` L${point(towards(corner, previous, r))}`;
     d += ` Q${point(corner)} ${point(towards(corner, following, r))}`;
   }
-  d += ` L${point(clean[clean.length - 1])}`;
+  d += ` L${point(clean[clean.length - 1] ?? start)}`;
   return d;
 }
 
@@ -100,11 +109,19 @@ export function andesOrgChartLinkPath(
   style: AndesOrgChartConnectorStyle,
   radius: number,
 ): string {
-  if (points.length < 2) {
-    return '';
-  }
   const first = points[0];
   const last = points[points.length - 1];
+  const forkStart = points[1];
+  const forkEnd = points[points.length - 2];
+  if (
+    points.length < 2 ||
+    first === undefined ||
+    last === undefined ||
+    forkStart === undefined ||
+    forkEnd === undefined
+  ) {
+    return '';
+  }
   if (kind !== 'tree') {
     // A stem with side branches reads as one structure; only its corners change with the style.
     return andesOrgChartRoundedPath(
@@ -115,8 +132,6 @@ export function andesOrgChartLinkPath(
   // The diagonal part of a straight or curved link spans as much of the main axis before the
   // fork as after it. Without assistants that is the whole gap from the parent; with them the
   // link first runs down the stem past the assistants instead of cutting across their cards.
-  const forkStart = points[1];
-  const forkEnd = points[points.length - 2];
   const reach = { x: last.x - forkEnd.x, y: last.y - forkEnd.y };
   const stemLength = distance(first, forkStart);
   const bend =

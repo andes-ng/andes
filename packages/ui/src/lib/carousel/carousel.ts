@@ -489,7 +489,7 @@ export class AndesCarousel implements AndesCarouselContext {
       }
       if (
         stops.length === 0 ||
-        Math.abs(stop - stops[stops.length - 1]) > EPSILON
+        Math.abs(stop - (stops.at(-1) ?? Number.NaN)) > EPSILON
       ) {
         stops.push(stop);
       }
@@ -930,9 +930,10 @@ export class AndesCarousel implements AndesCarouselContext {
     let best = 0;
     let bestDistance = Infinity;
     for (let k = 0; k < snaps.length; k++) {
-      let distance = Math.abs(snaps[k] - position);
+      const snap = snaps[k] ?? Number.NaN;
+      let distance = Math.abs(snap - position);
       if (wraps) {
-        const rest = (((position - snaps[k]) % count) + count) % count;
+        const rest = (((position - snap) % count) + count) % count;
         distance = Math.min(rest, count - rest);
       }
       if (distance < bestDistance - 1e-9) {
@@ -1055,6 +1056,9 @@ export class AndesCarousel implements AndesCarouselContext {
     if (this.wraps()) {
       const next = (target + count) % count;
       const stop = this.snaps()[next];
+      if (stop === undefined) {
+        return;
+      }
       const here = this.stopPosition(current, this.position());
       const period = this.slideCount();
       const shifts =
@@ -1383,7 +1387,7 @@ export class AndesCarousel implements AndesCarouselContext {
     });
     while (
       drag.samples.length > 2 &&
-      event.timeStamp - drag.samples[0].t > VELOCITY_WINDOW_MS
+      event.timeStamp - (drag.samples[0]?.t ?? Number.NaN) > VELOCITY_WINDOW_MS
     ) {
       drag.samples.shift();
     }
@@ -1410,9 +1414,10 @@ export class AndesCarousel implements AndesCarouselContext {
     const vertical = this.isVertical();
     const first = drag.samples[0];
     const last = drag.samples[drag.samples.length - 1];
-    const elapsed = Math.max(1, last.t - first.t);
     const velocity =
-      event.type === 'pointerup' ? (last.v - first.v) / elapsed : 0;
+      event.type === 'pointerup' && first !== undefined && last !== undefined
+        ? (last.v - first.v) / Math.max(1, last.t - first.t)
+        : 0;
     const projected =
       this.dragPosition() -
       (this.axisSign(vertical) * velocity * INERTIA_MS) / this.stepSize();
@@ -1534,8 +1539,9 @@ export class AndesCarousel implements AndesCarouselContext {
       chain.push(...snaps);
     }
     let origin = 0;
+    const at = (index: number): number => chain[index] ?? Number.NaN;
     for (let i = 1; i < chain.length; i++) {
-      if (Math.abs(chain[i] - start) < Math.abs(chain[origin] - start)) {
+      if (Math.abs(at(i) - start) < Math.abs(at(origin) - start)) {
         origin = i;
       }
     }
@@ -1544,12 +1550,12 @@ export class AndesCarousel implements AndesCarouselContext {
     for (let i = 0; i < chain.length; i++) {
       if (
         Math.abs(i - origin) <= reach &&
-        Math.abs(chain[i] - projected) < Math.abs(chain[best] - projected)
+        Math.abs(at(i) - projected) < Math.abs(at(best) - projected)
       ) {
         best = i;
       }
     }
-    return chain[best];
+    return at(best);
   }
 
   /** The position a drag of `distance` px has reached, with resistance past the ends. */

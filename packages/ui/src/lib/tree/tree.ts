@@ -502,9 +502,13 @@ export class AndesTree {
   });
 
   /** Every row of the (filtered) tree, depth first, collapsed branches included. */
-  protected readonly allRows = computed(() =>
-    andesFlattenEntries(this.index().roots, { include: this.include() }),
-  );
+  protected readonly allRows = computed(() => {
+    const include = this.include();
+    return andesFlattenEntries(
+      this.index().roots,
+      include === undefined ? {} : { include },
+    );
+  });
   private readonly childRowsByParent = computed(() => {
     const map = new Map<AndesTreeKey | null, AndesFlatTreeNode[]>();
     for (const row of this.allRows()) {
@@ -588,7 +592,8 @@ export class AndesTree {
   /** The one row in the tab order: the focused one, else the selected one, else the first. */
   protected readonly tabbableKey = computed<AndesTreeKey | null>(() => {
     const rows = this.visibleRows();
-    if (rows.length === 0) {
+    const firstRow = rows[0];
+    if (firstRow === undefined) {
       return null;
     }
     const active = this.activeKey();
@@ -596,7 +601,7 @@ export class AndesTree {
       return active;
     }
     const selected = this.selectedSet();
-    return (rows.find((row) => selected.has(row.key)) ?? rows[0]).key;
+    return (rows.find((row) => selected.has(row.key)) ?? firstRow).key;
   });
 
   protected readonly effectiveExpandAction = computed(
@@ -1284,6 +1289,9 @@ export class AndesTree {
     }
     const rows = this.visibleRows();
     const row = rows[position];
+    if (row === undefined) {
+      return;
+    }
     const rtl = this.directionality.value === 'rtl';
 
     if (event.altKey && !event.ctrlKey && !event.metaKey) {
@@ -1401,7 +1409,7 @@ export class AndesTree {
     const start = this.typeahead.length === 1 ? from + 1 : from;
     for (let step = 0; step < rows.length; step++) {
       const row = rows[(start + step) % rows.length];
-      if (row.title.toLocaleLowerCase().startsWith(this.typeahead)) {
+      if (row?.title.toLocaleLowerCase().startsWith(this.typeahead)) {
         this.focusRow(row);
         return;
       }

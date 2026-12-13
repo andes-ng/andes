@@ -47,8 +47,8 @@ function buildIndex<T, K>(
   // An explicit stack instead of recursion: a degenerate chain of thousands of nodes must not
   // overflow the call stack. Children are pushed in reverse so they pop in source order.
   const stack: { node: T; parent: number }[] = [];
-  for (let i = roots.length - 1; i >= 0; i--) {
-    stack.push({ node: roots[i], parent: -1 });
+  for (const node of Array.from(roots).reverse()) {
+    stack.push({ node, parent: -1 });
   }
   for (let entry = stack.pop(); entry; entry = stack.pop()) {
     const key = keyOf(entry.node);
@@ -62,12 +62,12 @@ function buildIndex<T, K>(
     parentList.push(entry.parent);
     children.push([]);
     if (entry.parent >= 0) {
-      children[entry.parent].push(index);
+      children[entry.parent]?.push(index);
     }
     const kids = childrenOf(entry.node);
     if (kids) {
-      for (let i = kids.length - 1; i >= 0; i--) {
-        stack.push({ node: kids[i], parent: index });
+      for (const node of Array.from(kids).reverse()) {
+        stack.push({ node, parent: index });
       }
     }
   }
@@ -104,7 +104,7 @@ function conduct<T, K>(
   }
 
   for (let i = 0; i < size; i++) {
-    const parent = index.parents[i];
+    const parent = index.parents[i] ?? -1;
     if (
       parent >= 0 &&
       !checked[i] &&
@@ -118,7 +118,7 @@ function conduct<T, K>(
 
   for (let i = size - 1; i >= 0; i--) {
     const kids = index.children[i];
-    if (locked[i] || kids.length === 0) {
+    if (kids === undefined || locked[i] || kids.length === 0) {
       continue;
     }
     let considered = 0;
@@ -272,7 +272,7 @@ export class AndesCheckedTree<T, K = T> {
       for (let i = 0; i < checked.length; i++) {
         if (!locked[i]) {
           considered++;
-          chosen += checked[i];
+          chosen += checked[i] ?? 0;
         }
       }
       if (chosen === 0) {
@@ -296,7 +296,8 @@ export class AndesCheckedTree<T, K = T> {
   parentKeyOf(key: K): K | undefined {
     const index = this.index();
     const position = index.byKey.get(key);
-    const parent = position === undefined ? -1 : index.parents[position];
+    const parent =
+      position === undefined ? -1 : (index.parents[position] ?? -1);
     return parent >= 0 ? index.keys[parent] : undefined;
   }
 
@@ -304,9 +305,15 @@ export class AndesCheckedTree<T, K = T> {
   childKeysOf(key: K): readonly K[] {
     const index = this.index();
     const position = index.byKey.get(key);
-    return position === undefined
-      ? []
-      : index.children[position].map((child) => index.keys[child]);
+    const kids = position === undefined ? undefined : index.children[position];
+    const result: K[] = [];
+    for (const child of kids ?? []) {
+      const childKey = index.keys[child];
+      if (childKey !== undefined) {
+        result.push(childKey);
+      }
+    }
+    return result;
   }
 
   /** Whether the node is locked by `isDisabled`. Unknown keys are not locked. */
@@ -355,13 +362,14 @@ export class AndesCheckedTree<T, K = T> {
       if (!checked[i]) {
         continue;
       }
-      const parent = index.parents[i];
+      const parent = index.parents[i] ?? -1;
       const include =
         strategy === 'parent'
           ? parent < 0 || !checked[parent]
-          : index.children[i].length === 0;
-      if (include) {
-        keys.push(index.keys[i]);
+          : (index.children[i]?.length ?? 0) === 0;
+      const key = index.keys[i];
+      if (include && key !== undefined) {
+        keys.push(key);
       }
     }
     return [...keys, ...this.unknownKeys()];
@@ -484,8 +492,9 @@ export class AndesCheckedTree<T, K = T> {
     const { keys } = this.index();
     const result = new Set<K>();
     for (let i = 0; i < keys.length; i++) {
-      if (flags[i]) {
-        result.add(keys[i]);
+      const key = keys[i];
+      if (flags[i] && key !== undefined) {
+        result.add(key);
       }
     }
     return result;
@@ -513,14 +522,18 @@ export class AndesCheckedTree<T, K = T> {
       // the cascade does not simply re-check the node from a parent that still says "checked".
       const pending = [position];
       for (let at = pending.pop(); at !== undefined; at = pending.pop()) {
-        for (const child of index.children[at]) {
+        for (const child of index.children[at] ?? []) {
           if (!locked[child]) {
             seed[child] = 0;
             pending.push(child);
           }
         }
       }
-      for (let p = index.parents[position]; p >= 0; p = index.parents[p]) {
+      for (
+        let p = index.parents[position] ?? -1;
+        p >= 0;
+        p = index.parents[p] ?? -1
+      ) {
         if (!locked[p]) {
           seed[p] = 0;
         }
@@ -543,8 +556,9 @@ export class AndesCheckedTree<T, K = T> {
     const { checked } = conduct(index, this.locked(), seed, this.strict());
     const next: K[] = [];
     for (let i = 0; i < index.keys.length; i++) {
-      if (checked[i]) {
-        next.push(index.keys[i]);
+      const key = index.keys[i];
+      if (checked[i] && key !== undefined) {
+        next.push(key);
       }
     }
     next.push(...unknown);

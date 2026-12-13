@@ -461,8 +461,12 @@ export abstract class AndesToastQueue<TConfig> implements AndesToastController {
       return;
     }
     const max = this.maxVisible();
-    while (this._toasts().length > max) {
-      this.closeWithReason(this._toasts()[0].id, 'overflow');
+    for (
+      let oldest = this._toasts()[0];
+      oldest !== undefined && this._toasts().length > max;
+      oldest = this._toasts()[0]
+    ) {
+      this.closeWithReason(oldest.id, 'overflow');
     }
   }
 

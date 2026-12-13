@@ -318,12 +318,13 @@ export class AndesImage implements AndesImageGroupMember {
       return null;
     }
     const thumbnail = this.currentSrc();
+    const fallback = previewSrc
+      ? thumbnail || undefined
+      : this.fallbackSrc() || undefined;
     return {
       src,
       alt: this.alt(),
-      fallback: previewSrc
-        ? thumbnail || undefined
-        : this.fallbackSrc() || undefined,
+      ...(fallback === undefined ? {} : { fallback }),
       crossOrigin: this.crossOrigin(),
     };
   });

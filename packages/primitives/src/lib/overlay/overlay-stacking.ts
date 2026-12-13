@@ -15,7 +15,8 @@ function parseZIndex(value: string): number | null {
     return direct;
   }
   const fallback = /,\s*(-?\d+)\s*\)\s*$/.exec(value);
-  return fallback ? Number.parseInt(fallback[1], 10) : null;
+  const digits = fallback?.[1];
+  return digits === undefined ? null : Number.parseInt(digits, 10);
 }
 
 /** The numeric z-index of a layer: the `--andes-z-index-<layer>` token in effect, else its

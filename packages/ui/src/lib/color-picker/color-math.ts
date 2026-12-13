@@ -307,11 +307,10 @@ function parseFunctional(
   if (args.length < 3 || args.length > 4) {
     return null;
   }
-  const parts = args.map(parseComponent);
-  if (parts.some((part) => part === null)) {
+  const [first, second, third, fourth] = args.map(parseComponent);
+  if (!first || !second || !third || fourth === null) {
     return null;
   }
-  const [first, second, third, fourth] = parts as ParsedComponent[];
   const a = parseAlpha(fourth);
   if (a === null) {
     return null;

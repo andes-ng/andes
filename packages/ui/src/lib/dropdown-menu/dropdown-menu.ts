@@ -104,9 +104,9 @@ const TABBABLE_SELECTOR =
 type FocusOnOpen = 'first' | 'last' | 'panel' | 'none';
 
 interface ShowOptions {
-  readonly focus?: FocusOnOpen;
+  readonly focus?: FocusOnOpen | undefined;
   /** Viewport coordinates to open at, instead of against the trigger. */
-  readonly point?: { readonly x: number; readonly y: number };
+  readonly point?: { readonly x: number; readonly y: number } | undefined;
 }
 
 /**

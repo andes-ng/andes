@@ -30,8 +30,15 @@ export interface SampleRow {
 
 // ------------------------------------------------------------------ avatars
 
-const SKIN = ['#f5d6c1', '#ecc3a3', '#dba57f', '#c08660', '#94603f', '#6a432b'];
-const HAIR = [
+const SKIN: readonly [string, ...string[]] = [
+  '#f5d6c1',
+  '#ecc3a3',
+  '#dba57f',
+  '#c08660',
+  '#94603f',
+  '#6a432b',
+];
+const HAIR: readonly [string, ...string[]] = [
   '#2a2019',
   '#463224',
   '#6f4a2c',
@@ -41,7 +48,7 @@ const HAIR = [
   '#151515',
   '#8a3e24',
 ];
-const BACKDROP = [
+const BACKDROP: readonly [string, ...string[]] = [
   '#dbe5ef',
   '#e3dfee',
   '#dcebe3',
@@ -51,7 +58,7 @@ const BACKDROP = [
   '#ecdfe2',
   '#e2e7da',
 ];
-const SHIRT = [
+const SHIRT: readonly [string, ...string[]] = [
   '#3b4b5e',
   '#4d6a87',
   '#5d6b57',
@@ -63,7 +70,7 @@ const SHIRT = [
 ];
 
 type HairStyle = 'short' | 'side' | 'long' | 'bun' | 'curly' | 'buzz' | 'bob';
-const STYLES: readonly HairStyle[] = [
+const STYLES: readonly [HairStyle, ...HairStyle[]] = [
   'short',
   'side',
   'long',
@@ -83,8 +90,8 @@ function hash(text: string): number {
   return value >>> 0;
 }
 
-function pick<T>(list: readonly T[], seed: number, salt: number): T {
-  return list[Math.floor(seed / salt) % list.length];
+function pick<T>(list: readonly [T, ...T[]], seed: number, salt: number): T {
+  return list[Math.floor(seed / salt) % list.length] ?? list[0];
 }
 
 function hairBack(style: HairStyle, color: string): string {
@@ -285,9 +292,11 @@ export function withoutPhotos(node: SamplePerson): SamplePerson {
     id: node.id,
     name: node.name,
     title: node.title,
-    department: node.department,
-    assistant: node.assistant,
-    children: node.children?.map(withoutPhotos),
+    ...(node.department === undefined ? {} : { department: node.department }),
+    ...(node.assistant === undefined ? {} : { assistant: node.assistant }),
+    ...(node.children === undefined
+      ? {}
+      : { children: node.children.map(withoutPhotos) }),
   };
 }
 
@@ -531,7 +540,7 @@ const LAST = [
   'Yilmaz',
   'Zhang',
 ];
-const ROLES = [
+const ROLES: readonly [string, ...string[]] = [
   'Chief Executive Officer',
   'Vice President',
   'Director',
@@ -555,7 +564,7 @@ export function generateOrg(count: number, span = 6, seed = 11): SamplePerson {
   const make = (index: number, depth: number): SamplePerson => ({
     id: `p${index}`,
     name: `${FIRST[index % FIRST.length]} ${LAST[(index * 7 + depth) % LAST.length]}`,
-    title: ROLES[Math.min(depth, ROLES.length - 1)],
+    title: ROLES[Math.min(depth, ROLES.length - 1)] ?? ROLES[0],
     children: [],
   });
   const root = make(0, 0);
@@ -564,7 +573,11 @@ export function generateOrg(count: number, span = 6, seed = 11): SamplePerson {
   ];
   let made = 1;
   for (let head = 0; head < queue.length && made < count; head++) {
-    const { node, depth } = queue[head];
+    const entry = queue[head];
+    if (entry === undefined) {
+      break;
+    }
+    const { node, depth } = entry;
     const reports = 2 + Math.floor(random() * (span - 1));
     for (let index = 0; index < reports && made < count; index++) {
       const child = make(made++, depth + 1);

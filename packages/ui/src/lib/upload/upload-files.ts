@@ -13,8 +13,8 @@ import type {
 /** The slice of `File` the validators read; lets `AndesUploadFile` entries be checked too. */
 export interface AndesUploadFileLike {
   name: string;
-  type?: string;
-  size?: number;
+  type?: string | undefined;
+  size?: number | undefined;
 }
 
 /* ------------------------------------------------------------------------ accept */
@@ -42,7 +42,7 @@ export function isFileAccepted(
     return true;
   }
   const name = file.name.toLowerCase();
-  const type = (file.type ?? '').toLowerCase().split(';')[0].trim();
+  const type = (file.type ?? '').toLowerCase().split(';')[0]?.trim() ?? '';
   return tokens.some((token) => {
     if (token === '*' || token === '*/*') {
       return true;
@@ -81,9 +81,9 @@ export function isFileSizeValid(
 }
 
 export interface AndesUploadValidationOptions {
-  accept?: string | null;
+  accept?: string | null | undefined;
   /** Bytes. */
-  maxSize?: number | null;
+  maxSize?: number | null | undefined;
 }
 
 /** The first rule the file breaks, or `null` when it passes. */
@@ -130,7 +130,7 @@ export function createUploadUid(): string {
 
 /** Lower-case extension without the dot, `''` when there is none. */
 export function getFileExtension(name: string): string {
-  const base = name.split(/[?#]/)[0];
+  const base = name.split(/[?#]/)[0] ?? '';
   const dot = base.lastIndexOf('.');
   return dot > 0 && dot < base.length - 1
     ? base.slice(dot + 1).toLowerCase()
@@ -152,7 +152,7 @@ const IMAGE_EXTENSIONS = new Set([
 
 /** Whether the entry is a picture, by MIME type, else by the extension of its name or URL. */
 export function isImageFile(
-  file: AndesUploadFileLike & { url?: string },
+  file: AndesUploadFileLike & { url?: string | undefined },
 ): boolean {
   if (file.type) {
     return file.type.toLowerCase().startsWith('image/');

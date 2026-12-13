@@ -92,9 +92,13 @@ export function namesOf(keys: readonly AndesOrgChartKey[]): string {
 /** The leadership of the sample company: three leads under the founder. */
 export const LEADERSHIP: SamplePerson = {
   ...SAMPLE_ORG,
-  children: SAMPLE_ORG.children?.filter((child) =>
-    ['cto', 'design', 'product'].includes(child.id),
-  ),
+  ...(SAMPLE_ORG.children === undefined
+    ? {}
+    : {
+        children: SAMPLE_ORG.children.filter((child) =>
+          ['cto', 'design', 'product'].includes(child.id),
+        ),
+      }),
 };
 
 /** Every text of the chart in Spanish. */

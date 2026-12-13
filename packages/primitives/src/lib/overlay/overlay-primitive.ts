@@ -70,7 +70,8 @@ export interface AndesOverlayOpenOptions<C = unknown> {
   /**
    * Element focus returns to on close, overriding the registered trigger.
    */
-  readonly restoreFocusTo?: HTMLElement | ElementRef<HTMLElement> | null;
+  readonly restoreFocusTo?:
+    HTMLElement | ElementRef<HTMLElement> | null | undefined;
 }
 
 function toElement(

@@ -1249,9 +1249,11 @@ export class AndesTable {
     const keepsHidden =
       stored.length > rendered.length &&
       before.every((key) => stored.includes(key));
-    const order = keepsHidden
-      ? andesMoveColumn(stored, columnKey, before[currentIndex])
-      : rendered;
+    const displaced = before[currentIndex];
+    const order =
+      keepsHidden && displaced !== undefined
+        ? andesMoveColumn(stored, columnKey, displaced)
+        : rendered;
 
     this.columnOrder.set(order);
     this.columnReorder.emit({ columnKey, previousIndex, currentIndex, order });
@@ -1601,7 +1603,7 @@ export class AndesTable {
       for (const cell of Array.from(row.cells)) {
         cell.style.setProperty('--andes-table-header-top', `${top}px`);
       }
-      top += heights[index];
+      top += heights[index] ?? 0;
     });
   }
 
@@ -1660,7 +1662,7 @@ export class AndesTable {
   private cellAt(
     row: HTMLTableRowElement,
     column: number,
-  ): HTMLTableCellElement {
+  ): HTMLTableCellElement | undefined {
     let start = 0;
     for (const cell of Array.from(row.cells)) {
       if (column < start + cell.colSpan) {

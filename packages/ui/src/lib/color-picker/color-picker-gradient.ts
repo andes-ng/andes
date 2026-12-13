@@ -64,7 +64,7 @@ const HANDLE_SIZE = 16;
           [attr.aria-readonly]="controller().isReadOnly() ? 'true' : null"
           [attr.tabindex]="controller().isDisabled() ? null : 0"
           [attr.data-active]="
-            stop.id === controller().activeStop().id ? '' : null
+            stop.id === controller().activeStop()?.id ? '' : null
           "
           [attr.data-stop-id]="stop.id"
           [style.--andes-color-gradient-position]="stop.position / 100"
@@ -242,7 +242,10 @@ export class AndesColorGradientBar {
   private focusActiveStop(): void {
     afterNextRender(
       () => {
-        const id = this.controller().activeStop().id;
+        const id = this.controller().activeStop()?.id;
+        if (id === undefined) {
+          return;
+        }
         this.host.nativeElement
           .querySelector<HTMLElement>(`[data-stop-id="${id}"]`)
           ?.focus({ preventScroll: true });

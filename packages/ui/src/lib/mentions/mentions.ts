@@ -645,7 +645,11 @@ export class AndesMentions implements ControlValueAccessor {
     if (!element) {
       return;
     }
-    element.focus({ preventScroll: options?.preventScroll });
+    element.focus(
+      options?.preventScroll === undefined
+        ? {}
+        : { preventScroll: options.preventScroll },
+    );
     const length = element.value.length;
     switch (options?.cursor) {
       case 'start':

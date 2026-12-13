@@ -216,7 +216,11 @@ class LengthParser {
       if (!match) {
         this.fail();
       }
-      this.tokens.push(match[1].toLowerCase());
+      const token = match[1];
+      if (token === undefined) {
+        this.fail();
+      }
+      this.tokens.push(token.toLowerCase());
       position = TOKEN.lastIndex;
     }
   }

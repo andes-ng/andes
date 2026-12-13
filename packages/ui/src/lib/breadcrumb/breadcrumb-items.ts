@@ -424,7 +424,8 @@ export function buildBreadcrumbNodes(
 
 function findLastCrumbIndex(items: readonly AndesBreadcrumbItemType[]): number {
   for (let i = items.length - 1; i >= 0; i--) {
-    if (!isSeparatorItem(items[i])) {
+    const item = items[i];
+    if (item !== undefined && !isSeparatorItem(item)) {
       return i;
     }
   }

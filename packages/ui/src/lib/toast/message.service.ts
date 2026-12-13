@@ -120,11 +120,20 @@ export class AndesMessageService extends AndesToastQueue<AndesMessageConfig> {
     // On a message the text is the one text part, which a notification calls `title`.
     return {
       ...rest,
-      classNames: classNames && {
-        ...classNames,
-        description: classNames.title,
-      },
-      styles: styles && { ...styles, description: styles.title },
+      ...(classNames && {
+        classNames: {
+          ...classNames,
+          ...(classNames.title === undefined
+            ? {}
+            : { description: classNames.title }),
+        },
+      }),
+      ...(styles && {
+        styles: {
+          ...styles,
+          ...(styles.title === undefined ? {} : { description: styles.title }),
+        },
+      }),
       message: content,
       messageTemplate: contentTemplate,
       severity: type ?? 'info',

@@ -53,13 +53,13 @@ function syncWithDraft(
     untracked(() => {
       const texts = fields.map((field) => field());
       if (!sameValues(encode(texts), draft)) {
-        decode(draft).forEach((text, index) => fields[index].set(text));
+        decode(draft).forEach((text, index) => fields[index]?.set(text));
       }
     });
   });
 
   return (index, text) => {
-    fields[index].set(text);
+    fields[index]?.set(text);
     filter.setDraft(encode(fields.map((field) => field())));
   };
 }
@@ -187,7 +187,7 @@ export class AndesTableTextFilter {
   protected readonly write = syncWithDraft(
     this.filter,
     [this.operator, this.text],
-    ([operator, text]) =>
+    ([operator = '', text = '']) =>
       text.trim()
         ? [operator || this.operators()[0] || 'contains', text.trim()]
         : [],
@@ -266,7 +266,7 @@ export class AndesTableRangeFilter implements AndesTableFilterPanelHost {
   protected readonly write = syncWithDraft(
     this.filter,
     [this.min, this.max],
-    ([min, max]) => {
+    ([min = '', max = '']) => {
       // A field that is not a number yet counts as open; OK stays disabled.
       const low = finiteOrNull(parseNumber(min));
       const high = finiteOrNull(parseNumber(max));

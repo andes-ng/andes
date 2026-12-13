@@ -330,7 +330,11 @@ export class AndesToggleGroup<T = unknown>
     }
     this.value.set(next);
     this.onChange(next);
-    this.selectionChange.emit({ value: next, added, removed });
+    this.selectionChange.emit({
+      value: next,
+      ...(added === undefined ? {} : { added }),
+      ...(removed === undefined ? {} : { removed }),
+    });
     const max = this.maxCount();
     if (
       this.type() === 'multiple' &&
@@ -459,8 +463,9 @@ export class AndesToggleGroup<T = unknown>
         return;
     }
     event.preventDefault();
-    if (target !== current) {
-      enabled[target].focus();
+    const next = enabled[target];
+    if (target !== current && next !== undefined) {
+      next.focus();
     }
   }
 }

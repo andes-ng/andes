@@ -495,7 +495,7 @@ describe('AndesCombobox (data-driven options mode)', () => {
 
     it('applies to projected items too, wrapped as { value, label }', () => {
       const { fixture, host, type, labels } = setup(CompoundHost);
-      host.filterOption.set((query, option) => option.label === 'Banana');
+      host.filterOption.set((_query, option) => option.label === 'Banana');
       fixture.detectChanges();
 
       type('x');

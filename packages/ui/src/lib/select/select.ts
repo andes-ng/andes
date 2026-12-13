@@ -699,8 +699,9 @@ export class AndesSelect
         return {
           kind: 'group' as const,
           label: textOf(entry[groupLabelKey]),
-          title:
-            typeof entry['title'] === 'string' ? entry['title'] : undefined,
+          ...(typeof entry['title'] === 'string'
+            ? { title: entry['title'] }
+            : {}),
           options: children.map((child) => toOption(child)),
         };
       }
@@ -727,7 +728,10 @@ export class AndesSelect
       return entries.map((entry) =>
         entry.kind === 'group'
           ? { ...entry, options: [...entry.options].sort(compare) }
-          : { kind: 'option' as const, option: sortedTop[next++] },
+          : {
+              kind: 'option' as const,
+              option: sortedTop[next++] ?? entry.option,
+            },
       );
     },
   );
@@ -1701,8 +1705,10 @@ export class AndesSelect
         direction > 0
           ? items.indexOf(item) <= targetIndex
           : items.indexOf(item) >= targetIndex,
-      ) ?? ordered[ordered.length - 1];
-    this.navigation.focusItem(target);
+      ) ?? ordered.at(-1);
+    if (target !== undefined) {
+      this.navigation.focusItem(target);
+    }
     this._cursorVisible.set(true);
   }
 

@@ -349,7 +349,7 @@ async function inlineFont(
   const urls = Array.from(text.matchAll(/url\(["']?([^"')]+)["']?\)/g));
   for (const match of urls) {
     const url = match[1];
-    if (url.startsWith('data:')) {
+    if (url === undefined || url.startsWith('data:')) {
       continue;
     }
     const data = await toDataUrl(new URL(url, base ?? document.baseURI).href);

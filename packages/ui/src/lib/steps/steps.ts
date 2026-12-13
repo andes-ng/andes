@@ -411,7 +411,7 @@ export class AndesSteps implements AndesStepsContext {
       index >= 0 && index < steps.length;
       index += direction
     ) {
-      if (!steps[index].disabled() && !this.isHidden(index)) {
+      if (steps[index]?.disabled() === false && !this.isHidden(index)) {
         return index;
       }
     }

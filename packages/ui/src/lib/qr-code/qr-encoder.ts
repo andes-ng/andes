@@ -239,11 +239,11 @@ function charCountBits(mode: QrMode, version: number): number {
   const tier = version <= 9 ? 0 : version <= 26 ? 1 : 2;
   switch (mode) {
     case 'numeric':
-      return [10, 12, 14][tier];
+      return ([10, 12, 14] as const)[tier];
     case 'alphanumeric':
-      return [9, 11, 13][tier];
+      return ([9, 11, 13] as const)[tier];
     default:
-      return [8, 16, 16][tier];
+      return ([8, 16, 16] as const)[tier];
   }
 }
 
@@ -289,7 +289,8 @@ export function qrDataCodewords(
   const level = LEVEL_INDEX[errorLevel];
   return (
     Math.floor(rawDataModules(version) / 8) -
-    ECC_CODEWORDS_PER_BLOCK[level][version] * BLOCK_COUNT[level][version]
+    levelEntry(ECC_CODEWORDS_PER_BLOCK, level, version) *
+      levelEntry(BLOCK_COUNT, level, version)
   );
 }
 
@@ -358,7 +359,7 @@ function fieldTables(): { exp: Uint8Array; log: Uint8Array } {
       }
     }
     for (let i = 255; i < 512; i++) {
-      exp[i] = exp[i - 255];
+      exp[i] = exp[i - 255] ?? 0;
     }
     exponentTable = exp;
     logTable = log;
@@ -372,7 +373,7 @@ export function qrFieldMultiply(a: number, b: number): number {
     return 0;
   }
   const { exp, log } = fieldTables();
-  return exp[log[a] + log[b]];
+  return exp[(log[a] ?? 0) + (log[b] ?? 0)] ?? 0;
 }
 
 /** Coefficients of (x - a^0)(x - a^1)...(x - a^(degree-1)), highest power first, monic term dropped. */
@@ -383,12 +384,13 @@ function generatorPolynomial(degree: number): number[] {
   let root = 1;
   for (let i = 0; i < degree; i++) {
     for (let j = 0; j < degree; j++) {
-      result[j] = qrFieldMultiply(result[j], root);
+      let coefficient = qrFieldMultiply(result[j] ?? 0, root);
       if (j + 1 < degree) {
-        result[j] ^= result[j + 1];
+        coefficient ^= result[j + 1] ?? 0;
       }
+      result[j] = coefficient;
     }
-    root = exp[(i + 1) % 255];
+    root = exp[(i + 1) % 255] ?? 0;
   }
   return result;
 }
@@ -404,7 +406,7 @@ export function qrReedSolomonRemainder(
     const factor = byte ^ (result.shift() as number);
     result.push(0);
     for (let i = 0; i < degree; i++) {
-      result[i] ^= qrFieldMultiply(divisor[i], factor);
+      result[i] = (result[i] ?? 0) ^ qrFieldMultiply(divisor[i] ?? 0, factor);
     }
   }
   return result;
@@ -437,7 +439,8 @@ export function qrBuildDataCodewords(
   }
   const codewords = new Array<number>(bits.length / 8).fill(0);
   bits.forEach((bit, index) => {
-    codewords[index >>> 3] |= bit << (7 - (index & 7));
+    codewords[index >>> 3] =
+      (codewords[index >>> 3] ?? 0) | (bit << (7 - (index & 7)));
   });
   return codewords;
 }
@@ -460,11 +463,11 @@ export function qrBlockLayout(
   errorLevel: QrErrorLevel,
 ): QrBlockLayout {
   const level = LEVEL_INDEX[errorLevel];
-  const blockCount = BLOCK_COUNT[level][version];
+  const blockCount = levelEntry(BLOCK_COUNT, level, version);
   const rawCodewords = Math.floor(rawDataModules(version) / 8);
   return {
     blockCount,
-    eccPerBlock: ECC_CODEWORDS_PER_BLOCK[level][version],
+    eccPerBlock: levelEntry(ECC_CODEWORDS_PER_BLOCK, level, version),
     rawCodewords,
     shortBlocks: blockCount - (rawCodewords % blockCount),
     shortBlockLength: Math.floor(rawCodewords / blockCount),
@@ -497,11 +500,14 @@ export function qrInterleaveCodewords(
   }
 
   const result: number[] = [];
-  for (let column = 0; column < blocks[0].length; column++) {
+  for (let column = 0; column < (blocks[0]?.length ?? 0); column++) {
     blocks.forEach((block, row) => {
       // Short blocks carry a placeholder in the last data column; skip it.
       if (column !== shortBlockLength - eccLength || row >= shortBlocks) {
-        result.push(block[column]);
+        const word = block[column];
+        if (word !== undefined) {
+          result.push(word);
+        }
       }
     });
   }
@@ -525,7 +531,29 @@ const MASKS: readonly MaskPredicate[] = [
 
 /** Whether the data module at `(x, y)` is inverted by `mask` (0-7). */
 export function qrMaskApplies(mask: number, x: number, y: number): boolean {
-  return MASKS[mask](x, y);
+  return MASKS[mask]?.(x, y) ?? false;
+}
+
+/** The module at `(x, y)`; anything outside the grid reads as light. */
+function moduleAt(
+  modules: readonly (readonly boolean[])[],
+  x: number,
+  y: number,
+): boolean {
+  return modules[y]?.[x] === true;
+}
+
+/** An entry of a per-error-level table; a version outside those tables is a caller bug. */
+function levelEntry(
+  table: readonly (readonly number[])[],
+  level: number,
+  version: number,
+): number {
+  const value = table[level]?.[version];
+  if (value === undefined) {
+    throw new RangeError(`No QR table entry for version ${version}.`);
+  }
+  return value;
 }
 
 class Grid {
@@ -544,8 +572,19 @@ class Grid {
   }
 
   set(x: number, y: number, dark: boolean): void {
-    this.modules[y][x] = dark;
-    this.reserved[y][x] = true;
+    this.write(x, y, dark);
+    const reservedRow = this.reserved[y];
+    if (reservedRow !== undefined) {
+      reservedRow[x] = true;
+    }
+  }
+
+  /** Sets a module's colour without reserving it. */
+  private write(x: number, y: number, dark: boolean): void {
+    const row = this.modules[y];
+    if (row !== undefined) {
+      row[x] = dark;
+    }
   }
 
   drawFunctionPatterns(): void {
@@ -647,10 +686,11 @@ class Grid {
           const x = right - j;
           const upward = ((right + 1) & 2) === 0;
           const y = upward ? size - 1 - vert : vert;
-          if (!this.reserved[y][x] && bitIndex < totalBitCount) {
-            this.modules[y][x] = getBit(
-              codewords[bitIndex >>> 3],
-              7 - (bitIndex & 7),
+          if (!moduleAt(this.reserved, x, y) && bitIndex < totalBitCount) {
+            this.write(
+              x,
+              y,
+              getBit(codewords[bitIndex >>> 3] ?? 0, 7 - (bitIndex & 7)),
             );
             bitIndex++;
           }
@@ -661,10 +701,13 @@ class Grid {
 
   applyMask(mask: number): void {
     const predicate = MASKS[mask];
+    if (predicate === undefined) {
+      return;
+    }
     for (let y = 0; y < this.size; y++) {
       for (let x = 0; x < this.size; x++) {
-        if (!this.reserved[y][x] && predicate(x, y)) {
-          this.modules[y][x] = !this.modules[y][x];
+        if (!moduleAt(this.reserved, x, y) && predicate(x, y)) {
+          this.write(x, y, !moduleAt(this.modules, x, y));
         }
       }
     }
@@ -679,7 +722,7 @@ class Grid {
       let runLength = 0;
       const history = [0, 0, 0, 0, 0, 0, 0];
       for (let x = 0; x < size; x++) {
-        if (modules[y][x] === runColor) {
+        if (moduleAt(modules, x, y) === runColor) {
           runLength++;
           if (runLength === 5) {
             result += PENALTY_RUN;
@@ -691,7 +734,7 @@ class Grid {
           if (!runColor) {
             result += countFinderLike(history) * PENALTY_FINDER;
           }
-          runColor = modules[y][x];
+          runColor = moduleAt(modules, x, y);
           runLength = 1;
         }
       }
@@ -704,7 +747,7 @@ class Grid {
       let runLength = 0;
       const history = [0, 0, 0, 0, 0, 0, 0];
       for (let y = 0; y < size; y++) {
-        if (modules[y][x] === runColor) {
+        if (moduleAt(modules, x, y) === runColor) {
           runLength++;
           if (runLength === 5) {
             result += PENALTY_RUN;
@@ -716,7 +759,7 @@ class Grid {
           if (!runColor) {
             result += countFinderLike(history) * PENALTY_FINDER;
           }
-          runColor = modules[y][x];
+          runColor = moduleAt(modules, x, y);
           runLength = 1;
         }
       }
@@ -726,11 +769,11 @@ class Grid {
 
     for (let y = 0; y < size - 1; y++) {
       for (let x = 0; x < size - 1; x++) {
-        const color = modules[y][x];
+        const color = moduleAt(modules, x, y);
         if (
-          color === modules[y][x + 1] &&
-          color === modules[y + 1][x] &&
-          color === modules[y + 1][x + 1]
+          color === moduleAt(modules, x + 1, y) &&
+          color === moduleAt(modules, x, y + 1) &&
+          color === moduleAt(modules, x + 1, y + 1)
         ) {
           result += PENALTY_BLOCK;
         }
@@ -762,16 +805,20 @@ function pushRun(history: number[], runLength: number, size: number): void {
 
 /** Number (0-2) of 1:1:3:1:1 finder-like patterns with a 4-module light margin at an end. */
 function countFinderLike(history: readonly number[]): number {
-  const n = history[1];
+  const [
+    first = 0,
+    n = 0,
+    second = 0,
+    third = 0,
+    fourth = 0,
+    fifth = 0,
+    last = 0,
+  ] = history;
   const core =
-    n > 0 &&
-    history[2] === n &&
-    history[3] === n * 3 &&
-    history[4] === n &&
-    history[5] === n;
+    n > 0 && second === n && third === n * 3 && fourth === n && fifth === n;
   return (
-    (core && history[0] >= n * 4 && history[6] >= n ? 1 : 0) +
-    (core && history[6] >= n * 4 && history[0] >= n ? 1 : 0)
+    (core && first >= n * 4 && last >= n ? 1 : 0) +
+    (core && last >= n * 4 && first >= n ? 1 : 0)
   );
 }
 

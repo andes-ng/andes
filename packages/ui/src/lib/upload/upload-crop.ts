@@ -64,7 +64,9 @@ export function aspectRatio(aspect: CropAspect): number | null {
   if (aspect === 'free') {
     return null;
   }
-  const [width, height] = aspect.split(':').map(Number);
+  const [width = Number.NaN, height = Number.NaN] = aspect
+    .split(':')
+    .map(Number);
   return width / height;
 }
 

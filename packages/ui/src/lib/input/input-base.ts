@@ -367,7 +367,11 @@ export abstract class AndesInputBase implements ControlValueAccessor {
   /** Focuses the native input, optionally placing the caret (see `AndesInputFocusOptions`). */
   focus(options?: AndesInputFocusOptions): void {
     const element = this.nativeInput().nativeElement;
-    element.focus({ preventScroll: options?.preventScroll });
+    element.focus(
+      options?.preventScroll === undefined
+        ? {}
+        : { preventScroll: options.preventScroll },
+    );
     const end = element.value.length;
     try {
       switch (options?.cursor) {

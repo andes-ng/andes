@@ -59,13 +59,13 @@ export function andesNextSortDirection(
     return null;
   }
   if (current === null) {
-    return directions[0];
+    return directions[0] ?? null;
   }
 
   const index = directions.indexOf(current);
   return index === -1 || index === directions.length - 1
     ? null
-    : directions[index + 1];
+    : (directions[index + 1] ?? null);
 }
 
 // Locale-aware, with numeric collation so "Item 2" precedes "Item 10". Case- and
@@ -164,6 +164,9 @@ export function andesSortRows<TRow>(
     .sort((a, b) => {
       for (let i = 0; i < columns.length; i++) {
         const column = columns[i];
+        if (column === undefined) {
+          continue;
+        }
 
         if (column.compare) {
           const result = column.compare(a.row, b.row);

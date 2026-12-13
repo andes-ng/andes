@@ -25,7 +25,7 @@ function node(spec: Spec): AndesOrgChartLayoutNode {
     key: spec.key,
     width: spec.width ?? 100,
     height: spec.height ?? 40,
-    assistant: spec.assistant,
+    ...(spec.assistant === undefined ? {} : { assistant: spec.assistant }),
     children: (spec.children ?? []).map(node),
   };
 }

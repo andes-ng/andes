@@ -96,8 +96,7 @@ export function buildTreeStructure(
 function assignHierarchyFacts(roots: readonly TreeNodeRecord[]): void {
   setSiblingFacts(roots);
   const queue: TreeNodeRecord[] = [...roots];
-  for (let index = 0; index < queue.length; index++) {
-    const record = queue[index];
+  for (let record = queue[0], index = 0; record; record = queue[++index]) {
     record.resolveExpandable();
     setSiblingFacts(record.children);
     for (const child of record.children) {
@@ -126,15 +125,14 @@ export function collectVisibleNodes(
 ): TreeNodeRecord[] {
   const visible: TreeNodeRecord[] = [];
   const stack: TreeNodeRecord[] = [];
-  for (let index = roots.length - 1; index >= 0; index--) {
-    stack.push(roots[index]);
+  for (const root of Array.from(roots).reverse()) {
+    stack.push(root);
   }
-  while (stack.length > 0) {
-    const record = stack.pop() as TreeNodeRecord;
+  for (let record = stack.pop(); record; record = stack.pop()) {
     visible.push(record);
     if (record.children.length > 0 && expanded.has(record.key)) {
-      for (let index = record.children.length - 1; index >= 0; index--) {
-        stack.push(record.children[index]);
+      for (const child of Array.from(record.children).reverse()) {
+        stack.push(child);
       }
     }
   }

@@ -94,9 +94,8 @@ export class AndesTableVirtualRows<
   /** Types `let row` in the template as the row type. */
   static ngTemplateContextGuard<TRow>(
     _directive: AndesTableVirtualRows<TRow>,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- named for the type predicate only
-    context: unknown,
-  ): context is AndesTableVirtualRowContext<TRow> {
+    _context: unknown,
+  ): _context is AndesTableVirtualRowContext<TRow> {
     return true;
   }
 
@@ -177,14 +176,18 @@ export class AndesTableVirtualRows<
 
     for (let slot = 0; slot < size; slot++) {
       const index = first + slot;
+      const row = rows[index];
+      if (row === undefined) {
+        break;
+      }
       let view = this.views[slot];
       if (view) {
-        view.context.$implicit = rows[index];
+        view.context.$implicit = row;
         view.context.index = index;
         view.context.count = count;
       } else {
         view = this.viewContainer.createEmbeddedView(this.template, {
-          $implicit: rows[index],
+          $implicit: row,
           index,
           count,
         });

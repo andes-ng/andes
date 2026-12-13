@@ -175,7 +175,7 @@ function darkRuns(
     for (let x = 0; x <= matrix.size; x++) {
       const dark =
         x < matrix.size &&
-        matrix.modules[y][x] &&
+        matrix.modules[y]?.[x] &&
         !inside(cleared, x + quietZone, y + quietZone) &&
         !(skipFinders && inFinder(matrix.size, x, y));
       if (dark && start < 0) {
@@ -297,7 +297,7 @@ export function buildQrLayout(
     for (let y = 0; y < matrix.size; y++) {
       for (let x = 0; x < matrix.size; x++) {
         if (
-          matrix.modules[y][x] &&
+          matrix.modules[y]?.[x] &&
           !inside(cleared, x + quietZone, y + quietZone) &&
           !inFinder(matrix.size, x, y)
         ) {
@@ -354,10 +354,14 @@ export function encodeQrForLayout(
   const layoutOptions: QrLayoutOptions = {
     size: options.size,
     quietZone: options.quietZone,
-    icon: options.icon,
-    shape: options.shape,
-    finderShape: options.finderShape,
-    separateFinders: options.separateFinders,
+    ...(options.icon === undefined ? {} : { icon: options.icon }),
+    ...(options.shape === undefined ? {} : { shape: options.shape }),
+    ...(options.finderShape === undefined
+      ? {}
+      : { finderShape: options.finderShape }),
+    ...(options.separateFinders === undefined
+      ? {}
+      : { separateFinders: options.separateFinders }),
   };
   // Levels only ever rise, so this runs at most once per level.
   for (;;) {
@@ -461,7 +465,7 @@ export function drawQrToCanvas(
       for (let x = 0; x <= matrix.size; x++) {
         const dark =
           x < matrix.size &&
-          matrix.modules[y][x] &&
+          matrix.modules[y]?.[x] &&
           !inside(
             layout.cleared,
             x + options.quietZone,

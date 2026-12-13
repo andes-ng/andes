@@ -370,7 +370,11 @@ export class AndesTextarea implements ControlValueAccessor {
   /** Focuses the textarea, optionally placing the caret at the start/end or selecting all. */
   focus(options?: AndesTextareaFocusOptions): void {
     const element = this.textareaRef().nativeElement;
-    element.focus({ preventScroll: options?.preventScroll });
+    element.focus(
+      options?.preventScroll === undefined
+        ? {}
+        : { preventScroll: options.preventScroll },
+    );
     const length = element.value.length;
     switch (options?.cursor) {
       case 'start':

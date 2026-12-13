@@ -266,7 +266,10 @@ export function buildCalendarWeeks(
         outside: date.getMonth() !== month,
       });
     }
-    weeks.push({ key: days[0].key, days });
+    const first = days[0];
+    if (first !== undefined) {
+      weeks.push({ key: first.key, days });
+    }
   }
   return weeks;
 }

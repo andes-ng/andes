@@ -1148,12 +1148,13 @@ export class AndesTreeSelect
       element.contains(event.target as Node),
     );
     const next = tabbables[here + (event.shiftKey ? -1 : 1)];
-    if (here === -1 || !next) {
+    const current = tabbables[here];
+    if (here === -1 || !next || !current) {
       return false;
     }
     const inExtras = (element: HTMLElement) =>
       !!element.closest('.andes-tree-select__panel-extra');
-    return inExtras(tabbables[here]) || inExtras(next);
+    return inExtras(current) || inExtras(next);
   }
 
   protected onSearchKeydown(event: KeyboardEvent): void {

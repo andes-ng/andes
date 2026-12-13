@@ -64,7 +64,7 @@ export function getAndesPaginationRange(
       safeCurrentPage + safeSiblingCount,
       safeBoundaryCount + safeSiblingCount * 2 + 2,
     ),
-    endPages.length > 0 ? endPages[0] - 2 : safeTotalPages - 1,
+    (endPages[0] ?? safeTotalPages + 1) - 2,
   );
 
   const items: AndesPaginationItem[] = [...startPages];

@@ -979,9 +979,10 @@ export class AndesCalendar {
         rows: buildCalendarWeeks(month, weekStartsOn, this.fixedWeeks()).map(
           (week) => ({
             key: week.key,
-            weekNumber: this.showWeekNumbers()
-              ? weekOfYear(week.days[0].date, weekStartsOn).week
-              : null,
+            weekNumber:
+              this.showWeekNumbers() && week.days[0] !== undefined
+                ? weekOfYear(week.days[0].date, weekStartsOn).week
+                : null,
             cells: week.days.map((day) =>
               day.outside && hideOutside
                 ? null
@@ -1070,7 +1071,10 @@ export class AndesCalendar {
     const rows: CellRow[] = [];
     for (let index = 0; index < cells.length; index += columns) {
       const slice = cells.slice(index, index + columns);
-      rows.push({ key: slice[0].key, weekNumber: null, cells: slice });
+      const head = slice[0];
+      if (head !== undefined) {
+        rows.push({ key: head.key, weekNumber: null, cells: slice });
+      }
     }
     return rows;
   });

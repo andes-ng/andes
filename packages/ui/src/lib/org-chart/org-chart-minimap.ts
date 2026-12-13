@@ -140,11 +140,13 @@ export class AndesOrgChartMinimap {
     context.globalAlpha = 0.5;
     const { left, top, right, bottom } = overview;
     for (let index = 0; index < left.length; index++) {
+      const x0 = left[index] ?? 0;
+      const y0 = top[index] ?? 0;
       context.fillRect(
-        left[index] * scale,
-        top[index] * scale,
-        Math.max((right[index] - left[index]) * scale, 1),
-        Math.max((bottom[index] - top[index]) * scale, 1),
+        x0 * scale,
+        y0 * scale,
+        Math.max(((right[index] ?? 0) - x0) * scale, 1),
+        Math.max(((bottom[index] ?? 0) - y0) * scale, 1),
       );
     }
   }

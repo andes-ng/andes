@@ -396,13 +396,15 @@ export class AndesQrCode {
         },
       };
     }
+    const mask = this.mask();
+    const minVersion = this.minVersion();
     try {
       return {
         encoded: encodeQrForLayout(source, {
           errorLevel: this.errorLevel(),
           boostErrorLevel: this.boostLevel(),
-          mask: this.mask(),
-          minVersion: this.minVersion(),
+          ...(mask === undefined ? {} : { mask }),
+          ...(minVersion === undefined ? {} : { minVersion }),
           size: this.pixelSize(),
           quietZone: this.quietZone(),
           icon: this.iconSpec(),
@@ -790,18 +792,20 @@ export class AndesQrCode {
     const bgColor = options.bgColor
       ? resolveColor(this.document, frame, options.bgColor)
       : displayed.bgColor;
+    // An explicit export colour wins over the on-screen corner / quiet-zone colours.
+    const finderColor =
+      options.color || this.finderColor() === undefined
+        ? color
+        : displayed.finderColor;
+    const quietZoneColor =
+      options.bgColor || this.quietZoneColor() === undefined
+        ? bgColor
+        : displayed.quietZoneColor;
     return {
       color,
       bgColor,
-      // An explicit export colour wins over the on-screen corner / quiet-zone colours.
-      finderColor:
-        options.color || this.finderColor() === undefined
-          ? color
-          : displayed.finderColor,
-      quietZoneColor:
-        options.bgColor || this.quietZoneColor() === undefined
-          ? bgColor
-          : displayed.quietZoneColor,
+      ...(finderColor === undefined ? {} : { finderColor }),
+      ...(quietZoneColor === undefined ? {} : { quietZoneColor }),
     };
   }
 

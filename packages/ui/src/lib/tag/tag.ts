@@ -18,7 +18,8 @@ import clsx from 'clsx';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
 
-import { AndesPaletteColor, resolvePaletteColor } from '../palette/palette';
+import type { AndesPaletteColor } from '../palette';
+import { resolvePaletteColor } from '../palette-color';
 import {
   AndesTagClassNames,
   AndesTagSemantic,

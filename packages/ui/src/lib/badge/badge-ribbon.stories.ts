@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { ANDES_PALETTE_COLORS } from '../palette/palette';
+import { ANDES_PALETTE_COLORS } from '../palette';
 import { AndesBadgeRibbon } from './badge-ribbon';
 
 const card = `<div style="width: 16rem; padding: 1rem; font-size: 0.875rem; line-height: 1.375rem; border: 1px solid var(--andes-color-border); border-radius: var(--andes-radius-md); background: var(--andes-color-card); color: var(--andes-color-card-foreground);">

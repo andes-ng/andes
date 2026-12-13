@@ -35,7 +35,7 @@ import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideCircleX, lucideX } from '@ng-icons/lucide';
 
-import { AndesEmpty } from '../empty/empty';
+import { AndesEmpty } from '../empty';
 import { AndesSelectOverflow } from '../select';
 import { matchTriggerWidthAttribute } from '../select/select-state';
 import { andesMeasureTagFit, AndesTagOverflowHost } from '../tag-overflow';

@@ -42,7 +42,7 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 
-import { AndesEmpty } from '../empty/empty';
+import { AndesEmpty } from '../empty';
 import { AndesSelectOverflow } from '../select';
 import { andesMeasureTagFit, AndesTagOverflowHost } from '../tag-overflow';
 

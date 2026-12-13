@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { AndesEmpty } from '../empty/empty';
+import { AndesEmpty } from '../empty';
 import { AndesTable } from './table';
 
 /**

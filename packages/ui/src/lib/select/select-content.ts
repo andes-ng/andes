@@ -17,7 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { AndesEmpty } from '../empty/empty';
+import { AndesEmpty } from '../empty';
 import { AndesSelectGroup } from './select-group';
 import { AndesSelectItem } from './select-item';
 import { AndesSelectLabel } from './select-label';

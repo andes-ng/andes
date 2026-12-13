@@ -1,8 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { AndesEmpty } from '../empty/empty';
-import { AndesEmptyProvider, provideAndesEmpty } from '../empty/empty-config';
+import { AndesEmpty } from '../empty';
+import { AndesEmptyProvider, provideAndesEmpty } from '../empty';
 import { AndesTable } from './table';
 import { AndesTableBody } from './table-body';
 import { AndesTableCell } from './table-cell';

@@ -46,8 +46,12 @@ describe('cascader tree', () => {
     const lake = findNode(tree, ['zhejiang', 'hangzhou', 'xihu']);
     expect(lake?.level).toBe(2);
     expect(lake?.parent?.value).toBe('hangzhou');
-    expect(nodeValues(lake!)).toEqual(['zhejiang', 'hangzhou', 'xihu']);
-    expect(nodePath(lake!).map((node) => node.label)).toEqual([
+    expect(nodeValues(must(lake, 'lake'))).toEqual([
+      'zhejiang',
+      'hangzhou',
+      'xihu',
+    ]);
+    expect(nodePath(must(lake, 'lake')).map((node) => node.label)).toEqual([
       'Zhejiang',
       'Hangzhou',
       'West Lake',

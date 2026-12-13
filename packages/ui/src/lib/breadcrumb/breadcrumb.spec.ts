@@ -559,7 +559,7 @@ describe('Breadcrumb', () => {
 
     it('opens a menu listing exactly the hidden crumbs when the ellipsis is clicked', async () => {
       const { fixture, trigger, menu, menuItems } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       expect(menu()).toBeTruthy();
@@ -572,11 +572,11 @@ describe('Breadcrumb', () => {
 
     it('renders each href-carrying crumb as a real <a> with the breadcrumb link class', async () => {
       const { fixture, trigger, menu } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       const anchors = Array.from(
-        menu()!.querySelectorAll('a.andes-breadcrumb-link'),
+        must(menu(), 'menu').querySelectorAll('a.andes-breadcrumb-link'),
       ) as HTMLAnchorElement[];
 
       expect(anchors.map((anchor) => anchor.getAttribute('href'))).toEqual([
@@ -595,21 +595,21 @@ describe('Breadcrumb', () => {
       const { fixture, host, trigger, menu, menuItems } = createCollapsed();
       host.hidden.set([{ label: 'Documentación' }, { label: 'Componentes' }]);
       fixture.detectChanges();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       expect(menuItems().map((item) => item.textContent?.trim())).toEqual([
         'Documentación',
         'Componentes',
       ]);
-      expect(menu()!.querySelector('a')).toBeNull();
+      expect(must(menu(), 'menu').querySelector('a')).toBeNull();
     });
 
     it('marks a disabled crumb aria-disabled and does not activate it', async () => {
       const { fixture, host, trigger, menuItems } = createCollapsed();
       host.hidden.set([{ label: 'Archived', disabled: true }]);
       fixture.detectChanges();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       const item = menuItems()[0] as HTMLElement;
@@ -624,7 +624,7 @@ describe('Breadcrumb', () => {
 
     it('emits (itemSelected) with the clicked crumb and closes the menu', async () => {
       const { fixture, host, trigger, menu, menuItems } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       (menuItems()[1] as HTMLElement).click();
@@ -639,10 +639,12 @@ describe('Breadcrumb', () => {
 
     it('activates the focused crumb on Enter, forwarding it to that crumb’s anchor', async () => {
       const { fixture, host, trigger, menu, menuItems } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
-      const anchor = menu()!.querySelector('a') as HTMLAnchorElement;
+      const anchor = must(menu(), 'menu').querySelector(
+        'a',
+      ) as HTMLAnchorElement;
       const clickSpy = vi.spyOn(anchor, 'click');
 
       // Keyboard activation lands on the role="menuitem" host, never on the anchor - forwarding
@@ -657,10 +659,12 @@ describe('Breadcrumb', () => {
 
     it('does not re-click the anchor when the anchor itself was the click target', async () => {
       const { fixture, trigger, menu } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
-      const anchor = menu()!.querySelector('a') as HTMLAnchorElement;
+      const anchor = must(menu(), 'menu').querySelector(
+        'a',
+      ) as HTMLAnchorElement;
       const clickSpy = vi.spyOn(anchor, 'click');
       anchor.dispatchEvent(
         new MouseEvent('click', { bubbles: true, cancelable: true }),
@@ -674,12 +678,12 @@ describe('Breadcrumb', () => {
 
     it('moves focus between crumbs with the arrow keys', async () => {
       const { fixture, trigger, menuItems } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       expect(document.activeElement).toBe(menuItems()[0]);
 
-      pressKey(document.activeElement!, 'ArrowDown');
+      pressKey(must(document.activeElement, 'active element'), 'ArrowDown');
       fixture.detectChanges();
 
       expect(document.activeElement).toBe(menuItems()[1]);
@@ -687,8 +691,8 @@ describe('Breadcrumb', () => {
 
     it('closes on Escape and returns focus to the ellipsis trigger', async () => {
       const { fixture, trigger, menu } = createCollapsed();
-      trigger()!.focus();
-      trigger()!.click();
+      must(trigger(), 'trigger').focus();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       expect(menu()).toBeTruthy();
@@ -702,7 +706,7 @@ describe('Breadcrumb', () => {
 
     it('closes on an outside click', async () => {
       const { fixture, trigger, menu, outside } = createCollapsed();
-      trigger()!.click();
+      must(trigger(), 'trigger').click();
       await settle(fixture);
 
       expect(menu()).toBeTruthy();

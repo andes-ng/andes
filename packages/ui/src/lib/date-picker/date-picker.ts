@@ -2392,32 +2392,39 @@ export class AndesDatePicker implements ControlValueAccessor {
     const elements = Array.from(
       column.querySelectorAll<HTMLElement>('[role="option"]'),
     );
-    if (!options?.length || elements.length !== options.length) {
+    const head = elements[0];
+    if (
+      !options?.length ||
+      elements.length !== options.length ||
+      head === undefined
+    ) {
       return;
     }
-    const first = elements[0].offsetTop;
+    const first = head.offsetTop;
     let best = -1;
     let distance = Number.POSITIVE_INFINITY;
     elements.forEach((element, index) => {
       const gap = Math.abs(element.offsetTop - first - column.scrollTop);
-      if (!options[index].disabled && gap < distance) {
+      if (options[index]?.disabled === false && gap < distance) {
         best = index;
         distance = gap;
       }
     });
-    if (best < 0) {
+    const chosen = options[best];
+    const chosenElement = elements[best];
+    if (best < 0 || chosen === undefined || chosenElement === undefined) {
       return;
     }
-    if (options[best].selected) {
+    if (chosen.selected) {
       // Nothing changes, so no render re-aligns it: put the option back at the top here.
       this.scrollColumnTo(
         column,
-        elements[best].offsetTop - first,
+        chosenElement.offsetTop - first,
         this.alignedPane !== null,
       );
       return;
     }
-    this.setTimePart(unit, options[best].value);
+    this.setTimePart(unit, chosen.value);
   }
 
   /** A time option under the pointer, previewed in the input it would change. */
@@ -2900,7 +2907,8 @@ export class AndesDatePicker implements ControlValueAccessor {
           input.selectionStart === 0 &&
           input.selectionEnd === input.value.length &&
           input.value.length > 0 &&
-          (input.selectionEnd ?? 0) > mask.cells[cell].end;
+          (input.selectionEnd ?? 0) >
+            (mask.cells[cell]?.end ?? Number.POSITIVE_INFINITY);
         const cleared = all ? mask.template : mask.clear(text, cell);
         this.writeMask(side, input, cleared, all ? 0 : cell, '');
         return true;
@@ -2935,7 +2943,11 @@ export class AndesDatePicker implements ControlValueAccessor {
     const state = this.maskState?.side === side ? this.maskState : null;
     let typed = state?.cell === cell ? state.typed : '';
     for (const digit of digits) {
-      const width = mask.cells[cell].end - mask.cells[cell].start;
+      const target = mask.cells[cell];
+      if (target === undefined) {
+        break;
+      }
+      const width = target.end - target.start;
       typed += digit;
       if (typed.length > width) {
         typed = digit;
@@ -3108,13 +3120,14 @@ export class AndesDatePicker implements ControlValueAccessor {
         return;
       case 'Backspace': {
         const dates = this.selectedDates();
+        const lastDate = dates[dates.length - 1];
         if (
           this.isMultiple() &&
-          dates.length &&
+          lastDate !== undefined &&
           !(event.target as HTMLInputElement).value
         ) {
           event.preventDefault();
-          this.removeDate(dates[dates.length - 1]);
+          this.removeDate(lastDate);
         }
         return;
       }
@@ -3434,7 +3447,7 @@ export class AndesDatePicker implements ControlValueAccessor {
     const index = options.findIndex((option) => option.selected);
     const scan = (from: number, step: 1 | -1): number => {
       for (let at = from; at >= 0 && at < options.length; at += step) {
-        if (!options[at].disabled) {
+        if (options[at]?.disabled === false) {
           return at;
         }
       }
@@ -3444,7 +3457,11 @@ export class AndesDatePicker implements ControlValueAccessor {
     const nearest = (target: number): number => {
       for (let distance = 0; distance < options.length; distance++) {
         for (const at of [target - distance, target + distance]) {
-          if (at >= 0 && at < options.length && !options[at].disabled) {
+          if (
+            at >= 0 &&
+            at < options.length &&
+            options[at]?.disabled === false
+          ) {
             return at;
           }
         }
@@ -3495,8 +3512,9 @@ export class AndesDatePicker implements ControlValueAccessor {
         return;
     }
     event.preventDefault();
-    if (next >= 0 && next !== index) {
-      this.setTimePart(column.unit, options[next].value);
+    const picked = options[next];
+    if (next >= 0 && next !== index && picked !== undefined) {
+      this.setTimePart(column.unit, picked.value);
     }
   }
 
@@ -3607,8 +3625,9 @@ export class AndesDatePicker implements ControlValueAccessor {
       return format(date);
     }
     const patterns = this.patterns();
-    if (patterns) {
-      return formatWithPattern(date, patterns[0], this.formatContext());
+    const pattern = patterns?.[0];
+    if (pattern !== undefined) {
+      return formatWithPattern(date, pattern, this.formatContext());
     }
     return formatWithIntl(date, this.locale(), this.intlOptions());
   }

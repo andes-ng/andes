@@ -372,7 +372,7 @@ export function parseWithPattern(
         break;
       case 'MMMM':
       case 'MMM': {
-        const name = raw.toLowerCase().replace(/\.$/, '');
+        const name = (raw ?? '').toLowerCase().replace(/\.$/, '');
         month = (months ?? []).findIndex((names) => names.includes(name));
         break;
       }
@@ -407,7 +407,7 @@ export function parseWithPattern(
         break;
       case 'A':
       case 'a': {
-        const period = raw.trim().toLowerCase().replace(/\s|\./g, '');
+        const period = (raw ?? '').trim().toLowerCase().replace(/\s|\./g, '');
         const pmName = dayPeriod(new Date(2024, 0, 1, 13), context.locale)
           .toLowerCase()
           .replace(/\s|\./g, '');

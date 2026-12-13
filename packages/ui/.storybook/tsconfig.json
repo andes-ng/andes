@@ -3,7 +3,7 @@
   "compilerOptions": {
     "emitDecoratorMetadata": true,
     "outDir": "../../../dist/out-tsc/ui-storybook",
-    "rootDir": "..",
+    "rootDir": "../../..",
     "types": ["vitest/globals"]
   },
   "exclude": ["../**/*.spec.ts"],

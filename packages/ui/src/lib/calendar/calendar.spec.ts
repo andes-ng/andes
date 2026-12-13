@@ -23,7 +23,7 @@ import {
   type AndesDateRange,
   type AndesCalendarView,
   type AndesWeekday,
-} from './date-utils';
+} from '../date-utils';
 import { must } from '../../testing/must';
 
 /** Local-midnight constructor, with a human month number. */

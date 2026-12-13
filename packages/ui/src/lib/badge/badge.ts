@@ -11,7 +11,8 @@ import {
 } from '@angular/core';
 import clsx from 'clsx';
 
-import { AndesPaletteColor, resolvePaletteColor } from '../palette/palette';
+import type { AndesPaletteColor } from '../palette';
+import { resolvePaletteColor } from '../palette-color';
 
 export type AndesBadgeVariant =
   'primary' | 'secondary' | 'danger' | 'success' | 'warning' | 'info';

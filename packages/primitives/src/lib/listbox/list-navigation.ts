@@ -30,7 +30,7 @@ const DOCUMENT_POSITION_DISCONNECTED = 1;
 const DOCUMENT_POSITION_PRECEDING = 2;
 const DOCUMENT_POSITION_FOLLOWING = 4;
 
-type ItemKeyManager = ListKeyManager<AndesListNavigationItemRef>;
+type ItemKeyNavigation = ListKeyManager<AndesListNavigationItemRef>;
 
 /** Sorts registered items into DOM order, leaving detached items in registration order. */
 function sortByDocumentOrder(
@@ -167,7 +167,7 @@ export class AndesListNavigation {
   /** Emits when `Tab` is pressed, so a menu or popup can close and hand focus back. */
   readonly tabOut: Observable<void> = this._tabOut.asObservable();
 
-  private keyManager: ItemKeyManager | null = null;
+  private keyManager: ItemKeyNavigation | null = null;
   private keyManagerMode: AndesListFocusMode | null = null;
   private appliedTypeaheadDebounce: number | null = null;
   private destroyed = false;
@@ -334,14 +334,14 @@ export class AndesListNavigation {
    * Returns the CDK key manager for the current focus mode, creating it on first use and
    * rebuilding it (carrying the active item over) if the focus mode changes.
    */
-  private resolveKeyManager(): ItemKeyManager {
+  private resolveKeyManager(): ItemKeyNavigation {
     const mode = this.focusMode();
 
     if (!this.keyManager || this.keyManagerMode !== mode) {
       const previousActive = this._activeItem();
       this.keyManager?.destroy();
 
-      const manager: ItemKeyManager =
+      const manager: ItemKeyNavigation =
         mode === 'active-descendant'
           ? new ActiveDescendantKeyManager<AndesListNavigationItemRef>(
               this._items,
@@ -372,7 +372,7 @@ export class AndesListNavigation {
     return this.keyManager;
   }
 
-  private applyConfig(manager: ItemKeyManager): void {
+  private applyConfig(manager: ItemKeyNavigation): void {
     const orientation = this.orientation();
     const horizontal = orientation === 'vertical' ? null : this.textDirection();
 
@@ -391,7 +391,7 @@ export class AndesListNavigation {
     }
   }
 
-  private syncActive(manager: ItemKeyManager): void {
+  private syncActive(manager: ItemKeyNavigation): void {
     this._activeItem.set(manager.activeItem);
     this._activeIndex.set(manager.activeItemIndex ?? -1);
   }

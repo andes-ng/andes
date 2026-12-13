@@ -11,7 +11,7 @@ import {
   lucideInfo,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { declaredValue } from '../../testing/computed-style';
 import { lucideName } from '../../testing/lucide';
 import {

@@ -42,7 +42,6 @@ import {
 import { AndesButton } from '../button';
 import {
   AndesCalendar,
-  coerceDisabledSides,
   type AndesCalendarCaptionLayout,
   type AndesCalendarCellContext,
   type AndesCalendarHeaderContext,
@@ -52,8 +51,9 @@ import {
   type AndesCalendarValue,
   type AndesCalendarView,
   type AndesDateDisabledFn,
-} from '../calendar/calendar';
+} from '../calendar';
 import {
+  coerceDisabledSides,
   formatWithIntl,
   formatWithPattern,
   parseWithPatterns,
@@ -61,7 +61,7 @@ import {
   patternFromIntl,
   type AndesDateFormat,
   type AndesDateMaskFormat,
-} from '../calendar/date-format';
+} from '../date-utils';
 import {
   clampWeekday,
   coerceDate,
@@ -81,7 +81,7 @@ import {
   type AndesPickerType,
   type AndesTimeOfDay,
   type AndesWeekday,
-} from '../calendar/date-utils';
+} from '../date-utils';
 import { DateMask } from './date-mask';
 import { AndesDatePickerOverflow } from './date-picker-overflow';
 

@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 
 import {
   AndesCalendar,
-  coerceDisabledSides,
   type AndesCalendarCaptionLayout,
   type AndesCalendarMode,
   type AndesCalendarPanelChange,
@@ -14,7 +13,7 @@ import {
   toDateKey,
   type AndesOpenDateRange,
   type AndesPickerType,
-} from './date-utils';
+} from '../date-utils';
 import { must } from '../../testing/must';
 
 function d(year: number, month1: number, day: number): Date {
@@ -277,13 +276,6 @@ describe('AndesCalendar features', () => {
   });
 
   describe('range editing', () => {
-    it('reads a [start, end] pair for disabled, each side through booleanAttribute', () => {
-      expect(coerceDisabledSides(['true', ''])).toEqual([true, true]);
-      expect(coerceDisabledSides([false, 'false'])).toEqual([false, false]);
-      expect(coerceDisabledSides('')).toBe(true);
-      expect(coerceDisabledSides(null)).toBe(false);
-    });
-
     it('keeps a locked start and sets the end with every pick', () => {
       const view = create((host) => {
         host.mode.set('range');

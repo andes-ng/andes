@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AndesCalendar, type AndesCalendarCaptionLayout } from './calendar';
-import { toDateKey, type AndesPickerType } from './date-utils';
+import { toDateKey, type AndesPickerType } from '../date-utils';
 
 function d(year: number, month1: number, day: number): Date {
   return new Date(year, month1 - 1, day);

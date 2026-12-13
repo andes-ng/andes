@@ -1,8 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import type { AndesDateMaskFormat } from '../calendar/date-format';
-import { toDateKey } from '../calendar/date-utils';
+import type { AndesDateMaskFormat } from '../calendar';
+import { toDateKey } from '../date-utils';
 import {
   AndesDatePicker,
   type AndesDatePickerCalendarChange,

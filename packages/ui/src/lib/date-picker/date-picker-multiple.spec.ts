@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { toDateKey } from '../calendar/date-utils';
+import { toDateKey } from '../date-utils';
 import {
   AndesDatePicker,
   type AndesDatePickerMaxTagCount,

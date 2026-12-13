@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { By } from '@angular/platform-browser';
 import { AndesOverlayPrimitive } from '@andes-ng/primitives';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import type {
   AndesPopoverPlacement,
   AndesPopoverRenderable,

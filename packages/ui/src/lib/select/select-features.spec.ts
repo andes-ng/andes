@@ -6,7 +6,7 @@ import { AndesSelect } from './select';
 import { AndesSelectContent } from './select-content';
 import { AndesSelectItem } from './select-item';
 import { AndesSelectTrigger } from './select-trigger';
-import { matchTriggerWidthAttribute } from './select-state';
+import { matchTriggerWidthAttribute } from '../match-trigger-width';
 import { AndesSelectValue } from './select-value';
 import type {
   AndesSelectFieldNames,

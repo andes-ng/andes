@@ -66,7 +66,6 @@ export const proofs: readonly Proof[] = [
       '@angular-eslint/prefer-signals',
       '@angular-eslint/prefer-output-readonly',
       '@angular-eslint/prefer-standalone',
-      '@angular-eslint/use-injectable-provided-in',
     ],
   },
   {

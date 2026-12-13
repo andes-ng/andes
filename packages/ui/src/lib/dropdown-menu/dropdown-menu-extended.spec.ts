@@ -7,7 +7,7 @@ import { lucideChevronDown } from '@ng-icons/lucide';
 import { readFileSync } from 'node:fs';
 
 import { declaredValue } from '../../testing/computed-style';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesDropdownButton } from './dropdown-button';
 import { AndesDropdownMenu } from './dropdown-menu';
 import { AndesDropdownMenuContent } from './dropdown-menu-content';

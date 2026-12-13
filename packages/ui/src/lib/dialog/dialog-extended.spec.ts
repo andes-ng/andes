@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, Directive, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import type { AndesButtonVariant } from '../button/button';
+import type { AndesButtonVariant } from '../button';
 import { ANDES_ALERT_DIALOG_IMPORTS } from './alert-dialog';
 import { ANDES_DIALOG_IMPORTS, AndesDialog } from './dialog';
 import type {

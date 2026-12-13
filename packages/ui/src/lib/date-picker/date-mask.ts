@@ -1,4 +1,4 @@
-import { patternParts } from '../calendar/date-format';
+import { patternParts } from '../date-utils';
 
 /** One number of a mask: where it sits in the text and which values it takes. */
 export interface DateMaskCell {

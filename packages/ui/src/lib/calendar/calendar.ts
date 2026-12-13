@@ -39,6 +39,7 @@ import {
   clampDate,
   clampWeekday,
   coerceDate,
+  coerceDisabledSides,
   compareDays,
   comparePeriods,
   endOfMonth,
@@ -65,7 +66,7 @@ import {
   type AndesOpenDateRange,
   type AndesPickerType,
   type AndesWeekday,
-} from './date-utils';
+} from '../date-utils';
 
 export type {
   AndesCalendarView,
@@ -73,7 +74,7 @@ export type {
   AndesOpenDateRange,
   AndesPickerType,
   AndesWeekday,
-} from './date-utils';
+} from '../date-utils';
 
 /**
  * Whether the calendar selects one day, a span of days, or any number of separate
@@ -218,19 +219,6 @@ interface MonthPanel {
   readonly caption: string;
   readonly gridLabel: string;
   readonly rows: readonly CellRow[];
-}
-
-/**
- * `disabled` accepts a boolean or a per-side `[start, end]` pair. Each entry of a
- * pair goes through `booleanAttribute`, so `['true', '']` reads as `[true, true]`.
- */
-export function coerceDisabledSides(
-  value: unknown,
-): boolean | readonly [boolean, boolean] {
-  if (Array.isArray(value)) {
-    return [booleanAttribute(value[0]), booleanAttribute(value[1])];
-  }
-  return booleanAttribute(value);
 }
 
 /** A whole number from an attribute or binding, or `undefined` when unset or not a number. */

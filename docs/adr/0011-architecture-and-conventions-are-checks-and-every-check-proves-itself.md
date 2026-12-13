@@ -36,7 +36,7 @@ already makes it the default.
   not an exception.
 - **Exact or documented.** A convention no check can verify without false alarms goes to "Not enforced yet" in
   `docs/INVARIANTS.md` with the reason. Examples: `forwardRef` is needed to provide a value accessor from its own class, so
-  `no-forward-ref` is not on; `no-call-expression` is not on in templates because a signal is read by calling it.
+  `no-forward-ref` is not on; `no-call-expression` is not on in templates because a signal is read by calling it; `use-injectable-provided-in` is not on because a service provided by a component (`providers: [X]`) is deliberately not global.
 - **TypeScript is a gate**: `strict` plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
   `noPropertyAccessFromIndexSignature` and `noUnusedParameters`, and `typecheck` runs in `verify`.
 

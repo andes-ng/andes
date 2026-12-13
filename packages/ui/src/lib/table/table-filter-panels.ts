@@ -10,13 +10,13 @@ import {
   type WritableSignal,
 } from '@angular/core';
 
-import { AndesDatePicker } from '../date-picker/date-picker';
-import { AndesInput } from '../input/input';
-import { AndesSelect } from '../select/select';
-import { AndesSelectContent } from '../select/select-content';
-import { AndesSelectItem } from '../select/select-item';
-import { AndesSelectTrigger } from '../select/select-trigger';
-import { AndesSelectValue } from '../select/select-value';
+import { AndesDatePicker } from '../date-picker';
+import { AndesInput } from '../input';
+import { AndesSelect } from '../select';
+import { AndesSelectContent } from '../select';
+import { AndesSelectItem } from '../select';
+import { AndesSelectTrigger } from '../select';
+import { AndesSelectValue } from '../select';
 import {
   andesReadDateRangeFilter,
   andesReadRangeFilter,

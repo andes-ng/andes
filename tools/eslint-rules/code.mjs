@@ -18,7 +18,6 @@ export const codeConfigs = (root, tsconfig, angular = true) => {
         '@angular-eslint/prefer-signals': 'error',
         '@angular-eslint/prefer-output-readonly': 'error',
         '@angular-eslint/prefer-standalone': 'error',
-        '@angular-eslint/use-injectable-provided-in': 'error',
       },
     },
 

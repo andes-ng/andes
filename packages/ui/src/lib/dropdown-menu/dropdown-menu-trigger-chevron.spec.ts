@@ -5,7 +5,7 @@ import { lucideChevronDown, lucideUser } from '@ng-icons/lucide';
 import { readFileSync } from 'node:fs';
 
 import { declaredValue, expectLength } from '../../testing/computed-style';
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesDropdownMenu } from './dropdown-menu';
 import { AndesDropdownMenuTrigger } from './dropdown-menu-trigger';
 

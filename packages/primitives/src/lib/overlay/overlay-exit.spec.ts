@@ -99,7 +99,11 @@ function withFakeAnimations() {
       configurable: true,
       writable: true,
       value(this: Element, options?: GetAnimationsOptions) {
-        state.calls.push({ element: this, options });
+        state.calls.push(
+          options === undefined
+            ? { element: this }
+            : { element: this, options },
+        );
         if (!isClosing(this)) {
           return [];
         }

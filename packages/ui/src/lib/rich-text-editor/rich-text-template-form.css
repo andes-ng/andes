@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+
+.andes-rte-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(18rem, calc(100vw - 2rem));
+  font-family: var(--andes-font-family), sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.andes-rte-form__head {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.andes-rte-form__title {
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.andes-rte-form__path {
+  margin-inline-start: auto;
+  color: var(--andes-color-muted-foreground, #5f6f86);
+  font-family: var(--andes-font-family-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.andes-rte-form__hint,
+.andes-rte-form__warn {
+  margin: 0;
+  color: var(--andes-color-muted-foreground, #5f6f86);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.andes-rte-form__warn {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--andes-color-warning-text, #b45309);
+}
+
+.andes-rte-form__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}

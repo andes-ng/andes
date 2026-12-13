@@ -111,6 +111,8 @@ export * from './lib/rate';
 
 // @slot result
 
+export * from './lib/rich-text-editor';
+
 export * from './lib/scroll-area';
 
 export * from './lib/segmented';
@@ -140,6 +142,8 @@ export * from './lib/table';
 export * from './lib/tabs';
 
 export * from './lib/tag';
+
+export * from './lib/template-engine';
 
 export * from './lib/textarea';
 

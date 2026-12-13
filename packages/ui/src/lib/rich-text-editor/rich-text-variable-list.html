@@ -1,0 +1,88 @@
+<!--
+  The list is the popup of a combobox: the search field (in the toolbar) or the writing area
+  (after typing a brace pair) keeps the focus and points at the active option with
+  aria-activedescendant, so the options are not tab stops and need no key handler of their own.
+-->
+<!-- eslint-disable @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<div class="andes-rte-vars" [class.andes-rte-vars--suggest]="!searchable()">
+  @if (searchable()) {
+  <andes-input
+    class="andes-rte-vars__search"
+    size="sm"
+    [value]="search()"
+    [placeholder]="editor.labelStrings().variableSearch"
+    [aria-label]="editor.labelStrings().variableSearch"
+    (valueChange)="onSearch($event)"
+    (keydown)="onSearchKey($event)"
+  />
+  }
+  <div
+    class="andes-rte-vars__list"
+    role="listbox"
+    [id]="listId"
+    [attr.aria-label]="editor.labelStrings().variableSuggestions"
+  >
+    @for (group of groups(); track group.label) {
+    <div
+      class="andes-rte-vars__group"
+      role="group"
+      [attr.aria-label]="group.label || null"
+    >
+      @if (group.label) {
+      <div class="andes-rte-vars__heading" aria-hidden="true">
+        {{ group.label }}
+      </div>
+      } @for (item of group.items; track item.entry.path) {
+      <div
+        class="andes-rte-vars__option"
+        role="option"
+        [id]="optionId(item.index)"
+        [attr.aria-selected]="active() === item.index"
+        [attr.data-active]="active() === item.index ? '' : null"
+        (pointerdown)="onOptionPointer($event)"
+        (click)="pick(item.index)"
+        (pointerenter)="active.set(item.index)"
+      >
+        <ng-icon
+          class="andes-rte-vars__icon"
+          name="lucideBraces"
+          aria-hidden="true"
+        />
+        <span class="andes-rte-vars__text">
+          <span class="andes-rte-vars__label">{{ item.entry.label }}</span>
+          <span class="andes-rte-vars__path">{{ item.entry.path }}</span>
+        </span>
+        @if (sample(item.entry); as value) {
+        <span class="andes-rte-vars__sample">{{ value }}</span>
+        }
+      </div>
+      }
+    </div>
+    } @if (free(); as path) {
+    <div
+      class="andes-rte-vars__option andes-rte-vars__option--free"
+      role="option"
+      [id]="optionId(matches().length)"
+      [attr.aria-selected]="active() === matches().length"
+      [attr.data-active]="active() === matches().length ? '' : null"
+      (pointerdown)="onOptionPointer($event)"
+      (click)="pick(matches().length)"
+      (pointerenter)="active.set(matches().length)"
+    >
+      <ng-icon
+        class="andes-rte-vars__icon"
+        name="lucideBraces"
+        aria-hidden="true"
+      />
+      <span class="andes-rte-vars__label"
+        >{{ editor.labelStrings().variableCreate.replace('{path}', path)
+        }}</span
+      >
+    </div>
+    } @if (count() === 0) {
+    <div class="andes-rte-vars__empty">
+      {{ editor.labelStrings().variableNoResults }}
+    </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,373 @@
+@switch (tool()) { @case ('align') {
+<andes-tooltip [content]="tip('align')" side="bottom" [openDelay]="500">
+  <andes-dropdown-menu
+    trigger="click"
+    [items]="alignItems()"
+    [disabled]="disabled()"
+    (itemClick)="onAlign($event)"
+  >
+    <andes-button
+      andesDropdownMenuTrigger
+      andesTooltipTrigger
+      data-rte-tool
+      variant="ghost"
+      [size]="iconSize()"
+      [ripple]="false"
+      [aria-label]="labels().align"
+      [disabled]="disabled()"
+    >
+      <ng-icon [name]="alignIcon()" />
+    </andes-button>
+  </andes-dropdown-menu>
+</andes-tooltip>
+} @case ('textColor') {
+<ng-container
+  *ngTemplateOutlet="colorTool; context: { $implicit: 'lucideBaseline', label: labels().textColor }"
+/>
+} @case ('highlight') {
+<ng-container
+  *ngTemplateOutlet="colorTool; context: { $implicit: 'lucideHighlighter', label: labels().highlight }"
+/>
+} @case ('image') {
+<andes-tooltip [content]="tip('image')" side="bottom" [openDelay]="500">
+  <andes-popover
+    [(open)]="imageOpen"
+    side="bottom"
+    align="start"
+    [restoreFocus]="false"
+    (openChange)="onImageOpen($event)"
+  >
+    <andes-button
+      andesPopoverTrigger
+      andesTooltipTrigger
+      data-rte-tool
+      variant="ghost"
+      [size]="iconSize()"
+      [ripple]="false"
+      [aria-label]="labels().image"
+      [disabled]="disabled()"
+    >
+      <ng-icon name="lucideImage" />
+    </andes-button>
+
+    <andes-popover-content>
+      <div
+        class="andes-rte-tool__panel"
+        role="group"
+        [attr.aria-label]="labels().imageInsert"
+      >
+        <andes-upload-dragger
+          class="andes-rte-tool__drop"
+          accept="image/*"
+          size="sm"
+          [autoUpload]="false"
+          [showUploadList]="false"
+          [beforeUpload]="beforeUpload"
+          [dropTitle]="labels().imageDrop"
+          [aria-label]="labels().imageUpload"
+        />
+        <div class="andes-rte-tool__row">
+          <andes-input
+            class="andes-rte-tool__grow"
+            size="sm"
+            [value]="imageUrl()"
+            [placeholder]="labels().imageUrlPlaceholder"
+            [aria-label]="labels().imageUrl"
+            [status]="imageError() ? 'error' : undefined"
+            [aria-invalid]="imageError()"
+            (valueChange)="imageUrl.set($event); imageError.set(false)"
+            (pressEnter)="insertImageUrl()"
+          />
+        </div>
+        <andes-input
+          size="sm"
+          [value]="imageAlt()"
+          [placeholder]="labels().imageAltPlaceholder"
+          [aria-label]="labels().imageAlt"
+          (valueChange)="imageAlt.set($event)"
+          (pressEnter)="insertImageUrl()"
+        />
+        @if (imageError()) {
+        <p class="andes-rte-tool__error" role="alert">
+          {{ labels().imageInvalidUrl }}
+        </p>
+        }
+        <div class="andes-rte-tool__actions">
+          <andes-button
+            size="sm"
+            [disabled]="imageUrl().trim() === ''"
+            (click)="insertImageUrl()"
+          >
+            {{ labels().imageInsert }}
+          </andes-button>
+        </div>
+      </div>
+    </andes-popover-content>
+  </andes-popover>
+</andes-tooltip>
+} @case ('table') {
+<andes-tooltip [content]="tip('table')" side="bottom" [openDelay]="500">
+  <andes-popover
+    [(open)]="tableOpen"
+    side="bottom"
+    align="start"
+    [restoreFocus]="false"
+  >
+    <andes-button
+      andesPopoverTrigger
+      andesTooltipTrigger
+      data-rte-tool
+      variant="ghost"
+      [size]="iconSize()"
+      [ripple]="false"
+      [aria-label]="labels().table"
+      [disabled]="disabled()"
+    >
+      <ng-icon name="lucideTable" />
+    </andes-button>
+
+    <andes-popover-content>
+      <div
+        class="andes-rte-tool__panel andes-rte-tool__panel--grid"
+        role="group"
+        [attr.aria-label]="labels().tableInsert"
+      >
+        <div class="andes-rte-tool__grid" (pointerleave)="hoverCell(0, 0)">
+          @for (cell of grid; track $index) {
+          <span
+            class="andes-rte-tool__cell"
+            [attr.data-cell]="cell.row + '-' + cell.col"
+          >
+            <andes-button
+              variant="ghost"
+              size="icon-sm"
+              [ripple]="false"
+              [pressScale]="false"
+              [attr.data-on]="cell.row <= gridRows() && cell.col <= gridCols() ? '' : null"
+              [aria-label]="labels().tableSize.replace('{rows}', '' + cell.row).replace('{cols}', '' + cell.col)"
+              (pointerenter)="hoverCell(cell.row, cell.col)"
+              (focus)="hoverCell(cell.row, cell.col)"
+              (keydown)="onGridKey($event, cell.row, cell.col)"
+              (click)="insertTable(cell.row, cell.col)"
+            />
+          </span>
+          }
+        </div>
+        <p class="andes-rte-tool__caption" aria-live="polite">
+          {{ gridLabel() }}
+        </p>
+      </div>
+    </andes-popover-content>
+  </andes-popover>
+</andes-tooltip>
+} @case ('variable') {
+<andes-tooltip
+  [content]="tip('variableInsert')"
+  side="bottom"
+  [openDelay]="500"
+>
+  <andes-popover
+    [(open)]="variablesOpen"
+    side="bottom"
+    align="start"
+    [restoreFocus]="false"
+  >
+    <andes-button
+      andesPopoverTrigger
+      andesTooltipTrigger
+      data-rte-tool
+      variant="ghost"
+      [size]="iconSize()"
+      [ripple]="false"
+      [aria-label]="labels().variableInsert"
+      [disabled]="disabled()"
+    >
+      <ng-icon name="lucideBraces" />
+    </andes-button>
+
+    <andes-popover-content>
+      @if (variablesOpen()) {
+      <andes-rich-text-variable-list (picked)="pickVariable($event)" />
+      }
+    </andes-popover-content>
+  </andes-popover>
+</andes-tooltip>
+} @case ('logic') {
+<ng-container
+  *ngTemplateOutlet="menuTool; context: { $implicit: logicItems(), icon: 'lucideGitBranch', label: labels().logic, kind: 'logic' }"
+/>
+} @case ('snippets') { @if (snippetItems().length > 0) {
+<ng-container
+  *ngTemplateOutlet="menuTool; context: { $implicit: snippetItems(), icon: 'lucideBlocks', label: labels().snippets, kind: 'snippets' }"
+/>
+} } @case ('columns') {
+<ng-container
+  *ngTemplateOutlet="menuTool; context: { $implicit: columnItems(), icon: 'lucideColumns3', label: labels().columns, kind: 'columns' }"
+/>
+} @case ('signature') {
+<ng-container
+  *ngTemplateOutlet="menuTool; context: { $implicit: signatureItems(), icon: 'lucideSignature', label: labels().signature, kind: 'signature' }"
+/>
+} @case ('paragraph') {
+<ng-container
+  *ngTemplateOutlet="menuTool; context: { $implicit: paragraphItems(), icon: 'lucidePilcrow', label: labels().paragraphMenu, kind: 'paragraph' }"
+/>
+} @case ('brand') {
+<ng-container
+  *ngTemplateOutlet="menuTool; context: { $implicit: brandItems(), icon: 'lucidePalette', label: labels().brand, kind: 'brand' }"
+/>
+} @case ('templates') { @if (editor.templateList().length > 0) {
+<andes-tooltip [content]="tip('templates')" side="bottom" [openDelay]="500">
+  <andes-button
+    andesTooltipTrigger
+    data-rte-tool
+    variant="ghost"
+    [size]="iconSize()"
+    [ripple]="false"
+    [aria-label]="labels().templates"
+    [disabled]="disabled()"
+    (click)="editor.templatesOpen.set(true)"
+  >
+    <ng-icon name="lucideLayoutTemplate" />
+  </andes-button>
+</andes-tooltip>
+} } @case ('pageBreak') {
+<andes-tooltip [content]="tip('pageBreak')" side="bottom" [openDelay]="500">
+  <andes-button
+    andesTooltipTrigger
+    data-rte-tool
+    variant="ghost"
+    [size]="iconSize()"
+    [ripple]="false"
+    [aria-label]="labels().pageBreak"
+    [disabled]="disabled()"
+    (click)="editor.run({ type: 'pageBreak' })"
+  >
+    <ng-icon name="lucideSeparatorHorizontal" />
+  </andes-button>
+</andes-tooltip>
+} @case ('variableDisplay') {
+<andes-tooltip
+  [content]="tip('variableDisplay')"
+  side="bottom"
+  [openDelay]="500"
+>
+  <andes-toggle
+    andesTooltipTrigger
+    data-rte-tool
+    [size]="size()"
+    [pressed]="editor.variableDisplayMode() === 'value'"
+    [aria-label]="labels().variableDisplay"
+    [disabled]="editor.previewOn()"
+    (click)="toggleDisplay()"
+  >
+    <ng-icon name="lucideVariable" />
+  </andes-toggle>
+</andes-tooltip>
+} @case ('preview') {
+<andes-tooltip [content]="tip('previewLabel')" side="bottom" [openDelay]="500">
+  <andes-toggle
+    andesTooltipTrigger
+    data-rte-tool
+    [size]="size()"
+    [pressed]="editor.previewOn()"
+    [aria-label]="labels().preview"
+    (click)="togglePreview()"
+  >
+    <ng-icon name="lucideEye" />
+    <span class="andes-rte-tool__text">{{ labels().preview }}</span>
+  </andes-toggle>
+</andes-tooltip>
+} }
+
+<ng-template
+  #menuTool
+  let-items
+  let-icon="icon"
+  let-label="label"
+  let-kind="kind"
+>
+  <andes-tooltip [content]="label" side="bottom" [openDelay]="500">
+    <andes-dropdown-menu
+      trigger="click"
+      [items]="items"
+      [disabled]="disabled()"
+      (itemClick)="onMenu(kind, $event)"
+    >
+      <andes-button
+        andesDropdownMenuTrigger
+        andesTooltipTrigger
+        data-rte-tool
+        variant="ghost"
+        [size]="iconSize()"
+        [ripple]="false"
+        [aria-label]="label"
+        [disabled]="disabled()"
+      >
+        <ng-icon [name]="icon" />
+      </andes-button>
+    </andes-dropdown-menu>
+  </andes-tooltip>
+</ng-template>
+
+<ng-template #colorTool let-icon let-label="label">
+  <andes-tooltip [content]="label" side="bottom" [openDelay]="500">
+    <andes-popover
+      [(open)]="colorOpen"
+      side="bottom"
+      align="start"
+      [restoreFocus]="false"
+    >
+      <andes-button
+        andesPopoverTrigger
+        andesTooltipTrigger
+        data-rte-tool
+        variant="ghost"
+        [size]="iconSize()"
+        [ripple]="false"
+        [aria-label]="label"
+        [disabled]="disabled()"
+      >
+        <ng-icon [name]="icon" />
+      </andes-button>
+
+      <andes-popover-content>
+        <div
+          class="andes-rte-tool__panel"
+          role="group"
+          [attr.aria-label]="label"
+        >
+          @for (group of swatchGroups(); track group.label) {
+          <p class="andes-rte-tool__caption">{{ group.label }}</p>
+          <div class="andes-rte-tool__swatches">
+            @for (swatch of group.items; track swatch.color) {
+            <andes-button
+              class="andes-rte-tool__swatch"
+              variant="ghost"
+              size="icon-sm"
+              [ripple]="false"
+              [aria-label]="swatch.label"
+              (click)="onColor(swatch.color)"
+            >
+              <span
+                class="andes-rte-tool__chip"
+                [style.background-color]="swatch.color"
+              ></span>
+            </andes-button>
+            }
+          </div>
+          }
+          <andes-button
+            variant="ghost"
+            size="sm"
+            [ripple]="false"
+            (click)="onColor(null)"
+          >
+            <ng-icon name="lucideX" slot="icon-start" />
+            {{ labels().colorNone }}
+          </andes-button>
+        </div>
+      </andes-popover-content>
+    </andes-popover>
+  </andes-tooltip>
+</ng-template>

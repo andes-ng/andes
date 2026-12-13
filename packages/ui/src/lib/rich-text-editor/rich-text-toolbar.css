@@ -1,0 +1,80 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/*
+ * The controls wrap onto more rows, never a sideways scroll: each group of related controls is
+ * a unit that moves to the next row as a whole. The line between two groups is drawn at the
+ * start of the second one, and the rows start half a group gap before the bar's edge, so the
+ * line of a group that opens a row falls outside the bar and is clipped instead of dangling.
+ * `layout="scroll"` keeps one row that scrolls sideways instead.
+ */
+.andes-rte-toolbar {
+  --_sep: 0.75rem;
+
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--andes-rich-text-toolbar-padding, 0.25rem);
+  overflow-x: clip;
+}
+
+.andes-rte-toolbar__rows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--andes-rich-text-toolbar-row-gap, 0.25rem);
+  min-width: 0;
+  margin-inline-start: calc(var(--_sep) * -1);
+}
+
+.andes-rte-toolbar__group {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--andes-rich-text-toolbar-gap, 0.125rem);
+  padding-inline-start: var(--_sep);
+}
+
+.andes-rte-toolbar__group::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.25rem;
+  inset-inline-start: calc(var(--_sep) / 2);
+  width: 1px;
+  background-color: var(
+    --andes-rich-text-toolbar-separator,
+    var(--andes-color-border, #d1d5db)
+  );
+}
+
+:host([data-layout='scroll']) .andes-rte-toolbar {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+:host([data-layout='scroll']) .andes-rte-toolbar__rows {
+  flex-wrap: nowrap;
+}
+
+:host([data-size='md']) .andes-rte-toolbar {
+  padding: var(--andes-rich-text-toolbar-padding, 0.375rem);
+}
+
+:host([data-size='md']) .andes-rte-toolbar__group {
+  gap: var(--andes-rich-text-toolbar-gap, 0.25rem);
+}
+
+.andes-rte-toolbar__group > * {
+  flex: none;
+}
+
+.andes-rte-toolbar__block {
+  width: auto;
+  min-width: 8.5rem;
+}
+
+:host([data-variant='bubble']) .andes-rte-toolbar {
+  max-width: min(32rem, calc(100vw - 2rem));
+}

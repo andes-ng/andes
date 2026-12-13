@@ -23,7 +23,7 @@ import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox';
 import { AndesCheckboxGroup } from '../checkbox';
 import { AndesColorPicker } from '../color-picker/color-picker';
-import { AndesCombobox } from '../combobox/combobox';
+import { AndesCombobox } from '../combobox';
 import { AndesInput } from '../input';
 import { AndesInputOtp } from '../input';
 import { AndesInputPassword } from '../input';

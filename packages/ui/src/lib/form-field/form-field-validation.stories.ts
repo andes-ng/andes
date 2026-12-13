@@ -11,7 +11,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 
 import { AndesCheckboxGroup } from '../checkbox';
 import { AndesColorPicker } from '../color-picker/color-picker';
-import { AndesCombobox } from '../combobox/combobox';
+import { AndesCombobox } from '../combobox';
 import { AndesInputOtp } from '../input';
 import { AndesInputPassword } from '../input';
 import { AndesRadio } from '../radio-group';

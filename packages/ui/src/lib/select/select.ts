@@ -62,11 +62,11 @@ import {
   type AndesSelectTag,
   type AndesSelectTagContext,
   type AndesSelectVariant,
-  matchTriggerWidthAttribute,
 } from './select-state';
 import { AndesSelectTrigger } from './select-trigger';
 import { AndesSelectValue } from './select-value';
 import { andesSelectScrolledOutOfView } from './select-visibility';
+import { matchTriggerWidthAttribute } from '../match-trigger-width';
 import { AndesTagOverflowHost } from '../tag-overflow';
 
 let nextUniqueId = 0;

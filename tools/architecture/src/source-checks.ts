@@ -29,6 +29,8 @@ const NO_STORY = new Set([
   'palette-color',
   'semantic-style',
   'tag-overflow',
+  'date-utils',
+  'match-trigger-width',
 ]);
 
 /** Names the public API may export without `Andes` in them, each with the reason. */

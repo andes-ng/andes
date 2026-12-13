@@ -20,6 +20,24 @@
     --andes-sidebar-accent-foreground,
     var(--andes-color-accent-foreground, #111827)
   );
+  --andes-sidebar-surface: var(--andes-color-background, #ffffff);
+  --andes-sidebar-page-foreground: var(--andes-color-foreground, #0f172a);
+  --andes-sidebar-focus-ring: var(--andes-color-focus-ring, #2563eb);
+  --andes-sidebar-scrim: var(--andes-color-overlay, rgb(15 23 42 / 45%));
+  --andes-sidebar-popover: var(--andes-color-popover, #ffffff);
+  --andes-sidebar-popover-foreground: var(
+    --andes-color-popover-foreground,
+    #0f172a
+  );
+  --andes-sidebar-trigger-hover: var(--andes-color-accent, #f3f4f6);
+  --andes-sidebar-shadow-sm: var(
+    --andes-shadow-sm,
+    0 1px 2px rgb(15 23 42 / 8%)
+  );
+  --andes-sidebar-shadow-md: var(
+    --andes-shadow-md,
+    0 4px 12px rgb(15 23 42 / 12%)
+  );
   --_dur: var(--andes-motion-duration-slow, 200ms);
   --_ease: var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 
@@ -146,7 +164,7 @@
 .andes-sidebar[data-variant='floating'] .andes-sidebar__inner {
   border: 1px solid var(--_border);
   border-radius: var(--andes-radius-lg, 0.5rem);
-  box-shadow: var(--andes-shadow-sm, 0 1px 2px rgb(15 23 42 / 8%));
+  box-shadow: var(--andes-sidebar-shadow-sm);
 }
 
 .andes-sidebar[data-variant='inset'] .andes-sidebar__inner {
@@ -176,7 +194,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--andes-z-index-overlay, 1040);
-  background: var(--andes-color-overlay, rgb(15 23 42 / 45%));
+  background: var(--andes-sidebar-scrim);
   opacity: 0;
   visibility: hidden;
   transition:
@@ -360,7 +378,7 @@
 
 .andes-sidebar-menu-button__control[data-variant='outline'] {
   border-color: var(--_border);
-  background: var(--andes-color-background, #ffffff);
+  background: var(--andes-sidebar-surface);
 }
 
 .andes-sidebar-menu-button__control:hover {
@@ -375,7 +393,7 @@
 }
 
 .andes-sidebar-menu-button__control:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid var(--andes-sidebar-focus-ring);
   outline-offset: -2px;
 }
 
@@ -432,9 +450,9 @@
   padding: 0 0.5rem;
   border: 1px solid var(--_border);
   border-radius: var(--andes-radius-md, 0.375rem);
-  background: var(--andes-color-popover, #ffffff);
-  color: var(--andes-color-popover-foreground, #0f172a);
-  box-shadow: var(--andes-shadow-md, 0 4px 12px rgb(15 23 42 / 12%));
+  background: var(--andes-sidebar-popover);
+  color: var(--andes-sidebar-popover-foreground);
+  box-shadow: var(--andes-sidebar-shadow-md);
   font-family: var(--andes-font-family), sans-serif;
   font-size: 0.75rem;
   line-height: 1.25rem;
@@ -482,11 +500,11 @@
 }
 
 .andes-sidebar-trigger__button:hover {
-  background: var(--andes-color-accent, #f3f4f6);
+  background: var(--andes-sidebar-trigger-hover);
 }
 
 .andes-sidebar-trigger__button:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
+  outline: 2px solid var(--andes-sidebar-focus-ring);
   outline-offset: 0;
 }
 
@@ -499,8 +517,8 @@
   flex-direction: column;
   box-sizing: border-box;
   min-width: 0;
-  background: var(--andes-color-background, #ffffff);
-  color: var(--andes-color-foreground, #0f172a);
+  background: var(--andes-sidebar-surface);
+  color: var(--andes-sidebar-page-foreground);
 }
 
 .andes-sidebar-provider[data-contained] .andes-sidebar-inset {
@@ -510,7 +528,7 @@
 .andes-sidebar-inset[data-variant='inset'] {
   margin: 0.5rem;
   border-radius: var(--andes-radius-xl, 0.75rem);
-  box-shadow: var(--andes-shadow-sm, 0 1px 2px rgb(15 23 42 / 8%));
+  box-shadow: var(--andes-sidebar-shadow-sm);
 }
 
 /* The sidebar's own padding already leaves the gap on its side, unless it is out of view. */

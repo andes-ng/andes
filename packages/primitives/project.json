@@ -39,6 +39,21 @@
         "watch": false
       }
     },
+    "test-coverage": {
+      "executor": "@nx/angular:unit-test",
+      "options": {
+        "watch": false,
+        "coverage": true,
+        "coverageExclude": ["**/*.spec.ts", "**/testing/**", "**/index.ts"],
+        "coverageReporters": ["text-summary", "json-summary"],
+        "coverageThresholds": {
+          "statements": 96,
+          "branches": 92,
+          "functions": 97,
+          "lines": 96
+        }
+      }
+    },
     "lint": {
       "inputs": [
         "default",

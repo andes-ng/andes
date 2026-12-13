@@ -15,6 +15,7 @@ import { declaredValue, toPx } from '../../testing/computed-style';
 import { ANDES_DIALOG_IMPORTS } from './dialog';
 import type { AndesDialogWidth } from './dialog-base';
 import { AndesDialogService } from './dialog.service';
+import { must } from '../../testing/must';
 
 /**
  * The dialog's measurements: a 520px surface, 20px by 24px padding, an 8px
@@ -51,7 +52,10 @@ function declarations(source: string, selector: string): Map<string, string> {
   const result = new Map<string, string>();
   const body = ruleBody(source, selector);
   for (const match of (body ?? '').matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
-    result.set(match[1], match[2].replace(/\s+/g, ' ').trim());
+    result.set(
+      must(match[1], 'match[1]'),
+      must(match[2], 'match[2]').replace(/\s+/g, ' ').trim(),
+    );
   }
   return result;
 }
@@ -315,9 +319,12 @@ describe('dialog focus halos are not painted over', () => {
   it('still masks the full padding strip on the outer side of both parts', () => {
     const outer = (selector: string) =>
       /^0\s+(.+?)\s+0\s+var\(/.exec(
-        (declaredValue(css, selector, 'box-shadow') ?? '').split(
-          /,\s*(?![^(]*\))/,
-        )[0],
+        must(
+          (declaredValue(css, selector, 'box-shadow') ?? '').split(
+            /,\s*(?![^(]*\))/,
+          )[0],
+          'the first box-shadow layer',
+        ),
       )?.[1] ?? '';
     expect(
       resolve(outer('.andes-dialog__viewport > .andes-dialog__header')),

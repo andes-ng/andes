@@ -10,6 +10,7 @@ import { AndesSelectLabel } from './select-label';
 import { AndesSelectSeparator } from './select-separator';
 import { AndesSelectTrigger } from './select-trigger';
 import { AndesSelectValue } from './select-value';
+import { must } from '../../testing/must';
 
 /**
  * The CDK's `ListKeyManager` reads the deprecated-but-universal `KeyboardEvent.keyCode`,
@@ -297,7 +298,7 @@ describe('AndesSelect', () => {
       const { options, open, detect } = createHost();
       open();
 
-      pressKey(options()[0], 'ArrowDown');
+      pressKey(must(options()[0], 'options()[0]'), 'ArrowDown');
       detect();
 
       expect(options().map((el) => el.getAttribute('tabindex'))).toEqual([
@@ -312,12 +313,12 @@ describe('AndesSelect', () => {
       const { options, activeOption, open, detect } = createHost();
       open();
 
-      pressKey(options()[0], 'ArrowDown');
+      pressKey(must(options()[0], 'options()[0]'), 'ArrowDown');
       detect();
       expect(activeOption()).toBe(options()[1]);
       expect(document.activeElement).toBe(options()[1]);
 
-      pressKey(options()[1], 'ArrowUp');
+      pressKey(must(options()[1], 'options()[1]'), 'ArrowUp');
       detect();
       expect(activeOption()).toBe(options()[0]);
     });
@@ -326,11 +327,11 @@ describe('AndesSelect', () => {
       const { options, activeOption, open, detect } = createHost();
       open();
 
-      pressKey(options()[0], 'End');
+      pressKey(must(options()[0], 'options()[0]'), 'End');
       detect();
       expect(activeOption()).toBe(options()[3]);
 
-      pressKey(options()[3], 'Home');
+      pressKey(must(options()[3], 'options()[3]'), 'Home');
       detect();
       expect(activeOption()).toBe(options()[0]);
     });
@@ -339,7 +340,7 @@ describe('AndesSelect', () => {
       const { options, activeOption, open, detect } = createHost();
       open();
 
-      pressKey(options()[0], 'ArrowUp');
+      pressKey(must(options()[0], 'options()[0]'), 'ArrowUp');
       detect();
 
       expect(activeOption()).toBe(options()[0]);
@@ -356,16 +357,20 @@ describe('AndesSelect', () => {
       fixture.detectChanges();
       open();
 
-      pressKey(options()[0], 'ArrowDown');
+      pressKey(must(options()[0], 'options()[0]'), 'ArrowDown');
       detect();
 
       expect(activeOption()).toBe(options()[2]);
-      expect(options()[1].getAttribute('aria-disabled')).toBe('true');
+      expect(
+        must(options()[1], 'options()[1]').getAttribute('aria-disabled'),
+      ).toBe('true');
       // `disabled` binds to the list-navigation directive, never to the button element:
       // a natively disabled option would drop out of the roving tabindex and stop being
       // announced at all.
       expect((options()[1] as HTMLButtonElement).disabled).toBe(false);
-      expect(options()[1].getAttribute('tabindex')).toBe('-1');
+      expect(must(options()[1], 'options()[1]').getAttribute('tabindex')).toBe(
+        '-1',
+      );
     });
   });
 
@@ -377,7 +382,7 @@ describe('AndesSelect', () => {
       const { options, activeOption, open, detect } = createHost();
       open();
 
-      pressKey(options()[0], 'b');
+      pressKey(must(options()[0], 'options()[0]'), 'b');
       vi.advanceTimersByTime(250);
       detect();
 
@@ -388,9 +393,9 @@ describe('AndesSelect', () => {
       const { options, activeOption, open, detect } = createHost();
       open();
 
-      pressKey(options()[0], 'a');
-      pressKey(options()[0], 'p');
-      pressKey(options()[0], 'r');
+      pressKey(must(options()[0], 'options()[0]'), 'a');
+      pressKey(must(options()[0], 'options()[0]'), 'p');
+      pressKey(must(options()[0], 'options()[0]'), 'r');
       vi.advanceTimersByTime(250);
       detect();
 
@@ -414,9 +419,9 @@ describe('AndesSelect', () => {
       const { host, trigger, options, panel, open, detect } = createHost();
       open();
 
-      pressKey(options()[0], 'ArrowDown');
+      pressKey(must(options()[0], 'options()[0]'), 'ArrowDown');
       detect();
-      pressKey(options()[1], 'Enter');
+      pressKey(must(options()[1], 'options()[1]'), 'Enter');
       detect();
 
       expect(host.valueChanges).toEqual(['apricot']);
@@ -429,7 +434,7 @@ describe('AndesSelect', () => {
       const { host, options, panel, open, detect } = createHost();
       open();
 
-      pressKey(options()[0], ' ');
+      pressKey(must(options()[0], 'options()[0]'), ' ');
       detect();
 
       expect(host.valueChanges).toEqual(['apple']);
@@ -440,7 +445,7 @@ describe('AndesSelect', () => {
       const { host, options, panel, open, detect } = createHost();
       open();
 
-      options()[2].click();
+      must(options()[2], 'options()[2]').click();
       detect();
 
       expect(host.valueChanges).toEqual(['banana']);
@@ -456,7 +461,7 @@ describe('AndesSelect', () => {
       fixture.detectChanges();
       open();
 
-      options()[1].click();
+      must(options()[1], 'options()[1]').click();
       detect();
 
       expect(host.valueChanges).toEqual([]);
@@ -475,16 +480,18 @@ describe('AndesSelect', () => {
         'true',
         'false',
       ]);
-      expect(options()[2].hasAttribute('data-selected')).toBe(true);
+      expect(
+        must(options()[2], 'options()[2]').hasAttribute('data-selected'),
+      ).toBe(true);
     });
 
     it('closes on Escape without selecting, and returns focus to the trigger', () => {
       const { host, trigger, options, panel, open, detect } = createHost();
       open();
 
-      pressKey(options()[0], 'ArrowDown');
+      pressKey(must(options()[0], 'options()[0]'), 'ArrowDown');
       detect();
-      pressKey(options()[1], 'Escape');
+      pressKey(must(options()[1], 'options()[1]'), 'Escape');
       detect();
 
       expect(panel()).toBeNull();
@@ -496,7 +503,7 @@ describe('AndesSelect', () => {
       const { host, trigger, options, panel, open, detect } = createHost();
       open();
 
-      const event = pressKey(options()[0], 'Tab');
+      const event = pressKey(must(options()[0], 'options()[0]'), 'Tab');
       detect();
 
       expect(panel()).toBeNull();
@@ -518,7 +525,7 @@ describe('AndesSelect', () => {
     it('keeps showing the selected option label after the panel closes', () => {
       const { trigger, options, open, detect } = createHost();
       open();
-      options()[3].click();
+      must(options()[3], 'options()[3]').click();
       detect();
 
       expect(trigger.textContent?.trim()).toBe('Cherry');
@@ -575,7 +582,7 @@ describe('AndesSelect', () => {
       open();
       expect(optionLabels()).toEqual(['Apple', 'Apricot', 'Banana', 'Cherry']);
 
-      pressKey(options()[0], 'Escape');
+      pressKey(must(options()[0], 'options()[0]'), 'Escape');
       detect();
       expect(panel()).toBeNull();
 
@@ -586,7 +593,7 @@ describe('AndesSelect', () => {
       expect(activeOption()).toBe(options()[0]);
       expect(document.activeElement).toBe(options()[0]);
 
-      pressKey(options()[0], 'ArrowDown');
+      pressKey(must(options()[0], 'options()[0]'), 'ArrowDown');
       detect();
       expect(activeOption()).toBe(options()[1]);
     });
@@ -594,7 +601,7 @@ describe('AndesSelect', () => {
     it('opens on the previously selected option', () => {
       const { trigger, options, activeOption, open, detect } = createHost();
       open();
-      options()[2].click();
+      must(options()[2], 'options()[2]').click();
       detect();
 
       trigger.click();
@@ -662,8 +669,12 @@ describe('AndesSelect with a reactive form', () => {
     trigger.click();
     fixture.detectChanges();
 
-    expect(options()[2].hasAttribute('data-active')).toBe(true);
-    expect(options()[2].getAttribute('aria-selected')).toBe('true');
+    expect(must(options()[2], 'options()[2]').hasAttribute('data-active')).toBe(
+      true,
+    );
+    expect(
+      must(options()[2], 'options()[2]').getAttribute('aria-selected'),
+    ).toBe('true');
   });
 
   it('propagates a selection to the form control', () => {
@@ -671,7 +682,7 @@ describe('AndesSelect with a reactive form', () => {
     trigger.click();
     fixture.detectChanges();
 
-    options()[0].click();
+    must(options()[0], 'options()[0]').click();
     fixture.detectChanges();
 
     expect(control.value).toBe('apple');
@@ -684,7 +695,7 @@ describe('AndesSelect with a reactive form', () => {
 
     trigger.click();
     fixture.detectChanges();
-    pressKey(options()[0], 'Escape');
+    pressKey(must(options()[0], 'options()[0]'), 'Escape');
     fixture.detectChanges();
 
     expect(control.touched).toBe(true);
@@ -759,9 +770,11 @@ describe('AndesSelect with ngModel', () => {
         '[data-slot="select-content"] [role="option"]',
       ),
     );
-    expect(options[0].hasAttribute('data-active')).toBe(true);
+    expect(must(options[0], 'options[0]').hasAttribute('data-active')).toBe(
+      true,
+    );
 
-    options[3].click();
+    must(options[3], 'options[3]').click();
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -838,10 +851,12 @@ describe('AndesSelect groups', () => {
     );
     expect(options).toHaveLength(2);
 
-    pressKey(options[0], 'ArrowDown');
+    pressKey(must(options[0], 'options[0]'), 'ArrowDown');
     fixture.detectChanges();
 
-    expect(options[1].hasAttribute('data-active')).toBe(true);
+    expect(must(options[1], 'options[1]').hasAttribute('data-active')).toBe(
+      true,
+    );
   });
 });
 
@@ -911,7 +926,7 @@ describe('AndesSelect resyncing a diverged value', () => {
     // The user picks a different option, diverging the trigger from 'banana'.
     trigger.click();
     fixture.detectChanges();
-    options()[0].click();
+    must(options()[0], 'options()[0]').click();
     fixture.detectChanges();
 
     expect(trigger.textContent?.trim()).toBe('Apple');

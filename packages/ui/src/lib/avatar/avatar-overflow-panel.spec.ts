@@ -12,6 +12,7 @@ import {
 } from './avatar-group-count';
 import { AndesAvatarIcon } from './avatar-icon';
 import { AndesAvatarImage } from './avatar-image';
+import { must } from '../../testing/must';
 
 /**
  * The `+N` overflow panel of `AndesAvatarGroup`'s `max`: the hidden avatars
@@ -186,13 +187,15 @@ describe('AndesAvatarGroup max: panel of faces', () => {
       '1',
       '2',
     ]);
-    expect(rows[0].children).toHaveLength(8);
-    expect(rows[1].children).toHaveLength(2);
-    expect(cells()[9].getAttribute('aria-colindex')).toBe('2');
+    expect(must(rows[0], 'rows[0]').children).toHaveLength(8);
+    expect(must(rows[1], 'rows[1]').children).toHaveLength(2);
+    expect(must(cells()[9], 'cells()[9]').getAttribute('aria-colindex')).toBe(
+      '2',
+    );
     // Roving tabindex: exactly one face is reachable with Tab, the rest only
     // with the arrow keys.
     expect(cells().filter((c) => c.tabIndex === 0)).toHaveLength(1);
-    expect(cells()[0].tabIndex).toBe(0);
+    expect(must(cells()[0], 'cells()[0]').tabIndex).toBe(0);
     expect(panel().getAttribute('role')).toBeNull();
   });
 
@@ -450,7 +453,7 @@ describe('AndesAvatarGroup max: panel of faces', () => {
 
       const stops = cells().filter((c) => c.tabIndex === 0);
       expect(stops).toHaveLength(1);
-      expect(stops[0].dataset['index']).toBe('8');
+      expect(must(stops[0], 'stops[0]').dataset['index']).toBe('8');
     });
 
     it('closes on Escape and hands focus back to the chip without reopening it', () => {
@@ -517,7 +520,7 @@ describe('AndesAvatarGroup max: panel of faces', () => {
       expect(grid().getAttribute('aria-rowcount')).toBe('38');
       // The visible rows plus a few either side, 8 faces each.
       expect(cells().length).toBeLessThanOrEqual((MAX_VISIBLE_ROWS + 3) * 8);
-      expect(cells()[0].dataset['index']).toBe('0');
+      expect(must(cells()[0], 'cells()[0]').dataset['index']).toBe('0');
     });
 
     it('slides the rendered window as the grid scrolls, padding for the rest', () => {
@@ -532,8 +535,11 @@ describe('AndesAvatarGroup max: panel of faces', () => {
       scroller.dispatchEvent(new Event('scroll'));
       fixture.detectChanges();
 
-      const first = Number(cells()[0].dataset['index']);
-      const last = Number(cells()[cells().length - 1].dataset['index']);
+      const first = Number(must(cells()[0], 'cells()[0]').dataset['index']);
+      const last = Number(
+        must(cells()[cells().length - 1], 'cells()[cells().length - 1]')
+          .dataset['index'],
+      );
       expect(first).toBeGreaterThanOrEqual(8 * 17);
       expect(first).toBeLessThanOrEqual(8 * 20);
       expect(last).toBeGreaterThanOrEqual(8 * 20);

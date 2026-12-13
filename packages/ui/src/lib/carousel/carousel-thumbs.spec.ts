@@ -7,6 +7,7 @@ import {
   AndesCarouselThumbs,
   type AndesCarouselThumbContext,
 } from './carousel-thumbs';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesCarousel, AndesCarouselSlide, AndesCarouselThumbs],
@@ -54,10 +55,18 @@ describe('AndesCarouselThumbs', () => {
     const f = setup();
     const buttons = thumbs(f.nativeElement);
     expect(buttons).toHaveLength(3);
-    expect(buttons[0].getAttribute('aria-current')).toBe('true');
-    expect(buttons[1].getAttribute('aria-current')).toBeNull();
-    expect(buttons[1].getAttribute('aria-label')).toBe('Go to slide 2');
-    expect(buttons[0].querySelector('img')?.getAttribute('src')).toBe('a.png');
+    expect(must(buttons[0], 'buttons[0]').getAttribute('aria-current')).toBe(
+      'true',
+    );
+    expect(
+      must(buttons[1], 'buttons[1]').getAttribute('aria-current'),
+    ).toBeNull();
+    expect(must(buttons[1], 'buttons[1]').getAttribute('aria-label')).toBe(
+      'Go to slide 2',
+    );
+    expect(
+      must(buttons[0], 'buttons[0]').querySelector('img')?.getAttribute('src'),
+    ).toBe('a.png');
     expect(
       f.nativeElement
         .querySelector('.andes-carousel-thumbs__strip')
@@ -67,22 +76,33 @@ describe('AndesCarouselThumbs', () => {
 
   it('drives the carousel when one is pressed', () => {
     const f = setup();
-    thumbs(f.nativeElement)[2].click();
+    must(thumbs(f.nativeElement)[2], 'thumbs(f.nativeElement)[2]').click();
     f.detectChanges();
     expect(f.componentInstance.main().selectedIndex()).toBe(2);
-    expect(thumbs(f.nativeElement)[2].getAttribute('aria-current')).toBe(
-      'true',
-    );
+    expect(
+      must(
+        thumbs(f.nativeElement)[2],
+        'thumbs(f.nativeElement)[2]',
+      ).getAttribute('aria-current'),
+    ).toBe('true');
   });
 
   it('follows the carousel when it moves by other means', () => {
     const f = setup();
     f.componentInstance.main().next();
     f.detectChanges();
-    expect(thumbs(f.nativeElement)[1].getAttribute('aria-current')).toBe(
-      'true',
-    );
-    expect(thumbs(f.nativeElement)[0].getAttribute('aria-current')).toBeNull();
+    expect(
+      must(
+        thumbs(f.nativeElement)[1],
+        'thumbs(f.nativeElement)[1]',
+      ).getAttribute('aria-current'),
+    ).toBe('true');
+    expect(
+      must(
+        thumbs(f.nativeElement)[0],
+        'thumbs(f.nativeElement)[0]',
+      ).getAttribute('aria-current'),
+    ).toBeNull();
   });
 
   it('renders a custom thumbnail with its context', () => {

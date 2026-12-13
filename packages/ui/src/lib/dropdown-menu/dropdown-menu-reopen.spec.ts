@@ -13,6 +13,7 @@ import { AndesDropdownMenuSub } from './dropdown-menu-sub';
 import { AndesDropdownMenuSubContent } from './dropdown-menu-sub-content';
 import { AndesDropdownMenuSubTrigger } from './dropdown-menu-sub-trigger';
 import { AndesDropdownMenuTrigger } from './dropdown-menu-trigger';
+import { must } from '../../testing/must';
 
 /**
  * jsdom reports zero geometry for every element, which makes CDK's
@@ -388,7 +389,7 @@ describe('AndesDropdownMenu - what is highlighted when it opens', () => {
     await settle();
 
     expect(activeItems()).toHaveLength(1);
-    expect(activeItems()[0].id).toBe('a1');
+    expect(must(activeItems()[0], 'activeItems()[0]').id).toBe('a1');
   });
 
   it('reaches the first item with the arrow key after a pointer open', async () => {
@@ -406,6 +407,6 @@ describe('AndesDropdownMenu - what is highlighted when it opens', () => {
     await settle();
 
     expect(activeItems()).toHaveLength(1);
-    expect(activeItems()[0].id).toBe('a1');
+    expect(must(activeItems()[0], 'activeItems()[0]').id).toBe('a1');
   });
 });

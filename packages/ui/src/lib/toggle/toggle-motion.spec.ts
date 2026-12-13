@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { readFileSync } from 'node:fs';
 
 import { declaredValue } from '../../testing/computed-style';
+import { must } from '../../testing/must';
 import { AndesToggle } from './toggle';
 import { AndesToggleGroup } from './toggle-group';
 
@@ -60,9 +61,9 @@ async function mount(init?: (host: MotionHost) => void) {
   return {
     fixture,
     host: fixture.componentInstance,
-    solo: buttons[0],
-    a: buttons[1],
-    b: buttons[2],
+    solo: must(buttons[0], 'the solo button'),
+    a: must(buttons[1], 'the first grouped button'),
+    b: must(buttons[2], 'the second grouped button'),
     motion: (button: HTMLButtonElement) => button.getAttribute('data-motion'),
   };
 }

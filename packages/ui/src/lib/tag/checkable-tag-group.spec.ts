@@ -13,6 +13,7 @@ import {
   AndesCheckableTagGroupSemanticInfo,
   AndesCheckableTagGroupStyles,
 } from './tag-semantic';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesCheckableTagGroup],
@@ -48,7 +49,7 @@ describe('AndesCheckableTagGroup', () => {
         fixture.nativeElement.querySelectorAll('[data-slot="tag"]'),
       ) as HTMLButtonElement[];
     const click = (index: number) => {
-      tags()[index].click();
+      must(tags()[index], 'tags()[index]').click();
       fixture.detectChanges();
     };
     const pressed = () => tags().map((t) => t.getAttribute('aria-pressed'));
@@ -136,7 +137,7 @@ describe('AndesCheckableTagGroup', () => {
   it('a disabled option cannot be toggled', () => {
     const { fixture, tags, click } = create();
 
-    expect(tags()[2].disabled).toBe(true);
+    expect(must(tags()[2], 'tags()[2]').disabled).toBe(true);
     click(2);
 
     expect(fixture.componentInstance.value()).toBeNull();
@@ -175,10 +176,10 @@ describe('AndesCheckableTagGroup option icon and className', () => {
       fixture.nativeElement.querySelectorAll('andes-tag'),
     ) as HTMLElement[];
 
-    expect(hosts[0].classList).toContain('is-alpha');
-    expect(hosts[0].querySelector('.opt-icon')).toBeTruthy();
-    expect(hosts[1].querySelector('.opt-icon')).toBeNull();
-    expect(hosts[0].textContent?.trim()).toBe('iAlpha');
+    expect(must(hosts[0], 'hosts[0]').classList).toContain('is-alpha');
+    expect(must(hosts[0], 'hosts[0]').querySelector('.opt-icon')).toBeTruthy();
+    expect(must(hosts[1], 'hosts[1]').querySelector('.opt-icon')).toBeNull();
+    expect(must(hosts[0], 'hosts[0]').textContent?.trim()).toBe('iAlpha');
   });
 });
 
@@ -244,7 +245,7 @@ describe('AndesCheckableTagGroup classNames and styles', () => {
     expect(group.style.gap).toBe('12px');
     expect(group.style.padding).toBe('8px 12px');
     expect(group.style.backgroundColor).toBe('rgb(1, 2, 3)');
-    expect(tags()[0].style.color).toBe('rgb(82, 196, 26)');
+    expect(must(tags()[0], 'tags()[0]').style.color).toBe('rgb(82, 196, 26)');
   });
 
   it("layers an option's own style over the item style", () => {
@@ -252,10 +253,10 @@ describe('AndesCheckableTagGroup classNames and styles', () => {
       host.styles.set({ item: { color: 'rgb(1, 1, 1)', fontWeight: 400 } }),
     );
 
-    expect(tags()[0].style.fontWeight).toBe('400');
-    expect(tags()[1].style.fontWeight).toBe('700');
-    expect(tags()[1].style.paddingInline).toBe('10px');
-    expect(tags()[1].style.color).toBe('rgb(1, 1, 1)');
+    expect(must(tags()[0], 'tags()[0]').style.fontWeight).toBe('400');
+    expect(must(tags()[1], 'tags()[1]').style.fontWeight).toBe('700');
+    expect(must(tags()[1], 'tags()[1]').style.paddingInline).toBe('10px');
+    expect(must(tags()[1], 'tags()[1]').style.color).toBe('rgb(1, 1, 1)');
   });
 
   it('resolves a function against the group props', () => {
@@ -271,13 +272,13 @@ describe('AndesCheckableTagGroup classNames and styles', () => {
     fixture.detectChanges();
 
     expect(group.style.gap).toBe('16px');
-    expect(tags()[0].style.color).toBe('rgb(143, 135, 241)');
+    expect(must(tags()[0], 'tags()[0]').style.color).toBe('rgb(143, 135, 241)');
   });
 
   it('keeps the plain look without classNames or styles', () => {
     const { group, tags } = setup();
 
     expect(group.getAttribute('style')).toBeNull();
-    expect(tags()[0].getAttribute('style')).toBeNull();
+    expect(must(tags()[0], 'tags()[0]').getAttribute('style')).toBeNull();
   });
 });

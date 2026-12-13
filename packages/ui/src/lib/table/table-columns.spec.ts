@@ -16,6 +16,7 @@ import { AndesTableHead } from './table-head';
 import { AndesTableHeader } from './table-header';
 import { AndesTableRow } from './table-row';
 import type { AndesSortState } from './table-sort';
+import { must } from '../../testing/must';
 
 describe('AndesTable resizable columns', () => {
   @Component({
@@ -70,13 +71,18 @@ describe('AndesTable resizable columns', () => {
     const headers = () =>
       Array.from(root.querySelectorAll('th')) as HTMLTableCellElement[];
     const handle = (index: number) =>
-      headers()[index].querySelector(
+      must(headers()[index], 'headers()[index]').querySelector(
         '.andes-table__resize-handle',
       ) as HTMLElement | null;
     const width = (index: number, px: number) =>
       vi
-        .spyOn(headers()[index], 'getBoundingClientRect')
-        .mockReturnValue(new DOMRect(0, 0, px, 40));
+        .spyOn(
+          must(headers()[index], 'headers()[index]'),
+          'getBoundingClientRect',
+        )
+        .mockReturnValue(
+          must(new DOMRect(0, 0, px, 40), 'new DOMRect(0, 0, px, 40)'),
+        );
     const pointer = (
       target: EventTarget,
       type: string,
@@ -134,17 +140,19 @@ describe('AndesTable resizable columns', () => {
       .map((id) => document.getElementById(id)?.textContent?.trim())
       .join(' ');
     expect(name).toBe('Resize column Name');
-    expect(headers()[0].classList).toContain('andes-table__head--resizable');
+    expect(must(headers()[0], 'headers()[0]').classList).toContain(
+      'andes-table__head--resizable',
+    );
   });
 
   it('applies a starting width, then the stored one', () => {
     const { host, fixture, headers } = setup();
 
-    expect(headers()[1].style.width).toBe('120px');
+    expect(must(headers()[1], 'headers()[1]').style.width).toBe('120px');
 
     host.widths.set({ note: 200 });
     fixture.detectChanges();
-    expect(headers()[1].style.width).toBe('200px');
+    expect(must(headers()[1], 'headers()[1]').style.width).toBe('200px');
   });
 
   it('resizes by dragging the handle, clamped to min/max, without sorting', () => {
@@ -158,7 +166,7 @@ describe('AndesTable resizable columns', () => {
     );
 
     pointer(document, 'pointermove', 530);
-    expect(headers()[0].style.width).toBe('130px');
+    expect(must(headers()[0], 'headers()[0]').style.width).toBe('130px');
     expect(host.widths()).toEqual({ name: 130 });
     expect(host.resizes.at(-1)).toEqual({
       columnKey: 'name',
@@ -235,14 +243,16 @@ describe('AndesTable resizable columns', () => {
     const heads = Array.from(root.querySelectorAll('th'));
     [100, 150, 100].forEach((px, index) =>
       vi
-        .spyOn(heads[index], 'getBoundingClientRect')
-        .mockReturnValue(new DOMRect(0, 0, px, 40)),
+        .spyOn(must(heads[index], 'heads[index]'), 'getBoundingClientRect')
+        .mockReturnValue(
+          must(new DOMRect(0, 0, px, 40), 'new DOMRect(0, 0, px, 40)'),
+        ),
     );
     const container = root.querySelector(
       '.andes-table__container',
     ) as HTMLElement;
     Object.defineProperty(container, 'clientWidth', { value: 350 });
-    const handle = heads[0].querySelector(
+    const handle = must(heads[0], 'heads[0]').querySelector(
       '.andes-table__resize-handle',
     ) as HTMLElement;
     const pointer = (target: EventTarget, type: string, clientX: number) => {
@@ -274,7 +284,7 @@ describe('AndesTable resizable columns', () => {
   it('mirrors the drag in right-to-left', () => {
     const { host, headers, handle, width, pointer } = setup();
     width(1, 150);
-    headers()[1].style.direction = 'rtl';
+    must(headers()[1], 'headers()[1]').style.direction = 'rtl';
 
     pointer(handle(1) as HTMLElement, 'pointerdown', 500);
     pointer(document, 'pointermove', 460);
@@ -300,7 +310,7 @@ describe('AndesTable resizable columns', () => {
     expect(separator.getAttribute('aria-valuenow')).toBe('48');
 
     // RTL: the inline end is on the left, so ArrowLeft widens.
-    headers()[0].style.direction = 'rtl';
+    must(headers()[0], 'headers()[0]').style.direction = 'rtl';
     key(separator, 'ArrowLeft');
     expect(host.widths()['name']).toBe(56);
 

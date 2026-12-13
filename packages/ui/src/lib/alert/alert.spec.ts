@@ -28,6 +28,7 @@ import {
   AndesAlertTemplateContext,
   AndesAlertVariant,
 } from './alert';
+import { must } from '../../testing/must';
 
 const alertCss = () =>
   readFileSync(
@@ -489,7 +490,10 @@ describe('AndesAlert', () => {
         clickClose(fixture);
 
         expect(animate).toHaveBeenCalledTimes(1);
-        const [keyframes, options] = animate.mock.calls[0];
+        const [keyframes, options] = must(
+          animate.mock.calls[0],
+          'the first animate call',
+        );
         expect(keyframes.at(-1)).toEqual({
           height: '0px',
           paddingBlock: '0px',
@@ -1545,7 +1549,7 @@ describe('AndesAlert palette', () => {
         ['--andes-alert-tint-border', 'border'],
         ['--andes-alert-solid', 'solid'],
         ['--andes-alert-solid-ink', 'solid-ink'],
-      ]) {
+      ] as const) {
         expect(declaredValue(css, rule, property)).toContain(
           `--andes-alert-${severity}-${hook},`,
         );
@@ -1962,19 +1966,25 @@ describe('AndesAlert colour contrast', () => {
 
   const mix = (a: Rgb, percent: number, b: Rgb): Rgb =>
     a.map(
-      (c, i) => (c * percent) / 100 + (b[i] * (100 - percent)) / 100,
+      (c, i) =>
+        (c * percent) / 100 + (must(b[i], 'b[i]') * (100 - percent)) / 100,
     ) as Rgb;
 
   const luminance = ([r, g, b]: Rgb) => {
-    const [lr, lg, lb] = [r, g, b].map((c) => {
+    const lrItems = [r, g, b].map((c) => {
       const v = c / 255;
       return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
     });
+    const lr = must(lrItems[0], 'lr');
+    const lg = must(lrItems[1], 'lg');
+    const lb = must(lrItems[2], 'lb');
     return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
   };
 
   const contrast = (a: Rgb, b: Rgb) => {
-    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    const hiItems = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    const hi = must(hiItems[0], 'hi');
+    const lo = must(hiItems[1], 'lo');
     return (hi + 0.05) / (lo + 0.05);
   };
 

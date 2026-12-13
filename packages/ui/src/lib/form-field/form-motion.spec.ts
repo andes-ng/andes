@@ -13,6 +13,7 @@ import { atRuleBody, declaredValue } from '../../testing/computed-style';
 import { AndesFormControl } from './form-control';
 import { AndesFormError } from './form-error';
 import { AndesFormField } from './form-field';
+import { must } from '../../testing/must';
 
 const CSS = readFileSync(
   'packages/ui/src/lib/form-field/form-field.css',
@@ -151,7 +152,10 @@ describe('AndesFormField - message motion', () => {
 
   it('shows a message text once when two validators resolve to it', () => {
     const { el } = setup();
-    const field = el.querySelectorAll('.andes-form-field')[2];
+    const field = must(
+      el.querySelectorAll('.andes-form-field')[2],
+      'el.querySelectorAll(".andes-form-field")[2]',
+    );
 
     expect(
       Array.from(

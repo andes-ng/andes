@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { AndesCheckbox } from './checkbox';
+import { must } from '../../testing/must';
 
 /**
  * Regression suite for the icon-visibility bug: a checked checkbox rendered as a plain solid
@@ -194,7 +195,9 @@ describe('AndesCheckbox style encapsulation', () => {
         .split('\n')
         .filter((line) =>
           indicesOf(line, attr).some(
-            (index) => index === 0 || stepBoundaries.includes(line[index - 1]),
+            (index) =>
+              index === 0 ||
+              stepBoundaries.includes(must(line[index - 1], 'line[index - 1]')),
           ),
         );
 
@@ -262,7 +265,9 @@ describe('AndesCheckbox style encapsulation', () => {
       // The animations live in the shared check motion, next to the keyframes they play
       // (Angular scopes keyframe names one stylesheet at a time); the checkbox's own sheet
       // has none.
-      const [own, shared] = CSS_PATHS.map((path) => readFileSync(path, 'utf8'));
+      const ownItems = CSS_PATHS.map((path) => readFileSync(path, 'utf8'));
+      const own = must(ownItems[0], 'own');
+      const shared = must(ownItems[1], 'shared');
       expect(indicesOf(own, 'animation:')).toEqual([]);
 
       const blocks = shared.split(`${MOTION_QUERY} {`).slice(1);
@@ -281,7 +286,7 @@ describe('AndesCheckbox style encapsulation', () => {
       const motion = withoutComments(atRuleBody(rawCss(), MOTION_QUERY));
       const selectors = motion
         .split('}')
-        .map((block) => block.split('{')[0].trim())
+        .map((block) => must(block.split('{')[0], 'block.split("{")[0]').trim())
         .filter((selector) => selector !== '');
 
       for (const selector of selectors) {

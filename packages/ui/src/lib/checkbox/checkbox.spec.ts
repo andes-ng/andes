@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 
 import { AndesCheckbox, AndesCheckboxChange } from './checkbox';
 import { AndesCheckboxValue } from './checkbox-group-state';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesCheckbox],
@@ -615,7 +616,8 @@ describe('AndesCheckbox', () => {
       input.dispatchEvent(native);
       fixture.detectChanges();
 
-      const [event] = fixture.componentInstance.events;
+      const eventItems = fixture.componentInstance.events;
+      const event = must(eventItems[0], 'event');
       expect(fixture.componentInstance.events).toHaveLength(1);
       expect(event.checked).toBe(true);
       expect(event.value).toBe('terms');
@@ -641,7 +643,12 @@ describe('AndesCheckbox', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.events).toHaveLength(1);
-      expect(fixture.componentInstance.events[0].checked).toBe(true);
+      expect(
+        must(
+          fixture.componentInstance.events[0],
+          'fixture.componentInstance.events[0]',
+        ).checked,
+      ).toBe(true);
       // Native form-level `(change)` listeners (and AndesCheckboxSelectAll) still see it.
       expect(fixture.componentInstance.bubbled).toBe(1);
     });

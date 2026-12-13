@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { AndesResizeObserver } from './resize-observer';
 import { MockAnimationFrames, MockResizeObserver } from './viewport-mocks';
+import { must } from '../../testing/must';
 
 describe('AndesResizeObserver', () => {
   const restores: (() => void)[] = [];
@@ -67,7 +68,9 @@ describe('AndesResizeObserver', () => {
     service.observe(a, vi.fn());
     service.observe(b, vi.fn(), { box: 'border-box' });
 
-    const [content, border] = MockResizeObserver.live;
+    const contentItems = MockResizeObserver.live;
+    const content = must(contentItems[0], 'content');
+    const border = must(contentItems[1], 'border');
     expect(content.observed.get(a)).toEqual({ box: 'content-box' });
     expect(border.observed.get(b)).toEqual({ box: 'border-box' });
   });
@@ -291,8 +294,14 @@ describe('AndesResizeObserver', () => {
       service.observe(el, callback);
       service.observe(element(), vi.fn(), { box: 'border-box' });
       const observer = latest();
-      MockResizeObserver.live[0].notify(el, { width: 1, height: 1 });
-      MockResizeObserver.live[0].notify(el, { width: 2, height: 2 });
+      must(MockResizeObserver.live[0], 'MockResizeObserver.live[0]').notify(
+        el,
+        { width: 1, height: 1 },
+      );
+      must(MockResizeObserver.live[0], 'MockResizeObserver.live[0]').notify(
+        el,
+        { width: 2, height: 2 },
+      );
       callback.mockClear();
 
       TestBed.resetTestingModule();

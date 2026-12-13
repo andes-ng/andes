@@ -7,6 +7,7 @@ import { AndesTableCell } from './table-cell';
 import { AndesTableHead } from './table-head';
 import { AndesTableHeader } from './table-header';
 import { AndesTableRow } from './table-row';
+import { must } from '../../testing/must';
 
 /*
  * The loading layout contract: the header is never the place of the loading state; the body is.
@@ -98,8 +99,10 @@ describe('table loading layout', () => {
     const rows = el.querySelectorAll('.andes-table__skeleton tr');
 
     expect(rows).toHaveLength(6);
-    expect(rows[0].querySelectorAll('td')).toHaveLength(3);
-    expect(rows[0].querySelectorAll('andes-skeleton-text')).toHaveLength(3);
+    expect(must(rows[0], 'rows[0]').querySelectorAll('td')).toHaveLength(3);
+    expect(
+      must(rows[0], 'rows[0]').querySelectorAll('andes-skeleton-text'),
+    ).toHaveLength(3);
     expect(el.querySelector('.andes-table__loading')).toBeNull();
     expect(el.querySelector('table')?.classList).toContain(
       'andes-table--loading-skeleton',

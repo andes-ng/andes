@@ -5,6 +5,7 @@ import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { AndesButton } from '../button/button';
 import { AndesCalendar } from '../calendar/calendar';
 import { AndesDatePicker } from './date-picker';
+import { must } from '../../testing/must';
 
 /**
  * The panel itself: custom cell rendering for days, months, quarters, years and ranges,
@@ -219,7 +220,11 @@ export const PanelWrappers: Story = {
       today: new Date(),
       nights: (range: Date[] | null) =>
         range
-          ? Math.round((range[1].getTime() - range[0].getTime()) / 86_400_000)
+          ? Math.round(
+              (must(range[1], 'range[1]').getTime() -
+                must(range[0], 'range[0]').getTime()) /
+                86_400_000,
+            )
           : 0,
       caption: CAPTION,
     },

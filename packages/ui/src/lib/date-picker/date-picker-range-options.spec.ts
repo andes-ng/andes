@@ -9,6 +9,7 @@ import {
   type AndesDatePickerPreset,
   type AndesDatePickerValue,
 } from './date-picker';
+import { must } from '../../testing/must';
 
 function d(year: number, month1: number, day: number): Date {
   return new Date(year, month1 - 1, day);
@@ -104,8 +105,8 @@ function create(setup: (host: RangeHost) => void = () => undefined) {
     detect,
     texts: () => inputs().map((input) => input.value),
     open: (index = 0) => {
-      inputs()[index].focus();
-      inputs()[index].click();
+      must(inputs()[index], 'inputs()[index]').focus();
+      must(inputs()[index], 'inputs()[index]').click();
       detect();
     },
     clickDay: (date: Date) => {
@@ -119,13 +120,13 @@ function create(setup: (host: RangeHost) => void = () => undefined) {
       detect();
     },
     type: (index: number, text: string) => {
-      const input = inputs()[index];
+      const input = must(inputs()[index], 'inputs()[index]');
       input.value = text;
       input.dispatchEvent(new Event('input', { bubbles: true }));
       detect();
     },
     key: (index: number, key: string) => {
-      inputs()[index].dispatchEvent(
+      must(inputs()[index], 'inputs()[index]').dispatchEvent(
         new KeyboardEvent('keydown', { key, bubbles: true }),
       );
       detect();
@@ -168,7 +169,9 @@ describe('AndesDatePicker range options', () => {
         host.sides.set([true, false]);
         host.control.setValue([d(2024, 2, 10), d(2024, 2, 15)]);
       });
-      const [start, end] = view.inputs();
+      const startItems = view.inputs();
+      const start = must(startItems[0], 'start');
+      const end = must(startItems[1], 'end');
 
       expect(start.readOnly).toBe(true);
       expect(start.disabled).toBe(false);
@@ -192,7 +195,9 @@ describe('AndesDatePicker range options', () => {
         host.sides.set([true, false]);
         host.control.setValue([d(2024, 2, 10), d(2024, 2, 15)]);
       });
-      const [start, end] = view.inputs();
+      const startItems = view.inputs();
+      const start = must(startItems[0], 'start');
+      const end = must(startItems[1], 'end');
 
       const press = new MouseEvent('mousedown', {
         bubbles: true,
@@ -238,7 +243,9 @@ describe('AndesDatePicker range options', () => {
         host.sides.set([false, true]);
         host.control.setValue([d(2024, 2, 10), d(2024, 2, 15)]);
       });
-      const [start, end] = view.inputs();
+      const startItems = view.inputs();
+      const start = must(startItems[0], 'start');
+      const end = must(startItems[1], 'end');
       expect(end.readOnly).toBe(true);
       expect(end.getAttribute('aria-disabled')).toBe('true');
       expect(start.readOnly).toBe(false);
@@ -335,9 +342,11 @@ describe('AndesDatePicker range options', () => {
 
     it('locks the start through [disabled] itself', () => {
       const { inputs } = plain((host) => host.disabled.set([true, false]));
-      expect(inputs()[0].getAttribute('aria-disabled')).toBe('true');
-      expect(inputs()[0].readOnly).toBe(true);
-      expect(inputs()[1].readOnly).toBe(false);
+      expect(
+        must(inputs()[0], 'inputs()[0]').getAttribute('aria-disabled'),
+      ).toBe('true');
+      expect(must(inputs()[0], 'inputs()[0]').readOnly).toBe(true);
+      expect(must(inputs()[1], 'inputs()[1]').readOnly).toBe(false);
       expect(inputs().some((input) => input.disabled)).toBe(false);
     });
 
@@ -358,8 +367,10 @@ describe('AndesDatePicker range options', () => {
         host.disabled.set([true, false]);
       });
       expect(inputs()).toHaveLength(1);
-      expect(inputs()[0].disabled).toBe(true);
-      expect(inputs()[0].hasAttribute('aria-disabled')).toBe(false);
+      expect(must(inputs()[0], 'inputs()[0]').disabled).toBe(true);
+      expect(
+        must(inputs()[0], 'inputs()[0]').hasAttribute('aria-disabled'),
+      ).toBe(false);
     });
   });
 
@@ -446,13 +457,13 @@ describe('AndesDatePicker range options', () => {
         host.allowEmpty.set(true);
         host.control.setValue([d(2024, 2, 10), d(2024, 2, 15)]);
       });
-      view.inputs()[0].focus();
+      must(view.inputs()[0], 'view.inputs()[0]').focus();
       view.type(0, '');
       view.blurToOutside();
       expect(keys(view.host.control.value)).toEqual([null, '2024-02-15']);
       expect(view.host.clears).toBe(0);
 
-      view.inputs()[1].focus();
+      must(view.inputs()[1], 'view.inputs()[1]').focus();
       view.type(1, '');
       view.blurToOutside();
       expect(view.host.control.value).toBeNull();
@@ -461,7 +472,7 @@ describe('AndesDatePicker range options', () => {
 
     it('types a single side into an open-ended range', () => {
       const view = create((host) => host.allowEmpty.set([true, false]));
-      view.inputs()[1].focus();
+      must(view.inputs()[1], 'view.inputs()[1]').focus();
       view.type(1, '2024-04-30');
       view.key(1, 'Enter');
       expect(keys(view.host.control.value)).toEqual([null, '2024-04-30']);
@@ -508,7 +519,9 @@ describe('AndesDatePicker range options', () => {
       view.clickDay(d(2024, 2, 10));
       expect(view.host.active()).toBe(1);
       expect(view.host.indexChanges).toEqual([1]);
-      expect(view.inputs()[1].hasAttribute('data-active')).toBe(true);
+      expect(
+        must(view.inputs()[1], 'view.inputs()[1]').hasAttribute('data-active'),
+      ).toBe(true);
 
       view.clickDay(d(2024, 2, 12));
       view.open(0);
@@ -520,7 +533,7 @@ describe('AndesDatePicker range options', () => {
       const view = create((host) =>
         host.control.setValue([d(2024, 2, 10), d(2024, 2, 15)]),
       );
-      view.inputs()[0].focus();
+      must(view.inputs()[0], 'view.inputs()[0]').focus();
       view.detect();
 
       view.host.active.set(1);

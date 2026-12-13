@@ -19,6 +19,7 @@ import {
   avatarFontSizeFor,
   resolveAvatarSize,
 } from './avatar-size';
+import { must } from '../../testing/must';
 
 /**
  * Coverage for the extended avatar and avatar-group features:
@@ -397,7 +398,9 @@ describe('AndesAvatarGroup max', () => {
       true,
     ]);
     // The `[hidden]` attribute alone would lose to `:host`'s inline-flex.
-    expect(getComputedStyle(avatars()[2]).display).toBe('none');
+    expect(getComputedStyle(must(avatars()[2], 'avatars()[2]')).display).toBe(
+      'none',
+    );
     expect(count()?.textContent?.trim()).toBe('+3');
   });
 
@@ -732,7 +735,12 @@ describe('AndesAvatarImage attributes and loadError', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.errors).toHaveLength(1);
-    expect(fixture.componentInstance.errors[0].event).toBe(native);
+    expect(
+      must(
+        fixture.componentInstance.errors[0],
+        'fixture.componentInstance.errors[0]',
+      ).event,
+    ).toBe(native);
     expect(img.hidden).toBe(true);
     expect(fallback.hidden).toBe(false);
   });
@@ -801,7 +809,10 @@ describe('AndesAvatarFallback text auto-scaling', () => {
     ) as HTMLElement;
     setOffsetWidth(fallback, hostWidth);
     setOffsetWidth(content, contentWidth);
-    const observer = FakeResizeObserver.instances[0];
+    const observer = must(
+      FakeResizeObserver.instances[0],
+      'FakeResizeObserver.instances[0]',
+    );
     observer.fire();
     fixture.detectChanges();
     return { fixture, fallback, content, observer };
@@ -873,7 +884,10 @@ describe('AndesAvatarFallback text auto-scaling', () => {
     // shrink it.
     setOffsetWidth(fallback, 20);
     setOffsetWidth(content, 13.2);
-    FakeResizeObserver.instances[0].fire();
+    must(
+      FakeResizeObserver.instances[0],
+      'FakeResizeObserver.instances[0]',
+    ).fire();
     fixture.detectChanges();
 
     expect(content.style.transform).toBe('');

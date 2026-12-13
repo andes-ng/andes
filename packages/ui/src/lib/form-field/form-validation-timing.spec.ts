@@ -15,6 +15,7 @@ import { AndesForm } from './form';
 import { AndesFormControl } from './form-control';
 import { AndesFormField } from './form-field';
 import { AndesValidators } from './form-validators';
+import { must } from '../../testing/must';
 
 /** A validator that records what it was asked and fails when the value is `bad`. */
 function recording(
@@ -296,13 +297,17 @@ describe('validateDebounce on AndesFormField and AndesForm', () => {
     await change('username', 'ad');
     await advance(200);
     await change('username', 'admin');
-    expect(field(0).getAttribute('data-status')).toBe('validating');
+    expect(must(field(0), 'field(0)').getAttribute('data-status')).toBe(
+      'validating',
+    );
     await advance(399);
     expect(host.calls).toEqual([]);
 
     await advance(1);
     expect(host.calls).toEqual([{ name: 'username', value: 'admin' }]);
-    expect(field(0).getAttribute('data-status')).toBe('error');
+    expect(must(field(0), 'field(0)').getAttribute('data-status')).toBe(
+      'error',
+    );
   });
 
   it('takes the form delay as the default for every field, and a field overrides it', async () => {

@@ -13,6 +13,7 @@ import type {
   AndesImagePreviewItem,
   AndesImageTransformEvent,
 } from './image-types';
+import { must } from '../../testing/must';
 
 function withElementGeometry() {
   const descriptors = (['offsetWidth', 'offsetHeight'] as const).map(
@@ -534,11 +535,14 @@ describe('AndesImagePreview', () => {
       f.detectChanges();
       expect(up.defaultPrevented).toBe(true);
       expect(scaleOf()[0]).toBeGreaterThan(1);
-      const after = scaleOf()[0];
+      const after = must(scaleOf()[0], 'scaleOf()[0]');
       wheel(100);
       f.detectChanges();
       expect(scaleOf()[0]).toBeLessThan(after);
-      expect(f.componentInstance.events[0].action).toBe('wheel');
+      expect(
+        must(f.componentInstance.events[0], 'f.componentInstance.events[0]')
+          .action,
+      ).toBe('wheel');
     });
 
     it('zooms about the pointer, keeping the point under it still', () => {
@@ -554,7 +558,8 @@ describe('AndesImagePreview', () => {
         }) as DOMRect;
       wheel(-100, 300, 150);
       f.detectChanges();
-      const [scale] = scaleOf();
+      const scaleItems = scaleOf();
+      const scale = must(scaleItems[0], 'scale');
       const [x] = translateOf();
       // The pointer is 100px right of the stage centre; that point must not move.
       expect(x).toBeCloseTo(100 - 100 * scale);
@@ -681,7 +686,7 @@ describe('AndesImagePreview', () => {
         q('.andes-image-preview__nav--next')?.getAttribute('aria-label'),
       ).toBe('Next image');
       f.componentInstance.open.set(false);
-      f.componentInstance.items.set([PHOTOS[0]]);
+      f.componentInstance.items.set([must(PHOTOS[0], 'PHOTOS[0]')]);
       f.detectChanges();
       f.componentInstance.open.set(true);
       f.detectChanges();
@@ -1055,12 +1060,16 @@ describe('AndesImagePreview, geometry and behavior', () => {
     it('puts the counter above the toolbar in the footer, and the close button apart', () => {
       openPreview();
       const footer = q('[data-slot="image-preview-footer"]') as HTMLElement;
-      expect(footer.children[0].getAttribute('data-slot')).toBe(
-        'image-preview-counter',
-      );
-      expect(footer.children[1].getAttribute('data-slot')).toBe(
-        'image-preview-toolbar',
-      );
+      expect(
+        must(footer.children[0], 'footer.children[0]').getAttribute(
+          'data-slot',
+        ),
+      ).toBe('image-preview-counter');
+      expect(
+        must(footer.children[1], 'footer.children[1]').getAttribute(
+          'data-slot',
+        ),
+      ).toBe('image-preview-toolbar');
       expect(footer.contains(q('.andes-image-preview__close'))).toBe(false);
     });
   });

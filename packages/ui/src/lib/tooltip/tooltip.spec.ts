@@ -45,6 +45,7 @@ import {
 import { AndesTooltipTrigger } from './tooltip-trigger';
 import { declaredValue, toPx } from '../../testing/computed-style';
 import { atRule } from '../../testing/at-rule';
+import { must } from '../../testing/must';
 
 const TOOLTIP_CSS = 'packages/ui/src/lib/tooltip/tooltip.css';
 
@@ -763,10 +764,13 @@ class DisabledWrapperHostComponent {}
 /** Parses `--andes-color-*` hex values out of one theme block of theme.css. */
 function themeColors(block: string): Record<string, string> {
   const colors: Record<string, string> = {};
-  for (const [, name, hex] of block.matchAll(
+  for (const match of block.matchAll(
     /(--andes-color-[a-z-]+):\s*(#[0-9a-f]{6});/gi,
   )) {
-    colors[name] = hex;
+    colors[must(match[1], 'the color name')] = must(
+      match[2],
+      'the color value',
+    );
   }
   return colors;
 }
@@ -801,16 +805,20 @@ function resolveColor(
       value,
     );
   if (mix) {
-    const base = rgb(colors[mix[1]]);
-    const other = rgb(mix[3]);
+    const base = rgb(
+      must(colors[must(mix[1], 'the token name')], 'the token color'),
+    );
+    const other = rgb(must(mix[3], 'mix[3]'));
     const share = Number(mix[2]) / 100;
     return base.map((channel, i) =>
-      Math.round(channel * share + other[i] * (1 - share)),
+      Math.round(channel * share + must(other[i], 'other[i]') * (1 - share)),
     ) as [number, number, number];
   }
   const token = /^var\((--[a-z-]+)\)$/.exec(value);
   if (token) {
-    return rgb(colors[token[1]]);
+    return rgb(
+      must(colors[must(token[1], 'the token name')], 'the token color'),
+    );
   }
   throw new Error(`Unresolvable preset colour: ${value}`);
 }
@@ -820,13 +828,18 @@ function contrast(
   b: [number, number, number],
 ): number {
   const luminance = (color: [number, number, number]) => {
-    const [r, g, b] = color.map((channel) => {
+    const rItems = color.map((channel) => {
       const c = channel / 255;
       return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     });
+    const r = must(rItems[0], 'r');
+    const g = must(rItems[1], 'g');
+    const b = must(rItems[2], 'b');
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
-  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  const highItems = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  const high = must(highItems[0], 'high');
+  const low = must(highItems[1], 'low');
   return (high + 0.05) / (low + 0.05);
 }
 
@@ -1749,10 +1762,13 @@ describe('AndesTooltip (extended options)', () => {
 
 /** OKLab lightness of a `#rrggbb` color, as CSS `oklch()` reports it. */
 function oklabLightness(hex: string): number {
-  const [r, g, b] = rgb(hex).map((channel) => {
+  const rItems = rgb(hex).map((channel) => {
     const c = channel / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
+  const r = must(rItems[0], 'r');
+  const g = must(rItems[1], 'g');
+  const b = must(rItems[2], 'b');
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -2603,7 +2619,10 @@ describe('AndesTooltip smooth transition', () => {
     fixture.detectChanges();
 
     expect(animate).toHaveBeenCalledTimes(1);
-    const [keyframes, options] = animate.mock.calls[0];
+    const [keyframes, options] = must(
+      animate.mock.calls[0],
+      'the first animate call',
+    );
     expect(keyframes).toEqual([
       { translate: '-200px 0px' },
       { translate: '0 0' },

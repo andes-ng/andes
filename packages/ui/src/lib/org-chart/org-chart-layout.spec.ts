@@ -11,6 +11,7 @@ import {
   AndesOrgChartLayoutNode,
   AndesOrgChartLayoutOptions,
 } from './org-chart-layout';
+import { must } from '../../testing/must';
 
 interface Spec {
   readonly key: AndesOrgChartKey;
@@ -71,8 +72,8 @@ function smallestClearance(result: AndesOrgChartLayout): number {
   let smallest = Number.POSITIVE_INFINITY;
   for (let i = 0; i < all.length; i++) {
     for (let j = i + 1; j < all.length; j++) {
-      const a = all[i];
-      const b = all[j];
+      const a = must(all[i], 'all[i]');
+      const b = must(all[j], 'all[j]');
       const gapX = Math.max(b.x - (a.x + a.width), a.x - (b.x + b.width));
       const gapY = Math.max(b.y - (a.y + a.height), a.y - (b.y + b.height));
       smallest = Math.min(smallest, Math.max(gapX, gapY));
@@ -146,7 +147,10 @@ describe('andesOrgChartLayout', () => {
         { key: 'p', children: leaves('c', 3) },
         { nodeGap: 30 },
       );
-      const [a, b, c] = ['c0', 'c1', 'c2'].map((key) => box(result, key));
+      const aItems = ['c0', 'c1', 'c2'].map((key) => box(result, key));
+      const a = must(aItems[0], 'a');
+      const b = must(aItems[1], 'b');
+      const c = must(aItems[2], 'c');
       expect(b.x - (a.x + a.width)).toBe(30);
       expect(c.x - (b.x + b.width)).toBe(30);
       expect(centerX(box(result, 'p'))).toBe((centerX(a) + centerX(c)) / 2);
@@ -233,8 +237,8 @@ describe('andesOrgChartLayout', () => {
         s2.x - (s1.x + s1.width),
         right.x - (s2.x + s2.width),
       ];
-      expect(gaps[0]).toBeCloseTo(gaps[2], 6);
-      expect(gaps[1]).toBeCloseTo(gaps[0], 6);
+      expect(gaps[0]).toBeCloseTo(must(gaps[2], 'gaps[2]'), 6);
+      expect(gaps[1]).toBeCloseTo(must(gaps[0], 'gaps[0]'), 6);
     });
 
     it('draws a tree and its mirror image as mirror images', () => {
@@ -338,14 +342,16 @@ describe('andesOrgChartLayout', () => {
         expect(box(result, `e${index}`).x).toBe(parent.x + 32);
       }
       for (let index = 1; index < ys.length; index++) {
-        expect(ys[index] - ys[index - 1]).toBe(40 + 10);
+        expect(
+          must(ys[index], 'ys[index]') - must(ys[index - 1], 'ys[index - 1]'),
+        ).toBe(40 + 10);
       }
       const link = result.links.find((entry) => entry.to === 'e3');
       expect(link?.points[0]).toEqual({
         x: parent.x + 16,
         y: parent.y + parent.height,
       });
-      expect(link?.points[2].x).toBe(parent.x + 32);
+      expect(must(link?.points[2], 'link?.points[2]').x).toBe(parent.x + 32);
     });
 
     it('stacks only below the minimum count and only when every child is a leaf', () => {
@@ -585,7 +591,7 @@ describe('andesOrgChartLayout', () => {
         { key: 'p', children: [{ key: 'c' }] },
         { orientation: 'horizontal', reversed: true, levelGap: 40 },
       );
-      const link = result.links[0];
+      const link = must(result.links[0], 'result.links[0]');
       const parent = box(result, 'p');
       const child = box(result, 'c');
       expect(link.points[0]).toEqual({ x: parent.x, y: centerY(parent) });

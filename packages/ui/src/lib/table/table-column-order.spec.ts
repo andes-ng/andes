@@ -16,6 +16,7 @@ import { AndesTableHead } from './table-head';
 import { AndesTableHeader } from './table-header';
 import { AndesTableRow } from './table-row';
 import type { AndesSortState } from './table-sort';
+import { must } from '../../testing/must';
 
 interface Row {
   readonly id: string;
@@ -243,7 +244,7 @@ describe('AndesTable column reordering', () => {
     dropList.dropped.emit({
       previousIndex: 2,
       currentIndex: 3,
-      item: items[1],
+      item: must(items[1], 'items[1]'),
       container: dropList,
       previousContainer: dropList,
       isPointerOverContainer: true,

@@ -10,6 +10,7 @@ import {
   andesBreakpointForWidth,
 } from './breakpoints';
 import { MockMatchMedia } from './viewport-mocks';
+import { must } from '../../testing/must';
 
 /** A nav that collapses below `lg`, the shape the layout and navigation components will use. */
 @Component({
@@ -203,7 +204,10 @@ describe('AndesBreakpoints', () => {
     it('chained ranges cover every width exactly once', () => {
       const breakpoints = service();
       const ranges = ANDES_BREAKPOINT_NAMES.slice(0, -1).map((name, i) =>
-        breakpoints.between(name, ANDES_BREAKPOINT_NAMES[i + 1]),
+        breakpoints.between(
+          name,
+          must(ANDES_BREAKPOINT_NAMES[i + 1], 'ANDES_BREAKPOINT_NAMES[i + 1]'),
+        ),
       );
       const last = breakpoints.up('xxl');
 

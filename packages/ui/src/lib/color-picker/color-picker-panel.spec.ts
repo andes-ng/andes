@@ -15,6 +15,7 @@ import type {
   AndesColorPickerSize,
   AndesColorPickerValue,
 } from './color-picker-types';
+import { must } from '../../testing/must';
 
 const css = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), 'color-picker-panel.css'),
@@ -274,7 +275,7 @@ describe('AndesColorPickerPanel', () => {
       combobox.click();
       detect();
       await fixture.whenStable();
-      options()[1].click();
+      must(options()[1], 'options()[1]').click();
       detect();
       expect(q('input[aria-label="Red"]')).not.toBeNull();
       expect(q('input[aria-label="Hex color"]')).toBeNull();

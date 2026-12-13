@@ -18,6 +18,7 @@ import { AndesForm } from './form';
 import { AndesFormControl } from './form-control';
 import { AndesFormDescription } from './form-description';
 import { AndesFormField } from './form-field';
+import { must } from '../../testing/must';
 
 /** A library-style control: it renders its own native input and reads the field itself. */
 @Component({
@@ -168,41 +169,55 @@ async function setup(): Promise<{
 describe('injectAndesFieldBinding', () => {
   it('names and describes the control, without andesFormControl', async () => {
     const { inputs, labels, fields } = await setup();
-    const description = fields[0].querySelector('.andes-form-description');
+    const description = must(fields[0], 'fields[0]').querySelector(
+      '.andes-form-description',
+    );
 
-    expect(labels[0].control).toBe(inputs[0]);
-    expect(inputs[0].getAttribute('aria-labelledby')).toBe(labels[0].id);
-    expect(inputs[0].getAttribute('aria-describedby')).toBe(description?.id);
+    expect(must(labels[0], 'labels[0]').control).toBe(inputs[0]);
+    expect(must(inputs[0], 'inputs[0]').getAttribute('aria-labelledby')).toBe(
+      must(labels[0], 'labels[0]').id,
+    );
+    expect(must(inputs[0], 'inputs[0]').getAttribute('aria-describedby')).toBe(
+      description?.id,
+    );
   });
 
   it('registers the control, so the field reads its required validator and status', async () => {
     const { fixture, inputs, fields } = await setup();
 
     expect(
-      fields[0].querySelector('.andes-form-label__required'),
+      must(fields[0], 'fields[0]').querySelector('.andes-form-label__required'),
     ).not.toBeNull();
-    expect(inputs[0].required).toBe(true);
-    expect(inputs[0].hasAttribute('aria-invalid')).toBe(false);
+    expect(must(inputs[0], 'inputs[0]').required).toBe(true);
+    expect(must(inputs[0], 'inputs[0]').hasAttribute('aria-invalid')).toBe(
+      false,
+    );
 
-    inputs[0].dispatchEvent(new FocusEvent('blur'));
+    must(inputs[0], 'inputs[0]').dispatchEvent(new FocusEvent('blur'));
     fixture.detectChanges();
 
-    expect(fields[0].dataset['status']).toBe('error');
-    expect(inputs[0].getAttribute('aria-invalid')).toBe('true');
-    expect(inputs[0].dataset['status']).toBe('error');
-    expect(inputs[0].getAttribute('aria-describedby')?.split(' ')).toContain(
-      fields[0].querySelector('.andes-form-field__help')?.id,
+    expect(must(fields[0], 'fields[0]').dataset['status']).toBe('error');
+    expect(must(inputs[0], 'inputs[0]').getAttribute('aria-invalid')).toBe(
+      'true',
+    );
+    expect(must(inputs[0], 'inputs[0]').dataset['status']).toBe('error');
+    expect(
+      must(inputs[0], 'inputs[0]').getAttribute('aria-describedby')?.split(' '),
+    ).toContain(
+      must(fields[0], 'fields[0]').querySelector('.andes-form-field__help')?.id,
     );
   });
 
   it('uses andesFormControl when present, merging the consumer`s own describedby', async () => {
     const { fixture, inputs, fields } = await setup();
-    inputs[1].dispatchEvent(new FocusEvent('blur'));
+    must(inputs[1], 'inputs[1]').dispatchEvent(new FocusEvent('blur'));
     fixture.detectChanges();
-    const help = fields[1].querySelector('.andes-form-field__help');
+    const help = must(fields[1], 'fields[1]').querySelector(
+      '.andes-form-field__help',
+    );
 
-    expect(fields[1].dataset['status']).toBe('error');
-    expect(inputs[1].getAttribute('aria-describedby')).toBe(
+    expect(must(fields[1], 'fields[1]').dataset['status']).toBe('error');
+    expect(must(inputs[1], 'inputs[1]').getAttribute('aria-describedby')).toBe(
       `own-hint ${help?.id}`,
     );
   });
@@ -210,9 +225,11 @@ describe('injectAndesFieldBinding', () => {
   it('gives the field id to the first control only', async () => {
     const { inputs, labels } = await setup();
 
-    expect(labels[2].control).toBe(inputs[2]);
-    expect(inputs[3].hasAttribute('id')).toBe(false);
-    expect(inputs[3].hasAttribute('aria-labelledby')).toBe(false);
+    expect(must(labels[2], 'labels[2]').control).toBe(inputs[2]);
+    expect(must(inputs[3], 'inputs[3]').hasAttribute('id')).toBe(false);
+    expect(must(inputs[3], 'inputs[3]').hasAttribute('aria-labelledby')).toBe(
+      false,
+    );
   });
 
   it('keeps the field away from the controls inside a composite', async () => {
@@ -232,9 +249,9 @@ describe('injectAndesFieldBinding', () => {
       '.outside input',
     ) as HTMLInputElement;
 
-    expect(inputs[0].dataset['size']).toBe('lg');
-    expect(inputs[3].dataset['size']).toBe('sm');
-    expect(inputs[0].dataset['variant']).toBe('filled');
+    expect(must(inputs[0], 'inputs[0]').dataset['size']).toBe('lg');
+    expect(must(inputs[3], 'inputs[3]').dataset['size']).toBe('sm');
+    expect(must(inputs[0], 'inputs[0]').dataset['variant']).toBe('filled');
     expect(outside.dataset['size']).toBe('md');
     expect(outside.hasAttribute('data-variant')).toBe(false);
 

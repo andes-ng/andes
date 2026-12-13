@@ -15,6 +15,7 @@ import {
   provideAndesOverlay,
 } from './overlay-primitive';
 import { AndesOverlayTriggerPrimitive } from './overlay-trigger-primitive';
+import { must } from '../../testing/must';
 
 /**
  * A stand-in for a Web Animations `Animation`: jsdom has no animation support at
@@ -385,7 +386,7 @@ describe('AndesOverlayPrimitive exit animations', () => {
 
       overlay.close('escape-key');
       overlay.close('imperative');
-      animations.pane[0].finish();
+      must(animations.pane[0], 'animations.pane[0]').finish();
       await flushMicrotasks();
 
       expect(pane.isConnected).toBe(false);

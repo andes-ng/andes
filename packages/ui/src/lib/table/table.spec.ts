@@ -14,6 +14,7 @@ import { AndesTableHead } from './table-head';
 import { AndesTableHeader } from './table-header';
 import { AndesTableRow } from './table-row';
 import { andesSortRows, type AndesSortState } from './table-sort';
+import { must } from '../../testing/must';
 
 interface Row {
   readonly id: string;
@@ -282,10 +283,16 @@ describe('AndesTable', () => {
         table.querySelectorAll('tbody > tr:first-child > td'),
       );
 
-      expect(heads[1].classList).toContain('andes-table__align--end');
-      expect(heads[2].classList).toContain('andes-table__align--center');
-      expect(firstRowCells[1].classList).toContain('andes-table__align--end');
-      expect(firstRowCells[2].classList).toContain(
+      expect(must(heads[1], 'heads[1]').classList).toContain(
+        'andes-table__align--end',
+      );
+      expect(must(heads[2], 'heads[2]').classList).toContain(
+        'andes-table__align--center',
+      );
+      expect(must(firstRowCells[1], 'firstRowCells[1]').classList).toContain(
+        'andes-table__align--end',
+      );
+      expect(must(firstRowCells[2], 'firstRowCells[2]').classList).toContain(
         'andes-table__align--center',
       );
     });
@@ -314,7 +321,10 @@ describe('AndesTable', () => {
   describe('sortable headers', () => {
     it('makes only headers with a sortKey focusable and sort-aware', () => {
       const { heads } = createHost();
-      const [name, score, actions] = heads;
+      const nameItems = heads;
+      const name = must(nameItems[0], 'name');
+      const score = must(nameItems[1], 'score');
+      const actions = must(nameItems[2], 'actions');
 
       expect(name.getAttribute('tabindex')).toBe('0');
       expect(name.getAttribute('aria-sort')).toBe('none');
@@ -330,7 +340,8 @@ describe('AndesTable', () => {
 
     it('cycles unsorted -> ascending -> descending -> unsorted and updates aria-sort', () => {
       const { fixture, heads, activate } = createHost();
-      const [name] = heads;
+      const nameItems = heads;
+      const name = must(nameItems[0], 'name');
       const host = fixture.componentInstance;
 
       activate(name);
@@ -354,7 +365,7 @@ describe('AndesTable', () => {
     it('ignores clicks on headers without a sortKey', () => {
       const { fixture, heads, activate } = createHost();
 
-      activate(heads[2]);
+      activate(must(heads[2], 'heads[2]'));
 
       expect(fixture.componentInstance.sort()).toBeNull();
     });
@@ -362,7 +373,7 @@ describe('AndesTable', () => {
     it.each([['Enter'], [' ']])('activates sorting with the %s key', (key) => {
       const { fixture, heads, press } = createHost();
 
-      press(heads[0], key);
+      press(must(heads[0], 'heads[0]'), key);
 
       expect(fixture.componentInstance.sort()).toEqual({
         columnId: 'name',
@@ -372,7 +383,9 @@ describe('AndesTable', () => {
 
     it('moves the sort to another column, restarting at ascending', () => {
       const { fixture, heads, activate } = createHost();
-      const [name, score] = heads;
+      const nameItems = heads;
+      const name = must(nameItems[0], 'name');
+      const score = must(nameItems[1], 'score');
 
       activate(name);
       activate(name);
@@ -397,8 +410,10 @@ describe('AndesTable', () => {
       });
       fixture.detectChanges();
 
-      expect(heads[1].getAttribute('aria-sort')).toBe('descending');
-      expect(heads[0].getAttribute('aria-sort')).toBe('none');
+      expect(must(heads[1], 'heads[1]').getAttribute('aria-sort')).toBe(
+        'descending',
+      );
+      expect(must(heads[0], 'heads[0]').getAttribute('aria-sort')).toBe('none');
     });
   });
 
@@ -408,13 +423,13 @@ describe('AndesTable', () => {
 
       expect(rowIds()).toEqual(['a', 'b', 'c', 'd']);
 
-      activate(heads[0]);
+      activate(must(heads[0], 'heads[0]'));
       expect(rowIds()).toEqual(['b', 'c', 'a', 'd']);
 
-      activate(heads[0]);
+      activate(must(heads[0], 'heads[0]'));
       expect(rowIds()).toEqual(['d', 'a', 'c', 'b']);
 
-      activate(heads[0]);
+      activate(must(heads[0], 'heads[0]'));
       expect(rowIds()).toEqual(['a', 'b', 'c', 'd']);
     });
 
@@ -422,10 +437,10 @@ describe('AndesTable', () => {
       const { heads, rowIds, activate } = createHost();
 
       // Carla (a) and Bruno (c) both score 10 and must stay in source order.
-      activate(heads[1]);
+      activate(must(heads[1], 'heads[1]'));
       expect(rowIds()).toEqual(['a', 'c', 'd', 'b']);
 
-      activate(heads[1]);
+      activate(must(heads[1], 'heads[1]'));
       expect(rowIds()).toEqual(['b', 'd', 'a', 'c']);
     });
   });

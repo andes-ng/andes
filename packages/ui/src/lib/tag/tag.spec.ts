@@ -17,6 +17,7 @@ import {
   AndesTagSemanticInfo,
   AndesTagStyles,
 } from './tag-semantic';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesTag],
@@ -714,14 +715,14 @@ describe('AndesTag focus after hideOnClose', () => {
 
   it("moves focus to the next tag's close button", () => {
     const { closeButtons, close } = setup();
-    close(closeButtons[1]);
+    close(must(closeButtons[1], 'closeButtons[1]'));
 
     expect(document.activeElement).toBe(closeButtons[2]);
   });
 
   it('falls back to the previous tabbable element when the last tag closes', () => {
     const { closeButtons, close } = setup();
-    close(closeButtons[2]);
+    close(must(closeButtons[2], 'closeButtons[2]'));
 
     expect(document.activeElement).toBe(closeButtons[1]);
   });
@@ -730,7 +731,7 @@ describe('AndesTag focus after hideOnClose', () => {
     const { fixture, root, closeButtons } = setup();
     const before = root.querySelector('.before') as HTMLButtonElement;
     before.focus();
-    closeButtons[1].click();
+    must(closeButtons[1], 'closeButtons[1]').click();
     fixture.detectChanges();
 
     expect(document.activeElement).toBe(before);

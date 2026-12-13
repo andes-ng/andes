@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { provideAndesToastConfig } from './toast.config';
 import { AndesToastService } from './toast.service';
+import { must } from '../../testing/must';
 
 describe('AndesToastService', () => {
   let announceSpy: ReturnType<typeof vi.fn>;
@@ -53,7 +54,9 @@ describe('AndesToastService', () => {
 
     service[method]('Hello');
 
-    expect(service.toasts()[0].severity).toBe(severity);
+    expect(must(service.toasts()[0], 'service.toasts()[0]').severity).toBe(
+      severity,
+    );
   });
 
   it('stacks multiple toasts in call order', () => {
@@ -253,7 +256,7 @@ describe('AndesToastService', () => {
       const ref = service.show({ message: 'Saved' });
 
       expect(ref.id).toMatch(/^andes-toast-/);
-      expect(service.toasts()[0].id).toBe(ref.id);
+      expect(must(service.toasts()[0], 'service.toasts()[0]').id).toBe(ref.id);
     });
 
     it('defaults to a deck: stacking from the second toast, swipe on, rich colors off', () => {
@@ -341,7 +344,9 @@ describe('AndesToastService', () => {
 
       service.loading('Saving...');
 
-      expect(service.toasts()[0].severity).toBe('loading');
+      expect(must(service.toasts()[0], 'service.toasts()[0]').severity).toBe(
+        'loading',
+      );
     });
 
     it('re-showing with the same key updates the open toast in place (loading -> success)', () => {
@@ -410,7 +415,9 @@ describe('AndesToastService', () => {
       service.show({ message: 'a' });
 
       expect(() => service.update('missing', { message: 'b' })).not.toThrow();
-      expect(service.toasts()[0].message).toBe('a');
+      expect(must(service.toasts()[0], 'service.toasts()[0]').message).toBe(
+        'a',
+      );
     });
 
     it('dismiss() and destroy() accept a key or a ref', () => {
@@ -674,7 +681,7 @@ describe('AndesToastService', () => {
       service.update('k', { message: 'c' });
 
       expect(service.toasts()).toHaveLength(1);
-      expect(service.toasts()[0].revision).toBe(2);
+      expect(must(service.toasts()[0], 'service.toasts()[0]').revision).toBe(2);
     });
 
     it('provideAndesToastConfig() sets app-wide defaults', () => {
@@ -710,7 +717,9 @@ describe('AndesToastService', () => {
       service.show({ message: 'a' });
 
       expect(service.defaults().placement).toBe('top-right');
-      expect(service.toasts()[0].duration).toBe(false);
+      expect(must(service.toasts()[0], 'service.toasts()[0]').duration).toBe(
+        false,
+      );
     });
   });
 });

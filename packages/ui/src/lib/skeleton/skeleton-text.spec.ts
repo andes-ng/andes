@@ -11,6 +11,7 @@ import {
 } from './skeleton-element-base';
 import { AndesSkeletonText } from './skeleton-text';
 import { AndesSkeletonAnimation } from './skeleton-utils';
+import { must } from '../../testing/must';
 
 describe('AndesSkeletonText', () => {
   @Component({
@@ -56,10 +57,14 @@ describe('AndesSkeletonText', () => {
     const { host, lines } = render();
 
     expect(lines()).toHaveLength(1);
-    expect(lines()[0].style.width).toBe('');
+    expect(must(lines()[0], 'lines()[0]').style.width).toBe('');
     expect(host.getAttribute('aria-hidden')).toBe('true');
-    expect(lines()[0].classList).toContain('andes-skeleton-fill');
-    expect(lines()[0].classList).not.toContain('andes-skeleton-fill--active');
+    expect(must(lines()[0], 'lines()[0]').classList).toContain(
+      'andes-skeleton-fill',
+    );
+    expect(must(lines()[0], 'lines()[0]').classList).not.toContain(
+      'andes-skeleton-fill--active',
+    );
   });
 
   it('renders the requested number of lines, ending a block of 3+ at 61%', () => {

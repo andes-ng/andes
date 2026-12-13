@@ -12,6 +12,7 @@ import {
   withDescription,
 } from '../../testing/alert-story-kit';
 import { AndesAlert } from './alert';
+import { must } from '../../testing/must';
 
 const meta: Meta<AndesAlert> = {
   title: 'Feedback/Alert/Basics',
@@ -99,7 +100,7 @@ export const Severities: Story = {
 
 function variantStory(variant: string, description: string): Story {
   return {
-    name: variant[0].toUpperCase() + variant.slice(1),
+    name: must(variant[0], 'variant[0]').toUpperCase() + variant.slice(1),
     parameters: about(description),
     render: () => ({
       props: { severities: SEVERITIES, texts: SEVERITY_TEXTS, column },

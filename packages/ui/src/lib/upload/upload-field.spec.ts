@@ -17,6 +17,7 @@ import type {
   AndesUploadSize,
   AndesUploadVariant,
 } from './upload-types';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesUpload],
@@ -230,7 +231,7 @@ describe('AndesUpload field variant', () => {
           ?.hasAttribute('data-indeterminate'),
       ).toBe(true);
 
-      host.requests[0].onProgress(40);
+      must(host.requests[0], 'host.requests[0]').onProgress(40);
       detect();
       const bar = field()?.querySelector('[role="progressbar"]');
       expect(bar?.hasAttribute('data-indeterminate')).toBe(false);
@@ -238,7 +239,9 @@ describe('AndesUpload field variant', () => {
       expect(bar?.getAttribute('aria-label')).toBe('Uploading invoice.pdf');
       expect(text()?.textContent).toContain('40%');
 
-      host.requests[0].onError(new Error('Server said no'));
+      must(host.requests[0], 'host.requests[0]').onError(
+        new Error('Server said no'),
+      );
       detect();
       expect(field()?.getAttribute('data-status')).toBe('error');
       expect(field()?.querySelector('[role="progressbar"]')).toBeNull();
@@ -302,7 +305,12 @@ describe('AndesUpload field variant', () => {
       expect(live()).toBe(
         'a.pdf added. b.exe was not added: this file type is not allowed',
       );
-      expect(host.rejections[0][0].reason).toBe('accept');
+      expect(
+        must(
+          must(host.rejections[0], 'host.rejections[0]')[0],
+          'host.rejections[0][0]',
+        ).reason,
+      ).toBe('accept');
     });
 
     it('takes localised texts from messages', () => {
@@ -325,7 +333,7 @@ describe('AndesUpload field variant', () => {
       const { host, detect, flush, input, clear, live, text } = setup();
       choose(input(), [pdf()]);
       await flush();
-      const uid = host.files()[0].uid;
+      const uid = must(host.files()[0], 'host.files()[0]').uid;
       host.changes = [];
 
       clear()?.click();
@@ -444,7 +452,12 @@ describe('AndesUpload field variant', () => {
       detect();
       choose(input(), [pdf('big.pdf', 100)]);
       await flush();
-      expect(host.rejections[0][0].reason).toBe('size');
+      expect(
+        must(
+          must(host.rejections[0], 'host.rejections[0]')[0],
+          'host.rejections[0][0]',
+        ).reason,
+      ).toBe('size');
       expect(host.files()).toEqual([]);
 
       host.maxSize.set(undefined);

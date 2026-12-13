@@ -3,12 +3,13 @@ import { TestBed } from '@angular/core/testing';
 
 import { ANDES_DIALOG_IMPORTS } from '../dialog/dialog';
 import { AndesSelect } from './select';
+import { must } from '../../testing/must';
 
 /** The z-index a CDK overlay host was given: a number, or the fallback of a `var()` token. */
 function zIndexOf(element: HTMLElement | null | undefined): number {
   const value = element?.style.getPropertyValue('z-index') ?? '';
   const match = /(\d+)\)?$/.exec(value);
-  return match ? Number.parseInt(match[1], 10) : Number.NaN;
+  return match ? Number.parseInt(must(match[1], 'match[1]'), 10) : Number.NaN;
 }
 
 const overlayHost = (inner: Element | null) =>

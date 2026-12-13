@@ -22,6 +22,7 @@ import {
   type QrErrorLevel,
   type QrMatrix,
 } from './qr-encoder';
+import { must } from '../../testing/must';
 
 /* ============================================================================
  * A small, independent reference decoder.
@@ -46,12 +47,17 @@ const GF_LOG = new Array<number>(256).fill(0);
     }
   }
   for (let i = 255; i < 512; i++) {
-    GF_EXP[i] = GF_EXP[i - 255];
+    GF_EXP[i] = must(GF_EXP[i - 255], 'GF_EXP[i - 255]');
   }
 })();
 
 function gfMul(a: number, b: number): number {
-  return a === 0 || b === 0 ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+  return a === 0 || b === 0
+    ? 0
+    : must(
+        GF_EXP[must(GF_LOG[a], 'GF_LOG[a]') + must(GF_LOG[b], 'GF_LOG[b]')],
+        'GF_EXP[GF_LOG[a] + GF_LOG[b]]',
+      );
 }
 
 /** True when the block, read as a polynomial, has a zero syndrome for every roots a^0..a^(n-1). */
@@ -59,7 +65,8 @@ function isValidRsBlock(block: readonly number[], eccLength: number): boolean {
   for (let root = 0; root < eccLength; root++) {
     let syndrome = 0;
     for (const coefficient of block) {
-      syndrome = gfMul(syndrome, GF_EXP[root]) ^ coefficient;
+      syndrome =
+        gfMul(syndrome, must(GF_EXP[root], 'GF_EXP[root]')) ^ coefficient;
     }
     if (syndrome !== 0) {
       return false;
@@ -76,7 +83,7 @@ function functionModules(version: number): boolean[][] {
   const mark = (x0: number, y0: number, x1: number, y1: number) => {
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
-        map[y][x] = true;
+        must(map[y], 'map[y]')[x] = true;
       }
     }
   };
@@ -114,7 +121,8 @@ interface Decoded {
 
 function decodeMatrix(matrix: QrMatrix): Decoded {
   const { size, version } = matrix;
-  const at = (x: number, y: number) => matrix.modules[y][x];
+  const at = (x: number, y: number) =>
+    must(matrix.modules[y], 'matrix.modules[y]')[x];
 
   // Format information, first copy: bits 0-14 as laid out around the top-left finder.
   // prettier-ignore
@@ -160,7 +168,7 @@ function decodeMatrix(matrix: QrMatrix): Decoded {
     for (let step = 0; step < size; step++) {
       const y = upward ? size - 1 - step : step;
       for (const x of [right, right - 1]) {
-        if (!reserved[y][x]) {
+        if (!must(reserved[y], 'reserved[y]')[x]) {
           bits.push(at(x, y) !== qrMaskApplies(mask, x, y) ? 1 : 0);
         }
       }
@@ -178,7 +186,7 @@ function decodeMatrix(matrix: QrMatrix): Decoded {
   for (let i = 0; i < rawCodewords; i++) {
     let value = 0;
     for (let b = 0; b < 8; b++) {
-      value = (value << 1) | bits[i * 8 + b];
+      value = (value << 1) | must(bits[i * 8 + b], 'bits[i * 8 + b]');
     }
     codewords.push(value);
   }
@@ -189,15 +197,21 @@ function decodeMatrix(matrix: QrMatrix): Decoded {
   const dataColumns = shortBlockLength - eccPerBlock;
   for (let column = 0; column < dataColumns; column++) {
     for (let b = 0; b < blockCount; b++) {
-      blocks[b].push(codewords[cursor++]);
+      must(blocks[b], 'blocks[b]').push(
+        must(codewords[cursor++], 'codewords[cursor++]'),
+      );
     }
   }
   for (let b = shortBlocks; b < blockCount; b++) {
-    blocks[b].push(codewords[cursor++]);
+    must(blocks[b], 'blocks[b]').push(
+      must(codewords[cursor++], 'codewords[cursor++]'),
+    );
   }
   for (let column = 0; column < eccPerBlock; column++) {
     for (let b = 0; b < blockCount; b++) {
-      blocks[b].push(codewords[cursor++]);
+      must(blocks[b], 'blocks[b]').push(
+        must(codewords[cursor++], 'codewords[cursor++]'),
+      );
     }
   }
   expect(cursor).toBe(rawCodewords);
@@ -216,7 +230,7 @@ function decodeMatrix(matrix: QrMatrix): Decoded {
   const take = (count: number) => {
     let value = 0;
     for (let i = 0; i < count; i++) {
-      value = (value << 1) | stream[pos++];
+      value = (value << 1) | must(stream[pos++], 'stream[pos++]');
     }
     return value;
   };
@@ -229,7 +243,7 @@ function decodeMatrix(matrix: QrMatrix): Decoded {
       break;
     }
     if (mode === 1) {
-      let count = take([10, 12, 14][tier]);
+      let count = take(must([10, 12, 14][tier], '[10, 12, 14][tier]'));
       while (count >= 3) {
         text += String(take(10)).padStart(3, '0');
         count -= 3;
@@ -241,17 +255,21 @@ function decodeMatrix(matrix: QrMatrix): Decoded {
       }
     } else if (mode === 2) {
       const charset = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
-      let count = take([9, 11, 13][tier]);
+      let count = take(must([9, 11, 13][tier], '[9, 11, 13][tier]'));
       while (count >= 2) {
         const pair = take(11);
-        text += charset[Math.floor(pair / 45)] + charset[pair % 45];
+        text +=
+          must(
+            charset[Math.floor(pair / 45)],
+            'charset[Math.floor(pair / 45)]',
+          ) + must(charset[pair % 45], 'charset[pair % 45]');
         count -= 2;
       }
       if (count === 1) {
         text += charset[take(6)];
       }
     } else if (mode === 4) {
-      const count = take([8, 16, 16][tier]);
+      const count = take(must([8, 16, 16][tier], '[8, 16, 16][tier]'));
       for (let i = 0; i < count; i++) {
         bytes.push(take(8));
       }
@@ -281,11 +299,22 @@ function rng(seed: number): () => number {
 describe('QR encoder', () => {
   describe('segments', () => {
     it('classifies text into the most compact mode', () => {
-      expect(makeQrSegments('0123456789')[0].mode).toBe('numeric');
-      expect(makeQrSegments('HELLO WORLD $%*+-./:')[0].mode).toBe(
-        'alphanumeric',
-      );
-      expect(makeQrSegments('Hello world')[0].mode).toBe('byte');
+      expect(
+        must(makeQrSegments('0123456789')[0], 'makeQrSegments("0123456789")[0]')
+          .mode,
+      ).toBe('numeric');
+      expect(
+        must(
+          makeQrSegments('HELLO WORLD $%*+-./:')[0],
+          'makeQrSegments("HELLO WORLD $%*+-./:")[0]',
+        ).mode,
+      ).toBe('alphanumeric');
+      expect(
+        must(
+          makeQrSegments('Hello world')[0],
+          'makeQrSegments("Hello world")[0]',
+        ).mode,
+      ).toBe('byte');
       expect(makeQrSegments('')).toEqual([]);
       expect(isQrNumeric('12a')).toBe(false);
       expect(isQrAlphanumeric('hello')).toBe(false);
@@ -310,7 +339,10 @@ describe('QR encoder', () => {
     });
 
     it('encodes multi-byte characters as UTF-8', () => {
-      const segment = makeQrSegments('café €')[0];
+      const segment = must(
+        makeQrSegments('café €')[0],
+        'makeQrSegments("café €")[0]',
+      );
       expect(segment.mode).toBe('byte');
       expect(segment.charCount).toBe(new TextEncoder().encode('café €').length);
     });
@@ -354,7 +386,7 @@ describe('QR encoder', () => {
         );
         const block = [...data, ...qrReedSolomonRemainder(data, degree)];
         expect(isValidRsBlock(block, degree)).toBe(true);
-        block[3] ^= 0x55;
+        block[3] = must(block[3], 'block[3]') ^ 0x55;
         expect(isValidRsBlock(block, degree)).toBe(false);
       }
     });
@@ -524,19 +556,21 @@ describe('QR encoder', () => {
           [3, 3],
           [size - 4, 3],
           [3, size - 4],
-        ]) {
+        ] as const) {
           for (let dy = -3; dy <= 3; dy++) {
             for (let dx = -3; dx <= 3; dx++) {
               const ring = Math.max(Math.abs(dx), Math.abs(dy));
-              expect(modules[cy + dy][cx + dx]).toBe(ring !== 2);
+              expect(must(modules[cy + dy], 'modules[cy + dy]')[cx + dx]).toBe(
+                ring !== 2,
+              );
             }
           }
         }
         for (let i = 8; i < size - 8; i++) {
-          expect(modules[6][i]).toBe(i % 2 === 0);
-          expect(modules[i][6]).toBe(i % 2 === 0);
+          expect(must(modules[6], 'modules[6]')[i]).toBe(i % 2 === 0);
+          expect(must(modules[i], 'modules[i]')[6]).toBe(i % 2 === 0);
         }
-        expect(modules[size - 8][8]).toBe(true);
+        expect(must(modules[size - 8], 'modules[size - 8]')[8]).toBe(true);
       }
     });
 
@@ -551,20 +585,33 @@ describe('QR encoder', () => {
       const { size } = matrix;
       const bits = qrFormatBits('Q', 5);
       for (let i = 0; i < 8; i++) {
-        expect(matrix.modules[8][size - 1 - i]).toBe(((bits >>> i) & 1) === 1);
+        expect(must(matrix.modules[8], 'matrix.modules[8]')[size - 1 - i]).toBe(
+          ((bits >>> i) & 1) === 1,
+        );
       }
       for (let i = 8; i < 15; i++) {
-        expect(matrix.modules[size - 15 + i][8]).toBe(((bits >>> i) & 1) === 1);
+        expect(
+          must(
+            matrix.modules[size - 15 + i],
+            'matrix.modules[size - 15 + i]',
+          )[8],
+        ).toBe(((bits >>> i) & 1) === 1);
       }
       const version = qrVersionBits(10);
       for (let i = 0; i < 18; i++) {
         const dark = ((version >>> i) & 1) === 1;
-        expect(matrix.modules[Math.floor(i / 3)][size - 11 + (i % 3)]).toBe(
-          dark,
-        );
-        expect(matrix.modules[size - 11 + (i % 3)][Math.floor(i / 3)]).toBe(
-          dark,
-        );
+        expect(
+          must(
+            matrix.modules[Math.floor(i / 3)],
+            'matrix.modules[Math.floor(i / 3)]',
+          )[size - 11 + (i % 3)],
+        ).toBe(dark);
+        expect(
+          must(
+            matrix.modules[size - 11 + (i % 3)],
+            'matrix.modules[size - 11 + (i % 3)]',
+          )[Math.floor(i / 3)],
+        ).toBe(dark);
       }
     });
   });

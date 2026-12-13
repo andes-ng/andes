@@ -27,6 +27,7 @@ import {
   roundTo,
   wrapHue,
 } from './color-math';
+import { must } from '../../testing/must';
 
 describe('color math', () => {
   describe('helpers', () => {
@@ -54,7 +55,7 @@ describe('color math', () => {
       [[0, 0, 0], { h: 0, s: 0, b: 0 }],
       [[128, 128, 128], { h: 0, s: 0, b: 50.2 }],
     ])('turns rgb %j into hsb', ([r, g, b], expected) => {
-      const hsb = rgbToHsb(r, g, b);
+      const hsb = rgbToHsb(must(r, 'red'), must(g, 'green'), must(b, 'blue'));
       expect(hsb.h).toBeCloseTo(expected.h, 5);
       expect(hsb.s).toBeCloseTo(expected.s, 5);
       expect(hsb.b).toBeCloseTo(expected.b, 1);
@@ -94,7 +95,11 @@ describe('color math', () => {
       for (let r = 0; r <= 255; r += 17) {
         for (let g = 0; g <= 255; g += 17) {
           for (let b = 0; b <= 255; b += 17) {
-            const hsb = rgbToHsb(r, g, b);
+            const hsb = rgbToHsb(
+              must(r, 'red'),
+              must(g, 'green'),
+              must(b, 'blue'),
+            );
             const back = hsbToRgb(hsb.h, hsb.s, hsb.b);
             expect([
               Math.round(back.r),

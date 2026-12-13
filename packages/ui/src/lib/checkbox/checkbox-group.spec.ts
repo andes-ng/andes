@@ -9,6 +9,7 @@ import {
   AndesCheckboxOption,
   AndesCheckboxOptionLabel,
 } from './checkbox-option-label';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesCheckbox, AndesCheckboxGroup, AndesCheckboxSelectAll],
@@ -37,9 +38,13 @@ describe('AndesCheckboxGroup', () => {
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    const [selectAll, apple, banana, cherry] = Array.from(
+    const boxes = Array.from(
       host.querySelectorAll<HTMLInputElement>('input[type=checkbox]'),
     );
+    const selectAll = must(boxes[0], 'the select-all checkbox');
+    const apple = must(boxes[1], 'the apple checkbox');
+    const banana = must(boxes[2], 'the banana checkbox');
+    const cherry = must(boxes[3], 'the cherry checkbox');
 
     /** Drives a checkbox the way a browser does: flip the DOM property, then fire `change`. */
     function click(input: HTMLInputElement): void {
@@ -444,11 +449,14 @@ describe('AndesCheckboxGroup', () => {
     function setup() {
       const fixture = TestBed.createComponent(ChangeHost);
       fixture.detectChanges();
-      const [selectAll, apple, banana] = Array.from(
+      const boxes = Array.from(
         (
           fixture.nativeElement as HTMLElement
         ).querySelectorAll<HTMLInputElement>('input'),
       );
+      const selectAll = must(boxes[0], 'the select-all checkbox');
+      const apple = must(boxes[1], 'the apple checkbox');
+      const banana = must(boxes[2], 'the banana checkbox');
       return { fixture, selectAll, apple, banana };
     }
 
@@ -493,11 +501,14 @@ describe('AndesCheckboxGroup', () => {
 
       const fixture = TestBed.createComponent(NameHost);
       fixture.detectChanges();
-      const [selectAll, apple, banana] = Array.from(
+      const selectAllItems = Array.from(
         (
           fixture.nativeElement as HTMLElement
         ).querySelectorAll<HTMLInputElement>('input'),
       );
+      const selectAll = must(selectAllItems[0], 'selectAll');
+      const apple = must(selectAllItems[1], 'apple');
+      const banana = must(selectAllItems[2], 'banana');
 
       // Select-all submits nothing, so it gets no name.
       expect(selectAll.hasAttribute('name')).toBe(false);
@@ -567,14 +578,17 @@ describe('AndesCheckboxGroup', () => {
         'fruits',
       ]);
       expect(
-        host.querySelectorAll('andes-checkbox')[1].getAttribute('title'),
+        must(
+          host.querySelectorAll('andes-checkbox')[1],
+          'host.querySelectorAll("andes-checkbox")[1]',
+        ).getAttribute('title'),
       ).toBe('Sold out');
     });
 
     it('keeps the rendered options in two-way sync with value', () => {
       const { fixture, inputs } = setup();
 
-      inputs()[2].click();
+      must(inputs()[2], 'inputs()[2]').click();
       fixture.detectChanges();
       expect(fixture.componentInstance.value()).toEqual(['cherry']);
 
@@ -591,25 +605,25 @@ describe('AndesCheckboxGroup', () => {
       const { fixture, inputs } = setup(true);
       fixture.componentInstance.value.set(['apple']);
       fixture.detectChanges();
-      expect(inputs()[0].indeterminate).toBe(true);
+      expect(must(inputs()[0], 'inputs()[0]').indeterminate).toBe(true);
 
       fixture.componentInstance.options.set(['apple']);
       fixture.detectChanges();
 
       expect(inputs()).toHaveLength(2);
-      expect(inputs()[0].checked).toBe(true);
-      expect(inputs()[0].indeterminate).toBe(false);
+      expect(must(inputs()[0], 'inputs()[0]').checked).toBe(true);
+      expect(must(inputs()[0], 'inputs()[0]').indeterminate).toBe(false);
     });
 
     it('drives a projected select-all, which renders above the options and skips disabled ones', () => {
       const { fixture, inputs, labels } = setup(true);
       expect(labels()[0]).toBe('All');
 
-      inputs()[0].click();
+      must(inputs()[0], 'inputs()[0]').click();
       fixture.detectChanges();
 
       expect(fixture.componentInstance.value()).toEqual(['apple', 'cherry']);
-      expect(inputs()[0].checked).toBe(true);
+      expect(must(inputs()[0], 'inputs()[0]').checked).toBe(true);
     });
 
     it('renders a custom label template with the option and its index', () => {
@@ -667,7 +681,7 @@ describe('AndesCheckboxGroup', () => {
         false,
       ]);
 
-      inputs[2].click();
+      must(inputs[2], 'inputs[2]').click();
       fixture.detectChanges();
 
       expect(fixture.componentInstance.value()).toEqual([2, 3]);
@@ -714,11 +728,13 @@ describe('AndesCheckboxGroup', () => {
 
     const fixture = TestBed.createComponent(StyledHost);
     fixture.detectChanges();
-    const [plain, styled] = Array.from(
+    const plainItems = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
         'andes-checkbox',
       ),
     );
+    const plain = must(plainItems[0], 'plain');
+    const styled = must(plainItems[1], 'styled');
 
     expect(plain.classList).not.toContain('extra-option');
     expect(styled.classList).toContain('extra-option');
@@ -742,9 +758,11 @@ describe('AndesCheckboxGroup', () => {
 
     const fixture = TestBed.createComponent(LayoutHost);
     fixture.detectChanges();
-    const [all, , b] = Array.from(
+    const allItems = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll('input'),
     );
+    const all = must(allItems[0], 'all');
+    const b = must(allItems[2], 'b');
 
     expect(all.indeterminate).toBe(true);
     b.click();
@@ -779,11 +797,14 @@ describe('AndesCheckboxGroup', () => {
     function setup() {
       const fixture = TestBed.createComponent(SkipHost);
       fixture.detectChanges();
-      const [selectAll, apple, notify] = Array.from(
+      const boxes = Array.from(
         (
           fixture.nativeElement as HTMLElement
         ).querySelectorAll<HTMLInputElement>('input'),
       );
+      const selectAll = must(boxes[0], 'the select-all checkbox');
+      const apple = must(boxes[1], 'the apple checkbox');
+      const notify = must(boxes[2], 'the notify checkbox');
       return { fixture, selectAll, apple, notify };
     }
 

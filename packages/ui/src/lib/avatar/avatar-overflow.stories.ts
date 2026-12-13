@@ -4,6 +4,7 @@ import { AndesAvatar } from './avatar';
 import { AndesAvatarFallback } from './avatar-fallback';
 import { AndesAvatarGroup } from './avatar-group';
 import { AndesAvatarImage } from './avatar-image';
+import { must } from '../../testing/must';
 
 const meta: Meta<AndesAvatarGroup> = {
   title: 'Data Display/Avatar/Advanced/Overflow',
@@ -77,9 +78,14 @@ interface GeneratedPerson {
 /** `count` distinct people with generated names, colors and, for some, pictures. */
 function generatePeople(count: number): GeneratedPerson[] {
   return Array.from({ length: count }, (_, i) => {
-    const first = FIRST_NAMES[i % FIRST_NAMES.length];
-    const last =
-      LAST_NAMES[Math.floor(i / FIRST_NAMES.length) % LAST_NAMES.length];
+    const first = must(
+      FIRST_NAMES[i % FIRST_NAMES.length],
+      'FIRST_NAMES[i % FIRST_NAMES.length]',
+    );
+    const last = must(
+      LAST_NAMES[Math.floor(i / FIRST_NAMES.length) % LAST_NAMES.length],
+      'the last',
+    );
     const initials = `${first[0]}${last[0]}`;
     const hue = (i * 47) % 360;
     const background = `hsl(${hue} 55% 38%)`;

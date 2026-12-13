@@ -17,6 +17,7 @@ import {
   AndesSliderValue,
 } from './slider';
 import { AndesSliderThumbContext } from './slider-templates';
+import { must } from '../../testing/must';
 
 type LogEntry = readonly [string, unknown];
 
@@ -202,7 +203,7 @@ describe('AndesSlider features', () => {
         fixture.detectChanges();
       },
       press(key_: string, index = 0) {
-        view.thumbs[index].dispatchEvent(key(key_));
+        must(view.thumbs[index], 'view.thumbs[index]').dispatchEvent(key(key_));
         fixture.detectChanges();
       },
       entries(kind: string) {
@@ -234,9 +235,9 @@ describe('AndesSlider features', () => {
       });
 
       expect(view.inputs).toHaveLength(1);
-      expect(view.inputs[0].type).toBe('hidden');
-      expect(view.inputs[0].name).toBe('volume');
-      expect(view.inputs[0].value).toBe('30');
+      expect(must(view.inputs[0], 'view.inputs[0]').type).toBe('hidden');
+      expect(must(view.inputs[0], 'view.inputs[0]').name).toBe('volume');
+      expect(must(view.inputs[0], 'view.inputs[0]').value).toBe('30');
       expect(new FormData(view.form).getAll('volume')).toEqual(['30']);
 
       view.press('End');
@@ -273,7 +274,7 @@ describe('AndesSlider features', () => {
         host.disabled.set(true);
       });
 
-      expect(view.inputs[0].disabled).toBe(true);
+      expect(must(view.inputs[0], 'view.inputs[0]').disabled).toBe(true);
       expect(new FormData(view.form).has('volume')).toBe(false);
     });
 
@@ -333,7 +334,9 @@ describe('AndesSlider features', () => {
     it('holds a low handle dragged into the high one, then lets it come back', () => {
       const view = mount((host) => range(host));
 
-      view.thumbs[0].dispatchEvent(pointer('pointerdown', 20));
+      must(view.thumbs[0], 'view.thumbs[0]').dispatchEvent(
+        pointer('pointerdown', 20),
+      );
       view.control.dispatchEvent(pointer('pointermove', 90));
       view.detect();
       expect(view.values()).toEqual([50, 60]);
@@ -347,7 +350,7 @@ describe('AndesSlider features', () => {
     it('holds a high handle dragged into the low one', () => {
       const view = mount((host) => range(host));
 
-      view.drag(view.thumbs[1], 60, 5);
+      view.drag(must(view.thumbs[1], 'view.thumbs[1]'), 60, 5);
 
       expect(view.values()).toEqual([20, 30]);
     });
@@ -378,9 +381,11 @@ describe('AndesSlider features', () => {
           { value: 70, label: '70' },
         ]);
       });
-      const [near, far] = Array.from(
+      const nearItems = Array.from(
         view.root.querySelectorAll<HTMLElement>('[data-slot="slider-mark"]'),
       );
+      const near = must(nearItems[0], 'near');
+      const far = must(nearItems[1], 'far');
 
       near.click();
       view.detect();
@@ -585,7 +590,7 @@ describe('AndesSlider features', () => {
           host.value.set([20, 40]);
         });
 
-        view.drag(view.thumbs[0], 20, 90);
+        view.drag(must(view.thumbs[0], 'view.thumbs[0]'), 20, 90);
 
         expect(view.values()).toEqual([30, 40]);
       });
@@ -599,7 +604,7 @@ describe('AndesSlider features', () => {
         });
 
         // Reversed: pointer x=95 means value 5.
-        view.drag(view.thumbs[1], 40, 95);
+        view.drag(must(view.thumbs[1], 'view.thumbs[1]'), 40, 95);
 
         expect(view.values()).toEqual([20, 30]);
       });
@@ -612,7 +617,9 @@ describe('AndesSlider features', () => {
         stubRect(view.track, { top: 0, height: 100 });
 
         // Bottom edge is the minimum: y=0 is the maximum.
-        view.thumbs[0].dispatchEvent(pointer('pointerdown', 0, 80));
+        must(view.thumbs[0], 'view.thumbs[0]').dispatchEvent(
+          pointer('pointerdown', 0, 80),
+        );
         view.control.dispatchEvent(pointer('pointermove', 0, 0));
         view.control.dispatchEvent(pointer('pointerup', 0, 0));
         view.detect();
@@ -646,7 +653,7 @@ describe('AndesSlider features', () => {
         );
 
         // RTL: the inline start is the right edge, so x=0 is the maximum.
-        thumbs[0].dispatchEvent(pointer('pointerdown', 80));
+        must(thumbs[0], 'thumbs[0]').dispatchEvent(pointer('pointerdown', 80));
         control?.dispatchEvent(pointer('pointermove', 0));
         control?.dispatchEvent(pointer('pointerup', 0));
         fixture.detectChanges();
@@ -680,19 +687,25 @@ describe('AndesSlider features', () => {
       const view = mount((host) => host.status.set('warning'));
 
       expect(view.slider.getAttribute('data-status')).toBe('warning');
-      expect(view.thumbs[0].hasAttribute('aria-invalid')).toBe(false);
+      expect(
+        must(view.thumbs[0], 'view.thumbs[0]').hasAttribute('aria-invalid'),
+      ).toBe(false);
     });
 
     it('treats aria-invalid exactly like status="error"', () => {
       const view = mount((host) => host.invalid.set(true));
 
       expect(view.slider.getAttribute('data-status')).toBe('error');
-      expect(view.thumbs[0].getAttribute('aria-invalid')).toBe('true');
+      expect(
+        must(view.thumbs[0], 'view.thumbs[0]').getAttribute('aria-invalid'),
+      ).toBe('true');
 
       view.host.invalid.set(false);
       view.detect();
       expect(view.slider.hasAttribute('data-status')).toBe(false);
-      expect(view.thumbs[0].hasAttribute('aria-invalid')).toBe(false);
+      expect(
+        must(view.thumbs[0], 'view.thumbs[0]').hasAttribute('aria-invalid'),
+      ).toBe(false);
     });
 
     it('lets an error win over a warning from aria-invalid', () => {
@@ -708,8 +721,12 @@ describe('AndesSlider features', () => {
       const view = mount();
 
       expect(view.slider.hasAttribute('data-status')).toBe(false);
-      expect(view.thumbs[0].hasAttribute('aria-invalid')).toBe(false);
-      expect(view.thumbs[0].hasAttribute('aria-readonly')).toBe(false);
+      expect(
+        must(view.thumbs[0], 'view.thumbs[0]').hasAttribute('aria-invalid'),
+      ).toBe(false);
+      expect(
+        must(view.thumbs[0], 'view.thumbs[0]').hasAttribute('aria-readonly'),
+      ).toBe(false);
     });
 
     it('swaps only the accent in the stylesheet, so a consumer hook still wins', () => {
@@ -796,7 +813,7 @@ describe('AndesSlider features', () => {
       });
 
       view.drag(view.control, 80, 90);
-      view.drag(view.thumbs[0], 40, 10);
+      view.drag(must(view.thumbs[0], 'view.thumbs[0]'), 40, 10);
       (
         view.root.querySelector('[data-slot="slider-mark"]') as HTMLElement
       ).click();
@@ -831,7 +848,9 @@ describe('AndesSlider features', () => {
       view.detect();
       view.press('End');
       expect(view.values()).toEqual([100]);
-      expect(view.thumbs[0].hasAttribute('aria-readonly')).toBe(false);
+      expect(
+        must(view.thumbs[0], 'view.thumbs[0]').hasAttribute('aria-readonly'),
+      ).toBe(false);
     });
 
     it('gives no hover or press feedback in the stylesheet', () => {
@@ -981,7 +1000,9 @@ describe('AndesSlider features', () => {
       expect(
         view.root.querySelector('[data-slot="slider-thumb-content"]'),
       ).toBeNull();
-      expect(view.thumbs[0].hasAttribute('data-custom')).toBe(false);
+      expect(
+        must(view.thumbs[0], 'view.thumbs[0]').hasAttribute('data-custom'),
+      ).toBe(false);
     });
 
     it('renders the template inside every handle with value and index', () => {
@@ -1014,9 +1035,12 @@ describe('AndesSlider features', () => {
 
       view.press('ArrowRight');
 
-      expect(view.thumbs[0].getAttribute('aria-valuenow')).toBe('31');
       expect(
-        view.thumbs[0].querySelector('.custom-thumb')?.textContent,
+        must(view.thumbs[0], 'view.thumbs[0]').getAttribute('aria-valuenow'),
+      ).toBe('31');
+      expect(
+        must(view.thumbs[0], 'view.thumbs[0]').querySelector('.custom-thumb')
+          ?.textContent,
       ).toContain('0:31');
     });
 
@@ -1027,7 +1051,9 @@ describe('AndesSlider features', () => {
         host.value.set([20, 60]);
       });
 
-      view.thumbs[1].dispatchEvent(pointer('pointerdown', 60));
+      must(view.thumbs[1], 'view.thumbs[1]').dispatchEvent(
+        pointer('pointerdown', 60),
+      );
       view.detect();
       const texts = view.thumbs.map((thumb) =>
         thumb.querySelector('.custom-thumb')?.textContent?.trim(),
@@ -1038,7 +1064,8 @@ describe('AndesSlider features', () => {
       view.control.dispatchEvent(pointer('pointerup', 60));
       view.detect();
       expect(
-        view.thumbs[1].querySelector('.custom-thumb')?.textContent,
+        must(view.thumbs[1], 'view.thumbs[1]').querySelector('.custom-thumb')
+          ?.textContent,
       ).toContain(':false:');
     });
 
@@ -1050,20 +1077,25 @@ describe('AndesSlider features', () => {
       });
       document.body.appendChild(view.root);
 
-      view.thumbs[0].focus();
+      must(view.thumbs[0], 'view.thumbs[0]').focus();
       view.detect();
       expect(
-        view.thumbs[0].querySelector('.custom-thumb')?.textContent,
+        must(view.thumbs[0], 'view.thumbs[0]').querySelector('.custom-thumb')
+          ?.textContent,
       ).toContain(':true');
       expect(
-        view.thumbs[1].querySelector('.custom-thumb')?.textContent,
+        must(view.thumbs[1], 'view.thumbs[1]').querySelector('.custom-thumb')
+          ?.textContent,
       ).toContain(':false');
-      expect(view.thumbs[0].hasAttribute('data-focused')).toBe(true);
+      expect(
+        must(view.thumbs[0], 'view.thumbs[0]').hasAttribute('data-focused'),
+      ).toBe(true);
 
-      view.thumbs[0].blur();
+      must(view.thumbs[0], 'view.thumbs[0]').blur();
       view.detect();
       expect(
-        view.thumbs[0].querySelector('.custom-thumb')?.textContent,
+        must(view.thumbs[0], 'view.thumbs[0]').querySelector('.custom-thumb')
+          ?.textContent,
       ).toContain(':false');
       view.root.remove();
     });
@@ -1103,9 +1135,9 @@ describe('AndesSlider features', () => {
 
       const events = view.entries('focused') as AndesSliderFocusEvent[];
       expect(events).toHaveLength(1);
-      expect(events[0].index).toBe(1);
-      expect(events[0].event.type).toBe('focus');
-      expect(events[0].event.target).toBe(view.thumbs[1]);
+      expect(must(events[0], 'events[0]').index).toBe(1);
+      expect(must(events[0], 'events[0]').event.type).toBe('focus');
+      expect(must(events[0], 'events[0]').event.target).toBe(view.thumbs[1]);
       view.root.remove();
     });
 
@@ -1180,7 +1212,7 @@ describe('AndesSlider features', () => {
     it('fires dragStart before the value change and dragEnd before the commit', () => {
       const view = mount((host) => host.value.set(30));
 
-      view.drag(view.thumbs[0], 30, 50, 70);
+      view.drag(must(view.thumbs[0], 'view.thumbs[0]'), 30, 50, 70);
 
       const order = view.host.log
         .map(([name]) => name)
@@ -1202,7 +1234,7 @@ describe('AndesSlider features', () => {
         host.value.set([20, 60]);
       });
 
-      view.drag(view.thumbs[1], 62, 80);
+      view.drag(must(view.thumbs[1], 'view.thumbs[1]'), 62, 80);
 
       expect(view.entries('dragStart')).toEqual([{ index: 1, value: 62 }]);
       expect(view.entries('dragEnd')).toEqual([{ index: 1, value: 80 }]);
@@ -1240,7 +1272,9 @@ describe('AndesSlider features', () => {
     it('fires dragEnd on pointercancel too', () => {
       const view = mount((host) => host.value.set(30));
 
-      view.thumbs[0].dispatchEvent(pointer('pointerdown', 30));
+      must(view.thumbs[0], 'view.thumbs[0]').dispatchEvent(
+        pointer('pointerdown', 30),
+      );
       view.control.dispatchEvent(pointer('pointercancel', 30));
 
       expect(view.entries('dragEnd')).toEqual([{ index: 0, value: 30 }]);
@@ -1266,11 +1300,11 @@ describe('AndesSlider features', () => {
         host.value.set(30);
         host.disabled.set(true);
       });
-      view.drag(view.thumbs[0], 30, 60);
+      view.drag(must(view.thumbs[0], 'view.thumbs[0]'), 30, 60);
       view.host.disabled.set(false);
       view.host.readOnly.set(true);
       view.detect();
-      view.drag(view.thumbs[0], 30, 60);
+      view.drag(must(view.thumbs[0], 'view.thumbs[0]'), 30, 60);
       view.host.readOnly.set(false);
       view.host.trackClick.set(false);
       view.detect();
@@ -1298,7 +1332,9 @@ describe('AndesSlider features', () => {
       });
       stubRect(view.track, { left: 0, top: 0, width: 100, height: 4 });
 
-      view.thumbs[0].dispatchEvent(pointer('pointerdown', 20, 2));
+      must(view.thumbs[0], 'view.thumbs[0]').dispatchEvent(
+        pointer('pointerdown', 20, 2),
+      );
       view.control.dispatchEvent(pointer('pointermove', 25, 400));
       view.control.dispatchEvent(pointer('pointerup', 25, 400));
       view.detect();
@@ -1351,7 +1387,7 @@ describe('AndesSlider features', () => {
         host.trackClick.set(false);
       });
 
-      view.drag(view.thumbs[0], 30, 60);
+      view.drag(must(view.thumbs[0], 'view.thumbs[0]'), 30, 60);
       expect(view.values()).toEqual([60]);
 
       view.press('ArrowLeft');
@@ -1416,7 +1452,7 @@ describe('AndesSlider features', () => {
         host.snapToMarks.set(false);
       });
 
-      view.drag(view.thumbs[0], 0, 26);
+      view.drag(must(view.thumbs[0], 'view.thumbs[0]'), 0, 26);
 
       expect(view.values()).toEqual([26]);
     });
@@ -1424,7 +1460,9 @@ describe('AndesSlider features', () => {
     it('pulls a drag within one step of a mark onto it', () => {
       const view = mount(marked);
 
-      view.thumbs[0].dispatchEvent(pointer('pointerdown', 0));
+      must(view.thumbs[0], 'view.thumbs[0]').dispatchEvent(
+        pointer('pointerdown', 0),
+      );
       view.control.dispatchEvent(pointer('pointermove', 24));
       view.detect();
       expect(view.values()).toEqual([25]);
@@ -1445,7 +1483,9 @@ describe('AndesSlider features', () => {
         host.snapThreshold.set(5);
       });
 
-      view.thumbs[0].dispatchEvent(pointer('pointerdown', 0));
+      must(view.thumbs[0], 'view.thumbs[0]').dispatchEvent(
+        pointer('pointerdown', 0),
+      );
       view.control.dispatchEvent(pointer('pointermove', 30));
       view.detect();
       expect(view.values()).toEqual([25]);
@@ -1486,7 +1526,7 @@ describe('AndesSlider features', () => {
         host.snapToMarks.set(true);
       });
 
-      view.drag(view.thumbs[0], 0, 26);
+      view.drag(must(view.thumbs[0], 'view.thumbs[0]'), 0, 26);
 
       expect(view.values()).toEqual([26]);
     });
@@ -1500,7 +1540,7 @@ describe('AndesSlider features', () => {
         host.snapThreshold.set(4);
       });
 
-      view.drag(view.thumbs[0], 0, 20);
+      view.drag(must(view.thumbs[0], 'view.thumbs[0]'), 0, 20);
 
       expect(view.values()).toEqual([20]);
     });
@@ -1511,7 +1551,7 @@ describe('AndesSlider features', () => {
         host.step.set(null);
       });
 
-      view.drag(view.thumbs[0], 0, 40);
+      view.drag(must(view.thumbs[0], 'view.thumbs[0]'), 0, 40);
 
       expect(view.values()).toEqual([50]);
     });
@@ -1538,7 +1578,7 @@ describe('AndesSlider features', () => {
         host.snapToMarks.set(true);
       });
 
-      view.drag(view.thumbs[0], 0, 24);
+      view.drag(must(view.thumbs[0], 'view.thumbs[0]'), 0, 24);
 
       // The mark at 25 is only 5 from the high handle: held at 20.
       expect(view.values()).toEqual([20, 30]);
@@ -1551,7 +1591,9 @@ describe('AndesSlider features', () => {
       });
       stubRect(view.track, { top: 0, height: 100 });
 
-      view.thumbs[0].dispatchEvent(pointer('pointerdown', 0, 100));
+      must(view.thumbs[0], 'view.thumbs[0]').dispatchEvent(
+        pointer('pointerdown', 0, 100),
+      );
       view.control.dispatchEvent(pointer('pointermove', 0, 76));
       view.control.dispatchEvent(pointer('pointerup', 0, 76));
       view.detect();
@@ -1561,7 +1603,7 @@ describe('AndesSlider features', () => {
       view.host.reverse.set(true);
       stubRect(view.track, { left: 0, width: 100 });
       view.detect();
-      view.drag(view.thumbs[0], 75, 51);
+      view.drag(must(view.thumbs[0], 'view.thumbs[0]'), 75, 51);
       expect(view.values()).toEqual([50]);
     });
   });

@@ -14,6 +14,7 @@ import { AndesFormControl } from './form-control';
 import { AndesFormField } from './form-field';
 import type { AndesFormProviderEvent } from './form-field-tokens';
 import { AndesFormProvider } from './form-provider';
+import { must } from '../../testing/must';
 
 /** The value, or a failed test: a lookup the markup guarantees. */
 function present<T>(value: T | null | undefined): T {
@@ -185,9 +186,13 @@ describe('AndesFormProvider', () => {
       await refresh();
 
       expect(host.changes).toHaveLength(1);
-      expect(host.changes[0].name).toBe('profile');
-      expect(host.changes[0].value).toEqual({ name: 'Ada' });
-      expect(host.changes[0].form).toBe(provider.get('profile'));
+      expect(must(host.changes[0], 'host.changes[0]').name).toBe('profile');
+      expect(must(host.changes[0], 'host.changes[0]').value).toEqual({
+        name: 'Ada',
+      });
+      expect(must(host.changes[0], 'host.changes[0]').form).toBe(
+        provider.get('profile'),
+      );
     });
 
     it('reports a change made from code too, and none for a form with no name', async () => {
@@ -213,8 +218,10 @@ describe('AndesFormProvider', () => {
       await refresh();
 
       expect(host.finishes).toHaveLength(1);
-      expect(host.finishes[0].name).toBe('profile');
-      expect(host.finishes[0].value).toEqual({ name: 'Ada' });
+      expect(must(host.finishes[0], 'host.finishes[0]').name).toBe('profile');
+      expect(must(host.finishes[0], 'host.finishes[0]').value).toEqual({
+        name: 'Ada',
+      });
     });
   });
 
@@ -332,8 +339,18 @@ describe('AndesFormProvider with a dialog', () => {
     await settle(fixture);
 
     expect(fixture.componentInstance.finishes).toHaveLength(1);
-    expect(fixture.componentInstance.finishes[0].name).toBe('project');
-    expect(fixture.componentInstance.finishes[0].value).toEqual({
+    expect(
+      must(
+        fixture.componentInstance.finishes[0],
+        'fixture.componentInstance.finishes[0]',
+      ).name,
+    ).toBe('project');
+    expect(
+      must(
+        fixture.componentInstance.finishes[0],
+        'fixture.componentInstance.finishes[0]',
+      ).value,
+    ).toEqual({
       name: 'Andes',
     });
   });

@@ -12,6 +12,7 @@ import {
   AndesSegmentedShape,
   AndesSegmentedSize,
 } from './segmented-types';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesSegmented],
@@ -192,69 +193,75 @@ describe('AndesSegmented', () => {
 
   it('selects on click, updates the model and emits selectionChange once', async () => {
     const { fixture, host, buttons } = await setup();
-    buttons()[2].click();
+    must(buttons()[2], 'buttons()[2]').click();
     fixture.detectChanges();
 
     expect(host.value()).toBe('month');
-    expect(buttons()[2].getAttribute('aria-checked')).toBe('true');
+    expect(
+      must(buttons()[2], 'buttons()[2]').getAttribute('aria-checked'),
+    ).toBe('true');
     expect(host.changes).toHaveLength(1);
-    expect(host.changes[0].value).toBe('month');
+    expect(must(host.changes[0], 'host.changes[0]').value).toBe('month');
 
-    buttons()[2].click();
+    must(buttons()[2], 'buttons()[2]').click();
     fixture.detectChanges();
     expect(host.changes).toHaveLength(1);
   });
 
   it('does not select a disabled option', async () => {
     const { fixture, host, buttons } = await setup();
-    expect(buttons()[3].disabled).toBe(true);
-    buttons()[3].click();
+    expect(must(buttons()[3], 'buttons()[3]').disabled).toBe(true);
+    must(buttons()[3], 'buttons()[3]').click();
     fixture.detectChanges();
     expect(host.value()).toBe('week');
   });
 
   it('applies tooltip and aria-label from the option object', async () => {
     const { buttons } = await setup();
-    expect(buttons()[4].getAttribute('title')).toBe('Everything');
-    expect(buttons()[4].getAttribute('aria-label')).toBe('All time');
+    expect(must(buttons()[4], 'buttons()[4]').getAttribute('title')).toBe(
+      'Everything',
+    );
+    expect(must(buttons()[4], 'buttons()[4]').getAttribute('aria-label')).toBe(
+      'All time',
+    );
   });
 
   describe('keyboard', () => {
     it('moves and selects with the arrow keys, skipping disabled options', async () => {
       const { fixture, host, buttons } = await setup();
-      buttons()[1].focus();
+      must(buttons()[1], 'buttons()[1]').focus();
 
-      const next = key(buttons()[1], 'ArrowRight');
+      const next = key(must(buttons()[1], 'buttons()[1]'), 'ArrowRight');
       fixture.detectChanges();
       expect(next.defaultPrevented).toBe(true);
       expect(host.value()).toBe('month');
       expect(document.activeElement).toBe(buttons()[2]);
 
-      key(buttons()[2], 'ArrowRight');
+      key(must(buttons()[2], 'buttons()[2]'), 'ArrowRight');
       fixture.detectChanges();
       expect(host.value()).toBe('all');
 
-      key(buttons()[4], 'ArrowDown');
+      key(must(buttons()[4], 'buttons()[4]'), 'ArrowDown');
       fixture.detectChanges();
       expect(host.value()).toBe('day');
       expect(document.activeElement).toBe(buttons()[0]);
 
-      key(buttons()[0], 'ArrowUp');
+      key(must(buttons()[0], 'buttons()[0]'), 'ArrowUp');
       fixture.detectChanges();
       expect(host.value()).toBe('all');
 
-      key(buttons()[4], 'ArrowLeft');
+      key(must(buttons()[4], 'buttons()[4]'), 'ArrowLeft');
       fixture.detectChanges();
       expect(host.value()).toBe('month');
     });
 
     it('jumps with Home and End', async () => {
       const { fixture, host, buttons } = await setup();
-      buttons()[1].focus();
-      key(buttons()[1], 'End');
+      must(buttons()[1], 'buttons()[1]').focus();
+      key(must(buttons()[1], 'buttons()[1]'), 'End');
       fixture.detectChanges();
       expect(host.value()).toBe('all');
-      key(buttons()[4], 'Home');
+      key(must(buttons()[4], 'buttons()[4]'), 'Home');
       fixture.detectChanges();
       expect(host.value()).toBe('day');
     });
@@ -267,11 +274,11 @@ describe('AndesSegmented', () => {
         },
       });
       const { fixture, host, buttons } = await setup();
-      buttons()[1].focus();
-      key(buttons()[1], 'ArrowLeft');
+      must(buttons()[1], 'buttons()[1]').focus();
+      key(must(buttons()[1], 'buttons()[1]'), 'ArrowLeft');
       fixture.detectChanges();
       expect(host.value()).toBe('month');
-      key(buttons()[2], 'ArrowRight');
+      key(must(buttons()[2], 'buttons()[2]'), 'ArrowRight');
       fixture.detectChanges();
       expect(host.value()).toBe('week');
     });
@@ -284,9 +291,11 @@ describe('AndesSegmented', () => {
         bubbles: true,
         cancelable: true,
       });
-      buttons()[1].dispatchEvent(event);
+      must(buttons()[1], 'buttons()[1]').dispatchEvent(event);
       expect(event.defaultPrevented).toBe(false);
-      expect(key(buttons()[1], 'a').defaultPrevented).toBe(false);
+      expect(
+        key(must(buttons()[1], 'buttons()[1]'), 'a').defaultPrevented,
+      ).toBe(false);
       fixture.detectChanges();
       expect(host.value()).toBe('week');
     });
@@ -299,8 +308,8 @@ describe('AndesSegmented', () => {
 
     expect(group.getAttribute('aria-disabled')).toBe('true');
     expect(buttons().every((b) => b.disabled)).toBe(true);
-    buttons()[0].click();
-    key(buttons()[1], 'ArrowRight');
+    must(buttons()[0], 'buttons()[0]').click();
+    key(must(buttons()[1], 'buttons()[1]'), 'ArrowRight');
     expect(host.value()).toBe('week');
   });
 
@@ -368,10 +377,14 @@ describe('AndesSegmented with projected options', () => {
   it('collects projected options as radios', async () => {
     const { buttons } = await setup();
     expect(buttons()).toHaveLength(3);
-    expect(buttons()[0].textContent).toContain('List');
-    expect(buttons()[0].getAttribute('title')).toBe('List');
-    expect(buttons()[1].getAttribute('aria-label')).toBe('Grid only');
-    expect(buttons()[2].disabled).toBe(true);
+    expect(must(buttons()[0], 'buttons()[0]').textContent).toContain('List');
+    expect(must(buttons()[0], 'buttons()[0]').getAttribute('title')).toBe(
+      'List',
+    );
+    expect(must(buttons()[1], 'buttons()[1]').getAttribute('aria-label')).toBe(
+      'Grid only',
+    );
+    expect(must(buttons()[2], 'buttons()[2]').disabled).toBe(true);
   });
 
   it('keeps the host element presentational and the icon decorative', async () => {
@@ -383,11 +396,11 @@ describe('AndesSegmented with projected options', () => {
 
   it('selects by click and arrow key', async () => {
     const { fixture, host, buttons } = await setup();
-    buttons()[1].click();
+    must(buttons()[1], 'buttons()[1]').click();
     fixture.detectChanges();
     expect(host.value()).toBe('grid');
 
-    key(buttons()[1], 'ArrowRight');
+    key(must(buttons()[1], 'buttons()[1]'), 'ArrowRight');
     fixture.detectChanges();
     // the disabled "map" option is skipped, wrapping to "list"
     expect(host.value()).toBe('list');
@@ -412,16 +425,20 @@ describe('AndesSegmented forms integration', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const buttons = radios(fixture.nativeElement);
-    expect(buttons[1].getAttribute('aria-checked')).toBe('true');
+    expect(must(buttons[1], 'buttons[1]').getAttribute('aria-checked')).toBe(
+      'true',
+    );
 
-    buttons[2].click();
+    must(buttons[2], 'buttons[2]').click();
     fixture.detectChanges();
     expect(fixture.componentInstance.control.value).toBe('c');
     expect(fixture.componentInstance.control.dirty).toBe(true);
 
     fixture.componentInstance.control.setValue('a');
     fixture.detectChanges();
-    expect(buttons[0].getAttribute('aria-checked')).toBe('true');
+    expect(must(buttons[0], 'buttons[0]').getAttribute('aria-checked')).toBe(
+      'true',
+    );
   });
 
   it('follows a disabled reactive control', async () => {
@@ -453,8 +470,10 @@ describe('AndesSegmented forms integration', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const buttons = radios(fixture.nativeElement);
-    expect(buttons[0].getAttribute('aria-checked')).toBe('true');
-    buttons[2].click();
+    expect(must(buttons[0], 'buttons[0]').getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    must(buttons[2], 'buttons[2]').click();
     fixture.detectChanges();
     expect(fixture.componentInstance.plan).toBe('c');
   });

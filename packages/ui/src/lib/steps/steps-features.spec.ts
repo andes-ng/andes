@@ -18,6 +18,7 @@ import type {
   AndesStepsType,
   AndesStepsVariant,
 } from './steps-types';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesSteps, AndesStep, AndesStepPanel],
@@ -130,7 +131,7 @@ describe('AndesSteps features', () => {
       host.connector.set('dashed');
       flush(fixture);
 
-      for (const element of [root, items()[0]]) {
+      for (const element of [root, must(items()[0], 'the first step')]) {
         expect(element.getAttribute('data-type')).toBe('panel');
         expect(element.getAttribute('data-variant')).toBe('outline');
         expect(element.getAttribute('data-connector')).toBe('dashed');
@@ -152,15 +153,21 @@ describe('AndesSteps features', () => {
         host.type.set(type);
         flush(fixture);
 
-        expect(items()[0].querySelector('.andes-step__marker')).toBeNull();
+        expect(
+          must(items()[0], 'items()[0]').querySelector('.andes-step__marker'),
+        ).toBeNull();
       }
 
       host.type.set('panel');
       host.icons.set({ A: 'lucideStar' });
       flush(fixture);
 
-      expect(items()[0].querySelector('.andes-step__marker')).toBeTruthy();
-      expect(items()[1].querySelector('.andes-step__marker')).toBeNull();
+      expect(
+        must(items()[0], 'items()[0]').querySelector('.andes-step__marker'),
+      ).toBeTruthy();
+      expect(
+        must(items()[1], 'items()[1]').querySelector('.andes-step__marker'),
+      ).toBeNull();
     });
   });
 
@@ -171,9 +178,15 @@ describe('AndesSteps features', () => {
       host.percent.set(60);
       flush(fixture);
 
-      expect(items()[1].style.getPropertyValue('--_percent')).toBe('60%');
-      expect(items()[0].style.getPropertyValue('--_percent')).toBe('');
-      expect(items()[2].style.getPropertyValue('--_percent')).toBe('');
+      expect(
+        must(items()[1], 'items()[1]').style.getPropertyValue('--_percent'),
+      ).toBe('60%');
+      expect(
+        must(items()[0], 'items()[0]').style.getPropertyValue('--_percent'),
+      ).toBe('');
+      expect(
+        must(items()[2], 'items()[2]').style.getPropertyValue('--_percent'),
+      ).toBe('');
     });
 
     it('draws no ring around an icon, the percent being a fill in this type', () => {
@@ -183,8 +196,10 @@ describe('AndesSteps features', () => {
       host.icons.set({ B: 'lucideStar' });
       flush(fixture);
 
-      expect(items()[1].querySelector('.andes-step__ring')).toBeTruthy();
-      expect(items()[1].textContent).toContain('60%');
+      expect(
+        must(items()[1], 'items()[1]').querySelector('.andes-step__ring'),
+      ).toBeTruthy();
+      expect(must(items()[1], 'items()[1]').textContent).toContain('60%');
     });
 
     it('marks the first and the last segment so the ends can be rounded', () => {
@@ -192,10 +207,18 @@ describe('AndesSteps features', () => {
       host.type.set('panel');
       flush(fixture);
 
-      expect(items()[0].hasAttribute('data-first')).toBe(true);
-      expect(items()[3].hasAttribute('data-last')).toBe(true);
-      expect(items()[1].hasAttribute('data-first')).toBe(false);
-      expect(items()[1].hasAttribute('data-last')).toBe(false);
+      expect(must(items()[0], 'items()[0]').hasAttribute('data-first')).toBe(
+        true,
+      );
+      expect(must(items()[3], 'items()[3]').hasAttribute('data-last')).toBe(
+        true,
+      );
+      expect(must(items()[1], 'items()[1]').hasAttribute('data-first')).toBe(
+        false,
+      );
+      expect(must(items()[1], 'items()[1]').hasAttribute('data-last')).toBe(
+        false,
+      );
     });
 
     it('keeps the status words for assistive technology', () => {
@@ -203,7 +226,9 @@ describe('AndesSteps features', () => {
       host.type.set('panel');
       flush(fixture);
 
-      expect(items()[1].textContent).toContain('In progress');
+      expect(must(items()[1], 'items()[1]').textContent).toContain(
+        'In progress',
+      );
     });
   });
 
@@ -213,10 +238,13 @@ describe('AndesSteps features', () => {
       host.initial.set(5);
       flush(fixture);
 
-      expect(items()[1].querySelector('.andes-step__number')?.textContent).toBe(
-        '6',
+      expect(
+        must(items()[1], 'items()[1]').querySelector('.andes-step__number')
+          ?.textContent,
+      ).toBe('6');
+      expect(must(items()[1], 'items()[1]').getAttribute('aria-current')).toBe(
+        'step',
       );
-      expect(items()[1].getAttribute('aria-current')).toBe('step');
     });
 
     it('can start at zero', () => {
@@ -224,12 +252,14 @@ describe('AndesSteps features', () => {
       host.initial.set(0);
       flush(fixture);
 
-      expect(items()[1].querySelector('.andes-step__number')?.textContent).toBe(
-        '1',
-      );
-      expect(items()[2].querySelector('.andes-step__number')?.textContent).toBe(
-        '2',
-      );
+      expect(
+        must(items()[1], 'items()[1]').querySelector('.andes-step__number')
+          ?.textContent,
+      ).toBe('1');
+      expect(
+        must(items()[2], 'items()[2]').querySelector('.andes-step__number')
+          ?.textContent,
+      ).toBe('2');
     });
   });
 
@@ -238,13 +268,19 @@ describe('AndesSteps features', () => {
       const { items } = create();
 
       expect(
-        items()[1].querySelector('.andes-step__optional')?.textContent,
+        must(items()[1], 'items()[1]').querySelector('.andes-step__optional')
+          ?.textContent,
       ).toBe('Optional');
       expect(
-        items()[2].querySelector('.andes-step__optional')?.textContent,
+        must(items()[2], 'items()[2]').querySelector('.andes-step__optional')
+          ?.textContent,
       ).toBe('Skippable');
-      expect(items()[0].querySelector('.andes-step__optional')).toBeNull();
-      expect(items()[1].hasAttribute('data-optional')).toBe(true);
+      expect(
+        must(items()[0], 'items()[0]').querySelector('.andes-step__optional'),
+      ).toBeNull();
+      expect(must(items()[1], 'items()[1]').hasAttribute('data-optional')).toBe(
+        true,
+      );
     });
   });
 
@@ -254,11 +290,15 @@ describe('AndesSteps features', () => {
       host.icons.set({ C: 'lucideStar' });
       flush(fixture);
 
-      const glyph = items()[2].querySelector('ng-icon.andes-step__glyph');
+      const glyph = must(items()[2], 'items()[2]').querySelector(
+        'ng-icon.andes-step__glyph',
+      );
 
       expect(iconAt(fixture, 2)).toBe('lucideStar');
       expect(glyph?.querySelector('svg')).toBeTruthy();
-      expect(items()[2].querySelector('.andes-step__number')).toBeNull();
+      expect(
+        must(items()[2], 'items()[2]').querySelector('.andes-step__number'),
+      ).toBeNull();
     });
 
     it('replaces the marker of every step in a status with the status icons', () => {
@@ -267,7 +307,9 @@ describe('AndesSteps features', () => {
       flush(fixture);
 
       expect(iconAt(fixture, 0)).toBe('lucideStar');
-      expect(items()[1].querySelector('.andes-step__number')).toBeTruthy();
+      expect(
+        must(items()[1], 'items()[1]').querySelector('.andes-step__number'),
+      ).toBeTruthy();
     });
 
     it("lets a step's own icon win over the status icons", () => {
@@ -285,10 +327,14 @@ describe('AndesSteps features', () => {
       host.dotTemplate.set(host.dotRef());
       flush(fixture);
 
-      expect(items()[0].querySelector('.dot')?.textContent).toBe('finish-0');
-      expect(items()[1].querySelector('.dot')?.textContent).toBe('process-1');
       expect(
-        items()[0]
+        must(items()[0], 'items()[0]').querySelector('.dot')?.textContent,
+      ).toBe('finish-0');
+      expect(
+        must(items()[1], 'items()[1]').querySelector('.dot')?.textContent,
+      ).toBe('process-1');
+      expect(
+        must(items()[0], 'items()[0]')
           .querySelector('.andes-step__marker')
           ?.getAttribute('data-marker'),
       ).toBe('dot-template');
@@ -312,17 +358,29 @@ describe('AndesSteps features', () => {
       flush(fixture);
 
       expect(root.classList.contains('r')).toBe(true);
-      expect(items()[0].classList.contains('i')).toBe(true);
-      expect(items()[0].querySelector('.andes-step__title.t')).toBeTruthy();
-      expect(items()[0].querySelector('.andes-step__tail.l')).toBeTruthy();
-      expect(items()[0].querySelector('.andes-step__rail.a')).toBeTruthy();
+      expect(must(items()[0], 'items()[0]').classList.contains('i')).toBe(true);
       expect(
-        (items()[0].querySelector('.andes-step__title') as HTMLElement).style
-          .color,
+        must(items()[0], 'items()[0]').querySelector('.andes-step__title.t'),
+      ).toBeTruthy();
+      expect(
+        must(items()[0], 'items()[0]').querySelector('.andes-step__tail.l'),
+      ).toBeTruthy();
+      expect(
+        must(items()[0], 'items()[0]').querySelector('.andes-step__rail.a'),
+      ).toBeTruthy();
+      expect(
+        (
+          must(items()[0], 'items()[0]').querySelector(
+            '.andes-step__title',
+          ) as HTMLElement
+        ).style.color,
       ).toBe('red');
       expect(
-        (items()[0].querySelector('.andes-step__marker') as HTMLElement).style
-          .borderRadius,
+        (
+          must(items()[0], 'items()[0]').querySelector(
+            '.andes-step__marker',
+          ) as HTMLElement
+        ).style.borderRadius,
       ).toBe('0.25rem');
     });
 
@@ -336,9 +394,17 @@ describe('AndesSteps features', () => {
       );
       flush(fixture);
 
-      expect(items()[0].classList.contains('finish-0-default-1')).toBe(true);
-      expect(items()[1].classList.contains('process-1-default-1')).toBe(true);
-      expect(items()[2].classList.contains('wait-2-default-1')).toBe(true);
+      expect(
+        must(items()[0], 'items()[0]').classList.contains('finish-0-default-1'),
+      ).toBe(true);
+      expect(
+        must(items()[1], 'items()[1]').classList.contains(
+          'process-1-default-1',
+        ),
+      ).toBe(true);
+      expect(
+        must(items()[2], 'items()[2]').classList.contains('wait-2-default-1'),
+      ).toBe(true);
     });
 
     it('re-evaluates the function when the current step changes', () => {
@@ -348,7 +414,9 @@ describe('AndesSteps features', () => {
       host.current.set(2);
       flush(fixture);
 
-      expect(items()[0].classList.contains('at-2')).toBe(true);
+      expect(must(items()[0], 'items()[0]').classList.contains('at-2')).toBe(
+        true,
+      );
     });
   });
 
@@ -385,8 +453,8 @@ describe('AndesSteps features', () => {
       ) as HTMLElement[];
 
       expect(more.map((marker) => marker.style.order)).toEqual(['2', '12']);
-      expect(items()[0].style.order).toBe('0');
-      expect(items()[5].style.order).toBe('10');
+      expect(must(items()[0], 'items()[0]').style.order).toBe('0');
+      expect(must(items()[5], 'items()[5]').style.order).toBe('10');
     });
 
     it('names the marker after how many steps it hides', () => {
@@ -437,12 +505,14 @@ describe('AndesSteps features', () => {
         'S5, Completed',
       ]);
 
-      entries[1].click();
+      must(entries[1], 'entries[1]').click();
       flush(fixture);
 
       expect(host.current()).toBe(2);
       expect(host.changes).toEqual([2]);
-      expect(items()[2].getAttribute('aria-current')).toBe('step');
+      expect(must(items()[2], 'items()[2]').getAttribute('aria-current')).toBe(
+        'step',
+      );
     });
 
     it('does not fold when the trail fits', () => {
@@ -459,7 +529,7 @@ describe('AndesSteps features', () => {
       const { fixture, host, buttons } = folded();
       host.clickable.set(true);
       flush(fixture);
-      const first = buttons()[0];
+      const first = must(buttons()[0], 'buttons()[0]');
       first.focus();
       first.dispatchEvent(
         new KeyboardEvent('keydown', {
@@ -554,14 +624,14 @@ describe('AndesSteps features', () => {
       const { fixture, host, buttons } = create();
       host.clickable.set(true);
       flush(fixture);
-      buttons()[3].focus();
+      must(buttons()[3], 'buttons()[3]').focus();
       flush(fixture);
 
       expect(buttons().map((button) => button.tabIndex)).toEqual([
         -1, -1, -1, 0,
       ]);
 
-      buttons()[3].blur();
+      must(buttons()[3], 'buttons()[3]').blur();
       flush(fixture);
 
       expect(buttons().map((button) => button.tabIndex)).toEqual([
@@ -576,7 +646,7 @@ describe('AndesSteps features', () => {
       host.clickable.set(true);
       host.beforeChange.set(() => false);
       flush(fixture);
-      buttons()[2].click();
+      must(buttons()[2], 'buttons()[2]').click();
       flush(fixture);
 
       expect(host.current()).toBe(1);
@@ -589,7 +659,7 @@ describe('AndesSteps features', () => {
       host.clickable.set(true);
       host.beforeChange.set(guard);
       flush(fixture);
-      buttons()[3].click();
+      must(buttons()[3], 'buttons()[3]').click();
       flush(fixture);
 
       expect(guard).toHaveBeenCalledWith(3, 1);
@@ -602,7 +672,7 @@ describe('AndesSteps features', () => {
       host.clickable.set(true);
       host.beforeChange.set(() => Promise.resolve(true));
       flush(fixture);
-      buttons()[2].click();
+      must(buttons()[2], 'buttons()[2]').click();
 
       expect(host.current()).toBe(1);
 
@@ -617,7 +687,7 @@ describe('AndesSteps features', () => {
       host.clickable.set(true);
       host.beforeChange.set(() => Promise.resolve(false));
       flush(fixture);
-      buttons()[2].click();
+      must(buttons()[2], 'buttons()[2]').click();
       await fixture.whenStable();
       flush(fixture);
 
@@ -628,8 +698,10 @@ describe('AndesSteps features', () => {
   describe('next and previous', () => {
     it('move the current step without emitting changed, and stop at both ends', () => {
       const { fixture, host, root } = create();
-      const steps = fixture.debugElement.children[0]
-        .componentInstance as AndesSteps;
+      const steps = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as AndesSteps;
       expect(root).toBeTruthy();
 
       steps.next();
@@ -678,7 +750,9 @@ describe('AndesSteps features', () => {
       expect(panel(fixture, 'p1').getAttribute('role')).toBe('region');
       expect(labelled).toBeTruthy();
       expect(
-        items()[1].querySelector(`#${labelled}`)?.textContent?.trim(),
+        must(items()[1], 'items()[1]')
+          .querySelector(`#${labelled}`)
+          ?.textContent?.trim(),
       ).toBe('B');
       expect(panel(fixture, 'p0').textContent).toContain('First panel');
     });
@@ -701,7 +775,9 @@ describe('AndesSteps features', () => {
       const { root, items } = create();
 
       expect(root.hasAttribute('data-ready')).toBe(true);
-      expect(items()[0].hasAttribute('data-ready')).toBe(true);
+      expect(must(items()[0], 'items()[0]').hasAttribute('data-ready')).toBe(
+        true,
+      );
     });
   });
 
@@ -813,7 +889,8 @@ describe('AndesSteps features', () => {
     it('mirrors every horizontal polygon under right-to-left', () => {
       const base =
         ":dir(rtl)[data-type='panel'][data-orientation='horizontal']";
-      const [first] = polygons(host(`${base}[data-first]:not([data-last])`));
+      const firstItems = polygons(host(`${base}[data-first]:not([data-last])`));
+      const first = must(firstItems[0], 'first');
       const [last] = polygons(host(`${base}[data-last]:not([data-first])`));
 
       expect(first).toContain('0 50%');
@@ -842,9 +919,10 @@ describe('AndesSteps features', () => {
 
     it('does not pull the notch in, so the shared edge is drawn once, by the tip before it', () => {
       const base = "[data-type='panel'][data-orientation='horizontal']";
-      const [inner] = polygons(
+      const innerItems = polygons(
         `:host(${base}:not([data-first]):not([data-last])) .andes-step__trigger::before {`,
       );
+      const inner = must(innerItems[0], 'inner');
 
       expect(inner[0]).toBe('0 0');
       expect(inner).toContain('var(--_tip) 50%');

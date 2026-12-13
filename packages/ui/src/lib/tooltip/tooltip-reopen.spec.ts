@@ -10,6 +10,7 @@ import {
 import { AndesTooltip } from './tooltip';
 import { ANDES_TOOLTIP_HOVERABLE_GRACE } from './tooltip-hover-intent';
 import { AndesTooltipTrigger } from './tooltip-trigger';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesTooltip, AndesTooltipTrigger],
@@ -65,7 +66,7 @@ describe('AndesTooltip - hovering back while it fades out', () => {
   it('brings the same tooltip back at once instead of waiting out the open delay', () => {
     const { fixture, pointer, panes, hover, leave } = setup();
     hover();
-    const pane = panes()[0];
+    const pane = must(panes()[0], 'panes()[0]');
     expect(pane).toBeTruthy();
 
     leave();

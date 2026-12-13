@@ -12,6 +12,7 @@ import type {
   AndesCarouselReducedMotion,
   AndesCarouselScrollerPaging,
 } from './carousel-types';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesCarouselScroller, AndesCarouselScrollerItem],
@@ -259,7 +260,9 @@ describe('AndesCarouselScroller', () => {
       expect(items(f).map((i) => i.getAttribute('role'))).toEqual(
         Array(6).fill('group'),
       );
-      expect(items(f)[0].getAttribute('aria-roledescription')).toBe('slide');
+      expect(
+        must(items(f)[0], 'items(f)[0]').getAttribute('aria-roledescription'),
+      ).toBe('slide');
       expect(items(f).map((i) => i.getAttribute('aria-label'))).toEqual([
         '1 of 6: First',
         '2 of 6',
@@ -296,7 +299,9 @@ describe('AndesCarouselScroller', () => {
       );
       mockLayout(f);
       expect(viewport(f).getAttribute('aria-label')).toBe('Diapositivas');
-      expect(items(f)[1].getAttribute('aria-label')).toBe('2 de 6');
+      expect(must(items(f)[1], 'items(f)[1]').getAttribute('aria-label')).toBe(
+        '2 de 6',
+      );
       expect(next(f)?.getAttribute('aria-label')).toBe('Siguiente');
       expect(previous(f)).toBeNull();
     });
@@ -503,7 +508,9 @@ describe('AndesCarouselScroller', () => {
 
     it('stops at every item with paging "item"', () => {
       const f = setup((h) => h.paging.set('item'));
-      expect(items(f)[0].getAttribute('data-paging')).toBe('item');
+      expect(must(items(f)[0], 'items(f)[0]').getAttribute('data-paging')).toBe(
+        'item',
+      );
       expect(root(f).getAttribute('data-paging')).toBe('item');
     });
   });
@@ -657,7 +664,7 @@ describe('AndesCarouselScroller', () => {
       wheel(viewport(f), { deltaX: 30 }, 1000);
       wheel(viewport(f), { deltaX: 30 }, 2000);
       expect(layout.calls.length).toBe(2);
-      expect(layout.calls[1].left).toBe(220);
+      expect(must(layout.calls[1], 'layout.calls[1]').left).toBe(220);
     });
 
     it('moves backwards for a swipe the other way', () => {
@@ -809,8 +816,11 @@ describe('AndesCarouselScroller', () => {
     it('scrolls to an item and steps through next and prev', () => {
       const f = setup();
       const layout = mockLayout(f);
-      const scroller = f.debugElement.children[0].children[0]
-        .componentInstance as AndesCarouselScroller;
+      const scroller = must(
+        must(f.debugElement.children[0], 'f.debugElement.children[0]')
+          .children[0],
+        'f.debugElement.children[0].children[0]',
+      ).componentInstance as AndesCarouselScroller;
       scroller.scrollToItem(3);
       expect(layout.calls.at(-1)).toEqual({ left: 330, behavior: 'smooth' });
       scroller.scrollToItem(2, false);
@@ -825,8 +835,11 @@ describe('AndesCarouselScroller', () => {
     it('reports what it can do through signals', () => {
       const f = setup();
       const layout = mockLayout(f);
-      const scroller = f.debugElement.children[0].children[0]
-        .componentInstance as AndesCarouselScroller;
+      const scroller = must(
+        must(f.debugElement.children[0], 'f.debugElement.children[0]')
+          .children[0],
+        'f.debugElement.children[0].children[0]',
+      ).componentInstance as AndesCarouselScroller;
       expect(scroller.overflowing()).toBe(true);
       expect(scroller.canScrollPrev()).toBe(false);
       expect(scroller.canScrollNext()).toBe(true);

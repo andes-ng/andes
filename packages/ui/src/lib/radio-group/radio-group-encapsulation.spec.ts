@@ -1,6 +1,7 @@
 import { encapsulateStyle } from '@angular/compiler';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { must } from '../../testing/must';
 
 /**
  * Stylesheet contract tests for the radio family. They read the real `.css` sources as text
@@ -100,7 +101,7 @@ describe('radio stylesheet contract', () => {
       const motion = withoutComments(atRuleBody(radioCss(), MOTION_QUERY));
       const selectors = motion
         .split('}')
-        .map((block) => block.split('{')[0].trim())
+        .map((block) => must(block.split('{')[0], 'block.split("{")[0]').trim())
         .filter((selector) => selector !== '');
 
       expect(selectors.length).toBeGreaterThan(0);
@@ -424,7 +425,9 @@ describe('radio stylesheet contract', () => {
         .split('\n')
         .filter((line) =>
           indicesOf(line, attr).some(
-            (index) => index === 0 || stepBoundaries.includes(line[index - 1]),
+            (index) =>
+              index === 0 ||
+              stepBoundaries.includes(must(line[index - 1], 'line[index - 1]')),
           ),
         );
 

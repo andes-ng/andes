@@ -7,6 +7,7 @@ import { AndesComboboxContent } from './combobox-content';
 import { AndesComboboxEmpty } from './combobox-empty';
 import { AndesComboboxInput } from './combobox-input';
 import { AndesComboboxItem } from './combobox-item';
+import { must } from '../../testing/must';
 
 const FRUITS = ['Apple', 'Apricot', 'Banana', 'Cherry'] as const;
 
@@ -278,43 +279,57 @@ describe('AndesCombobox', () => {
       const { focus, hover, input, options } = createNgModelHost();
       focus();
 
-      hover(options()[2]);
+      hover(must(options()[2], 'options()[2]'));
 
-      expect(input.getAttribute('aria-activedescendant')).toBe(options()[2].id);
-      expect(options()[2].hasAttribute('data-active')).toBe(true);
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        must(options()[2], 'options()[2]').id,
+      );
+      expect(
+        must(options()[2], 'options()[2]').hasAttribute('data-active'),
+      ).toBe(true);
     });
 
     it('moves the highlight off whichever option was active before', () => {
       const { focus, press, hover, input, options } = createNgModelHost();
       focus();
       press('ArrowDown');
-      expect(options()[0].hasAttribute('data-active')).toBe(true);
+      expect(
+        must(options()[0], 'options()[0]').hasAttribute('data-active'),
+      ).toBe(true);
 
-      hover(options()[2]);
+      hover(must(options()[2], 'options()[2]'));
 
-      expect(options()[0].hasAttribute('data-active')).toBe(false);
-      expect(input.getAttribute('aria-activedescendant')).toBe(options()[2].id);
+      expect(
+        must(options()[0], 'options()[0]').hasAttribute('data-active'),
+      ).toBe(false);
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        must(options()[2], 'options()[2]').id,
+      );
     });
 
     it('takes the highlight back on the next mousemove after an arrow key moved it away', () => {
       const { focus, hover, press, mousemove, input, options } =
         createNgModelHost();
       focus();
-      hover(options()[2]);
+      hover(must(options()[2], 'options()[2]'));
       press('ArrowDown');
-      expect(input.getAttribute('aria-activedescendant')).toBe(options()[3].id);
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        must(options()[3], 'options()[3]').id,
+      );
 
       // The pointer never left row 2, so no second mouseenter is ever fired for it.
-      mousemove(options()[2]);
+      mousemove(must(options()[2], 'options()[2]'));
 
-      expect(input.getAttribute('aria-activedescendant')).toBe(options()[2].id);
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        must(options()[2], 'options()[2]').id,
+      );
     });
 
     it('commits the hovered option on Enter', () => {
       const { focus, hover, press, host, options } = createNgModelHost();
       focus();
 
-      hover(options()[2]);
+      hover(must(options()[2], 'options()[2]'));
       press('Enter');
 
       expect(host.value()).toBe('Banana');
@@ -327,10 +342,12 @@ describe('AndesCombobox', () => {
       fixture.detectChanges();
       focus();
 
-      hover(options()[2]);
+      hover(must(options()[2], 'options()[2]'));
 
       expect(input.hasAttribute('aria-activedescendant')).toBe(false);
-      expect(options()[2].hasAttribute('data-active')).toBe(false);
+      expect(
+        must(options()[2], 'options()[2]').hasAttribute('data-active'),
+      ).toBe(false);
     });
 
     it('keeps real DOM focus on the input while hovering', () => {
@@ -338,7 +355,7 @@ describe('AndesCombobox', () => {
       input.focus();
       focus();
 
-      hover(options()[2]);
+      hover(must(options()[2], 'options()[2]'));
 
       expect(document.activeElement).toBe(input);
     });
@@ -392,7 +409,7 @@ describe('AndesCombobox', () => {
       press('Enter');
       focus();
 
-      const indicator = options()[0].querySelector(
+      const indicator = must(options()[0], 'options()[0]').querySelector(
         '.andes-combobox-item__indicator',
       );
       expect(indicator?.getAttribute('aria-hidden')).toBe('true');
@@ -405,13 +422,17 @@ describe('AndesCombobox', () => {
       press('Enter');
       focus();
       expect(
-        options()[0].querySelector('.andes-combobox-item__indicator svg'),
+        must(options()[0], 'options()[0]').querySelector(
+          '.andes-combobox-item__indicator svg',
+        ),
       ).toBeTruthy();
 
       type('App');
 
       expect(
-        options()[0].querySelector('.andes-combobox-item__indicator svg'),
+        must(options()[0], 'options()[0]').querySelector(
+          '.andes-combobox-item__indicator svg',
+        ),
       ).toBeNull();
     });
   });
@@ -456,10 +477,14 @@ describe('AndesCombobox', () => {
       focus();
 
       press('ArrowDown');
-      expect(input.getAttribute('aria-activedescendant')).toBe(options()[0].id);
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        must(options()[0], 'options()[0]').id,
+      );
 
       press('ArrowDown');
-      expect(input.getAttribute('aria-activedescendant')).toBe(options()[1].id);
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        must(options()[1], 'options()[1]').id,
+      );
     });
 
     it('moves backward on ArrowUp and wraps around', () => {
@@ -469,7 +494,8 @@ describe('AndesCombobox', () => {
       press('ArrowUp');
 
       expect(input.getAttribute('aria-activedescendant')).toBe(
-        options()[options().length - 1].id,
+        must(options()[options().length - 1], 'options()[options().length - 1]')
+          .id,
       );
     });
 
@@ -490,13 +516,17 @@ describe('AndesCombobox', () => {
       focus();
       press('ArrowDown');
       press('ArrowDown');
-      expect(input.getAttribute('aria-activedescendant')).toBe(options()[1].id);
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        must(options()[1], 'options()[1]').id,
+      );
 
       type('ap');
       expect(input.hasAttribute('aria-activedescendant')).toBe(false);
 
       press('ArrowDown');
-      expect(input.getAttribute('aria-activedescendant')).toBe(options()[0].id);
+      expect(input.getAttribute('aria-activedescendant')).toBe(
+        must(options()[0], 'options()[0]').id,
+      );
     });
 
     it('opens the panel on ArrowDown when closed, without navigating yet', () => {
@@ -583,7 +613,7 @@ describe('AndesCombobox', () => {
         createNgModelHost();
       focus();
 
-      mousedown(options()[2]);
+      mousedown(must(options()[2], 'options()[2]'));
 
       expect(host.value()).toBe('Banana');
       expect(input.value).toBe('Banana');
@@ -594,7 +624,7 @@ describe('AndesCombobox', () => {
       const { focus, mousedown, options } = createNgModelHost();
       focus();
 
-      const event = mousedown(options()[0]);
+      const event = mousedown(must(options()[0], 'options()[0]'));
 
       expect(event.defaultPrevented).toBe(true);
     });

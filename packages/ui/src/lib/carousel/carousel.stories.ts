@@ -4,6 +4,7 @@ import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { AndesCarousel } from './carousel';
 import { AndesCarouselSlide } from './carousel-slide';
 import { AndesCarouselThumbs } from './carousel-thumbs';
+import { must } from '../../testing/must';
 
 /** Scenic slides drawn as SVG, so the stories need no network. */
 const PALETTES = [
@@ -24,7 +25,10 @@ const TITLES = [
 ];
 
 function scene(index: number, width = 900, height = 420): string {
-  const [top, bottom, hills] = PALETTES[index % PALETTES.length];
+  const [top, bottom, hills] = must(
+    PALETTES[index % PALETTES.length],
+    'the palette',
+  );
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><rect width="${width}" height="${height}" fill="url(#g)"/><circle cx="${width * 0.7}" cy="${height * 0.3}" r="${height * 0.1}" fill="#fff" opacity="0.85"/><path d="M0 ${height * 0.7} Q ${width * 0.3} ${height * 0.45} ${width * 0.6} ${height * 0.68} T ${width} ${height * 0.6} V ${height} H0Z" fill="${hills}"/><path d="M0 ${height * 0.86} Q ${width * 0.4} ${height * 0.7} ${width * 0.75} ${height * 0.84} T ${width} ${height * 0.8} V ${height} H0Z" fill="${hills}" opacity="0.7"/></svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }

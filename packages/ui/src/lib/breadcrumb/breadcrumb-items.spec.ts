@@ -4,6 +4,7 @@ import {
   buildBreadcrumbNodes,
   interpolateBreadcrumbParams,
 } from './breadcrumb-items';
+import { must } from '../../testing/must';
 
 const NO_COLLAPSE = {
   maxItems: undefined,
@@ -116,7 +117,7 @@ describe('buildBreadcrumbNodes', () => {
       ['users', '7'],
       ['users', '7', 'settings'],
     ]);
-    expect(resolved[2].title).toBe('User 7');
+    expect(must(resolved[2], 'resolved[2]').title).toBe('User 7');
   });
 
   it('links an empty root path to "/" without adding an empty segment to paths', () => {

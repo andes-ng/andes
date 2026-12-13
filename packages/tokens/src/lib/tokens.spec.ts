@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { ANDES_THEME_ATTRIBUTE, ANDES_TOKEN_PREFIX } from '../index.js';
 
+/** Narrows a value the spec knows is present; fails at the line that was wrong otherwise. */
+function must<T>(value: T | undefined, what: string): T {
+  if (value === undefined) throw new Error(`Expected ${what} to be present.`);
+  return value;
+}
+
 const css = readFileSync(new URL('../theme.css', import.meta.url), 'utf8');
 
 /** The declarations of the first rule whose selector is exactly `selector`. */
@@ -31,21 +37,28 @@ function resolve(theme: Record<string, string>, name: string): string {
   const value = theme[name];
   if (value === undefined) throw new Error(`${name} is not defined`);
   const reference = /^var\((--[\w-]+)\)$/.exec(value);
-  return reference ? resolve(theme, reference[1]) : value;
+  return reference
+    ? resolve(theme, must(reference[1], 'the referenced token'))
+    : value;
 }
 
 function luminance(hex: string): number {
   const channels = [1, 3, 5].map(
     (i) => parseInt(hex.slice(i, i + 2), 16) / 255,
   );
-  const [r, g, b] = channels.map((c) =>
+  const linear = channels.map((c) =>
     c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
   );
+  const r = must(linear[0], 'the red channel');
+  const g = must(linear[1], 'the green channel');
+  const b = must(linear[2], 'the blue channel');
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
 function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  const sorted = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  const hi = must(sorted[0], 'the lighter luminance');
+  const lo = must(sorted[1], 'the darker luminance');
   return (hi + 0.05) / (lo + 0.05);
 }
 

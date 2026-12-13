@@ -12,6 +12,7 @@ import type {
   AndesCheckboxStatus,
   AndesCheckboxVariant,
 } from './checkbox-types';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesCheckbox, AndesCheckboxGroup, AndesCheckboxSelectAll],
@@ -88,7 +89,9 @@ describe('AndesCheckboxGroup presentation inheritance', () => {
 
     host.itemSize.set('sm');
     fixture.detectChanges();
-    const [ham, olive] = labels();
+    const hamItems = labels();
+    const ham = must(hamItems[0], 'ham');
+    const olive = must(hamItems[1], 'olive');
     expect(ham.classList.contains('andes-checkbox--lg')).toBe(true);
     expect(olive.classList.contains('andes-checkbox--sm')).toBe(true);
     expect(olive.classList.contains('andes-checkbox--lg')).toBe(false);
@@ -185,7 +188,9 @@ describe('AndesCheckboxGroup readOnly and required', () => {
       h.readOnly.set(true);
       h.picked.set(['ham']);
     });
-    const [ham, olive] = inputs();
+    const hamItems = inputs();
+    const ham = must(hamItems[0], 'ham');
+    const olive = must(hamItems[1], 'olive');
 
     click(olive);
     click(ham);
@@ -203,7 +208,7 @@ describe('AndesCheckboxGroup readOnly and required', () => {
       h.withSelectAll.set(true);
     });
 
-    click(inputs()[0]);
+    click(must(inputs()[0], 'inputs()[0]'));
 
     expect(host.picked()).toEqual([]);
   });
@@ -219,7 +224,11 @@ describe('AndesCheckboxGroup readOnly and required', () => {
 describe('AndesCheckboxGroup maxCount', () => {
   it('disables the unchecked items once the limit is reached, and frees them again', () => {
     const { host, inputs, click, labels } = render((h) => h.maxCount.set(2));
-    const [ham, olive, pepper, onion] = inputs();
+    const hamItems = inputs();
+    const ham = must(hamItems[0], 'ham');
+    const olive = must(hamItems[1], 'olive');
+    const pepper = must(hamItems[2], 'pepper');
+    const onion = must(hamItems[3], 'onion');
 
     click(ham);
     click(olive);
@@ -228,9 +237,11 @@ describe('AndesCheckboxGroup maxCount', () => {
     expect(pepper.disabled).toBe(true);
     expect(onion.disabled).toBe(true);
     expect(ham.disabled).toBe(false);
-    expect(labels()[2].classList.contains('andes-checkbox--disabled')).toBe(
-      true,
-    );
+    expect(
+      must(labels()[2], 'labels()[2]').classList.contains(
+        'andes-checkbox--disabled',
+      ),
+    ).toBe(true);
 
     click(ham);
     expect(pepper.disabled).toBe(false);
@@ -238,7 +249,9 @@ describe('AndesCheckboxGroup maxCount', () => {
 
   it('emits limitReached once, when a user change hits the limit', () => {
     const { host, inputs, click } = render((h) => h.maxCount.set(2));
-    const [ham, olive] = inputs();
+    const hamItems = inputs();
+    const ham = must(hamItems[0], 'ham');
+    const olive = must(hamItems[1], 'olive');
 
     click(ham);
     expect(host.limits).toEqual([]);
@@ -255,7 +268,7 @@ describe('AndesCheckboxGroup maxCount', () => {
     fixture.detectChanges();
 
     expect(host.limits).toEqual([]);
-    expect(inputs()[2].disabled).toBe(true);
+    expect(must(inputs()[2], 'inputs()[2]').disabled).toBe(true);
   });
 
   it('lets select-all fill only up to the limit, then clear', () => {
@@ -263,7 +276,8 @@ describe('AndesCheckboxGroup maxCount', () => {
       h.maxCount.set(2);
       h.withSelectAll.set(true);
     });
-    const [all] = inputs();
+    const allItems = inputs();
+    const all = must(allItems[0], 'all');
 
     click(all);
     expect(host.picked()).toEqual(['ham', 'olive']);
@@ -282,7 +296,7 @@ describe('AndesCheckboxGroup maxCount', () => {
       h.picked.set(['ham']);
     });
 
-    expect(inputs()[0].disabled).toBe(false);
+    expect(must(inputs()[0], 'inputs()[0]').disabled).toBe(false);
     expect(host.picked()).toEqual(['ham']);
   });
 });
@@ -293,7 +307,8 @@ describe('AndesCheckboxGroup minCount', () => {
       h.minCount.set(1);
       h.picked.set(['ham']);
     });
-    const [ham] = inputs();
+    const hamItems = inputs();
+    const ham = must(hamItems[0], 'ham');
 
     click(ham);
 
@@ -309,7 +324,7 @@ describe('AndesCheckboxGroup minCount', () => {
       h.picked.set(['ham', 'olive']);
     });
 
-    click(inputs()[0]);
+    click(must(inputs()[0], 'inputs()[0]'));
 
     expect(host.picked()).toEqual(['olive']);
   });
@@ -320,7 +335,8 @@ describe('AndesCheckboxGroup minCount', () => {
       h.withSelectAll.set(true);
       h.picked.set(['ham', 'olive', 'pepper', 'onion']);
     });
-    const [all] = inputs();
+    const allItems = inputs();
+    const all = must(allItems[0], 'all');
 
     click(all);
 
@@ -334,7 +350,8 @@ describe('AndesCheckboxGroup minCount', () => {
       h.withSelectAll.set(true);
       h.picked.set(['ham', 'olive', 'pepper', 'onion']);
     });
-    const [all] = inputs();
+    const allItems = inputs();
+    const all = must(allItems[0], 'all');
 
     click(all);
 
@@ -383,7 +400,7 @@ describe('AndesCheckboxGroup form validity', () => {
 
     expect(host.control.errors).toEqual({ required: true });
 
-    inputs[1].click();
+    must(inputs[1], 'inputs[1]').click();
     fixture.detectChanges();
 
     expect(host.control.value).toEqual(['tue']);
@@ -419,14 +436,14 @@ describe('AndesCheckboxGroup form validity', () => {
     host.control.setValue(['mon']);
     fixture.detectChanges();
 
-    expect(inputs[1].disabled).toBe(true);
+    expect(must(inputs[1], 'inputs[1]').disabled).toBe(true);
     host.control.disable();
     fixture.detectChanges();
     expect(inputs.every((i) => i.disabled)).toBe(true);
     host.control.enable();
     fixture.detectChanges();
-    expect(inputs[0].disabled).toBe(false);
-    expect(inputs[1].disabled).toBe(true);
+    expect(must(inputs[0], 'inputs[0]').disabled).toBe(false);
+    expect(must(inputs[1], 'inputs[1]').disabled).toBe(true);
   });
 });
 
@@ -480,7 +497,7 @@ describe('AndesCheckboxGroup compareWith', () => {
   it('emits the parent objects for matches and the option objects for new picks', async () => {
     const { fixture, host, inputs } = await renderObjects();
 
-    inputs[0].click();
+    must(inputs[0], 'inputs[0]').click();
     fixture.detectChanges();
 
     expect(host.picked).toEqual([
@@ -492,7 +509,7 @@ describe('AndesCheckboxGroup compareWith', () => {
   it('unchecks the matching entry even though it is a different object', async () => {
     const { fixture, host, inputs } = await renderObjects();
 
-    inputs[2].click();
+    must(inputs[2], 'inputs[2]').click();
     fixture.detectChanges();
 
     expect(host.picked).toEqual([]);
@@ -502,7 +519,10 @@ describe('AndesCheckboxGroup compareWith', () => {
     const { fixture } = await renderObjects();
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    const pro = root.querySelectorAll('andes-checkbox')[1];
+    const pro = must(
+      root.querySelectorAll('andes-checkbox')[1],
+      'root.querySelectorAll("andes-checkbox")[1]',
+    );
     const description = pro.querySelector(
       '.andes-checkbox__description',
     ) as HTMLElement;
@@ -534,11 +554,13 @@ describe('AndesCheckboxGroup option variants', () => {
   it('lets one option override the group variant', () => {
     const fixture = TestBed.createComponent(CardOptionsHost);
     fixture.detectChanges();
-    const [backups, support] = Array.from(
+    const backupsItems = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll(
         '.andes-checkbox',
       ),
     );
+    const backups = must(backupsItems[0], 'backups');
+    const support = must(backupsItems[1], 'support');
 
     expect(backups.classList.contains('andes-checkbox--card')).toBe(true);
     expect(support.classList.contains('andes-checkbox--card')).toBe(false);

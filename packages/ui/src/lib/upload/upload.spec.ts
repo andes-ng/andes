@@ -32,6 +32,7 @@ import {
   type AndesUploadRequestOptions,
   type AndesUploadStyles,
 } from './upload-types';
+import { must } from '../../testing/must';
 
 /* ---------------------------------------------------------------- test hosts */
 
@@ -642,7 +643,8 @@ describe('AndesUpload', () => {
       pick([pdf('invoice.pdf', 2048)]);
       await flush();
 
-      const [file] = host.files();
+      const fileItems = host.files();
+      const file = must(fileItems[0], 'file');
       expect(file).toMatchObject({
         name: 'invoice.pdf',
         size: 2048,
@@ -671,8 +673,8 @@ describe('AndesUpload', () => {
       host.data.set((f) => ({ label: f.name.toUpperCase() }));
       pick([pdf('a.pdf')]);
       await flush();
-      expect(requests[0].action).toBe('/files/a.pdf');
-      expect(requests[0].data).toEqual({ label: 'A.PDF' });
+      expect(must(requests[0], 'requests[0]').action).toBe('/files/a.pdf');
+      expect(must(requests[0], 'requests[0]').data).toEqual({ label: 'A.PDF' });
     });
 
     it('marks the file failed when there is nothing to send it with', async () => {
@@ -681,7 +683,7 @@ describe('AndesUpload', () => {
       host.action.set(undefined);
       pick([pdf('a.pdf')]);
       await flush();
-      expect(host.files()[0].status).toBe('error');
+      expect(must(host.files()[0], 'host.files()[0]').status).toBe('error');
       expect(live()).toContain('could not be uploaded');
     });
 
@@ -741,7 +743,12 @@ describe('AndesUpload', () => {
       await flush();
 
       expect(host.files().map((f) => f.name)).toEqual(['ok.pdf']);
-      expect(host.rejections[0][0].reason).toBe('size');
+      expect(
+        must(
+          must(host.rejections[0], 'host.rejections[0]')[0],
+          'host.rejections[0][0]',
+        ).reason,
+      ).toBe('size');
       expect(live()).toContain('larger than 1 MB');
     });
 
@@ -752,7 +759,9 @@ describe('AndesUpload', () => {
       pick([pdf('a.pdf'), pdf('b.pdf')]);
       await flush();
       expect(host.files().map((f) => f.name)).toEqual(['a.pdf']);
-      expect(host.rejections[0][0]).toMatchObject({ reason: 'count' });
+      expect(must(host.rejections[0], 'host.rejections[0]')[0]).toMatchObject({
+        reason: 'count',
+      });
     });
 
     it('trims to `maxCount` and blocks the input once full', async () => {
@@ -763,7 +772,9 @@ describe('AndesUpload', () => {
       await flush();
 
       expect(host.files().map((f) => f.name)).toEqual(['a.pdf', 'b.pdf']);
-      expect(host.rejections[0][0]).toMatchObject({ reason: 'count' });
+      expect(must(host.rejections[0], 'host.rejections[0]')[0]).toMatchObject({
+        reason: 'count',
+      });
       expect(input().disabled).toBe(true);
     });
 
@@ -773,13 +784,13 @@ describe('AndesUpload', () => {
       fixture.detectChanges();
       pick([pdf('first.pdf')]);
       await flush();
-      const first = host.files()[0];
+      const first = must(host.files()[0], 'host.files()[0]');
       pick([pdf('second.pdf')]);
       await flush();
 
       expect(host.files().map((f) => f.name)).toEqual(['second.pdf']);
       expect(host.removed.map((f) => f.uid)).toEqual([first.uid]);
-      expect(host.removed[0].status).toBe('removed');
+      expect(must(host.removed[0], 'host.removed[0]').status).toBe('removed');
       expect(aborted).toEqual([first.uid]);
       expect(input().disabled).toBe(false);
     });
@@ -805,11 +816,9 @@ describe('AndesUpload', () => {
       await flush();
 
       expect(host.files().map((f) => f.name)).toEqual(['d.pdf']);
-      expect(host.rejections[0].map((r) => r.reason)).toEqual([
-        'before-upload',
-        'before-upload',
-        'before-upload',
-      ]);
+      expect(
+        must(host.rejections[0], 'host.rejections[0]').map((r) => r.reason),
+      ).toEqual(['before-upload', 'before-upload', 'before-upload']);
     });
 
     it('sends the blob it returns, keeping the original name', async () => {
@@ -819,7 +828,7 @@ describe('AndesUpload', () => {
       pick([png('photo.png', 500)]);
       await flush();
 
-      expect(requests[0].file).toBe(compressed);
+      expect(must(requests[0], 'requests[0]').file).toBe(compressed);
       expect(host.files()[0]).toMatchObject({
         name: 'photo.png',
         size: 10,
@@ -849,7 +858,7 @@ describe('AndesUpload', () => {
       pick([pdf('a.pdf')]);
       await flush();
 
-      requests[0].onProgress(40);
+      must(requests[0], 'requests[0]').onProgress(40);
       await flush();
       expect(host.files()[0]).toMatchObject({
         status: 'uploading',
@@ -863,7 +872,7 @@ describe('AndesUpload', () => {
         '40%',
       );
 
-      requests[0].onSuccess({ id: 99 });
+      must(requests[0], 'requests[0]').onSuccess({ id: 99 });
       await flush();
       expect(host.files()[0]).toMatchObject({
         status: 'done',
@@ -878,10 +887,10 @@ describe('AndesUpload', () => {
       const { host, requests, flush, root, live } = setup();
       pick([pdf('a.pdf')]);
       await flush();
-      requests[0].onError(new Error('Server said no'));
+      must(requests[0], 'requests[0]').onError(new Error('Server said no'));
       await flush();
 
-      expect(host.files()[0].status).toBe('error');
+      expect(must(host.files()[0], 'host.files()[0]').status).toBe('error');
       expect(root.querySelector('.andes-upload__error')?.textContent).toBe(
         'Server said no',
       );
@@ -897,19 +906,21 @@ describe('AndesUpload', () => {
       ).click();
       await flush();
       expect(requests).toHaveLength(2);
-      expect(requests[1].file).toBe(requests[0].file);
+      expect(must(requests[1], 'requests[1]').file).toBe(
+        must(requests[0], 'requests[0]').file,
+      );
       expect(host.files()[0]).toMatchObject({
         status: 'uploading',
         percent: 0,
       });
-      expect(host.files()[0].error).toBeUndefined();
+      expect(must(host.files()[0], 'host.files()[0]').error).toBeUndefined();
     });
 
     it('falls back to the generic failure text', async () => {
       const { requests, flush, root } = setup();
       pick([pdf('a.pdf')]);
       await flush();
-      requests[0].onError('boom');
+      must(requests[0], 'requests[0]').onError('boom');
       await flush();
       expect(root.querySelector('.andes-upload__error')?.textContent).toBe(
         'Upload failed',
@@ -920,9 +931,9 @@ describe('AndesUpload', () => {
       const { host, requests, flush } = setup();
       pick([pdf('a.pdf')]);
       await flush();
-      await host.upload().removeFile(host.files()[0]);
-      requests[0].onSuccess({});
-      requests[0].onProgress(90);
+      await host.upload().removeFile(must(host.files()[0], 'host.files()[0]'));
+      must(requests[0], 'requests[0]').onSuccess({});
+      must(requests[0], 'requests[0]').onProgress(90);
       expect(host.files()).toEqual([]);
     });
 
@@ -945,7 +956,7 @@ describe('AndesUpload', () => {
       host.customRequest.set(() => abort);
       pick([pdf('a.pdf')]);
       await flush();
-      await host.upload().removeFile(host.files()[0]);
+      await host.upload().removeFile(must(host.files()[0], 'host.files()[0]'));
       expect(abort).toHaveBeenCalledTimes(1);
     });
 
@@ -956,7 +967,7 @@ describe('AndesUpload', () => {
       });
       pick([pdf('a.pdf')]);
       await flush();
-      expect(host.files()[0].status).toBe('error');
+      expect(must(host.files()[0], 'host.files()[0]').status).toBe('error');
     });
 
     it('waits for submit() with autoUpload off', async () => {
@@ -964,7 +975,7 @@ describe('AndesUpload', () => {
       host.autoUpload.set(false);
       pick([pdf('a.pdf')]);
       await flush();
-      expect(host.files()[0].status).toBe('ready');
+      expect(must(host.files()[0], 'host.files()[0]').status).toBe('ready');
       expect(requests).toHaveLength(0);
       expect(root.querySelector('.andes-upload__caption')?.textContent).toBe(
         'Ready to upload',
@@ -973,17 +984,17 @@ describe('AndesUpload', () => {
       host.upload().submit();
       await flush();
       expect(requests).toHaveLength(1);
-      expect(host.files()[0].status).toBe('uploading');
+      expect(must(host.files()[0], 'host.files()[0]').status).toBe('uploading');
     });
 
     it('cancels a running upload with abortFile and keeps it as failed', async () => {
       const { host, flush, aborted } = setup();
       pick([pdf('a.pdf')]);
       await flush();
-      const uid = host.files()[0].uid;
+      const uid = must(host.files()[0], 'host.files()[0]').uid;
       host.upload().abortFile(uid);
       expect(aborted).toEqual([uid]);
-      expect(host.files()[0].status).toBe('error');
+      expect(must(host.files()[0], 'host.files()[0]').status).toBe('error');
     });
 
     it('goes through the built-in XMLHttpRequest transport when no custom one is set', async () => {
@@ -1005,7 +1016,7 @@ describe('AndesUpload', () => {
           // not needed
         }
         send(body: FormData) {
-          sent[0].body = body;
+          must(sent[0], 'sent[0]').body = body;
         }
         abort() {
           // not needed
@@ -1018,15 +1029,17 @@ describe('AndesUpload', () => {
       pick([pdf('a.pdf')]);
       await flush();
 
-      expect(sent[0].url).toBe('/api/files');
-      expect((sent[0].body.get('file') as File).name).toBe('a.pdf');
+      expect(must(sent[0], 'sent[0]').url).toBe('/api/files');
+      expect((must(sent[0], 'sent[0]').body.get('file') as File).name).toBe(
+        'a.pdf',
+      );
       instance().upload.onprogress?.({
         lengthComputable: true,
         loaded: 1,
         total: 2,
       });
       await flush();
-      expect(host.files()[0].percent).toBe(50);
+      expect(must(host.files()[0], 'host.files()[0]').percent).toBe(50);
       instance().status = 200;
       instance().responseText = '{"ok":true}';
       instance().onload?.();
@@ -1048,7 +1061,7 @@ describe('AndesUpload', () => {
 
     it('removes a file from its button, cancelling the request', async () => {
       const { host, root, flush, aborted, live } = await withFile();
-      const uid = host.files()[0].uid;
+      const uid = must(host.files()[0], 'host.files()[0]').uid;
       (
         root.querySelector(
           'button[aria-label="Remove a.pdf"]',
@@ -1068,20 +1081,36 @@ describe('AndesUpload', () => {
       const { host, flush, fixture } = await withFile();
       host.beforeRemove.set(() => false);
       fixture.detectChanges();
-      expect(await host.upload().removeFile(host.files()[0])).toBe(false);
+      expect(
+        await host
+          .upload()
+          .removeFile(must(host.files()[0], 'host.files()[0]')),
+      ).toBe(false);
       host.beforeRemove.set(async () => false);
       fixture.detectChanges();
-      expect(await host.upload().removeFile(host.files()[0])).toBe(false);
+      expect(
+        await host
+          .upload()
+          .removeFile(must(host.files()[0], 'host.files()[0]')),
+      ).toBe(false);
       host.beforeRemove.set(() => Promise.reject(new Error('cancelled')));
       fixture.detectChanges();
-      expect(await host.upload().removeFile(host.files()[0])).toBe(false);
+      expect(
+        await host
+          .upload()
+          .removeFile(must(host.files()[0], 'host.files()[0]')),
+      ).toBe(false);
       await flush();
       expect(host.files()).toHaveLength(1);
       expect(host.removed).toEqual([]);
 
       host.beforeRemove.set(async () => true);
       fixture.detectChanges();
-      expect(await host.upload().removeFile(host.files()[0])).toBe(true);
+      expect(
+        await host
+          .upload()
+          .removeFile(must(host.files()[0], 'host.files()[0]')),
+      ).toBe(true);
       expect(host.files()).toEqual([]);
     });
 
@@ -1092,7 +1121,11 @@ describe('AndesUpload', () => {
       expect(
         root.querySelector('button[aria-label="Remove a.pdf"]'),
       ).toBeNull();
-      expect(await host.upload().removeFile(host.files()[0])).toBe(false);
+      expect(
+        await host
+          .upload()
+          .removeFile(must(host.files()[0], 'host.files()[0]')),
+      ).toBe(false);
     });
 
     describe('focus after removal', () => {
@@ -1133,7 +1166,7 @@ describe('AndesUpload', () => {
 
       it('falls back to the file input when the list empties', async () => {
         const { host, root, fixture, flush, input } = setup();
-        host.files.set([three[0]]);
+        host.files.set([must(three[0], 'three[0]')]);
         fixture.detectChanges();
         removeButton(root, 'a.pdf').focus();
         removeButton(root, 'a.pdf').click();
@@ -1147,11 +1180,14 @@ describe('AndesUpload', () => {
         const { host, root, fixture, flush, input } = setup();
         host.maxCount.set(1);
         host.listType.set('picture-card');
-        host.files.set([three[0]]);
+        host.files.set([must(three[0], 'three[0]')]);
         fixture.detectChanges();
         expect(input().disabled).toBe(false);
         host.maxCount.set(2);
-        host.files.set([three[0], three[1]]);
+        host.files.set([
+          must(three[0], 'three[0]'),
+          must(three[1], 'three[1]'),
+        ]);
         fixture.detectChanges();
         expect(input().disabled).toBe(true);
 
@@ -1192,7 +1228,7 @@ describe('AndesUpload', () => {
 
     it('aborts requests when the control is destroyed', async () => {
       const { fixture, aborted, host } = await withFile();
-      const uid = host.files()[0].uid;
+      const uid = must(host.files()[0], 'host.files()[0]').uid;
       fixture.destroy();
       expect(aborted).toEqual([uid]);
     });
@@ -1219,7 +1255,9 @@ describe('AndesUpload', () => {
           (item) => item.querySelector('.andes-upload__caption')?.textContent,
         ),
       ).toEqual(['1.5 KB', '3 MB']);
-      expect(items()[1].getAttribute('data-status')).toBe('done');
+      expect(must(items()[1], 'items()[1]').getAttribute('data-status')).toBe(
+        'done',
+      );
     });
 
     it('can be hidden, or lose individual parts', () => {
@@ -1266,7 +1304,7 @@ describe('AndesUpload', () => {
       const { host, root, fixture, flush, requests } = setup();
       pick([pdf('a.pdf')]);
       await flush();
-      requests[0].onProgress(40);
+      must(requests[0], 'requests[0]').onProgress(40);
       fixture.detectChanges();
       expect(root.querySelector('.andes-upload__caption')?.textContent).toBe(
         '40%',
@@ -1386,11 +1424,14 @@ describe('AndesUpload', () => {
         vi.stubGlobal('open', open);
 
         // A custom row can still ask for it through the item context.
-        const ctx = (
-          host.upload() as unknown as {
-            items(): { ctx: { preview(): void } }[];
-          }
-        ).items()[0].ctx;
+        const ctx = must(
+          (
+            host.upload() as unknown as {
+              items(): { ctx: { preview(): void } }[];
+            }
+          ).items()[0],
+          'the first upload item',
+        ).ctx;
         ctx.preview();
 
         expect(host.previews).toHaveLength(1);
@@ -1485,7 +1526,7 @@ describe('AndesUpload', () => {
           await flush();
           // Nothing to preview while it is being sent: a plain name.
           expect(nameOf(root).tagName).toBe('SPAN');
-          requests[0].onSuccess({});
+          must(requests[0], 'requests[0]').onSuccess({});
           await flush();
 
           const name = nameOf(root);
@@ -1515,8 +1556,8 @@ describe('AndesUpload', () => {
           host.imagePreview.set(false);
           pick([png('shot.png'), pdf('notes.pdf')]);
           await flush();
-          requests[0].onSuccess({});
-          requests[1].onSuccess({});
+          must(requests[0], 'requests[0]').onSuccess({});
+          must(requests[1], 'requests[1]').onSuccess({});
           await flush();
 
           const names = Array.from(
@@ -1526,7 +1567,7 @@ describe('AndesUpload', () => {
             'BUTTON',
             'BUTTON',
           ]);
-          names[1].click();
+          must(names[1], 'names[1]').click();
           expect(open).toHaveBeenCalledWith(
             'blob:mock-1',
             '_blank',
@@ -1592,7 +1633,7 @@ describe('AndesUpload', () => {
           host.preventPreview = true;
           pick([png('shot.png')]);
           await flush();
-          requests[0].onSuccess({});
+          must(requests[0], 'requests[0]').onSuccess({});
           await flush();
 
           nameOf(root).click();
@@ -1776,7 +1817,7 @@ describe('AndesUpload', () => {
 
         it('lets the name of another file follow its link, after reporting it', () => {
           const { host, root, fixture } = setup();
-          host.files.set([photos()[1]]);
+          host.files.set([must(photos()[1], 'photos()[1]')]);
           fixture.detectChanges();
           const click = new MouseEvent('click', {
             bubbles: true,
@@ -1802,8 +1843,8 @@ describe('AndesUpload', () => {
           await flush();
           // Nothing to preview while it is being sent.
           expect(previewButtons(root)).toEqual([]);
-          requests[0].onSuccess({});
-          requests[1].onSuccess({});
+          must(requests[0], 'requests[0]').onSuccess({});
+          must(requests[1], 'requests[1]').onSuccess({});
           await flush();
           // A text list makes no thumbnails, and no URL until the viewer needs one. A PDF is
           // shown by the browser itself, so it can be previewed from the file as well.
@@ -1827,7 +1868,9 @@ describe('AndesUpload', () => {
           press('[data-slot="image-preview-close"]');
           fixture.detectChanges();
 
-          await host.upload().removeFile(host.files()[0]);
+          await host
+            .upload()
+            .removeFile(must(host.files()[0], 'host.files()[0]'));
           fixture.detectChanges();
           expect(revoked).toEqual(['blob:mock-1']);
         });
@@ -1967,7 +2010,7 @@ describe('AndesUpload', () => {
           'button[aria-label="Preview a.pdf"]',
         ) as HTMLButtonElement
       ).click();
-      expect(host.previews[0].file.uid).toBe('1');
+      expect(must(host.previews[0], 'host.previews[0]').file.uid).toBe('1');
       expect(open).toHaveBeenCalledWith(
         'https://files.test/a.pdf',
         '_blank',
@@ -2061,7 +2104,7 @@ describe('AndesUpload', () => {
       ).toBe(created[0]);
       expect(root.querySelectorAll('img')).toHaveLength(1);
 
-      await host.upload().removeFile(host.files()[0]);
+      await host.upload().removeFile(must(host.files()[0], 'host.files()[0]'));
       await flush();
       expect(revoked).toEqual([created[0]]);
     });
@@ -2274,7 +2317,7 @@ describe('AndesUpload', () => {
       host.listType.set('picture-card');
       pick([png('a.png')]);
       await flush();
-      requests[0].onProgress(25);
+      must(requests[0], 'requests[0]').onProgress(25);
       await flush();
 
       expect(root.querySelector('.andes-upload__cards')).not.toBeNull();
@@ -2286,7 +2329,7 @@ describe('AndesUpload', () => {
           .querySelector('[role="progressbar"]')
           ?.getAttribute('aria-valuenow'),
       ).toBe('25');
-      requests[0].onSuccess({});
+      must(requests[0], 'requests[0]').onSuccess({});
       await flush();
       // The image viewer shows a local picture from the chosen file itself.
       expect(
@@ -2428,7 +2471,7 @@ describe('AndesUpload', () => {
       });
       pick([pdf('a.pdf')]);
       await flush();
-      requests[0].onProgress(40);
+      must(requests[0], 'requests[0]').onProgress(40);
       await flush();
 
       const rootBox = root.querySelector('.andes-upload') as HTMLElement;
@@ -2723,7 +2766,7 @@ describe('AndesUpload', () => {
 
       hover(root, fixture);
       expect(pasteCalls(added)).toHaveLength(1);
-      const listener = pasteCalls(added)[0][1];
+      const listener = must(pasteCalls(added)[0], 'pasteCalls(added)[0]')[1];
 
       leave(root, fixture);
       expect(removed).toHaveBeenCalledWith('paste', listener);
@@ -2903,7 +2946,7 @@ describe('AndesUpload', () => {
         host.maxCount.set(1);
         pick([pdf('a.pdf')]);
         await flush();
-        const keptUid = host.files()[0].uid;
+        const keptUid = must(host.files()[0], 'host.files()[0]').uid;
         host.beforeRemove.set(async () => false);
 
         pick([pdf('b.pdf')]);
@@ -2957,7 +3000,7 @@ describe('AndesUpload', () => {
       const ctx = setup();
       pick([pdf('a.pdf')]);
       await ctx.flush();
-      ctx.requests[0].onError(error);
+      must(ctx.requests[0], 'ctx.requests[0]').onError(error);
       await ctx.flush();
       return ctx;
     }
@@ -2966,9 +3009,11 @@ describe('AndesUpload', () => {
       const { host, root, flush, fixture } = setup();
       pick([pdf('a.pdf')]);
       await flush();
-      host.upload().abortFile(host.files()[0].uid);
+      host.upload().abortFile(must(host.files()[0], 'host.files()[0]').uid);
       await flush();
-      expect(host.files()[0].error).toBeInstanceOf(AndesUploadCancelledError);
+      expect(must(host.files()[0], 'host.files()[0]').error).toBeInstanceOf(
+        AndesUploadCancelledError,
+      );
       expect(errorText(root)).toBe('Upload cancelled');
 
       host.messages.set({ uploadCancelled: 'Subida cancelada' });
@@ -3105,8 +3150,14 @@ describe('AndesUpload', () => {
       fixture.detectChanges();
       const item = root.querySelector('.andes-upload__item') as HTMLElement;
       expect(item.children).toHaveLength(1);
-      expect(item.children[0].classList).toContain('andes-upload__item-inner');
-      expect(item.children[0].querySelector('.custom-item')).not.toBeNull();
+      expect(must(item.children[0], 'item.children[0]').classList).toContain(
+        'andes-upload__item-inner',
+      );
+      expect(
+        must(item.children[0], 'item.children[0]').querySelector(
+          '.custom-item',
+        ),
+      ).not.toBeNull();
     });
 
     it('hooks what a finished upload swaps (the icon, the size) into an entering fade', () => {
@@ -3123,7 +3174,7 @@ describe('AndesUpload', () => {
         root.querySelector('.andes-upload__progress') as HTMLElement;
       expect(bar().hasAttribute('data-indeterminate')).toBe(true);
 
-      requests[0].onProgress(30);
+      must(requests[0], 'requests[0]').onProgress(30);
       fixture.detectChanges();
       expect(bar().hasAttribute('data-indeterminate')).toBe(false);
       expect(bar().getAttribute('aria-valuenow')).toBe('30');
@@ -3143,7 +3194,7 @@ describe('AndesUpload', () => {
       expect(icon().classList).toContain('andes-upload__spin');
       expect(icon().getAttribute('name')).toBe('lucideLoaderCircle');
 
-      requests[0].onSuccess({});
+      must(requests[0], 'requests[0]').onSuccess({});
       await flush();
       expect(icon().classList).not.toContain('andes-upload__spinner');
       expect(icon().classList).not.toContain('andes-upload__spin');
@@ -3918,14 +3969,14 @@ describe('AndesUpload with Forms', () => {
     expect(host.control.value).toHaveLength(1);
     expect(host.control.errors).toEqual({ uploadPending: true });
 
-    host.options[0].onSuccess({});
+    must(host.options[0], 'host.options[0]').onSuccess({});
     await flush();
     expect(host.control.errors).toBeNull();
     expect(host.control.dirty).toBe(true);
 
     choose(input, [pdf('b.pdf')]);
     await flush();
-    host.options[1].onError(new Error('x'));
+    must(host.options[1], 'host.options[1]').onError(new Error('x'));
     await flush();
     expect(host.control.errors).toEqual({ uploadFailed: true });
 
@@ -3959,28 +4010,38 @@ describe('AndesUpload with Forms', () => {
     it('tells the control about states, not about every percent', async () => {
       const { host, fixture, emitted } = await start(false);
       expect(emitted).toHaveLength(1);
-      expect(emitted[0][0].status).toBe('uploading');
+      expect(
+        must(must(emitted[0], 'emitted[0]')[0], 'emitted[0][0]').status,
+      ).toBe('uploading');
 
       for (const percent of [10, 40, 80]) {
-        host.options[0].onProgress(percent);
+        must(host.options[0], 'host.options[0]').onProgress(percent);
       }
       fixture.detectChanges();
       expect(emitted).toHaveLength(1);
       // The model still carries the progress.
-      const upload = fixture.debugElement.children[0].componentInstance;
+      const upload = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance;
       expect(upload.fileList()[0].percent).toBe(80);
 
-      host.options[0].onSuccess({});
+      must(host.options[0], 'host.options[0]').onSuccess({});
       expect(emitted).toHaveLength(2);
-      expect(emitted[1][0]).toMatchObject({ status: 'done', percent: 100 });
+      expect(must(emitted[1], 'emitted[1]')[0]).toMatchObject({
+        status: 'done',
+        percent: 100,
+      });
     });
 
     it('reports every step with emitProgressToForm', async () => {
       const { host, emitted } = await start(true);
       for (const percent of [10, 40, 80]) {
-        host.options[0].onProgress(percent);
+        must(host.options[0], 'host.options[0]').onProgress(percent);
       }
-      expect(emitted.map((list) => list[0].percent)).toEqual([0, 10, 40, 80]);
+      expect(emitted.map((list) => must(list[0], 'list[0]').percent)).toEqual([
+        0, 10, 40, 80,
+      ]);
     });
 
     it('still reports a file that starts sending later', async () => {
@@ -3999,11 +4060,16 @@ describe('AndesUpload with Forms', () => {
         },
       ]);
       emitted.length = 0;
-      const upload = fixture.debugElement.children[0].componentInstance;
+      const upload = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance;
       upload.submit();
       await new Promise((resolve) => setTimeout(resolve));
       expect(emitted).toHaveLength(1);
-      expect(emitted[0][0].status).toBe('uploading');
+      expect(
+        must(must(emitted[0], 'emitted[0]')[0], 'emitted[0][0]').status,
+      ).toBe('uploading');
     });
   });
 

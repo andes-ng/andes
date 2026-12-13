@@ -19,6 +19,7 @@ import type {
 } from './select-state';
 import { AndesSelectTrigger } from './select-trigger';
 import { AndesSelectValue } from './select-value';
+import { must } from '../../testing/must';
 
 /** See `select.spec.ts`: the CDK's key manager reads `keyCode`, which jsdom leaves at 0. */
 const KEY_CODES: Record<string, number> = {
@@ -215,17 +216,19 @@ describe('AndesSelect multiple mode', () => {
 
     expect(panel()?.getAttribute('aria-multiselectable')).toBe('true');
 
-    options()[0].click();
+    must(options()[0], 'options()[0]').click();
     detect();
-    options()[2].click();
+    must(options()[2], 'options()[2]').click();
     detect();
 
     expect(host.value()).toEqual(['apple', 'banana']);
     expect(panel()).not.toBeNull();
     expect(labels(tags())).toEqual(['Apple', 'Banana']);
-    expect(options()[0].getAttribute('aria-selected')).toBe('true');
+    expect(
+      must(options()[0], 'options()[0]').getAttribute('aria-selected'),
+    ).toBe('true');
 
-    options()[0].click();
+    must(options()[0], 'options()[0]').click();
     detect();
 
     expect(host.value()).toEqual(['banana']);
@@ -246,7 +249,7 @@ describe('AndesSelect multiple mode', () => {
 
     expect(document.activeElement).toBe(input());
     expect(input()?.getAttribute('aria-activedescendant')).toBe(
-      options()[0].id,
+      must(options()[0], 'options()[0]').id,
     );
   });
 
@@ -259,9 +262,11 @@ describe('AndesSelect multiple mode', () => {
     const remove = root.querySelectorAll<HTMLElement>(
       '[data-slot="select-tag-remove"]',
     );
-    expect(remove[0].getAttribute('aria-label')).toBe('Remove Apple');
+    expect(must(remove[0], 'remove[0]').getAttribute('aria-label')).toBe(
+      'Remove Apple',
+    );
 
-    remove[0].click();
+    must(remove[0], 'remove[0]').click();
     detect();
 
     expect(host.value()).toEqual(['banana']);
@@ -318,7 +323,9 @@ describe('AndesSelect multiple mode', () => {
     });
 
     expect(labels(tags())).toEqual(['a-very...']);
-    expect(tags()[0].getAttribute('title')).toBe('a-very-long-value');
+    expect(must(tags()[0], 'tags()[0]').getAttribute('title')).toBe(
+      'a-very-long-value',
+    );
   });
 
   it('blocks further selections once maxCount is reached', () => {
@@ -329,17 +336,23 @@ describe('AndesSelect multiple mode', () => {
     });
     openPanel();
 
-    expect(options()[0].getAttribute('aria-disabled')).toBeNull();
-    expect(options()[2].getAttribute('aria-disabled')).toBe('true');
+    expect(
+      must(options()[0], 'options()[0]').getAttribute('aria-disabled'),
+    ).toBeNull();
+    expect(
+      must(options()[2], 'options()[2]').getAttribute('aria-disabled'),
+    ).toBe('true');
 
-    options()[2].click();
+    must(options()[2], 'options()[2]').click();
     detect();
     expect(host.value()).toEqual(['apple']);
 
     // Deselecting frees a slot again.
-    options()[0].click();
+    must(options()[0], 'options()[0]').click();
     detect();
-    expect(options()[2].getAttribute('aria-disabled')).toBeNull();
+    expect(
+      must(options()[2], 'options()[2]').getAttribute('aria-disabled'),
+    ).toBeNull();
   });
 
   it('keeps tags of disabled options from being removed', () => {
@@ -372,12 +385,12 @@ describe('AndesSelect multiple mode', () => {
     openPanel();
     expect(document.activeElement).toBe(options()[0]);
 
-    pressKey(options()[0], ' ');
+    pressKey(must(options()[0], 'options()[0]'), ' ');
     detect();
     expect(host.value()).toEqual(['apple']);
     expect(panel()).not.toBeNull();
 
-    pressKey(options()[0], 'Escape');
+    pressKey(must(options()[0], 'options()[0]'), 'Escape');
     detect();
     pressKey(combobox() as HTMLElement, 'Backspace');
     detect();
@@ -406,7 +419,7 @@ describe('AndesSelect tags mode', () => {
     expect(panel()).not.toBeNull();
     expect(labels(visibleOptions())).toEqual(['Kiwi']);
     expect(input()?.getAttribute('aria-activedescendant')).toBe(
-      visibleOptions()[0].id,
+      must(visibleOptions()[0], 'visibleOptions()[0]').id,
     );
 
     pressKey(input() as HTMLElement, 'Enter');
@@ -494,7 +507,7 @@ describe('AndesSelect search', () => {
     const groups = Array.from(
       document.querySelectorAll<HTMLElement>('[data-slot="select-group"]'),
     );
-    expect(groups[1].style.display).toBe('none');
+    expect(must(groups[1], 'groups[1]').style.display).toBe('none');
     expect(
       document.querySelector<HTMLElement>('[data-slot="select-separator"]')
         ?.style.display,
@@ -509,11 +522,11 @@ describe('AndesSelect search', () => {
     detect();
 
     const active = () => input()?.getAttribute('aria-activedescendant');
-    expect(active()).toBe(visibleOptions()[0].id);
+    expect(active()).toBe(must(visibleOptions()[0], 'visibleOptions()[0]').id);
 
     pressKey(input() as HTMLElement, 'ArrowDown');
     detect();
-    expect(active()).toBe(visibleOptions()[1].id);
+    expect(active()).toBe(must(visibleOptions()[1], 'visibleOptions()[1]').id);
     expect(document.activeElement).toBe(input());
   });
 
@@ -722,7 +735,7 @@ describe('AndesSelect open control', () => {
 
     expect(panel()).not.toBeNull();
 
-    pressKey(options()[0], 'Escape');
+    pressKey(must(options()[0], 'options()[0]'), 'Escape');
     detect();
 
     expect(panel()).toBeNull();
@@ -828,7 +841,9 @@ describe('AndesSelect with an options array', () => {
     open();
 
     expect(labels(options())).toEqual(['One', 'Two', 'Three', 'Four']);
-    expect(options()[1].getAttribute('aria-disabled')).toBe('true');
+    expect(
+      must(options()[1], 'options()[1]').getAttribute('aria-disabled'),
+    ).toBe('true');
     const group = document.querySelector('[data-slot="select-group"]');
     expect(group?.querySelectorAll('[role="option"]')).toHaveLength(2);
     expect(
@@ -859,7 +874,9 @@ describe('AndesSelect with an options array', () => {
     );
     open();
     expect(labels(options())[0]).toBe('One ✓');
-    expect(options()[0].querySelector('em')).not.toBeNull();
+    expect(
+      must(options()[0], 'options()[0]').querySelector('em'),
+    ).not.toBeNull();
   });
 
   it('renders tags through tagTemplate, with a working onClose', () => {
@@ -873,7 +890,7 @@ describe('AndesSelect with an options array', () => {
     const tags = root.querySelectorAll<HTMLElement>('[data-testid="tag"]');
     expect(labels(Array.from(tags))).toEqual(['One', 'Three']);
 
-    tags[0].click();
+    must(tags[0], 'tags[0]').click();
     fixture.detectChanges();
     expect(host.control.value).toEqual([3]);
   });
@@ -888,7 +905,7 @@ describe('AndesSelect with an options array', () => {
     expect(trigger?.textContent?.trim()).toBe('Ninety-nine');
 
     open();
-    options()[3].click();
+    must(options()[3], 'options()[3]').click();
     fixture.detectChanges();
 
     expect(host.control.value).toEqual({ value: 4, label: 'Four' });
@@ -906,7 +923,7 @@ describe('AndesSelect with an options array', () => {
     expect(host.selectionChanges).toEqual([]);
 
     open();
-    options()[0].click();
+    must(options()[0], 'options()[0]').click();
     fixture.detectChanges();
 
     expect(host.valueChanges).toEqual([3, 1]);

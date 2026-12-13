@@ -29,6 +29,7 @@ import type {
   AndesCarouselReducedMotion,
   AndesCarouselSlidesPerView,
 } from './carousel-types';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesCarousel, AndesCarouselSlide, AndesCarouselLazy],
@@ -260,7 +261,9 @@ describe('AndesCarousel', () => {
       expect(slides(f).map((s) => s.getAttribute('role'))).toEqual(
         Array(4).fill('group'),
       );
-      expect(slides(f)[0].getAttribute('aria-roledescription')).toBe('slide');
+      expect(
+        must(slides(f)[0], 'slides(f)[0]').getAttribute('aria-roledescription'),
+      ).toBe('slide');
       expect(slides(f).map((s) => s.getAttribute('aria-label'))).toEqual([
         '1 of 4: First',
         '2 of 4',
@@ -277,8 +280,12 @@ describe('AndesCarousel', () => {
         true,
         true,
       ]);
-      expect(slides(f)[1].getAttribute('aria-hidden')).toBe('true');
-      expect(slides(f)[0].hasAttribute('aria-hidden')).toBe(false);
+      expect(
+        must(slides(f)[1], 'slides(f)[1]').getAttribute('aria-hidden'),
+      ).toBe('true');
+      expect(
+        must(slides(f)[0], 'slides(f)[0]').hasAttribute('aria-hidden'),
+      ).toBe(false);
       expect(activeStates(f)).toBe('1000');
     });
 
@@ -303,14 +310,18 @@ describe('AndesCarousel', () => {
         });
       });
       expect(viewport(f).getAttribute('aria-label')).toBe('Diapositivas');
-      expect(slides(f)[1].getAttribute('aria-label')).toBe('2 de 4');
+      expect(
+        must(slides(f)[1], 'slides(f)[1]').getAttribute('aria-label'),
+      ).toBe('2 de 4');
       expect(button(f, 'carousel-previous')?.getAttribute('aria-label')).toBe(
         'Anterior',
       );
       expect(button(f, 'carousel-next')?.getAttribute('aria-label')).toBe(
         'Siguiente',
       );
-      expect(dots(f)[2].getAttribute('aria-label')).toBe('Ir a 3');
+      expect(must(dots(f)[2], 'dots(f)[2]').getAttribute('aria-label')).toBe(
+        'Ir a 3',
+      );
       expect(
         f.nativeElement
           .querySelector('[data-slot="carousel-dots"]')
@@ -343,12 +354,16 @@ describe('AndesCarousel', () => {
     it('keeps spare slides on both sides of the loop window', () => {
       const f = setup((h) => h.items.set([1, 2, 3, 4, 5, 6]));
       expect(cssVar(f, '--andes-carousel-window-start')).toBe('-2');
-      expect(slides(f)[0].hasAttribute('data-wrap')).toBe(true);
+      expect(must(slides(f)[0], 'slides(f)[0]').hasAttribute('data-wrap')).toBe(
+        true,
+      );
     });
 
     it('does not loop when told not to', () => {
       const f = setup((h) => h.infinite.set(false));
-      expect(slides(f)[0].hasAttribute('data-wrap')).toBe(false);
+      expect(must(slides(f)[0], 'slides(f)[0]').hasAttribute('data-wrap')).toBe(
+        false,
+      );
     });
 
     it('reports orientation and effect on the host', () => {
@@ -504,16 +519,20 @@ describe('AndesCarousel', () => {
         null,
         null,
       ]);
-      expect(dots(f)[1].getAttribute('aria-label')).toBe('Go to slide 2');
-      expect(dots(f)[1].tagName).toBe('BUTTON');
+      expect(must(dots(f)[1], 'dots(f)[1]').getAttribute('aria-label')).toBe(
+        'Go to slide 2',
+      );
+      expect(must(dots(f)[1], 'dots(f)[1]').tagName).toBe('BUTTON');
     });
 
     it('selects a slide on click and follows it', () => {
       const f = setup();
-      dots(f)[2].click();
+      must(dots(f)[2], 'dots(f)[2]').click();
       f.detectChanges();
       expect(f.componentInstance.active()).toBe(2);
-      expect(dots(f)[2].getAttribute('aria-current')).toBe('true');
+      expect(must(dots(f)[2], 'dots(f)[2]').getAttribute('aria-current')).toBe(
+        'true',
+      );
     });
 
     it('goes away when turned off, and with a single slide', () => {
@@ -741,7 +760,7 @@ describe('AndesCarousel', () => {
       expect(root(f).dataset['effect']).toBe('fade');
       expect(f.componentInstance.carousel().activeEffect()).toBe('fade');
       expect(cssVar(f, '--andes-carousel-per-view')).toBe('1');
-      expect(slides(f)[0].dataset['effect']).toBe('fade');
+      expect(must(slides(f)[0], 'slides(f)[0]').dataset['effect']).toBe('fade');
 
       f.componentInstance.fade.set(false);
       f.componentInstance.effect.set('slide-fade');
@@ -1061,7 +1080,7 @@ describe('AndesCarousel', () => {
         h.autoplay.set(true);
         h.stopOnInteraction.set(true);
       });
-      dots(f)[2].click();
+      must(dots(f)[2], 'dots(f)[2]').click();
       f.detectChanges();
       run(f, 30_000);
       expect(f.componentInstance.active()).toBe(2);
@@ -1112,11 +1131,15 @@ describe('AndesCarousel', () => {
         h.dotProgress.set(true);
         h.autoplaySpeed.set(2500);
       });
-      expect(dots(f)[0].classList).toContain('andes-carousel__dot--progress');
+      expect(must(dots(f)[0], 'dots(f)[0]').classList).toContain(
+        'andes-carousel__dot--progress',
+      );
       expect(
-        dots(f)[0].style.getPropertyValue('--andes-carousel-progress-duration'),
+        must(dots(f)[0], 'dots(f)[0]').style.getPropertyValue(
+          '--andes-carousel-progress-duration',
+        ),
       ).toBe('2500ms');
-      expect(dots(f)[1].classList).not.toContain(
+      expect(must(dots(f)[1], 'dots(f)[1]').classList).not.toContain(
         'andes-carousel__dot--progress',
       );
     });
@@ -1125,18 +1148,22 @@ describe('AndesCarousel', () => {
       const f = setup((h) =>
         h.autoplay.set({ speed: 1800, dotProgress: true }),
       );
-      expect(dots(f)[0].classList).toContain('andes-carousel__dot--progress');
+      expect(must(dots(f)[0], 'dots(f)[0]').classList).toContain(
+        'andes-carousel__dot--progress',
+      );
       expect(
-        dots(f)[0].style.getPropertyValue('--andes-carousel-progress-duration'),
+        must(dots(f)[0], 'dots(f)[0]').style.getPropertyValue(
+          '--andes-carousel-progress-duration',
+        ),
       ).toBe('1800ms');
-      expect(dots(f)[1].classList).not.toContain(
+      expect(must(dots(f)[1], 'dots(f)[1]').classList).not.toContain(
         'andes-carousel__dot--progress',
       );
     });
 
     it('draws no fill for autoplay options without dotProgress', () => {
       const f = setup((h) => h.autoplay.set({ speed: 1800 }));
-      expect(dots(f)[0].classList).not.toContain(
+      expect(must(dots(f)[0], 'dots(f)[0]').classList).not.toContain(
         'andes-carousel__dot--progress',
       );
     });
@@ -1540,7 +1567,7 @@ describe('AndesCarousel autoplay state machine', () => {
       h.arrows.set('always');
     });
     run(f, 2500);
-    dots(f)[0].click();
+    must(dots(f)[0], 'dots(f)[0]').click();
     f.detectChanges();
     run(f, 2999);
     expect(idx(f)).toBe(0);
@@ -1739,17 +1766,21 @@ describe('AndesCarousel autoplay state machine', () => {
       h.autoplay.set(true);
       h.dotProgress.set(true);
     });
-    const before = dots(f)[0].classList.contains(
+    const before = must(dots(f)[0], 'dots(f)[0]').classList.contains(
       'andes-carousel__dot--progress-alt',
     );
-    dots(f)[0].click();
+    must(dots(f)[0], 'dots(f)[0]').click();
     f.detectChanges();
     expect(
-      dots(f)[0].classList.contains('andes-carousel__dot--progress-alt'),
+      must(dots(f)[0], 'dots(f)[0]').classList.contains(
+        'andes-carousel__dot--progress-alt',
+      ),
     ).toBe(!before);
     hover(f, 'enter');
-    expect(dots(f)[0].classList).toContain('andes-carousel__dot--progress');
-    expect(dots(f)[0].classList).toContain(
+    expect(must(dots(f)[0], 'dots(f)[0]').classList).toContain(
+      'andes-carousel__dot--progress',
+    );
+    expect(must(dots(f)[0], 'dots(f)[0]').classList).toContain(
       'andes-carousel__dot--progress-held',
     );
   });
@@ -1824,7 +1855,9 @@ describe('AndesCarousel dots', () => {
       h.slidesToScroll.set(3);
     });
     expect(dots(f)).toHaveLength(2);
-    expect(dots(f)[1].getAttribute('aria-label')).toBe('Go to slide 2');
+    expect(must(dots(f)[1], 'dots(f)[1]').getAttribute('aria-label')).toBe(
+      'Go to slide 2',
+    );
   });
 });
 
@@ -1832,7 +1865,9 @@ describe('AndesCarousel orientation', () => {
   it('goes vertical with the orientation input or the boolean alias', () => {
     const f = setup((h) => h.orientation.set('vertical'));
     expect(root(f).dataset['orientation']).toBe('vertical');
-    expect(slides(f)[0].dataset['orientation']).toBe('vertical');
+    expect(must(slides(f)[0], 'slides(f)[0]').dataset['orientation']).toBe(
+      'vertical',
+    );
     const alias = setup((h) => h.vertical.set(true));
     expect(root(alias).dataset['orientation']).toBe('vertical');
   });
@@ -2174,9 +2209,13 @@ describe('AndesCarousel layout', () => {
     });
     expect(cssVar(f, '--andes-carousel-peek')).toBe('24px');
     expect(cssVar(f, '--andes-carousel-aspect')).toBe('16 / 9');
-    expect(slides(f)[0].hasAttribute('data-fill')).toBe(true);
+    expect(must(slides(f)[0], 'slides(f)[0]').hasAttribute('data-fill')).toBe(
+      true,
+    );
     const plain = setup();
-    expect(slides(plain)[0].hasAttribute('data-fill')).toBe(false);
+    expect(
+      must(slides(plain)[0], 'slides(plain)[0]').hasAttribute('data-fill'),
+    ).toBe(false);
     expect(cssVar(plain, '--andes-carousel-peek')).toBe('');
   });
 
@@ -2366,7 +2405,7 @@ describe('AndesCarousel API', () => {
     });
     button(f, 'carousel-next')?.click();
     button(f, 'carousel-next')?.click();
-    dots(f)[3].click();
+    must(dots(f)[3], 'dots(f)[3]').click();
     keydown(viewport(f), 'ArrowRight');
     f.detectChanges();
     expect(f.componentInstance.active()).toBe(1);
@@ -2424,7 +2463,9 @@ describe('AndesCarousel effects', () => {
   it('slides and fades', () => {
     const f = setup((h) => h.effect.set('slide-fade'));
     expect(root(f).dataset['effect']).toBe('slide-fade');
-    expect(slides(f)[0].dataset['effect']).toBe('slide-fade');
+    expect(must(slides(f)[0], 'slides(f)[0]').dataset['effect']).toBe(
+      'slide-fade',
+    );
     expect(cssVar(f, '--andes-carousel-per-view')).toBe('1');
     f.componentInstance.carousel().next();
     f.detectChanges();

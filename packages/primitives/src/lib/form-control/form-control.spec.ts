@@ -25,6 +25,7 @@ import { Subject } from 'rxjs';
 import { AndesFormControlBase } from './form-control-base';
 import { provideAndesValueAccessor } from './provide-value-accessor';
 import { andesShallowArrayEquals, AndesValueAccessor } from './value-accessor';
+import { must } from '../../testing/must';
 
 /** A text field the way `AndesInput` / `AndesTextarea` will use the base class. */
 @Component({
@@ -198,8 +199,10 @@ describe('form-control harnesses', () => {
     function setup() {
       const fixture = TestBed.createComponent(ReactiveHost);
       fixture.detectChanges();
-      const harness = fixture.debugElement.children[0]
-        .componentInstance as TextHarness;
+      const harness = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as TextHarness;
       const input = fixture.nativeElement.querySelector(
         'input',
       ) as HTMLInputElement;
@@ -644,8 +647,10 @@ describe('form-control harnesses', () => {
 
     it('reads validity from the field through the same status signals', () => {
       const { fixture, host, input } = setup();
-      const harness = fixture.debugElement.children[0]
-        .componentInstance as TextHarness;
+      const harness = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as TextHarness;
       host.f.name().value.set('');
       fixture.detectChanges();
 
@@ -753,8 +758,10 @@ describe('form-control harnesses', () => {
     });
 
     it('reports an unbound, valid status and tolerates touch events', () => {
-      const harness = fixture.debugElement.children[0]
-        .componentInstance as TextHarness;
+      const harness = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as TextHarness;
 
       blur(fixture.nativeElement.querySelector('input'));
 
@@ -765,8 +772,10 @@ describe('form-control harnesses', () => {
     });
 
     it('emits the touch output for consumers that listen to it', () => {
-      const harness = fixture.debugElement.children[0]
-        .componentInstance as TextHarness;
+      const harness = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as TextHarness;
       const touched = vi.fn();
       harness.touch.subscribe(touched);
 
@@ -779,8 +788,10 @@ describe('form-control harnesses', () => {
       const tags = fixture.nativeElement.querySelectorAll('andes-tags-harness');
       const add = tags[0].querySelector('.add') as HTMLElement;
       const same = tags[0].querySelector('.same') as HTMLElement;
-      const harness = fixture.debugElement.children[1]
-        .componentInstance as TagsHarness;
+      const harness = must(
+        fixture.debugElement.children[1],
+        'fixture.debugElement.children[1]',
+      ).componentInstance as TagsHarness;
       const changes: unknown[] = [];
       harness.value.subscribe((value) => changes.push(value));
 
@@ -805,8 +816,10 @@ describe('form-control harnesses', () => {
     function setup() {
       const fixture = TestBed.createComponent(RangeHost);
       fixture.detectChanges();
-      const harness = fixture.debugElement.children[0]
-        .componentInstance as RangeHarness;
+      const harness = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as RangeHarness;
       return { fixture, harness, control: fixture.componentInstance.control };
     }
 
@@ -858,8 +871,10 @@ describe('form-control harnesses', () => {
     it('keeps the component API free of accessor methods', () => {
       const fixture = TestBed.createComponent(SwitchHost);
       fixture.detectChanges();
-      const harness = fixture.debugElement.children[0]
-        .componentInstance as SwitchHarness;
+      const harness = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as SwitchHarness;
 
       expect('writeValue' in harness).toBe(false);
     });

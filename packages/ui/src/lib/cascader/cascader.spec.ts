@@ -17,6 +17,7 @@ import type {
   AndesCascaderOption,
   AndesCascaderSearch,
 } from './cascader-types';
+import { must } from '../../testing/must';
 
 /** A stylesheet of this folder, as written. */
 const stylesheet = (file: string) =>
@@ -415,8 +416,10 @@ describe('AndesCascader', () => {
 
     it('can be focused and blurred through the public methods', () => {
       const { combobox, fixture } = setup();
-      const picker = fixture.debugElement.children[0]
-        .componentInstance as AndesCascader;
+      const picker = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as AndesCascader;
 
       picker.focus();
       expect(document.activeElement).toBe(combobox());
@@ -437,8 +440,12 @@ describe('AndesCascader', () => {
       expect(combobox().getAttribute('aria-controls')).toBe(tree?.id);
       expect(tree?.id).not.toBe(panel()?.id);
       expect(columns().length).toBe(1);
-      expect(columns()[0].getAttribute('role')).toBe('group');
-      expect(columns()[0].getAttribute('aria-label')).toBe('Level 1');
+      expect(must(columns()[0], 'columns()[0]').getAttribute('role')).toBe(
+        'group',
+      );
+      expect(
+        must(columns()[0], 'columns()[0]').getAttribute('aria-label'),
+      ).toBe('Level 1');
       expect(labelsOf(0)).toEqual(['Lima', 'Cusco', 'Callao', 'Tumbes']);
     });
 
@@ -487,8 +494,10 @@ describe('AndesCascader', () => {
 
     it('honours [(open)] and the public methods', () => {
       const { panel, host, detect, fixture } = setup();
-      const picker = fixture.debugElement.children[0]
-        .componentInstance as AndesCascader;
+      const picker = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).componentInstance as AndesCascader;
 
       host.open.set(true);
       detect();
@@ -585,7 +594,9 @@ describe('AndesCascader', () => {
       open();
       detect();
 
-      expect(columns()[0].getAttribute('aria-label')).toBe('Nivel 1');
+      expect(
+        must(columns()[0], 'columns()[0]').getAttribute('aria-label'),
+      ).toBe('Nivel 1');
       expect(
         root
           .querySelector('[data-slot="cascader-clear"]')
@@ -613,7 +624,9 @@ describe('AndesCascader', () => {
         'Santiago de Surco',
         'Barranco',
       ]);
-      expect(columns()[1].getAttribute('aria-label')).toBe('Level 2');
+      expect(
+        must(columns()[1], 'columns()[1]').getAttribute('aria-label'),
+      ).toBe('Level 2');
     });
 
     it('selects a leaf: emits the path and the option objects, then closes', () => {
@@ -629,18 +642,22 @@ describe('AndesCascader', () => {
 
       expect(host.value()).toEqual(['lima', 'lima-province', 'miraflores']);
       expect(host.changes.length).toBe(1);
-      expect(host.changes[0].value).toEqual([
+      expect(must(host.changes[0], 'host.changes[0]').value).toEqual([
         'lima',
         'lima-province',
         'miraflores',
       ]);
       expect(
-        (host.changes[0].selectedOptions as AndesCascaderOption[]).map(
-          (option) => option['label'],
-        ),
+        (
+          must(host.changes[0], 'host.changes[0]')
+            .selectedOptions as AndesCascaderOption[]
+        ).map((option) => option['label']),
       ).toEqual(['Lima', 'Lima', 'Miraflores']);
-      expect(host.changes[0].selectedOptions[2]).toBe(
-        PLACES[0].children?.[0].children?.[0],
+      expect(must(host.changes[0], 'host.changes[0]').selectedOptions[2]).toBe(
+        must(
+          must(PLACES[0], 'PLACES[0]').children?.[0],
+          'PLACES[0].children?.[0]',
+        ).children?.[0],
       );
       expect(panel()).toBeNull();
       expect(combobox().textContent?.trim()).toBe('Lima / Lima / Miraflores');
@@ -1079,11 +1096,17 @@ describe('AndesCascader', () => {
       detect();
 
       expect(host.value()).toEqual([['cusco', 'wanchaq']]);
-      expect(host.changes[0].value).toEqual([['cusco', 'wanchaq']]);
+      expect(must(host.changes[0], 'host.changes[0]').value).toEqual([
+        ['cusco', 'wanchaq'],
+      ]);
       expect(
-        (host.changes[0].selectedOptions as AndesCascaderOption[][])[0].map(
-          (option) => option['label'],
-        ),
+        must(
+          (
+            must(host.changes[0], 'host.changes[0]')
+              .selectedOptions as AndesCascaderOption[][]
+          )[0],
+          'the first selected path',
+        ).map((option) => option['label']),
       ).toEqual(['Cusco', 'Wanchaq']);
       expect(panel()).not.toBeNull();
       expect(item('Wanchaq').getAttribute('aria-checked')).toBe('true');
@@ -1174,7 +1197,9 @@ describe('AndesCascader', () => {
       detect();
 
       expect(host.value()).toEqual([['callao']]);
-      expect(host.changes[0].value).toEqual([['callao']]);
+      expect(must(host.changes[0], 'host.changes[0]').value).toEqual([
+        ['callao'],
+      ]);
       expect(tags()).toEqual(['Callao']);
     });
 
@@ -1348,9 +1373,9 @@ describe('AndesCascader', () => {
 
       type('mira');
 
-      const marks = Array.from(results()[0].querySelectorAll('mark')).map(
-        (mark) => mark.textContent,
-      );
+      const marks = Array.from(
+        must(results()[0], 'results()[0]').querySelectorAll('mark'),
+      ).map((mark) => mark.textContent);
       expect(marks).toEqual(['Mira']);
     });
 
@@ -1397,12 +1422,12 @@ describe('AndesCascader', () => {
       const { type, results, host, detect, panel } = searchSetup();
       type('lima');
 
-      results()[2].click();
+      must(results()[2], 'results()[2]').click();
       detect();
       expect(host.value()).toBeUndefined();
       expect(panel()).not.toBeNull();
 
-      results()[3].click();
+      must(results()[3], 'results()[3]').click();
       detect();
       expect(host.value()).toEqual(['lima', 'huaral', 'chancay']);
     });
@@ -1475,12 +1500,16 @@ describe('AndesCascader', () => {
       const { type, resultTexts, host, detect } = searchSetup((h) =>
         h.showSearch.set({
           filter: (text, path) =>
-            String(path[path.length - 1]['label'])
+            String(
+              must(path[path.length - 1], 'path[path.length - 1]')['label'],
+            )
               .toLowerCase()
               .startsWith(text.toLowerCase()),
           sort: (a, b) =>
-            String(b[b.length - 1]['label']).localeCompare(
-              String(a[a.length - 1]['label']),
+            String(
+              must(b[b.length - 1], 'b[b.length - 1]')['label'],
+            ).localeCompare(
+              String(must(a[a.length - 1], 'a[a.length - 1]')['label']),
             ),
         }),
       );
@@ -1506,7 +1535,7 @@ describe('AndesCascader', () => {
       );
       type('wan');
 
-      results()[0].click();
+      must(results()[0], 'results()[0]').click();
       detect();
 
       expect(host.value()).toEqual([['cusco', 'wanchaq']]);
@@ -1515,7 +1544,9 @@ describe('AndesCascader', () => {
       expect(tags()).toEqual(['Cusco / Wanchaq']);
 
       type('wan');
-      expect(results()[0].getAttribute('aria-checked')).toBe('true');
+      expect(
+        must(results()[0], 'results()[0]').getAttribute('aria-checked'),
+      ).toBe('true');
       press(input(), 'Enter');
       expect(host.value()).toEqual([]);
     });
@@ -1565,9 +1596,10 @@ describe('AndesCascader', () => {
         calls.push(selected);
         return new Promise<void>((done) => {
           resolve = () => {
-            selected[selected.length - 1].children = [
-              { value: 'lima', label: 'Lima', isLeaf: true },
-            ];
+            must(
+              selected[selected.length - 1],
+              'selected[selected.length - 1]',
+            ).children = [{ value: 'lima', label: 'Lima', isLeaf: true }];
             done();
           };
         });
@@ -1578,7 +1610,9 @@ describe('AndesCascader', () => {
       detect();
 
       expect(calls.length).toBe(1);
-      expect(calls[0].map((option) => option['value'])).toEqual(['peru']);
+      expect(
+        must(calls[0], 'calls[0]').map((option) => option['value']),
+      ).toEqual(['peru']);
       expect(item('Peru').hasAttribute('data-loading')).toBe(true);
       expect(item('Peru').getAttribute('aria-busy')).toBe('true');
       expect(
@@ -1604,9 +1638,10 @@ describe('AndesCascader', () => {
 
     it('loads each option only once', async () => {
       const load = vi.fn(async (selected: AndesCascaderOption[]) => {
-        selected[selected.length - 1].children = [
-          { value: 'a', label: 'A', isLeaf: true },
-        ];
+        must(
+          selected[selected.length - 1],
+          'selected[selected.length - 1]',
+        ).children = [{ value: 'a', label: 'A', isLeaf: true }];
       });
       const { open, item, detect, fixture } = loadSetup(load);
       open();
@@ -1642,7 +1677,10 @@ describe('AndesCascader', () => {
 
     it('accepts a synchronous loadData that adds the children in place', () => {
       const { open, item, detect, labelsOf } = loadSetup((selected) => {
-        selected[selected.length - 1].children = [
+        must(
+          selected[selected.length - 1],
+          'selected[selected.length - 1]',
+        ).children = [
           { value: 'x', label: 'X' },
           { value: 'y', label: 'Y' },
         ];
@@ -1658,9 +1696,10 @@ describe('AndesCascader', () => {
     it('moves into the loaded column when ArrowRight asked for it', async () => {
       const { combobox, active, fixture, detect } = loadSetup(
         async (selected) => {
-          selected[selected.length - 1].children = [
-            { value: 'first', label: 'First', isLeaf: true },
-          ];
+          must(
+            selected[selected.length - 1],
+            'selected[selected.length - 1]',
+          ).children = [{ value: 'first', label: 'First', isLeaf: true }];
         },
       );
       combobox().focus();
@@ -1678,9 +1717,10 @@ describe('AndesCascader', () => {
         .fn()
         .mockRejectedValueOnce(new Error('offline'))
         .mockImplementation(async (selected: AndesCascaderOption[]) => {
-          selected[selected.length - 1].children = [
-            { value: 'ok', label: 'Ok', isLeaf: true },
-          ];
+          must(
+            selected[selected.length - 1],
+            'selected[selected.length - 1]',
+          ).children = [{ value: 'ok', label: 'Ok', isLeaf: true }];
         });
       const { open, item, detect, fixture, host, labelsOf } = loadSetup(load);
       open();
@@ -1690,8 +1730,12 @@ describe('AndesCascader', () => {
       detect();
 
       expect(host.loadErrors.length).toBe(1);
-      expect((host.loadErrors[0].error as Error).message).toBe('offline');
-      expect(host.loadErrors[0].option['value']).toBe('peru');
+      expect(
+        (must(host.loadErrors[0], 'host.loadErrors[0]').error as Error).message,
+      ).toBe('offline');
+      expect(
+        must(host.loadErrors[0], 'host.loadErrors[0]').option['value'],
+      ).toBe('peru');
       expect(item('Peru').hasAttribute('data-loading')).toBe(false);
 
       item('Peru').click();
@@ -1715,9 +1759,10 @@ describe('AndesCascader', () => {
     it('selects a loaded leaf', async () => {
       const { open, item, detect, fixture, host } = loadSetup(
         async (selected) => {
-          selected[selected.length - 1].children = [
-            { value: 'lima', label: 'Lima', isLeaf: true },
-          ];
+          must(
+            selected[selected.length - 1],
+            'selected[selected.length - 1]',
+          ).children = [{ value: 'lima', label: 'Lima', isLeaf: true }];
         },
       );
       open();

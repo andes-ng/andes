@@ -23,7 +23,7 @@ import {
 import type { Meta, StoryObj } from '@storybook/angular';
 
 import { AndesButton } from '../button';
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { AndesForm } from './form';
 import { AndesFormError } from './form-error';
 import { AndesFormField } from './form-field';

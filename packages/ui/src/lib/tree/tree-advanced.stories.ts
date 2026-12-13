@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 
 import { AndesButton } from '../button';
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { AndesSelect } from '../select';
 import { AndesSwitch } from '../switch/switch';
 import { AndesTree } from './tree';

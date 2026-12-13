@@ -28,7 +28,7 @@ import {
 
 import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox/checkbox';
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { AndesPopover } from '../popover';
 import { AndesPopoverContent } from '../popover';
 import { AndesPopoverTrigger } from '../popover';

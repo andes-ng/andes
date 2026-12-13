@@ -28,7 +28,7 @@ import {
 
 import { AndesButton, type AndesButtonSize } from '../button';
 import { provideAndesFieldBoundary } from '../form-field';
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import {
   AndesInputNumber,
   type AndesInputNumberSize,

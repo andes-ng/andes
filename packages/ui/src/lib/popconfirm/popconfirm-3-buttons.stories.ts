@@ -11,7 +11,7 @@ import {
   wideStage,
 } from '../../testing/popover-story-kit';
 import { AndesButton } from '../button';
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { AndesPopconfirmTrigger } from '../popover';
 import { AndesPopconfirm } from './popconfirm';
 

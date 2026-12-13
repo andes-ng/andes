@@ -37,7 +37,7 @@ import { AndesCheckbox } from '../checkbox/checkbox';
 import { ANDES_DIALOG_IMPORTS } from '../dialog/dialog';
 import { AndesForm } from '../form-field';
 import { AndesFormField } from '../form-field';
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { AndesSelect } from '../select';
 import { AndesSwitch } from '../switch/switch';
 import { AndesTag } from '../tag';

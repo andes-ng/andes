@@ -22,7 +22,7 @@ import {
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
 import { AndesButton } from '../button';
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { AndesCheckableTagGroup } from './checkable-tag-group';
 import { AndesTag, AndesTagCloseEvent } from './tag';
 

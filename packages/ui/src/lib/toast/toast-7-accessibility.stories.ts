@@ -10,7 +10,7 @@ import {
   withToastKit,
 } from '../../testing/toast-story-kit';
 import { AndesButton } from '../button';
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { AndesSegmented } from '../segmented/segmented';
 import { AndesSwitch } from '../switch/switch';
 import { AndesTag } from '../tag';

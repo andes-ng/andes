@@ -13,7 +13,7 @@ import { startWith } from 'rxjs';
 import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox/checkbox';
 import { ANDES_DIALOG_IMPORTS } from '../dialog/dialog';
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { AndesSelect } from '../select';
 import { AndesForm } from './form';
 import { AndesFormControl } from './form-control';

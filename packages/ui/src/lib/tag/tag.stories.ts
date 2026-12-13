@@ -17,7 +17,7 @@ import {
 import type { Meta, StoryObj } from '@storybook/angular';
 
 import { AndesButton } from '../button';
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { ANDES_PALETTE_COLORS } from '../palette';
 import { AndesTag, AndesTagCloseEvent } from './tag';
 

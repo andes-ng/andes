@@ -65,7 +65,7 @@ import type {
   AndesDropdownMenuItemOption,
   AndesDropdownMenuPlacement,
 } from '../dropdown-menu/dropdown-menu-types';
-import { AndesInput } from '../input/input';
+import { AndesInput } from '../input';
 import { AndesPopoverOverlayContainer } from '../popover';
 import { AndesTooltip } from '../tooltip/tooltip';
 import { AndesTooltipContent } from '../tooltip/tooltip-content';

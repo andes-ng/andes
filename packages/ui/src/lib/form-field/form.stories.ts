@@ -9,8 +9,8 @@ import type { Meta, StoryObj } from '@storybook/angular';
 
 import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox/checkbox';
-import { AndesInput } from '../input/input';
-import { AndesInputPassword } from '../input/input-password';
+import { AndesInput } from '../input';
+import { AndesInputPassword } from '../input';
 import { AndesRadio } from '../radio-group/radio';
 import { AndesRadioGroup } from '../radio-group/radio-group';
 import { AndesSelect } from '../select';

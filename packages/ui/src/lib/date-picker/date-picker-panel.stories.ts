@@ -5,7 +5,7 @@ import { lucidePlus, lucideX } from '@ng-icons/lucide';
 import type { Meta, StoryObj } from '@storybook/angular';
 
 import { AndesButton } from '../button';
-import { AndesCalendar } from '../calendar/calendar';
+import { AndesCalendar } from '../calendar';
 import { AndesDatePicker } from './date-picker';
 
 const meta: Meta<AndesDatePicker> = {

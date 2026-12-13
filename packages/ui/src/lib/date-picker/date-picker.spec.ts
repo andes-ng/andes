@@ -12,9 +12,9 @@ import type {
   AndesCalendarCellContext,
   AndesCalendarView,
   AndesDateDisabledFn,
-} from '../calendar/calendar';
+} from '../calendar';
 import { toDateKey, type AndesPickerType } from '../calendar/date-utils';
-import type { AndesDateFormat } from '../calendar/date-format';
+import type { AndesDateFormat } from '../calendar';
 import {
   AndesDatePicker,
   type AndesDatePickerCalendarChange,

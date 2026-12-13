@@ -6,7 +6,8 @@ import { TestBed } from '@angular/core/testing';
 
 import { declaredValue } from '../../testing/computed-style';
 import { AndesButton, AndesButtonElevation } from './button';
-import { AndesButtonGroup, AndesButtonGroupOrientation } from './button-group';
+import { AndesButtonGroup } from './button-group';
+import type { AndesButtonGroupOrientation } from './button-group-context';
 import { must } from '../../testing/must';
 
 const css = readFileSync(

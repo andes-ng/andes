@@ -82,7 +82,7 @@ function splitTopLevel(text: string, separator: ',' | ' '): string[] {
   let depth = 0;
   let start = 0;
   for (let index = 0; index < text.length; index++) {
-    const char = text[index];
+    const char = text.charAt(index);
     if (char === '(') {
       depth++;
     } else if (char === ')') {
@@ -136,7 +136,7 @@ function parseStop(text: string): LooseStop[] | null {
   const tokens = splitTopLevel(text, ' ');
   const positions: number[] = [];
   while (positions.length < 2 && tokens.length > 1) {
-    const match = PERCENT.exec(tokens[tokens.length - 1]);
+    const match = PERCENT.exec(tokens.at(-1) ?? '');
     if (!match) {
       break;
     }
@@ -171,7 +171,7 @@ function resolvePositions(
   let highest = -Infinity;
   for (let index = 0; index < positions.length; index++) {
     const position = positions[index];
-    if (position !== null) {
+    if (position !== null && position !== undefined) {
       highest = Math.max(highest, position);
       positions[index] = highest;
     }
@@ -213,11 +213,14 @@ export class AndesGradient implements AndesGradientValue {
   /** Direction of the gradient line in degrees, `[0, 360)`; `90` is left to right. */
   readonly angle: number;
   /** The stops, sorted by position. */
-  readonly stops: readonly AndesGradientColorStop[];
+  readonly stops: readonly [
+    AndesGradientColorStop,
+    ...AndesGradientColorStop[],
+  ];
 
   private constructor(angle: number, stops: readonly AndesGradientColorStop[]) {
     this.angle = wrapHue(angle);
-    this.stops = stops
+    const [first, ...rest] = stops
       .map((stop, index) => ({
         color: stop.color,
         position: clamp(stop.position, 0, 100),
@@ -225,6 +228,10 @@ export class AndesGradient implements AndesGradientValue {
       }))
       .sort((a, b) => a.position - b.position || a.index - b.index)
       .map(({ color, position }) => ({ color, position }));
+    if (first === undefined) {
+      throw new Error('A gradient needs at least one colour stop.');
+    }
+    this.stops = [first, ...rest];
   }
 
   /**
@@ -235,13 +242,14 @@ export class AndesGradient implements AndesGradientValue {
     angle: number,
     stops: readonly AndesGradientColorStop[],
   ): AndesGradient | null {
-    if (stops.length === 0 || !Number.isFinite(angle)) {
+    const [only] = stops;
+    if (only === undefined || !Number.isFinite(angle)) {
       return null;
     }
     if (stops.length === 1) {
       return new AndesGradient(angle, [
-        { color: stops[0].color, position: 0 },
-        { color: stops[0].color, position: 100 },
+        { color: only.color, position: 0 },
+        { color: only.color, position: 100 },
       ]);
     }
     return new AndesGradient(angle, stops);
@@ -271,7 +279,7 @@ export class AndesGradient implements AndesGradientValue {
     if (parts.some((part) => part === '')) {
       return null;
     }
-    const angle = parseAngle(parts[0]);
+    const angle = parseAngle(parts[0] ?? '');
     const stopTexts = angle === null ? parts : parts.slice(1);
     const loose: LooseStop[] = [];
     for (const stopText of stopTexts) {
@@ -326,13 +334,16 @@ export class AndesGradient implements AndesGradientValue {
     if (at <= stops[0].position) {
       return stops[0].color;
     }
-    const last = stops[stops.length - 1];
+    const last = stops[stops.length - 1] ?? stops[0];
     if (at >= last.position) {
       return last.color;
     }
     const after = stops.findIndex((stop) => stop.position > at);
     const from = stops[after - 1];
     const to = stops[after];
+    if (from === undefined || to === undefined) {
+      return last.color;
+    }
     const t = (at - from.position) / (to.position - from.position);
     return interpolate(from.color, to.color, t);
   }
@@ -386,12 +397,14 @@ export class AndesGradient implements AndesGradientValue {
     }
     return (
       roundTo(other.angle, 2) === roundTo(this.angle, 2) &&
-      this.stops.every(
-        (stop, index) =>
-          roundTo(stop.position, 2) ===
-            roundTo(other.stops[index].position, 2) &&
-          stop.color.equals(other.stops[index].color),
-      )
+      this.stops.every((stop, index) => {
+        const peer = other.stops[index];
+        return (
+          peer !== undefined &&
+          roundTo(stop.position, 2) === roundTo(peer.position, 2) &&
+          stop.color.equals(peer.color)
+        );
+      })
     );
   }
 

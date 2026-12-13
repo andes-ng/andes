@@ -337,8 +337,9 @@ export class AndesColorPickerPanel implements ControlValueAccessor {
   }
 
   protected onStopPositionValue(value: AndesInputNumberValue): void {
-    if (typeof value === 'number') {
-      this.ctl.moveStop(this.ctl.activeStop().id, value);
+    const active = this.ctl.activeStop();
+    if (typeof value === 'number' && active !== undefined) {
+      this.ctl.moveStop(active.id, value);
     }
   }
 
@@ -362,7 +363,10 @@ export class AndesColorPickerPanel implements ControlValueAccessor {
   }
 
   protected removeActiveStop(): void {
-    this.ctl.removeStop(this.ctl.activeStop().id);
+    const active = this.ctl.activeStop();
+    if (active !== undefined) {
+      this.ctl.removeStop(active.id);
+    }
   }
 
   /** Escape in an inline confirm panel discards the staged edits. */

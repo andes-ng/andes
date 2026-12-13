@@ -35,7 +35,7 @@ import { AndesSegmented } from '../segmented';
 import { AndesSelect } from '../select';
 import { AndesSlider } from '../slider';
 import { AndesSwitch } from '../switch';
-import { AndesTextarea } from '../textarea/textarea';
+import { AndesTextarea } from '../textarea';
 import { AndesToggle } from '../toggle';
 import { AndesToggleGroup } from '../toggle';
 import { AndesForm } from './form';

@@ -14,7 +14,7 @@ import { AndesCheckbox } from '../checkbox';
 import { AndesInput } from '../input';
 import { AndesInputNumber } from '../input-number';
 import { AndesSelect } from '../select';
-import { AndesTextarea } from '../textarea/textarea';
+import { AndesTextarea } from '../textarea';
 import { AndesForm } from './form';
 import { AndesFormControl } from './form-control';
 import { AndesFormDescription } from './form-description';

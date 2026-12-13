@@ -20,7 +20,7 @@ import { AndesAvatarFallback } from '../avatar';
 import { AndesInput } from '../input';
 import { AndesInputNumber } from '../input-number';
 import { AndesSelect } from '../select';
-import { AndesTextarea } from '../textarea/textarea';
+import { AndesTextarea } from '../textarea';
 import { AndesSwitch } from '../switch';
 import { AndesTag } from '../tag';
 import { AndesTooltip } from '../tooltip';

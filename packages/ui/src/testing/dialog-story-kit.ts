@@ -157,7 +157,13 @@ export class AndesStoryCreated implements OnInit {
  * A picture drawn as SVG, so the stories need no network and look the same everywhere: a sky
  * gradient, a sun and two ridges of hills, in one of five palettes.
  */
-const SCENES = [
+interface Scene {
+  sky: readonly string[];
+  sun: string;
+  hills: readonly string[];
+}
+
+const SCENES: readonly [Scene, ...Scene[]] = [
   {
     sky: ['#fde68a', '#fb923c'],
     sun: '#fff7ed',
@@ -187,7 +193,7 @@ const SCENES = [
 
 /** A data URI of the `index`-th scene. */
 export function scene(index: number, width = 960, height = 640): string {
-  const palette = SCENES[Math.abs(index) % SCENES.length];
+  const palette = SCENES[Math.abs(index) % SCENES.length] ?? SCENES[0];
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${palette.sky[0]}"/><stop offset="1" stop-color="${palette.sky[1]}"/></linearGradient></defs><rect width="${width}" height="${height}" fill="url(#g)"/><circle cx="${width * (0.25 + 0.12 * (index % 4))}" cy="${height * 0.3}" r="${height * 0.09}" fill="${palette.sun}" opacity="0.9"/><path d="M0 ${height * 0.78} Q ${width * 0.25} ${height * 0.5} ${width * 0.5} ${height * 0.72} T ${width} ${height * 0.66} V ${height} H0 Z" fill="${palette.hills[0]}"/><path d="M0 ${height * 0.9} Q ${width * 0.3} ${height * 0.68} ${width * 0.6} ${height * 0.86} T ${width} ${height * 0.8} V ${height} H0 Z" fill="${palette.hills[1]}"/></svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }

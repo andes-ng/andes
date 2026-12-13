@@ -2,21 +2,30 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignoreExportsUsedInFile": true,
   "ignoreIssues": {
-    "tools/architecture/fixtures/**": ["files", "exports", "types"]
+    "tools/architecture/fixtures/**": ["files", "exports", "types"],
+    "packages/ui/src/lib/popover/popover-trigger.ts": ["duplicates"]
   },
   "workspaces": {
     ".": {
       "entry": [
         ".github/scripts/*.mjs",
         "tools/architecture/src/*.spec.ts",
-        "tools/eslint-rules/index.mjs"
+        "tools/eslint-rules/index.mjs",
+        "apps/playground/src/**/*.css"
       ],
       "project": [
         ".github/scripts/*.mjs",
         "tools/architecture/src/**/*.ts",
-        "tools/eslint-rules/**/*.mjs"
+        "tools/eslint-rules/**/*.mjs",
+        "apps/playground/src/**/*.css"
       ],
       "ignoreDependencies": [
+        "@angular/cdk",
+        "@angular/forms",
+        "@eslint/js",
+        "@ng-icons/core",
+        "@ng-icons/lucide",
+        "clsx",
         "@angular/language-service",
         "dependency-cruiser",
 
@@ -24,6 +33,15 @@
         "publint",
         "tw-animate-css"
       ]
+    },
+    "packages/ui": {
+      "entry": [
+        "src/index.ts",
+        "src/**/*.{spec,stories}.ts",
+        "src/testing/**/*.ts"
+      ],
+      "project": ["src/**/*.ts"],
+      "ignoreDependencies": ["@andes-ng/tokens"]
     },
     "packages/*": {
       "entry": [

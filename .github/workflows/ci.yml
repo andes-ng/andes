@@ -1,84 +1,44 @@
-name: CI
+name: ci
 
 on:
   pull_request:
-  push:
-    branches: [develop]
-  workflow_call:
-
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  quality:
-    name: Format, lint and test
-    if: ${{ !(github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || startsWith(github.head_ref, 'hotfix/') || github.head_ref == 'main')) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          filter: tree:0
-          fetch-depth: 0
-
-      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
-
-      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          runtime: node@22
-          cache: true
-
-      - run: pnpm install --frozen-lockfile
-      # A lockfile with two copies of @angular/core (typically after a partial bump) breaks every input
-      # signal type. Fail here with the cause instead of hundreds of type errors. Only the packages that must
-      # be single are checked: a duplicated transitive package is harmless and Dependabot leaves them behind,
-      # so a full `pnpm dedupe --check` only produced red PRs that the build and the tests had already cleared.
-      - name: Check the lockfile has one copy of the framework packages
-        run: node .github/scripts/check-single-version.mjs
-      - run: pnpm format:check
-      - name: Lint and test
-        env:
-          EVENT: ${{ github.event_name }}
-        run: |
-          if [ "$EVENT" = pull_request ]; then
-            pnpm exec nx affected -t lint test --parallel=3
-          else
-            pnpm lint
-            pnpm test
-          fi
-
-  build:
-    name: Build packages and Storybook
-    if: ${{ !(github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || startsWith(github.head_ref, 'hotfix/') || github.head_ref == 'main')) }}
-    needs: quality
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          filter: tree:0
-          fetch-depth: 0
-
-      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
-
-      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          runtime: node@22
-          cache: true
-
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm build:storybook
-
   verify:
-    name: verify
-    if: ${{ !(github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || startsWith(github.head_ref, 'hotfix/') || github.head_ref == 'main')) }}
-    needs: [quality, build]
+    if: github.event.pull_request.draft == false
+    uses: ./.github/workflows/verify.yml
+    with:
+      affected: true
+
+  plan:
+    name: Version plan
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - run: echo "format, lint, tests, packages and Storybook are green"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: tree:0
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
+
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@22
+          cache: true
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec nx release plan:check

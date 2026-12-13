@@ -1,4 +1,4 @@
-name: Security (scheduled — dependency re-check)
+name: security-daily
 
 on:
   schedule:

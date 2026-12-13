@@ -24,7 +24,8 @@
 
 - [ ] Branch name follows `feature/*`, `bugfix/*`, or `hotfix/*`
 - [ ] Commits follow Conventional Commits
-- [ ] `pnpm format:check`, `pnpm lint`, `pnpm test`, `pnpm build`, and `pnpm build:storybook` pass locally
+- [ ] `pnpm format:check`, `pnpm lint`, `pnpm exec nx run-many -t typecheck`, `pnpm test`, `pnpm exec nx run architecture:architecture`, `pnpm build`, and `pnpm build:storybook` pass locally
+- [ ] The title is a Conventional Commit (the squash commit takes it)
 - [ ] Public API changes (selectors, inputs, outputs, tokens, test helpers) include a version plan (`pnpm nx release plan`)
 - [ ] New/changed components: unit tests, keyboard behavior tests where applicable, and a Storybook example
 - [ ] Third-party behavior primitives are imported only from inside `packages/ui` (see ADR 0004) — none of their names are re-exported

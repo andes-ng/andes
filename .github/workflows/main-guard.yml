@@ -1,0 +1,48 @@
+name: main-guard
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  guard:
+    name: Main branch guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      BRANCH: ${{ github.ref_name }}
+      FORCED: ${{ github.event.forced }}
+      BEFORE: ${{ github.event.before }}
+      AFTER: ${{ github.event.after }}
+    steps:
+      # Branch protection is the real barrier; this is the alarm for the case it was off or bypassed.
+      - name: Check how the commit reached the branch
+        run: |
+          set -euo pipefail
+          zero=0000000000000000000000000000000000000000
+          if [ "$BEFORE" = "$zero" ]; then
+            echo "The branch ${BRANCH} was just created; nothing to compare."
+            exit 0
+          fi
+          if [ "$FORCED" = true ]; then
+            echo "::error::Force push to ${BRANCH}: its history was rewritten (${BEFORE} -> ${AFTER}). Restore it with: git push --force-with-lease origin ${BEFORE}:${BRANCH}"
+            exit 1
+          fi
+          count=0
+          for _ in 1 2 3 4 5 6; do
+            count="$(gh api "repos/${REPO}/commits/${AFTER}/pulls" --jq 'length')"
+            if [ "$count" -gt 0 ]; then break; fi
+            sleep 10
+          done
+          if [ "$count" -eq 0 ]; then
+            echo "::error::The commit ${AFTER} reached ${BRANCH} without a pull request. Work on a feature/, bugfix/ or hotfix/ branch and merge by pull request."
+            exit 1
+          fi
+          echo "The commit ${AFTER} came from a pull request."

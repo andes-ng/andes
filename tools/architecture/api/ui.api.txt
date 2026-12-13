@@ -2806,6 +2806,35 @@ interface AndesLinkedForm
   .submit
   .submitted
   .valid
+class AndesMasonry
+  .columns
+  .fresh
+  .gutter
+  .itemTemplate
+  .items
+  .layoutChanged
+  .layoutMode
+  .relayout
+  .requestLayout
+type AndesMasonryBreakpoint
+type AndesMasonryGutter
+class AndesMasonryItem
+  .column
+  .element
+  .height
+  .itemKey
+interface AndesMasonryItemConfig
+  .column
+  .data
+  .height
+  .key
+interface AndesMasonryItemContext
+  .$implicit
+  .index
+interface AndesMasonryLayoutItem
+  .column
+  .key
+type AndesMasonryResponsive
 interface AndesMentionContext
   .end
   .prefix

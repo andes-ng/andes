@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { ANDES_THEME_ATTRIBUTE, ANDES_TOKEN_PREFIX } from '../index';
+import { ANDES_THEME_ATTRIBUTE, ANDES_TOKEN_PREFIX } from '../index.js';
 
 const css = readFileSync(new URL('../theme.css', import.meta.url), 'utf8');
 

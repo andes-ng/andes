@@ -3,10 +3,21 @@
   "compileOnSave": false,
   "files": [],
   "references": [
-    { "path": "./apps/playground" },
-    { "path": "./packages/testing" },
-    { "path": "./packages/tokens" },
-    { "path": "./packages/ui" }
+    {
+      "path": "./apps/playground"
+    },
+    {
+      "path": "./packages/testing"
+    },
+    {
+      "path": "./packages/tokens"
+    },
+    {
+      "path": "./packages/ui"
+    },
+    {
+      "path": "./packages/primitives"
+    }
   ],
   "compilerOptions": {}
 }

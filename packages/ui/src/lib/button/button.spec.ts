@@ -15,6 +15,7 @@ import {
   AndesButtonType,
   AndesButtonVariant,
 } from './button';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesButton],
@@ -685,8 +686,12 @@ describe('AndesButton', () => {
     it('gives its size to buttons without their own', () => {
       const { buttons } = createGroup();
 
-      expect(buttons[0].classList).toContain('andes-button--sm');
-      expect(buttons[1].classList).toContain('andes-button--lg');
+      expect(must(buttons[0], 'buttons[0]').classList).toContain(
+        'andes-button--sm',
+      );
+      expect(must(buttons[1], 'buttons[1]').classList).toContain(
+        'andes-button--lg',
+      );
     });
 
     it('lets buttons fall back to medium when the group has no size', () => {
@@ -694,7 +699,9 @@ describe('AndesButton', () => {
       fixture.componentInstance.groupSize.set(undefined);
       fixture.detectChanges();
 
-      expect(buttons[0].classList).toContain('andes-button--md');
+      expect(must(buttons[0], 'buttons[0]').classList).toContain(
+        'andes-button--md',
+      );
     });
   });
 });

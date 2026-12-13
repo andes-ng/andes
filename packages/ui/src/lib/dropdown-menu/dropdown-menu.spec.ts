@@ -13,6 +13,7 @@ import { AndesDropdownMenuSeparator } from './dropdown-menu-separator';
 import { AndesDropdownMenuShortcut } from './dropdown-menu-shortcut';
 import { AndesDropdownMenuTrigger } from './dropdown-menu-trigger';
 import { declaredValue, expectLength } from '../../testing/computed-style';
+import { must } from '../../testing/must';
 
 /**
  * jsdom reports zero geometry for every element, which makes CDK's
@@ -593,7 +594,7 @@ describe('AndesDropdownMenu', () => {
       const offsets = [
         ...css.matchAll(/--andes-dropdown-menu-enter-from: ([^;]+);/g),
       ]
-        .flatMap((m) => m[1].match(/-?\d+px/g) ?? [])
+        .flatMap((m) => must(m[1], 'm[1]').match(/-?\d+px/g) ?? [])
         .map((px) => Math.abs(Number.parseInt(px, 10)));
       expect(offsets.length).toBeGreaterThan(0);
       expect(Math.max(...offsets)).toBeLessThanOrEqual(4);

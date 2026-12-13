@@ -22,6 +22,7 @@ import * as dialogCompositionStories from './dialog-6-compositions.stories';
 import * as dialogCustomisationStories from './dialog-5-customisation.stories';
 import * as dialogFooterStories from './dialog-3-footer.stories';
 import * as dialogOverviewStories from './dialog-1-overview.stories';
+import { must } from '../../testing/must';
 
 /*
  * Mounts every story of the Dialog and of the Alert Dialog, grouped by topic in the sidebar,
@@ -199,12 +200,18 @@ describe('Dialog stories: the sidebar', () => {
     expect(
       modules
         .filter(([title]) => title.startsWith('Feedback/Dialog/'))
-        .reduce((sum, [title]) => sum + counts[title], 0),
+        .reduce(
+          (sum, [title]) => sum + must(counts[title], 'counts[title]'),
+          0,
+        ),
     ).toBeGreaterThanOrEqual(40);
     expect(
       modules
         .filter(([title]) => title.startsWith('Feedback/Alert Dialog/'))
-        .reduce((sum, [title]) => sum + counts[title], 0),
+        .reduce(
+          (sum, [title]) => sum + must(counts[title], 'counts[title]'),
+          0,
+        ),
     ).toBeGreaterThanOrEqual(35);
   });
 });

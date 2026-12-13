@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { AndesMessageService } from './message.service';
 import { provideAndesMessageConfig } from './toast.config';
 import { AndesToastService } from './toast.service';
+import { must } from '../../testing/must';
 
 describe('AndesMessageService', () => {
   let announceSpy: ReturnType<typeof vi.fn>;
@@ -99,7 +100,9 @@ describe('AndesMessageService', () => {
 
       service[type]('Hello');
 
-      expect(service.toasts()[0].severity).toBe(type);
+      expect(must(service.toasts()[0], 'service.toasts()[0]').severity).toBe(
+        type,
+      );
     },
   );
 
@@ -196,7 +199,9 @@ describe('AndesMessageService', () => {
     service.info('c');
 
     expect(service.toasts().map((t) => t.message)).toEqual(['b', 'c']);
-    expect(service.toasts()[0].duration).toBe(1000);
+    expect(must(service.toasts()[0], 'service.toasts()[0]').duration).toBe(
+      1000,
+    );
   });
 
   it('config() cannot move messages off top-center', () => {

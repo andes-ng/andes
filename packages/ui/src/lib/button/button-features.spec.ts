@@ -11,6 +11,7 @@ import {
   AndesButtonClickAction,
   AndesButtonElevation,
 } from './button';
+import { must } from '../../testing/must';
 
 const css = readFileSync(
   resolve(process.cwd(), 'packages/ui/src/lib/button/button.css'),
@@ -173,7 +174,9 @@ describe('AndesButton clickAction', () => {
     await click();
 
     expect(action).toHaveBeenCalledTimes(2);
-    expect(action.mock.calls[0][0]).toBeInstanceOf(MouseEvent);
+    expect(
+      must(action.mock.calls[0], 'action.mock.calls[0]')[0],
+    ).toBeInstanceOf(MouseEvent);
     expect(button.getAttribute('aria-busy')).toBeNull();
     expect(button.disabled).toBe(false);
     expect(fixture.componentInstance.clicks()).toBe(2);
@@ -482,9 +485,11 @@ describe('AndesButton form and link attributes', () => {
   it('sets form, name and value on the real button', () => {
     const fixture = TestBed.createComponent(AttrHost);
     fixture.detectChanges();
-    const [pay, plain] = Array.from(
+    const payItems = Array.from(
       fixture.nativeElement.querySelectorAll('button'),
     ) as HTMLButtonElement[];
+    const pay = must(payItems[0], 'pay');
+    const plain = must(payItems[1], 'plain');
 
     expect(pay.getAttribute('form')).toBe('checkout');
     expect(pay.getAttribute('name')).toBe('intent');
@@ -535,7 +540,9 @@ describe('AndesButton icon-only name', () => {
     fixture.detectChanges();
 
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(String(warn.mock.calls[0][0])).toContain('aria-label');
+    expect(String(must(warn.mock.calls[0], 'warn.mock.calls[0]')[0])).toContain(
+      'aria-label',
+    );
   });
 
   it('is quiet when the icon-only button is named', () => {
@@ -556,8 +563,10 @@ describe('AndesButton focus()', () => {
     class FocusMethodHost {}
     const fixture = TestBed.createComponent(FocusMethodHost);
     fixture.detectChanges();
-    const instance = fixture.debugElement.children[0]
-      .componentInstance as AndesButton;
+    const instance = must(
+      fixture.debugElement.children[0],
+      'fixture.debugElement.children[0]',
+    ).componentInstance as AndesButton;
 
     instance.focus();
 

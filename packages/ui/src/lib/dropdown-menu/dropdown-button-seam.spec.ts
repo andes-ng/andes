@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 import { declaredValue } from '../../testing/computed-style';
 import { AndesDropdownButton } from './dropdown-button';
+import { must } from '../../testing/must';
 
 /*
  * The line between the halves of a split button: both halves share one fill, and a 1px lighter tint of the button color
@@ -137,11 +138,13 @@ describe('AndesDropdownButton halves', () => {
     async (variant) => {
       const fixture = TestBed.createComponent(VariantsHost);
       await settle(fixture);
-      const [main, caret] = Array.from(
+      const mainItems = Array.from(
         (fixture.nativeElement as HTMLElement).querySelectorAll(
           `#${variant} button`,
         ),
       ).map((button) => getComputedStyle(button));
+      const main = must(mainItems[0], 'main');
+      const caret = must(mainItems[1], 'caret');
 
       expect(caret.backgroundColor).toBe(main.backgroundColor);
       expect(caret.color).toBe(main.color);

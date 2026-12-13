@@ -18,6 +18,7 @@ import type {
   AndesDropdownMenuItemDef,
   AndesDropdownMenuOpenChange,
 } from './dropdown-menu-types';
+import { must } from '../../testing/must';
 
 /** jsdom reports zero geometry for every element, which CDK reads as "not focusable". */
 function withElementGeometry() {
@@ -243,12 +244,16 @@ describe('items entry `class`', () => {
     const rows = Array.from(
       document.querySelectorAll<HTMLElement>('.andes-dropdown-menu__item'),
     );
-    expect(rows[0].classList).toContain('my-row');
-    expect(rows[0].classList).toContain('other-row');
-    expect(rows[0].classList).toContain('andes-dropdown-menu__item');
-    expect(rows[1].classList).not.toContain('my-row');
-    expect(rows[2].classList).toContain('my-sub');
-    expect(rows[2].classList).toContain('andes-dropdown-menu__sub-trigger');
+    expect(must(rows[0], 'rows[0]').classList).toContain('my-row');
+    expect(must(rows[0], 'rows[0]').classList).toContain('other-row');
+    expect(must(rows[0], 'rows[0]').classList).toContain(
+      'andes-dropdown-menu__item',
+    );
+    expect(must(rows[1], 'rows[1]').classList).not.toContain('my-row');
+    expect(must(rows[2], 'rows[2]').classList).toContain('my-sub');
+    expect(must(rows[2], 'rows[2]').classList).toContain(
+      'andes-dropdown-menu__sub-trigger',
+    );
     fixture.destroy();
   });
 });
@@ -409,7 +414,7 @@ describe('a button as a dropdown menu trigger', () => {
 
     expect(button.textContent?.trim()).toBe('With icons');
     expect(elements).toHaveLength(1);
-    expect(elements[0].tagName).toBe('NG-ICON');
+    expect(must(elements[0], 'elements[0]').tagName).toBe('NG-ICON');
     expect(button.lastElementChild).toBe(elements[0]);
   });
 });

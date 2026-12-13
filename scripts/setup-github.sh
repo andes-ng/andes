@@ -272,7 +272,12 @@ stage "Variables"
 say "BASE_VERSION is the line being built. ENABLE_ANDES_PUBLISH stays false until stage 7."
 ask BASE_VERSION "BASE_VERSION (X.Y.Z, the next version to ship):"
 set_var BASE_VERSION "$BASE_VERSION"
-set_var ENABLE_ANDES_PUBLISH "false"
+current_switch=$(gh variable list --repo "$REPO" --json name,value --jq '.[] | select(.name=="ENABLE_ANDES_PUBLISH") | .value')
+if [[ -z "$current_switch" ]]; then
+  set_var ENABLE_ANDES_PUBLISH "false"
+else
+  note "ENABLE_ANDES_PUBLISH is already '$current_switch'; leaving it as it is."
+fi
 set_var CODEQL_ENABLED "true"
 say "The dependency review needs the dependency graph: Settings > Advanced Security > Dependency graph."
 if confirm "Is the dependency graph enabled (turn the dependency review on)?"; then set_var DEPENDENCY_REVIEW_ENABLED "true"; fi
@@ -295,6 +300,16 @@ fi
 stage "Rulesets"
 say "main: pull request required, squash only, the checks of ci, pr-title and security, no deletion, no force push."
 say "hotfix/**: no deletion, no force push. Tags v*: no deletion, no move."
+legacy=$(gh api "repos/$REPO/rulesets" --jq '.[] | select(.name=="Protect main and develop" or .name=="Protect release and hotfix branches") | "\(.id) \(.name)"')
+if [[ -n "$legacy" ]]; then
+  warn "These rulesets from the Gitflow setup still exist, and one requires checks that no longer report (verify, plan-check):"
+  while read -r line; do note "  - $line"; done <<<"$legacy"
+  if confirm "Delete them (the new rulesets replace them)?"; then
+    while read -r id _; do gh api -X DELETE "repos/$REPO/rulesets/$id" >/dev/null && printf '  %s✓ deleted%s ruleset %s\n' "$GREEN" "$RESET" "$id"; done <<<"$legacy"
+  else
+    SKIPPED+=("delete the old Gitflow rulesets: they block pull requests waiting for checks named verify and plan-check")
+  fi
+fi
 if confirm "Create the three rulesets?"; then
   ruleset "Protect main" "{\"name\":\"Protect main\",\"target\":\"branch\",\"enforcement\":\"active\",
     \"conditions\":{\"ref_name\":{\"include\":[\"refs/heads/main\"],\"exclude\":[]}},

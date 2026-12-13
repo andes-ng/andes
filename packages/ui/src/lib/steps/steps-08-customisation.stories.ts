@@ -13,7 +13,7 @@ import {
   withDescription,
   withStepsKit,
 } from '../../testing/steps-story-kit';
-import { AndesBadge } from '../badge/badge';
+import { AndesBadge } from '../badge';
 import { AndesButton } from '../button';
 import { AndesTag } from '../tag';
 import { AndesStep } from './step';

@@ -21,7 +21,8 @@ export function andesResolveResponsive<T>(
   }
   const limit = ANDES_BREAKPOINT_NAMES.indexOf(active);
   for (let i = limit; i >= 0; i--) {
-    const entry = value[ANDES_BREAKPOINT_NAMES[i]];
+    const name = ANDES_BREAKPOINT_NAMES[i];
+    const entry = name === undefined ? undefined : value[name];
     if (entry !== undefined) {
       return entry;
     }

@@ -73,16 +73,20 @@
   min-width: 0;
   max-width: 100%;
   min-height: 1px;
+  /* The offset is inner padding, counted in the flex basis, so the column's content keeps the span. */
   flex: var(
     --_flex,
     0 0
       calc(
-        (100% + var(--andes-grid-gutter-x, 0px)) * var(--_span) / 24 -
-          var(--andes-grid-gutter-x, 0px)
+        calc(
+            (100% + var(--andes-grid-gutter-x, 0px)) * var(--_span) / 24 -
+              var(--andes-grid-gutter-x, 0px)
+          ) +
+          (100% + var(--andes-grid-gutter-x, 0px)) * var(--_offset, 0) / 24
       )
   );
   order: var(--_order);
-  margin-inline-start: calc(
+  padding-inline-start: calc(
     (100% + var(--andes-grid-gutter-x, 0px)) * var(--_offset) / 24
   );
   inset-inline-start: calc(

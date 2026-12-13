@@ -13,6 +13,7 @@ import {
   AndesBreakpointService,
   isAndesResponsiveMap,
 } from './breakpoints';
+import { must } from '../../testing/must';
 import { AndesCol, andesColFlex, AndesColBreakpointSize } from './grid-col';
 import { andesLength, andesResolveResponsive } from './grid-responsive';
 import {
@@ -262,6 +263,25 @@ describe('andesColFlex', () => {
     expect(andesColFlex('200px')).toBe('0 0 200px');
     expect(andesColFlex('30%')).toBe('0 0 30%');
   });
+  it('accepts every unit and a decimal part in a bare length', () => {
+    for (const unit of ['px', 'em', 'rem', '%', 'vw', 'vh', 'ch']) {
+      expect(andesColFlex(`1.5${unit}`)).toBe(`0 0 1.5${unit}`);
+    }
+    expect(andesColFlex(' 2rem ')).toBe('0 0 2rem');
+  });
+  it('passes malformed lengths through as written', () => {
+    for (const text of [
+      '1.px',
+      '.5px',
+      '1.2.3px',
+      'px',
+      '12',
+      '-3px',
+      '1e3px',
+    ]) {
+      expect(andesColFlex(text)).toBe(text);
+    }
+  });
   it('passes other strings through', () => {
     expect(andesColFlex('1 1 200px')).toBe('1 1 200px');
     expect(andesColFlex('auto')).toBe('auto');
@@ -460,7 +480,10 @@ describe('AndesRow and AndesCol', () => {
 
     it('observes the row and ignores the viewport', () => {
       const { row } = createContainer();
-      const [observer] = FakeResizeObserver.instances;
+      const observer = must(
+        FakeResizeObserver.instances[0],
+        'the row observer',
+      );
       expect(observer.observed).toEqual([row]);
       expect(row.getAttribute('data-breakpoint')).toBe('xs');
     });
@@ -468,7 +491,10 @@ describe('AndesRow and AndesCol', () => {
     it('resolves responsive props against the measured width, not the viewport', () => {
       const { fixture, host, row, a } = createContainer();
       const v = (el: HTMLElement, n: string) => el.style.getPropertyValue(n);
-      const [observer] = FakeResizeObserver.instances;
+      const observer = must(
+        FakeResizeObserver.instances[0],
+        'the row observer',
+      );
 
       expect(v(row, '--andes-row-gx')).toBe('8px');
       expect(v(a, '--andes-col-span')).toBe('24');
@@ -489,13 +515,19 @@ describe('AndesRow and AndesCol', () => {
 
     it('disconnects when the mode changes back and when destroyed', () => {
       const { fixture, host } = createContainer();
-      const [observer] = FakeResizeObserver.instances;
+      const observer = must(
+        FakeResizeObserver.instances[0],
+        'the row observer',
+      );
       host.source.set('viewport');
       fixture.detectChanges();
       expect(observer.disconnected).toBe(true);
       host.source.set('container');
       fixture.detectChanges();
-      const second = FakeResizeObserver.instances[1];
+      const second = must(
+        FakeResizeObserver.instances[1],
+        'the second observer',
+      );
       fixture.destroy();
       expect(second.disconnected).toBe(true);
     });
@@ -532,12 +564,20 @@ describe('AndesRow and AndesCol', () => {
       );
     });
 
+    it('the offset is padding inside the column, not a margin on its host', () => {
+      const css = flat(read('grid-col.css'));
+      expect(css).toContain('var(--_offset, 0) / 24');
+      expect(css).not.toMatch(/margin-inline-start/);
+    });
+
     it('offset, push and pull are logical so they flip in RTL', () => {
       const css = flat(read('grid-col.css'));
-      expect(css).toContain('margin-inline-start: calc(');
+      expect(css).toContain('padding-inline-start: calc(');
       expect(css).toContain('inset-inline-start: calc(');
       expect(css).toContain('inset-inline-end: calc(');
-      expect(css).not.toMatch(/margin-left|margin-right|[^-]left:|[^-]right:/);
+      expect(css).not.toMatch(
+        /margin-left|margin-right|padding-left|padding-right|[^-]left:|[^-]right:/,
+      );
     });
 
     it('defines a media query for every breakpoint above xs', () => {

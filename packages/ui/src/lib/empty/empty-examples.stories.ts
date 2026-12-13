@@ -13,7 +13,7 @@ import {
   emptyGrid,
 } from '../../testing/empty-story-layout';
 import { AndesButton } from '../button';
-import { AndesCascader } from '../cascader/cascader';
+import { AndesCascader } from '../cascader';
 import { AndesCheckbox } from '../checkbox';
 import { AndesSelect } from '../select';
 import { AndesTreeSelect } from '../tree-select';

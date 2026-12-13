@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { AndesCascader } from '../cascader/cascader';
+import { AndesCascader } from '../cascader';
 import { AndesSelect } from '../select';
 import { AndesTreeSelect } from '../tree-select';
 import { AndesEmptyProvider, type AndesEmptyConfig } from './empty-config';

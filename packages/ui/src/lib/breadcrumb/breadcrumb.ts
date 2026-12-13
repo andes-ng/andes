@@ -37,14 +37,14 @@ import {
   lucideEllipsis,
 } from '@ng-icons/lucide';
 
-import { AndesDropdownMenu } from '../dropdown-menu/dropdown-menu';
+import { AndesDropdownMenu } from '../dropdown-menu';
 import { renderAndesIcon } from '../icons';
-import { AndesDropdownMenuContent } from '../dropdown-menu/dropdown-menu-content';
-import { AndesDropdownMenuItem } from '../dropdown-menu/dropdown-menu-item';
-import { AndesDropdownMenuLabel } from '../dropdown-menu/dropdown-menu-label';
-import { AndesDropdownMenuSeparator } from '../dropdown-menu/dropdown-menu-separator';
-import { AndesDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu-trigger';
-import type { AndesDropdownMenuPlacement } from '../dropdown-menu/dropdown-menu-types';
+import { AndesDropdownMenuContent } from '../dropdown-menu';
+import { AndesDropdownMenuItem } from '../dropdown-menu';
+import { AndesDropdownMenuLabel } from '../dropdown-menu';
+import { AndesDropdownMenuSeparator } from '../dropdown-menu';
+import { AndesDropdownMenuTrigger } from '../dropdown-menu';
+import type { AndesDropdownMenuPlacement } from '../dropdown-menu';
 import {
   type AndesBreadcrumbClassNames,
   type AndesBreadcrumbDropdownAlign,

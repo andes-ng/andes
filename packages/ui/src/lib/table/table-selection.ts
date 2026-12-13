@@ -12,9 +12,9 @@ import { lucideChevronDown } from '@ng-icons/lucide';
 
 import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox/checkbox';
-import { AndesDropdownMenu } from '../dropdown-menu/dropdown-menu';
-import { AndesDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu-trigger';
-import type { AndesDropdownMenuClickEvent } from '../dropdown-menu/dropdown-menu-types';
+import { AndesDropdownMenu } from '../dropdown-menu';
+import { AndesDropdownMenuTrigger } from '../dropdown-menu';
+import type { AndesDropdownMenuClickEvent } from '../dropdown-menu';
 import { AndesRadio } from '../radio-group/radio';
 import { AndesTable } from './table';
 import {

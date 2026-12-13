@@ -57,14 +57,14 @@ import { AndesBreadcrumb } from '../breadcrumb/breadcrumb';
 import type { AndesBreadcrumbItemType } from '../breadcrumb/breadcrumb-items';
 import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox/checkbox';
-import { AndesDropdownMenu } from '../dropdown-menu/dropdown-menu';
-import { AndesDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu-trigger';
+import { AndesDropdownMenu } from '../dropdown-menu';
+import { AndesDropdownMenuTrigger } from '../dropdown-menu';
 import type {
   AndesDropdownMenuClickEvent,
   AndesDropdownMenuItemDef,
   AndesDropdownMenuItemOption,
   AndesDropdownMenuPlacement,
-} from '../dropdown-menu/dropdown-menu-types';
+} from '../dropdown-menu';
 import { AndesInput } from '../input';
 import { AndesPopoverOverlayContainer } from '../popover';
 import { AndesTooltip } from '../tooltip/tooltip';

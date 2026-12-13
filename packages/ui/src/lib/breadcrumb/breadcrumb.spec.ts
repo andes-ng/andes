@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 import { readFileSync } from 'node:fs';
 
 import { declaredValue } from '../../testing/computed-style';
-import { AndesDropdownMenu } from '../dropdown-menu/dropdown-menu';
+import { AndesDropdownMenu } from '../dropdown-menu';
 import {
   AndesBreadcrumb,
   AndesBreadcrumbEllipsis,

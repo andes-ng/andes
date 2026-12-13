@@ -21,7 +21,15 @@ const SKIP = new Set([
  * Folders of `packages/ui/src/lib` that are internal building blocks rather than components: they have a
  * barrel and a spec, but no story, because they draw nothing on their own.
  */
-const NO_STORY = new Set(['palette', 'icons']);
+const NO_STORY = new Set([
+  'palette',
+  'icons',
+  // Shared by several components and kept out of the public index: a folder of its own with a
+  // barrel (A2), and nothing to draw.
+  'palette-color',
+  'semantic-style',
+  'tag-overflow',
+]);
 
 /** Names the public API may export without `Andes` in them, each with the reason. */
 export const UNPREFIXED_EXPORTS: Readonly<Record<string, string>> = {};

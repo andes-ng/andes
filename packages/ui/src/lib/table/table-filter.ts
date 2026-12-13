@@ -32,8 +32,8 @@ import { AndesInput } from '../input';
 import { AndesPopover } from '../popover';
 import { AndesPopoverContent } from '../popover';
 import { AndesPopoverTrigger } from '../popover';
-import { AndesRadio } from '../radio-group/radio';
-import { AndesRadioGroup } from '../radio-group/radio-group';
+import { AndesRadio } from '../radio-group';
+import { AndesRadioGroup } from '../radio-group';
 import { AndesTable } from './table';
 import { AndesTableButtonAria } from './table-button-aria';
 import {

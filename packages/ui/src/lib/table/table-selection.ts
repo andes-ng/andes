@@ -15,7 +15,7 @@ import { AndesCheckbox } from '../checkbox';
 import { AndesDropdownMenu } from '../dropdown-menu';
 import { AndesDropdownMenuTrigger } from '../dropdown-menu';
 import type { AndesDropdownMenuClickEvent } from '../dropdown-menu';
-import { AndesRadio } from '../radio-group/radio';
+import { AndesRadio } from '../radio-group';
 import { AndesTable } from './table';
 import {
   ANDES_TABLE_SELECTABLE,

@@ -18,6 +18,19 @@ export type AndesDividerSize = 'sm' | 'md' | 'lg';
  */
 export type AndesDividerSpacing = AndesDividerSize | number | string;
 
+const isDigits = (text: string): boolean =>
+  text !== '' && [...text].every((char) => char >= '0' && char <= '9');
+
+/** An optional minus sign, digits, and optionally a dot followed by digits: `40`, `-4.5`. */
+function isPlainDecimal(text: string): boolean {
+  const unsigned = text.startsWith('-') ? text.slice(1) : text;
+  const [whole, fraction, ...rest] = unsigned.split('.');
+  if (rest.length > 0 || whole === undefined || !isDigits(whole)) {
+    return false;
+  }
+  return fraction === undefined || isDigits(fraction);
+}
+
 function toCssLength(value: number | string | undefined): string | null {
   if (value === undefined || value === null || value === '') {
     return null;
@@ -26,7 +39,8 @@ function toCssLength(value: number | string | undefined): string | null {
     return Number.isFinite(value) ? `${value}px` : null;
   }
   // A numeric attribute (`orientationMargin="40"`) is read as pixels.
-  return /^-?\d+(\.\d+)?$/.test(value.trim()) ? `${value.trim()}px` : value;
+  const trimmed = value.trim();
+  return isPlainDecimal(trimmed) ? `${trimmed}px` : value;
 }
 
 /**

@@ -1767,6 +1767,22 @@ interface AndesDisabledTime
   .disabledHours
   .disabledMinutes
   .disabledSeconds
+class AndesDivider
+  .align
+  .ariaLabel
+  .dashed
+  .decorative
+  .dotted
+  .orientation
+  .orientationMargin
+  .plain
+  .size
+  .variant
+type AndesDividerAlign
+type AndesDividerOrientation
+type AndesDividerSize
+type AndesDividerSpacing
+type AndesDividerVariant
 function andesDrawTransformedImage
 class AndesDropdownButton
   .activateItem
@@ -4431,6 +4447,17 @@ class AndesSelectTrigger
 class AndesSelectValue
   .placeholder
 type AndesSelectVariant
+class AndesSeparator
+  .align
+  .ariaLabel
+  .dashed
+  .decorative
+  .dotted
+  .orientation
+  .orientationMargin
+  .plain
+  .size
+  .variant
 class AndesSkeleton
   .active
   .animated

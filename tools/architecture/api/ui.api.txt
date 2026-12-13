@@ -4681,6 +4681,42 @@ interface AndesSortState
   .columnId
   .direction
 type AndesSortValue
+class AndesSplitter
+  .collapse
+  .collapseLabel
+  .collapsePanel
+  .expandLabel
+  .expandPanel
+  .getSizes
+  .handleLabel
+  .lazy
+  .orientation
+  .reset
+  .resizeEnd
+  .resizeStart
+  .resized
+  .sizes
+  .storageKey
+  .togglePanel
+interface AndesSplitterCollapseEvent
+  .collapsed
+  .index
+  .sizes
+type AndesSplitterOrientation
+class AndesSplitterPanel
+  .collapsed
+  .collapsedSize
+  .collapsible
+  .content
+  .id
+  .max
+  .min
+  .resizable
+  .size
+interface AndesSplitterResizeEvent
+  .handleIndex
+  .sizes
+type AndesSplitterSize
 class AndesStep
   .description
   .descriptionText

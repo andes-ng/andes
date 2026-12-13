@@ -20,12 +20,11 @@ import { lucideX } from '@ng-icons/lucide';
 
 import type { AndesPaletteColor } from '../palette';
 import { resolvePaletteColor } from '../palette-color';
+import { resolveSemantic, toStyleMap } from '../semantic-style';
 import {
   AndesTagClassNames,
   AndesTagSemantic,
   AndesTagStyles,
-  resolveSemantic,
-  toStyleMap,
 } from './tag-semantic';
 
 /**

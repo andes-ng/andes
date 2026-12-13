@@ -184,7 +184,8 @@ function setup(configure: (host: HostComponent) => void = () => undefined) {
   const el = fixture.nativeElement as HTMLElement;
   const render = () => fixture.detectChanges();
   const settle = async () => {
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     render();
   };
   const tools = () =>
@@ -832,8 +833,10 @@ describe('AndesOrgChart toolbar', () => {
       await s.host.chart().enterFullscreen();
       const before = s.host.chart().viewport();
       await sized(s, 1600, 900);
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      expect(s.host.chart().viewport()).not.toEqual(before);
+      await vi.waitFor(() => {
+        s.render();
+        expect(s.host.chart().viewport()).not.toEqual(before);
+      });
     });
 
     it('does nothing where the browser has no Fullscreen API, and hides the tool', async () => {
@@ -942,8 +945,7 @@ describe('AndesOrgChart toolbar', () => {
       ]);
       must(items[3], 'items[3]').click();
       await s.settle();
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(saved).toEqual(['org-chart.svg']);
+      await vi.waitFor(() => expect(saved).toEqual(['org-chart.svg']));
       expect(s.host.exports[0]).toMatchObject({ format: 'svg', scope: 'view' });
     });
 
@@ -956,8 +958,7 @@ describe('AndesOrgChart toolbar', () => {
       await sized(s);
       s.tool('capture').click();
       await s.settle();
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(s.host.failures).toHaveLength(1);
+      await vi.waitFor(() => expect(s.host.failures).toHaveLength(1));
       expect(s.host.exports).toHaveLength(0);
     });
 
@@ -1045,8 +1046,7 @@ describe('AndesOrgChart toolbar', () => {
       await sized(s);
       s.tool('print').click();
       await s.settle();
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(print).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(print).toHaveBeenCalledTimes(1));
       expect(during).not.toBeNull();
       const seen = during as unknown as {
         root: Element;
@@ -1089,8 +1089,7 @@ describe('AndesOrgChart toolbar', () => {
       await sized(s);
       s.tool('print').click();
       await s.settle();
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(s.host.failures).toHaveLength(1);
+      await vi.waitFor(() => expect(s.host.failures).toHaveLength(1));
     });
   });
 

@@ -452,27 +452,30 @@ describe('AndesOverlayPrimitive exit animations', () => {
         const { fixture, overlay, pane, reasons, openedCount } =
           await createHost(andesOverlayPreset('popover'));
 
-        overlay.close();
-        overlay.open(fixture.componentInstance.content());
-        fixture.detectChanges();
+        vi.useFakeTimers();
+        try {
+          overlay.close();
+          overlay.open(fixture.componentInstance.content());
+          fixture.detectChanges();
 
-        expect(overlay.isOpen()).toBe(true);
-        expect(overlay.panelElement()).toBe(pane);
-        expect(pane.isConnected).toBe(true);
-        expect(
-          pane.querySelectorAll(`[${ANDES_OVERLAY_CLOSING_ATTRIBUTE}]`),
-        ).toHaveLength(0);
-        expect(isClosing(pane)).toBe(false);
-        expect(pane.style.pointerEvents).toBe('');
+          expect(overlay.isOpen()).toBe(true);
+          expect(overlay.panelElement()).toBe(pane);
+          expect(pane.isConnected).toBe(true);
+          expect(
+            pane.querySelectorAll(`[${ANDES_OVERLAY_CLOSING_ATTRIBUTE}]`),
+          ).toHaveLength(0);
+          expect(isClosing(pane)).toBe(false);
+          expect(pane.style.pointerEvents).toBe('');
 
-        // The cancelled animation settling, or the cap elapsing, changes nothing.
-        exit.finish();
-        await new Promise((resolve) =>
-          setTimeout(resolve, ANDES_OVERLAY_EXIT_TIMEOUT_MS + 20),
-        );
-        expect(pane.isConnected).toBe(true);
-        expect(reasons).toEqual([]);
-        expect(openedCount()).toBe(1);
+          // The cancelled animation settling, or the cap elapsing, changes nothing.
+          exit.finish();
+          await vi.advanceTimersByTimeAsync(ANDES_OVERLAY_EXIT_TIMEOUT_MS + 20);
+          expect(pane.isConnected).toBe(true);
+          expect(reasons).toEqual([]);
+          expect(openedCount()).toBe(1);
+        } finally {
+          vi.useRealTimers();
+        }
       });
 
       it('restores dismissal, so the reopened overlay closes again', async () => {

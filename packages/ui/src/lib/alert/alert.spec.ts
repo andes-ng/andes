@@ -1778,10 +1778,10 @@ describe('AndesAlert classNames and styles', () => {
       expect(part(name).classList).toContain('mine');
       expect(part(name).classList.length).toBeGreaterThan(1);
       // Only that part.
-      for (const other of Object.keys(PARTS) as AndesAlertPart[]) {
-        if (other !== name) {
-          expect(part(other).classList).not.toContain('mine');
-        }
+      for (const other of (Object.keys(PARTS) as AndesAlertPart[]).filter(
+        (key) => key !== name,
+      )) {
+        expect(part(other).classList).not.toContain('mine');
       }
     },
   );
@@ -1794,10 +1794,10 @@ describe('AndesAlert classNames and styles', () => {
       fixture.detectChanges();
 
       expect(part(name).style.color).toBe('rgb(1, 2, 3)');
-      for (const other of Object.keys(PARTS) as AndesAlertPart[]) {
-        if (other !== name) {
-          expect(part(other).style.color).toBe('');
-        }
+      for (const other of (Object.keys(PARTS) as AndesAlertPart[]).filter(
+        (key) => key !== name,
+      )) {
+        expect(part(other).style.color).toBe('');
       }
     },
   );

@@ -239,19 +239,24 @@ describe.each(scroller)('Carousel scroller stories: %s', (_, module) => {
 describe('Carousel motion stories added for the shorthands', () => {
   const module = asModule(motionStories);
 
-  it.each([
-    ['FadeShorthand', 'fade'],
-    ['AutoplayDotProgress', 'andes-carousel__dot--progress'],
-  ])('%s renders', (name, expected) => {
+  const render = (name: string): HTMLElement => {
     const fixture = mount(resolve(module.default, module[name] as AnyStory));
-    const root: HTMLElement = fixture.nativeElement;
+    return fixture.nativeElement;
+  };
 
-    if (expected === 'fade') {
-      expect(
-        root.querySelector('andes-carousel')?.getAttribute('data-effect'),
-      ).toBe('fade');
-    } else {
-      expect(root.querySelector(`.${expected}`)).not.toBeNull();
-    }
+  it('FadeShorthand renders', () => {
+    expect(
+      render('FadeShorthand')
+        .querySelector('andes-carousel')
+        ?.getAttribute('data-effect'),
+    ).toBe('fade');
+  });
+
+  it('AutoplayDotProgress renders', () => {
+    expect(
+      render('AutoplayDotProgress').querySelector(
+        '.andes-carousel__dot--progress',
+      ),
+    ).not.toBeNull();
   });
 });

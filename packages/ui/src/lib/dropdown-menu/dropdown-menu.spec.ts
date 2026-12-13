@@ -201,10 +201,10 @@ describe('AndesDropdownMenu', () => {
     return {
       fixture,
       host: fixture.componentInstance,
-      trigger: () => byId('trigger')!,
-      outside: () => byId('outside')!,
+      trigger: () => must(byId('trigger'), 'trigger'),
+      outside: () => must(byId('outside'), 'outside'),
       menu: () => document.querySelector('[role="menu"]') as HTMLElement | null,
-      item: (id: string) => byId(id)!,
+      item: (id: string) => must(byId(id), id),
     };
   }
 
@@ -321,14 +321,17 @@ describe('AndesDropdownMenu', () => {
   });
 
   describe('typeahead', () => {
+    afterEach(() => vi.useRealTimers());
+
     it('jumps to the item whose text starts with the typed character', async () => {
       const { fixture, trigger, item } = createHost();
       trigger().click();
       await open(fixture);
 
+      vi.useFakeTimers();
       pressKey(item('edit'), 'a');
       // Typeahead matching is debounced by the CDK's `ListKeyManager`.
-      await new Promise((resolve) => setTimeout(resolve, 250));
+      await vi.advanceTimersByTimeAsync(250);
       fixture.detectChanges();
 
       expect(document.activeElement).toBe(item('archive'));
@@ -418,9 +421,12 @@ describe('AndesDropdownMenu', () => {
     async function openRadioGroupHost() {
       const fixture = TestBed.createComponent(RadioGroupHostComponent);
       fixture.detectChanges();
-      (fixture.nativeElement as HTMLElement)
-        .querySelector<HTMLElement>('#trigger')!
-        .click();
+      must(
+        (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+          '#trigger',
+        ),
+        'trigger',
+      ).click();
       await open(fixture);
       const item = (id: string) =>
         document.querySelector(`#${id}`) as HTMLElement;
@@ -430,7 +436,10 @@ describe('AndesDropdownMenu', () => {
     it('is role="group", named by its label, with menuitemradio items', async () => {
       const { item } = await openRadioGroupHost();
       const group = item('sortGroup');
-      const label = group.querySelector('.andes-dropdown-menu__label')!;
+      const label = must(
+        group.querySelector('.andes-dropdown-menu__label'),
+        'group label',
+      );
 
       expect(group.getAttribute('role')).toBe('group');
       expect(group.getAttribute('aria-labelledby')).toBe(label.id);
@@ -506,7 +515,7 @@ describe('AndesDropdownMenu', () => {
       trigger().click();
       await open(fixture);
 
-      const style = getComputedStyle(menu()!);
+      const style = getComputedStyle(must(menu(), 'menu'));
 
       expect(style.display).toBe('flex');
       expect(style.flexDirection).toBe('column');
@@ -563,11 +572,13 @@ describe('AndesDropdownMenu', () => {
       trigger().click();
       await open(fixture);
 
-      const panel = getComputedStyle(menu()!);
+      const panel = getComputedStyle(must(menu(), 'menu'));
       expect(panel.fontSize).toBe('var(--andes-text-font-size, 0.875rem)');
       expect(panel.lineHeight).toBe('var(--andes-text-line-height, 1.375rem)');
       const label = getComputedStyle(
-        menu()!.querySelector('andes-dropdown-menu-label') as Element,
+        must(menu(), 'menu').querySelector(
+          'andes-dropdown-menu-label',
+        ) as Element,
       );
       // The label is a 32px row like any other: the same 14/22 text, in the muted foreground.
       expect(label.fontSize).toBe('var(--andes-text-font-size, 0.875rem)');
@@ -631,7 +642,7 @@ describe('AndesDropdownMenu', () => {
       trigger().click();
       await open(fixture);
 
-      const separator = menu()!.querySelector(
+      const separator = must(menu(), 'menu').querySelector(
         '[role="separator"]',
       ) as HTMLElement;
       const style = getComputedStyle(separator);

@@ -316,13 +316,12 @@ describe('andesOrgChartLayout', () => {
       const result = layout(team, { leafLayout: 'compact', nodeGap: 20 });
       const parent = box(result, 'm');
       const stem = centerX(parent);
-      for (let index = 0; index < 6; index++) {
+      for (const index of [0, 2, 4]) {
         const card = box(result, `e${index}`);
-        if (index % 2 === 0) {
-          expect(card.x + card.width).toBe(stem - 20);
-        } else {
-          expect(card.x).toBe(stem + 20);
-        }
+        expect(card.x + card.width).toBe(stem - 20);
+      }
+      for (const index of [1, 3, 5]) {
+        expect(box(result, `e${index}`).x).toBe(stem + 20);
       }
       expect(box(result, 'e0').y).toBe(box(result, 'e1').y);
       expect(box(result, 'e2').y).toBeGreaterThan(box(result, 'e0').y);

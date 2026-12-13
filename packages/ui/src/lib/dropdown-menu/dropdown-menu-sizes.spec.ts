@@ -164,7 +164,8 @@ describe('dropdown-menu.css sizes', () => {
 // Behaviour: the gap to the trigger and the panel's minimum width
 // ---------------------------------------------------------------------------
 
-const sleep = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// Yields to the event loop so zero-delay timers and queued microtasks run.
+const sleep = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 async function settle(fixture: ComponentFixture<unknown>) {
   fixture.detectChanges();

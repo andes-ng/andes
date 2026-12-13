@@ -162,9 +162,10 @@ describe.each(modules)('Steps stories: %s', (_, module) => {
       };
       await settle();
 
-      if (!NO_STEPS_UNTIL_OPENED.has((story as AnyStory).name ?? '')) {
-        expect(root.querySelectorAll('andes-step').length).toBeGreaterThan(0);
-      }
+      expect(
+        NO_STEPS_UNTIL_OPENED.has((story as AnyStory).name ?? '') ||
+          root.querySelectorAll('andes-step').length > 0,
+      ).toBe(true);
 
       // The demo's own buttons and switches, then the steps and the folded markers.
       for (const control of Array.from(root.querySelectorAll(CONTROLS))) {

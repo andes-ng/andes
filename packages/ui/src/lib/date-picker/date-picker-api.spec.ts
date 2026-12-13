@@ -404,6 +404,10 @@ describe('AndesDatePicker time options', () => {
   });
 
   describe('changeOnScroll', () => {
+    // Scrolling settles after a debounce, which the faked clock moves.
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
     /** Lays the options of a column out 28px apart, as the stylesheet does. */
     function layOut(column: HTMLElement): void {
       Array.from(column.querySelectorAll('[role="option"]')).forEach(
@@ -418,7 +422,7 @@ describe('AndesDatePicker time options', () => {
     async function scroll(column: HTMLElement, top: number) {
       column.scrollTop = top;
       column.dispatchEvent(new Event('scroll'));
-      await new Promise((resolve) => setTimeout(resolve, 150));
+      await vi.advanceTimersByTimeAsync(150);
     }
 
     it('picks the option a scrolled column rests on', async () => {

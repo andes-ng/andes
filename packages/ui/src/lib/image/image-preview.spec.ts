@@ -1289,9 +1289,10 @@ describe('AndesImagePreview, geometry and behavior', () => {
         key('PageDown');
         f.detectChanges();
         expect(q('.andes-image-preview__leaving')).not.toBeNull();
-        await new Promise((resolve) => setTimeout(resolve, 450));
-        f.detectChanges();
-        expect(q('.andes-image-preview__leaving')).toBeNull();
+        await vi.waitFor(() => {
+          f.detectChanges();
+          expect(q('.andes-image-preview__leaving')).toBeNull();
+        });
       });
 
       it('grows out of the origin element and shrinks into the one now shown', () => {

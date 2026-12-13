@@ -1234,9 +1234,7 @@ describe('AndesOverlayPrimitive', () => {
       expect(overlay.isBackgroundInert()).toBe(true);
       // Real browsers reflect the content attribute onto the IDL property; jsdom
       // does not implement `inert` at all, so only assert reflection where it exists.
-      if (supportsNativeInert()) {
-        expect(background().inert).toBe(true);
-      }
+      expect(!supportsNativeInert() || background().inert).toBe(true);
 
       overlay.close();
       fixture.detectChanges();

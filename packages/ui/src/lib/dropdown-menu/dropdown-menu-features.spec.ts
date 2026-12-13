@@ -94,12 +94,13 @@ function pointer(target: EventTarget, type: 'pointerenter' | 'pointerleave') {
   target.dispatchEvent(event);
 }
 
-const sleep = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// Yields to the event loop so zero-delay timers and queued microtasks run.
+const sleep = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-async function settle(fixture: ComponentFixture<unknown>, ms = 0) {
+async function settle(fixture: ComponentFixture<unknown>) {
   fixture.detectChanges();
   await fixture.whenStable();
-  await sleep(ms);
+  await sleep();
   fixture.detectChanges();
   await fixture.whenStable();
 }
@@ -306,29 +307,29 @@ describe('AndesDropdownMenu - extended features', () => {
     it('opens on pointer enter without moving focus, and closes on pointer leave', async () => {
       byId('outside').focus();
       pointer(byId('trigger'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
 
       expect(menus()).toHaveLength(1);
       expect(document.activeElement).toBe(byId('outside'));
       expect(host.changes).toEqual([{ open: true, source: 'hover' }]);
 
       pointer(byId('trigger'), 'pointerleave');
-      await settle(fixture, 5);
+      await settle(fixture);
       expect(menus()).toHaveLength(0);
       expect(host.changes.at(-1)).toEqual({ open: false, source: 'hover' });
     });
 
     it('stays open while the pointer moves from the trigger into the panel', async () => {
       pointer(byId('trigger'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
       pointer(byId('trigger'), 'pointerleave');
       pointer(must(menus()[0], 'menus()[0]'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
 
       expect(menus()).toHaveLength(1);
 
       pointer(must(menus()[0], 'menus()[0]'), 'pointerleave');
-      await settle(fixture, 5);
+      await settle(fixture);
       expect(menus()).toHaveLength(0);
     });
 
@@ -346,7 +347,7 @@ describe('AndesDropdownMenu - extended features', () => {
       host.autoFocus.set(true);
       await settle(fixture);
       pointer(byId('trigger'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
 
       expect(document.activeElement).toBe(byId('edit'));
     });
@@ -676,23 +677,23 @@ describe('AndesDropdownMenu - extended features', () => {
     it('opens on hover after the intent delay, and closes when a sibling is hovered', async () => {
       await openRoot();
       pointer(byId('shareTrigger'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
       expect(menus()).toHaveLength(2);
 
       pointer(byId('shareTrigger'), 'pointerleave');
       pointer(byId('archive'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
       expect(menus()).toHaveLength(1);
     });
 
     it('does not close when the pointer moves on into the submenu itself', async () => {
       await openRoot();
       pointer(byId('shareTrigger'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
       pointer(byId('shareTrigger'), 'pointerleave');
       pointer(byId('archive'), 'pointerenter');
       pointer(must(menus()[1], 'menus()[1]'), 'pointerenter');
-      await settle(fixture, 5);
+      await settle(fixture);
 
       expect(menus()).toHaveLength(2);
     });
@@ -1157,8 +1158,10 @@ describe('AndesDropdownButton', () => {
     const caret = must(mainItems[1], 'caret');
     expect(main.querySelector('.andes-button__spinner')).toBeNull();
 
-    await settle(fixture, 60);
-    expect(main.querySelector('.andes-button__spinner')).toBeTruthy();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(main.querySelector('.andes-button__spinner')).toBeTruthy();
+    });
     expect(caret.querySelector('.andes-button__spinner')).toBeNull();
   });
 

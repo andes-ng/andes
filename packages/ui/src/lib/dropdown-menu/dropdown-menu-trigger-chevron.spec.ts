@@ -9,7 +9,8 @@ import { AndesButton } from '../button/button';
 import { AndesDropdownMenu } from './dropdown-menu';
 import { AndesDropdownMenuTrigger } from './dropdown-menu-trigger';
 
-const sleep = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// Yields to the event loop so zero-delay timers and queued microtasks run.
+const sleep = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 async function settle(fixture: ComponentFixture<unknown>) {
   fixture.detectChanges();

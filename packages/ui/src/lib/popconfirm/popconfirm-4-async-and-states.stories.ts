@@ -14,8 +14,8 @@ import {
 } from '../../testing/popover-story-kit';
 import { AndesButton } from '../button';
 import { AndesSwitch } from '../switch';
-import { AndesTooltip } from '../tooltip/tooltip';
-import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
+import { AndesTooltip } from '../tooltip';
+import { AndesTooltipTrigger } from '../tooltip';
 import { AndesPopconfirmTrigger } from '../popover';
 import { AndesPopconfirm } from './popconfirm';
 

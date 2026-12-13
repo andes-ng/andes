@@ -23,8 +23,8 @@ import { AndesDropdownMenuTrigger } from '../dropdown-menu';
 import { AndesSelect } from '../select';
 import { AndesSwitch } from '../switch';
 import { AndesTag } from '../tag';
-import { AndesTooltip } from '../tooltip/tooltip';
-import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
+import { AndesTooltip } from '../tooltip';
+import { AndesTooltipTrigger } from '../tooltip';
 import { AndesPopover } from './popover';
 import { AndesPopoverContent } from './popover-content';
 import {

@@ -12,8 +12,8 @@ import {
 } from '@angular/core';
 import clsx from 'clsx';
 
-import { AndesTooltip } from '../tooltip/tooltip';
-import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
+import { AndesTooltip } from '../tooltip';
+import { AndesTooltipTrigger } from '../tooltip';
 import { AndesTable, type AndesTableAlign } from './table';
 import {
   andesCellModifiers,

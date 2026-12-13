@@ -67,9 +67,9 @@ import type {
 } from '../dropdown-menu';
 import { AndesInput } from '../input';
 import { AndesPopoverOverlayContainer } from '../popover';
-import { AndesTooltip } from '../tooltip/tooltip';
-import { AndesTooltipContent } from '../tooltip/tooltip-content';
-import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
+import { AndesTooltip } from '../tooltip';
+import { AndesTooltipContent } from '../tooltip';
+import { AndesTooltipTrigger } from '../tooltip';
 import {
   type AndesOrgChartExportFormat,
   type AndesOrgChartExportOptions,

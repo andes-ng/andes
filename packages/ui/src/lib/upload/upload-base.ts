@@ -25,7 +25,7 @@ import type {
   AndesImageLabels,
   AndesImagePreviewConfig,
   AndesImagePreviewItem,
-} from '../image/image-types';
+} from '../image';
 import {
   formatFileSize,
   formatMessage,

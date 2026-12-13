@@ -25,7 +25,7 @@ import {
 
 import { ANDES_BUTTON_CONTEXT } from '../button';
 import { AndesButton } from '../button';
-import { AndesImagePreview } from '../image/image-preview';
+import { AndesImagePreview } from '../image';
 import { AndesUploadBase } from './upload-base';
 
 /** The lucide icons the control draws (registered by the component, no app setup needed). */

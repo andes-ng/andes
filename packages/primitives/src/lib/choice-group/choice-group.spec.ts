@@ -16,6 +16,7 @@ import {
   AndesChoiceMode,
   AndesChoiceValue,
 } from './choice-group-types';
+import { must } from '../../testing/must';
 
 /**
  * The key manager under the group reads the deprecated-but-universal `KeyboardEvent.keyCode`,
@@ -244,11 +245,11 @@ function setup<T>(component: Type<T>) {
       fixture.detectChanges();
     },
     focus: (index: number) => {
-      helpers.items()[index].focus();
+      must(helpers.items()[index], 'helpers.items()[index]').focus();
       helpers.flush();
     },
     click: (index: number) => {
-      helpers.items()[index].click();
+      must(helpers.items()[index], 'helpers.items()[index]').click();
       helpers.flush();
     },
     press: (key: string, modifiers?: Partial<KeyboardEventInit>) => {
@@ -281,8 +282,12 @@ describe('AndesChoiceGroup', () => {
         'unchecked',
         'unchecked',
       ]);
-      expect(items()[0].hasAttribute('aria-selected')).toBe(false);
-      expect(items()[0].hasAttribute('aria-pressed')).toBe(false);
+      expect(must(items()[0], 'items()[0]').hasAttribute('aria-selected')).toBe(
+        false,
+      );
+      expect(must(items()[0], 'items()[0]').hasAttribute('aria-pressed')).toBe(
+        false,
+      );
       expect(group().hasAttribute('aria-orientation')).toBe(false);
     });
 
@@ -416,7 +421,7 @@ describe('AndesChoiceGroup', () => {
       const { focus, items } = setup(RadioHarness);
       focus(1);
 
-      const keyup = dispatchKey('keyup', items()[1], ' ');
+      const keyup = dispatchKey('keyup', must(items()[1], 'items()[1]'), ' ');
 
       expect(keyup.defaultPrevented).toBe(true);
     });
@@ -587,10 +592,14 @@ describe('AndesChoiceGroup', () => {
       fixture.componentInstance.disabled.set(true);
       fixture.detectChanges();
 
-      const event = dispatchKey('keydown', items()[0], 'ArrowRight');
+      const event = dispatchKey(
+        'keydown',
+        must(items()[0], 'items()[0]'),
+        'ArrowRight',
+      );
       fixture.detectChanges();
       click(1);
-      dispatchKey('keydown', items()[1], ' ');
+      dispatchKey('keydown', must(items()[1], 'items()[1]'), ' ');
 
       expect(event.defaultPrevented).toBe(false);
       expect(fixture.componentInstance.value()).toBeNull();
@@ -623,8 +632,12 @@ describe('AndesChoiceGroup', () => {
       click(1);
 
       expect(fixture.componentInstance.value()).toBeNull();
-      expect(items()[1].getAttribute('data-disabled')).toBe('');
-      expect(items()[0].hasAttribute('data-disabled')).toBe(false);
+      expect(must(items()[1], 'items()[1]').getAttribute('data-disabled')).toBe(
+        '',
+      );
+      expect(must(items()[0], 'items()[0]').hasAttribute('data-disabled')).toBe(
+        false,
+      );
     });
   });
 
@@ -725,8 +738,8 @@ describe('AndesChoiceGroup', () => {
       press('ArrowRight');
       expect(attr('tabindex')).toEqual(['-1', '-1', '0', '-1']);
 
-      items()[2].blur();
-      items()[2].dispatchEvent(
+      must(items()[2], 'items()[2]').blur();
+      must(items()[2], 'items()[2]').dispatchEvent(
         new FocusEvent('focusout', { bubbles: true, relatedTarget: null }),
       );
       fixture.detectChanges();
@@ -740,7 +753,7 @@ describe('AndesChoiceGroup', () => {
       fixture.detectChanges();
       focus(1);
 
-      items()[1].dispatchEvent(
+      must(items()[1], 'items()[1]').dispatchEvent(
         new FocusEvent('focusout', {
           bubbles: true,
           relatedTarget: items()[2],
@@ -1082,8 +1095,10 @@ describe('AndesChoiceGroup', () => {
     it('works on non-button items, using aria-disabled only', () => {
       const { items, fixture } = setup(SegmentedRtlHarness);
 
-      expect(items()[0].tagName).toBe('DIV');
-      expect(items()[0].hasAttribute('disabled')).toBe(false);
+      expect(must(items()[0], 'items()[0]').tagName).toBe('DIV');
+      expect(must(items()[0], 'items()[0]').hasAttribute('disabled')).toBe(
+        false,
+      );
       expect(fixture.nativeElement).toBeTruthy();
     });
 
@@ -1159,8 +1174,10 @@ describe('AndesChoiceGroup', () => {
       fixture.componentInstance.mode.set('multiple');
       fixture.componentInstance.value.set(['apple', 'banana']);
       fixture.detectChanges();
-      const group =
-        fixture.debugElement.children[0].injector.get(AndesChoiceGroup);
+      const group = must(
+        fixture.debugElement.children[0],
+        'fixture.debugElement.children[0]',
+      ).injector.get(AndesChoiceGroup);
 
       group.clear();
       group.clear();

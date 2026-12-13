@@ -5,6 +5,7 @@ import { AndesListNavigation } from './list-navigation';
 import { AndesListNavigationItem } from './list-navigation-item';
 import { AndesListNavigationKeys } from './list-navigation-keys';
 import { AndesListNavigationConfig } from './list-navigation-types';
+import { must } from '../../testing/must';
 
 /**
  * `ListKeyManager` reads the deprecated-but-universal `KeyboardEvent.keyCode`, which jsdom
@@ -406,8 +407,12 @@ describe('AndesListNavigation', () => {
       ]);
       fixture.detectChanges();
 
-      expect(items()[0].hasAttribute('data-disabled')).toBe(false);
-      expect(items()[1].getAttribute('data-disabled')).toBe('');
+      expect(must(items()[0], 'items()[0]').hasAttribute('data-disabled')).toBe(
+        false,
+      );
+      expect(must(items()[1], 'items()[1]').getAttribute('data-disabled')).toBe(
+        '',
+      );
     });
   });
 
@@ -557,8 +562,12 @@ describe('AndesListNavigation', () => {
 
       press('ArrowDown');
 
-      expect(items()[0].getAttribute('data-active')).toBe('');
-      expect(items()[1].hasAttribute('data-active')).toBe(false);
+      expect(must(items()[0], 'items()[0]').getAttribute('data-active')).toBe(
+        '',
+      );
+      expect(must(items()[1], 'items()[1]').hasAttribute('data-active')).toBe(
+        false,
+      );
     });
 
     it('never publishes aria-activedescendant', () => {
@@ -572,7 +581,9 @@ describe('AndesListNavigation', () => {
     it('follows focus that the user moved directly, e.g. by clicking an item', () => {
       const { fixture, navigation, items } = createRovingHost();
 
-      items()[2].dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      must(items()[2], 'items()[2]').dispatchEvent(
+        new FocusEvent('focusin', { bubbles: true }),
+      );
       fixture.detectChanges();
 
       expect(navigation.activeItem()?.getLabel()).toBe('Banana');
@@ -600,10 +611,14 @@ describe('AndesListNavigation', () => {
       const { keyHost, press, items } = createActiveDescendantHost();
 
       press('ArrowDown');
-      expect(keyHost.getAttribute('aria-activedescendant')).toBe(items()[0].id);
+      expect(keyHost.getAttribute('aria-activedescendant')).toBe(
+        must(items()[0], 'items()[0]').id,
+      );
 
       press('ArrowDown');
-      expect(keyHost.getAttribute('aria-activedescendant')).toBe(items()[1].id);
+      expect(keyHost.getAttribute('aria-activedescendant')).toBe(
+        must(items()[1], 'items()[1]').id,
+      );
     });
 
     it('gives every item a stable, unique id and no tabindex', () => {
@@ -683,7 +698,9 @@ describe('AndesListNavigation', () => {
     it('focuses a specific item, moving real focus in roving mode', () => {
       const { fixture, navigation, items } = createRovingHost();
 
-      navigation.focusItem(navigation.items()[2]);
+      navigation.focusItem(
+        must(navigation.items()[2], 'navigation.items()[2]'),
+      );
       fixture.detectChanges();
 
       expect(navigation.activeItem()?.getLabel()).toBe('Banana');
@@ -694,12 +711,14 @@ describe('AndesListNavigation', () => {
       const { fixture, navigation, items } = createRovingHost();
       const before = document.activeElement;
 
-      navigation.setActiveItemSilently(navigation.items()[2]);
+      navigation.setActiveItemSilently(
+        must(navigation.items()[2], 'navigation.items()[2]'),
+      );
       fixture.detectChanges();
 
       expect(navigation.activeItem()?.getLabel()).toBe('Banana');
       expect(document.activeElement).toBe(before);
-      expect(items()[2].getAttribute('tabindex')).toBe('0');
+      expect(must(items()[2], 'items()[2]').getAttribute('tabindex')).toBe('0');
     });
   });
 

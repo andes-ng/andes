@@ -11,6 +11,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AndesCheckedTree } from './checked-tree';
 import { AndesSelectionModel } from './selection-model';
 import type { AndesSelectionChange } from './selection-model-types';
+import { must } from '../../testing/must';
 
 interface Invoice {
   readonly id: number;
@@ -128,7 +129,9 @@ describe('AndesSelectionModel in a table-like component', () => {
     expect(header().indeterminate).toBe(true);
     expect(count()).toBe('1');
     expect(emitted).toHaveLength(1);
-    expect(emitted[0].added.map((row) => row.id)).toEqual([1]);
+    expect(must(emitted[0], 'emitted[0]').added.map((row) => row.id)).toEqual([
+      1,
+    ]);
   });
 
   it('selects every unlocked row from the header and checks it', () => {
@@ -151,7 +154,9 @@ describe('AndesSelectionModel in a table-like component', () => {
     expect([1, 2, 4, 5].every((id) => box(id).checked)).toBe(true);
     expect(box(3).checked).toBe(false);
     expect(emitted).toHaveLength(2);
-    expect(emitted[1].added.map((row) => row.id)).toEqual([2, 4, 5]);
+    expect(must(emitted[1], 'emitted[1]').added.map((row) => row.id)).toEqual([
+      2, 4, 5,
+    ]);
   });
 
   it('shift-clicking a selected row deselects the range', () => {

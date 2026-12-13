@@ -17,6 +17,7 @@ import {
   AndesTreeNavigationNode,
   AndesTreeNavigationRevealRequest,
 } from './tree-navigation-types';
+import { must } from '../../testing/must';
 
 function pressKey(
   target: Element,
@@ -1918,7 +1919,12 @@ describe('AndesTreeNavigation', () => {
       press('ArrowDown');
 
       expect(focused()).toBe('g5');
-      expect(fixture.componentInstance.reveals[0].key).toBe('g5');
+      expect(
+        must(
+          fixture.componentInstance.reveals[0],
+          'fixture.componentInstance.reveals[0]',
+        ).key,
+      ).toBe('g5');
     });
 
     it('opens a parent in the window and reaches children that are unmounted', () => {

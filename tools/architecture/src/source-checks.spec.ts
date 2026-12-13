@@ -6,6 +6,7 @@ import { REPO } from './lint-case';
 import {
   commentViolations,
   componentViolations,
+  cssViolations,
   deepImportViolations,
   publicNameViolations,
 } from './source-checks';
@@ -43,6 +44,10 @@ describe('the repository follows the source conventions', () => {
 
   it('prefixes every public name with Andes', () => {
     expect(publicNameViolations(REPO)).toEqual([]);
+  });
+
+  it('reads colors through custom properties and puts no margin on a host', () => {
+    expect(cssViolations(REPO)).toEqual([]);
   });
 });
 
@@ -90,6 +95,19 @@ describe('each source check fails on a file that breaks it', () => {
 
     expect(componentViolations(root)).toEqual([
       'packages/ui/src/lib/card lacks a barrel (index.ts), a spec, a story',
+    ]);
+  });
+
+  it('C1 names a literal color in a property and a margin on the host', () => {
+    const root = workspace({
+      'packages/ui/src/lib/tag/tag.css':
+        ':host {\n  --andes-tag-bg: #fff;\n  margin-inline: 4px;\n  color: #fff;\n}\n.icon {\n  margin-inline-end: 4px;\n  background: rgb(0 0 0);\n  border-color: var(--andes-tag-bg);\n}\n',
+    });
+
+    expect(cssViolations(root)).toEqual([
+      expect.stringContaining('margin-inline on :host'),
+      expect.stringContaining('color: #fff is a literal color'),
+      expect.stringContaining('background: rgb(0 0 0) is a literal color'),
     ]);
   });
 

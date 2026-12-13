@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
+import postcss from 'postcss';
 import ts from 'typescript';
 
 /** Checks that no AST rule can express: they read files and folders. Each returns its violations. */
@@ -144,4 +145,47 @@ export function publicNameViolations(root: string): string[] {
       (name) =>
         `${name} is exported by @andes-ng/ui without the Andes prefix; rename it or list it with a reason`,
     );
+}
+
+/** A literal color: a hex value, or a color function written with numbers instead of a token. */
+const LITERAL_COLOR =
+  /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*[\d.]/;
+
+/**
+ * C1: component CSS reaches colors through custom properties. A literal color may sit in the definition of a
+ * custom property (`--andes-tag-bg: #fff` is how a component declares its default and lets a theme override it),
+ * never directly in a property (`color: #fff`). A component also puts no `margin` on its own host: the screen
+ * decides the space between components.
+ */
+export function cssViolations(root: string): string[] {
+  const lib = join(root, 'packages/ui/src/lib');
+  const out: string[] = [];
+  for (const file of walk(lib, (p) => p.endsWith('.css'))) {
+    const where = relative(root, file);
+    postcss
+      .parse(readFileSync(file, 'utf8'), { from: file })
+      .walkDecls((declaration) => {
+        const line = `${where}:${declaration.source?.start?.line ?? 0}`;
+        if (
+          !declaration.prop.startsWith('--') &&
+          LITERAL_COLOR.test(declaration.value)
+        ) {
+          out.push(
+            `${line} ${declaration.prop}: ${declaration.value.trim()} is a literal color; define it as a custom property and read it with var()`,
+          );
+        }
+        const parent = declaration.parent;
+        const selector =
+          parent?.type === 'rule' ? (parent as postcss.Rule).selector : '';
+        const onHost = selector
+          .split(',')
+          .some((part) => /^\s*:host(\([^)]*\))?\s*$/.test(part));
+        if (/^margin/.test(declaration.prop) && onHost) {
+          out.push(
+            `${line} ${declaration.prop} on :host; the screen decides the space between components`,
+          );
+        }
+      });
+  }
+  return out;
 }

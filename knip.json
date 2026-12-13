@@ -19,8 +19,7 @@
       "ignoreDependencies": [
         "@angular/language-service",
         "dependency-cruiser",
-        "stylelint",
-        "stylelint-config-standard",
+
         "@arethetypeswrong/cli",
         "publint",
         "tw-animate-css"

@@ -34,7 +34,7 @@ import { AndesRate } from '../rate/rate';
 import { AndesSegmented } from '../segmented/segmented';
 import { AndesSelect } from '../select';
 import { AndesSlider } from '../slider/slider';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSwitch } from '../switch';
 import { AndesTextarea } from '../textarea/textarea';
 import { AndesToggle } from '../toggle/toggle';
 import { AndesToggleGroup } from '../toggle/toggle-group';

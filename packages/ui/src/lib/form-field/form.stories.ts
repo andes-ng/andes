@@ -14,7 +14,7 @@ import { AndesInputPassword } from '../input';
 import { AndesRadio } from '../radio-group/radio';
 import { AndesRadioGroup } from '../radio-group/radio-group';
 import { AndesSelect } from '../select';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSwitch } from '../switch';
 import { AndesForm } from './form';
 import { AndesFormField } from './form-field';
 import type {

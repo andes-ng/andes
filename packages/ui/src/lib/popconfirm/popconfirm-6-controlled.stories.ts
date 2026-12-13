@@ -13,7 +13,7 @@ import {
   withPopoverKit,
 } from '../../testing/popover-story-kit';
 import { AndesButton } from '../button';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSwitch } from '../switch';
 import { AndesPopconfirmTrigger } from '../popover';
 import type { AndesPopoverOpenChange } from '../popover';
 import { AndesPopconfirm } from './popconfirm';

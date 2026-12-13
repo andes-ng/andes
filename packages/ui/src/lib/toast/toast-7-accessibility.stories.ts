@@ -12,7 +12,7 @@ import {
 import { AndesButton } from '../button';
 import { AndesInput } from '../input';
 import { AndesSegmented } from '../segmented/segmented';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSwitch } from '../switch';
 import { AndesTag } from '../tag';
 import type { AndesToastRole, AndesToastSeverity } from './toast.types';
 import { AndesToastViewport } from './toast-viewport';

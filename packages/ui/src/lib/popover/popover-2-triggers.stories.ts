@@ -21,7 +21,7 @@ import { AndesInput } from '../input';
 import { AndesInputNumber } from '../input-number/input-number';
 import { AndesSelect } from '../select';
 import { AndesTextarea } from '../textarea/textarea';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSwitch } from '../switch';
 import { AndesTag } from '../tag';
 import { AndesTooltip } from '../tooltip/tooltip';
 import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';

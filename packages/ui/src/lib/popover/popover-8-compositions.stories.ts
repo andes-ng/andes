@@ -21,7 +21,7 @@ import { AndesDropdownMenuContent } from '../dropdown-menu/dropdown-menu-content
 import { AndesDropdownMenuItem } from '../dropdown-menu/dropdown-menu-item';
 import { AndesDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu-trigger';
 import { AndesSelect } from '../select';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSwitch } from '../switch';
 import { AndesTag } from '../tag';
 import { AndesTooltip } from '../tooltip/tooltip';
 import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';

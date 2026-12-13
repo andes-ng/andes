@@ -11,7 +11,7 @@ import {
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
 import { AndesButton } from '../button';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSwitch } from '../switch';
 import { AndesDatePicker } from './date-picker';
 import { FIELD_ROW } from '../../testing/story-layout';
 

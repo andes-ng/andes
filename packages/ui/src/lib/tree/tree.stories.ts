@@ -8,7 +8,7 @@ import {
 import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
 
 import { AndesSegmented } from '../segmented/segmented';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSwitch } from '../switch';
 import { AndesTree } from './tree';
 import { AndesTreeNodeTemplate } from './tree-node-template';
 import type { AndesTreeKey, AndesTreeNode } from './tree-types';

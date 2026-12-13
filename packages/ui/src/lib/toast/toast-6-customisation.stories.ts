@@ -20,7 +20,7 @@ import {
 } from '../../testing/toast-story-kit';
 import { AndesButton } from '../button';
 import { AndesInputNumber } from '../input-number/input-number';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSwitch } from '../switch';
 import { AndesTag } from '../tag';
 import type {
   AndesToastPart,

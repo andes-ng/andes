@@ -39,7 +39,7 @@ import { AndesForm } from '../form-field';
 import { AndesFormField } from '../form-field';
 import { AndesInput } from '../input';
 import { AndesSelect } from '../select';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSwitch } from '../switch';
 import { AndesTag } from '../tag';
 import { AndesStep } from './step';
 import { AndesStepPanel } from './step-panel';

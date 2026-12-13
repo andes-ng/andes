@@ -19,7 +19,7 @@ import { AndesRadioGroup } from '../radio-group/radio-group';
 import { AndesRate } from '../rate/rate';
 import { AndesSegmented } from '../segmented/segmented';
 import { AndesSlider } from '../slider/slider';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSwitch } from '../switch';
 import { AndesToggle } from '../toggle/toggle';
 import { AndesToggleGroup } from '../toggle/toggle-group';
 import { AndesFormField } from './form-field';

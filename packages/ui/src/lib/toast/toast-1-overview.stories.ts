@@ -14,7 +14,7 @@ import { AndesInputNumber } from '../input-number/input-number';
 import { AndesRadioGroup } from '../radio-group/radio-group';
 import { AndesSegmented } from '../segmented/segmented';
 import { AndesSelect } from '../select';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSwitch } from '../switch';
 import type { AndesToastPosition, AndesToastSeverity } from './toast.types';
 import { AndesToastViewport } from './toast-viewport';
 

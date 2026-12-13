@@ -13,7 +13,7 @@ import {
   wideStage,
 } from '../../testing/popover-story-kit';
 import { AndesButton } from '../button';
-import { AndesSwitch } from '../switch/switch';
+import { AndesSwitch } from '../switch';
 import { AndesTooltip } from '../tooltip/tooltip';
 import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
 import { AndesPopconfirmTrigger } from '../popover';

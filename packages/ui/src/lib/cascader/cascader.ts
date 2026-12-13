@@ -614,7 +614,7 @@ export class AndesCascader
       return null;
     }
     const nodes = this.entries()[0]?.nodes;
-    return nodes ? nodes[nodes.length - 1].key : null;
+    return nodes?.at(-1)?.key ?? null;
   });
 
   /** The nodes of the selected path, shown semibold; only a single selection has one. */
@@ -817,7 +817,7 @@ export class AndesCascader
   protected resultContext(
     result: AndesCascaderSearchResult,
   ): AndesCascaderOptionContext {
-    const node = result.nodes[result.nodes.length - 1];
+    const node = result.leaf;
     return {
       $implicit: node.option,
       label: node.label,
@@ -921,7 +921,7 @@ export class AndesCascader
   }
 
   protected resultBlocked(result: AndesCascaderSearchResult): boolean {
-    return this.isBlocked(result.nodes[result.nodes.length - 1]);
+    return this.isBlocked(result.leaf);
   }
 
   protected resultSelected(result: AndesCascaderSearchResult): boolean {
@@ -1570,7 +1570,10 @@ export class AndesCascader
       this.entries().length > 0
     ) {
       event.preventDefault();
-      this.removeEntry(this.entries()[this.entries().length - 1]);
+      const last = this.entries().at(-1);
+      if (last !== undefined) {
+        this.removeEntry(last);
+      }
       return;
     }
 
@@ -1664,7 +1667,7 @@ export class AndesCascader
         const step = event.key === 'ArrowDown' ? 1 : -1;
         const results = this.results();
         let index = this.activeResultIndex() + step;
-        while (index >= 0 && index < count && results[index].disabled) {
+        while (index >= 0 && index < count && results[index]?.disabled) {
           index += step;
         }
         if (index >= 0 && index < count) {
@@ -1732,7 +1735,7 @@ export class AndesCascader
     }
     const buffer = this.typeahead;
     const repeated = [...buffer].every((letter) => letter === buffer[0]);
-    const needle = repeated ? buffer[0] : buffer;
+    const needle = repeated ? buffer.charAt(0) : buffer;
     const active = this.activeNode();
     const at = active ? column.indexOf(active) : -1;
     // A fresh search (or one letter repeated) looks past the cursor; a longer one may stay.
@@ -1740,7 +1743,7 @@ export class AndesCascader
     this.clearPointerHighlight();
     for (let step = 0; step < column.length; step++) {
       const node = column[(from + step) % column.length];
-      if (foldText(node.label).startsWith(needle)) {
+      if (node !== undefined && foldText(node.label).startsWith(needle)) {
         this.setActive(node);
         return;
       }
@@ -1770,11 +1773,12 @@ export class AndesCascader
       return;
     }
     let index = column.indexOf(active) + delta;
-    while (index >= 0 && index < column.length && column[index].disabled) {
+    while (index >= 0 && index < column.length && column[index]?.disabled) {
       index += delta;
     }
-    if (index >= 0 && index < column.length) {
-      this.setActive(column[index]);
+    const target = column[index];
+    if (index >= 0 && target !== undefined) {
+      this.setActive(target);
     }
   }
 
@@ -1887,7 +1891,7 @@ export class AndesCascader
     if (!result || result.disabled) {
       return;
     }
-    const node = result.nodes[result.nodes.length - 1];
+    const node = result.leaf;
     if (this.multiple()) {
       this.toggleChecked(node);
       if (this.autoClearSearchValue()) {
@@ -1941,7 +1945,7 @@ export class AndesCascader
   private shownCheckStates(): Map<string, CheckState> {
     const states = new Map<string, CheckState>();
     const nodes = this.searching()
-      ? this.results().map((result) => result.nodes[result.nodes.length - 1])
+      ? this.results().map((result) => result.leaf)
       : this.columns().flatMap((column) => column.nodes);
     for (const node of nodes) {
       states.set(node.key, this.checkState(node));

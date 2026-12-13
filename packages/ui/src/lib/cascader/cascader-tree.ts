@@ -151,6 +151,8 @@ export function collectTerminals(
 export interface AndesCascaderSearchResult {
   readonly key: string;
   readonly nodes: AndesCascaderNode[];
+  /** The node the search matched: the last of `nodes`. */
+  readonly leaf: AndesCascaderNode;
   readonly labels: string[];
   /** The path holds a disabled option: it is listed but cannot be picked. */
   readonly disabled: boolean;
@@ -175,7 +177,7 @@ export function searchPaths(
   tree: AndesCascaderTree,
   text: string,
   options: {
-    search?: AndesCascaderSearch;
+    search?: AndesCascaderSearch | undefined;
     isCandidate: (node: AndesCascaderNode) => boolean;
   },
 ): AndesCascaderSearchResult[] {
@@ -205,6 +207,7 @@ export function searchPaths(
           results.push({
             key: node.key,
             nodes: path,
+            leaf: node,
             labels: path.map((entry) => entry.label),
             disabled: path.some((entry) => entry.disabled),
           });

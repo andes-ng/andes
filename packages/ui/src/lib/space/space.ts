@@ -32,7 +32,13 @@ const PRESETS: Record<AndesSpaceSizePreset, string> = {
   lg: 'var(--andes-space-6, 1.5rem)',
 };
 
-const PLAIN_NUMBER = /^\d+(\.\d+)?$/;
+const DIGITS = /^\d+$/;
+
+/** Digits with an optional fractional part (`12`, `1.5`); no sign, no unit, no bare dot. */
+function isPlainNumber(text: string): boolean {
+  const parts = text.split('.');
+  return parts.length <= 2 && parts.every((part) => DIGITS.test(part));
+}
 
 function toLength(value: AndesSpaceSizeValue): string {
   if (typeof value === 'number') {
@@ -41,7 +47,7 @@ function toLength(value: AndesSpaceSizeValue): string {
   if (value in PRESETS) {
     return PRESETS[value as AndesSpaceSizePreset];
   }
-  return PLAIN_NUMBER.test(value.trim()) ? `${value.trim()}px` : value;
+  return isPlainNumber(value.trim()) ? `${value.trim()}px` : value;
 }
 
 /**

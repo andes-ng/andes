@@ -133,7 +133,7 @@ const DEFAULT_OPERATOR_LABELS: AndesTextFilterOperatorLabels = {
         size="sm"
         [aria-label]="operatorLabel()"
         [value]="currentOperator()"
-        (valueChange)="write(0, $any($event))"
+        (valueChange)="writeOperator($event)"
       >
         <andes-select-trigger><andes-select-value /></andes-select-trigger>
         <andes-select-content>
@@ -183,6 +183,13 @@ export class AndesTableTextFilter {
   protected readonly currentOperator = computed(
     () => this.operator() || this.operators()[0] || 'contains',
   );
+
+  /** What the operator select emits: the operator the user picked. */
+  protected writeOperator(operator: unknown): void {
+    if (typeof operator === 'string') {
+      this.write(0, operator);
+    }
+  }
 
   protected readonly write = syncWithDraft(
     this.filter,

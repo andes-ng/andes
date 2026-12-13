@@ -600,6 +600,18 @@ export class AndesTableFilter implements AndesTableFilterable, OnInit {
     this.draftState.set([...values]);
   }
 
+  /** What the single-choice select of the panel emits: one filter value, or none. */
+  protected setSingleDraft(value: unknown): void {
+    if (
+      value === null ||
+      typeof value === 'string' ||
+      typeof value === 'number' ||
+      typeof value === 'boolean'
+    ) {
+      this.setDraft([value]);
+    }
+  }
+
   /**
    * Puts the draft back to what Reset restores - empty, or `defaultFilteredValue`
    * with `resetToDefault` - without applying or closing.

@@ -160,7 +160,7 @@
     } @else { {{ notFoundContent() }} }
   </div>
   } } @if (createCandidate(); as text) {
-  <div andesComboboxItem create [value]="$any(text)">
+  <div andesComboboxItem create [value]="text">
     <span class="andes-combobox-item__label">
       <ng-icon class="andes-combobox-item__create-icon" name="lucidePlus" />
       @if (createTemplate(); as template) {

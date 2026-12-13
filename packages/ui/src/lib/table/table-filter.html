@@ -68,7 +68,7 @@
         [style.display]="multiple() ? 'none' : null"
         [aria-label]="label()"
         [value]="draft()[0]"
-        (valueChange)="setDraft([$any($event)])"
+        (valueChange)="setSingleDraft($event)"
       >
         <ng-template #optionList let-options let-level="level">
           @for (option of options; track option.value) { @if (isTree()) {

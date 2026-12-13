@@ -220,7 +220,7 @@
         [attr.aria-describedby]="describedBy()"
         [attr.aria-invalid]="select.invalid() || null"
         [attr.aria-required]="select.isRequired() || null"
-        (input)="select.onSearchInput($any($event.target).value)"
+        (input)="select.onSearchInput(combobox.value)"
         (keydown)="select.onTriggerKeydown($event)"
         (blur)="select.markAsTouched()"
       />

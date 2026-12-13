@@ -129,10 +129,9 @@ export function andesOrgChartFromFlat<T extends object>(
   const names = resolveFieldNames(fieldNames);
   const tree = buildOrgChartTree<T>(rows, 'flat', names, new Map());
   const copy = (record: OrgChartRecord<T>): T =>
-    ({
-      ...record.data,
+    Object.assign({}, record.data, {
       [names.children]: record.children.map(copy),
-    }) as T;
+    });
   return tree.roots.map(copy);
 }
 

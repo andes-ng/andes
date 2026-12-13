@@ -22,7 +22,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox';
 import { AndesCheckboxGroup } from '../checkbox';
-import { AndesColorPicker } from '../color-picker/color-picker';
+import { AndesColorPicker } from '../color-picker';
 import { AndesCombobox } from '../combobox';
 import { AndesInput } from '../input';
 import { AndesInputOtp } from '../input';

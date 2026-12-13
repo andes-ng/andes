@@ -1,7 +1,7 @@
 import { Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { ANDES_DIALOG_IMPORTS } from '../dialog/dialog';
+import { ANDES_DIALOG_IMPORTS } from '../dialog';
 import { AndesSelect } from './select';
 import { must } from '../../testing/must';
 

@@ -34,7 +34,7 @@ import {
 } from '../../testing/steps-story-kit';
 import { AndesButton } from '../button';
 import { AndesCheckbox } from '../checkbox';
-import { ANDES_DIALOG_IMPORTS } from '../dialog/dialog';
+import { ANDES_DIALOG_IMPORTS } from '../dialog';
 import { AndesForm } from '../form-field';
 import { AndesFormField } from '../form-field';
 import { AndesInput } from '../input';

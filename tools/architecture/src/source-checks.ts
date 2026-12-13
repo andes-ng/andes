@@ -189,3 +189,87 @@ export function cssViolations(root: string): string[] {
   }
   return out;
 }
+
+/**
+ * P1: the public API of `@andes-ng/ui` as text: every export with its kind, and for a class, interface or enum the
+ * public members a consumer can touch (an input, an output, a method). It is compared with
+ * `tools/architecture/api/ui.api.txt`, so a change to what consumers see is always a deliberate edit of that file,
+ * made together with a version plan.
+ */
+export function publicApiSurface(root: string): string {
+  const entry = join(root, 'packages/ui/src/index.ts');
+  const program = ts.createProgram([entry], {
+    noEmit: true,
+    skipLibCheck: true,
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    experimentalDecorators: true,
+  });
+  const checker = program.getTypeChecker();
+  const source = program.getSourceFile(entry);
+  const symbol = source && checker.getSymbolAtLocation(source);
+  if (!symbol)
+    throw new Error(
+      `${relative(root, entry)} exports nothing the checker can read`,
+    );
+
+  const kindOf = (exported: ts.Symbol): string => {
+    const target =
+      exported.flags & ts.SymbolFlags.Alias
+        ? checker.getAliasedSymbol(exported)
+        : exported;
+    if (target.flags & ts.SymbolFlags.Class) return 'class';
+    if (target.flags & ts.SymbolFlags.Interface) return 'interface';
+    if (target.flags & ts.SymbolFlags.Enum) return 'enum';
+    if (target.flags & ts.SymbolFlags.TypeAlias) return 'type';
+    if (target.flags & ts.SymbolFlags.Function) return 'function';
+    return 'const';
+  };
+  const membersOf = (exported: ts.Symbol): string[] => {
+    const target =
+      exported.flags & ts.SymbolFlags.Alias
+        ? checker.getAliasedSymbol(exported)
+        : exported;
+    if (
+      !(
+        target.flags &
+        (ts.SymbolFlags.Class | ts.SymbolFlags.Interface | ts.SymbolFlags.Enum)
+      )
+    )
+      return [];
+    const type = checker.getDeclaredTypeOfSymbol(target);
+    return checker
+      .getPropertiesOfType(type)
+      .filter((member) => {
+        const flags = ts.getCombinedModifierFlags(
+          member.valueDeclaration ??
+            member.declarations?.[0] ??
+            ({} as ts.Declaration),
+        );
+        return !(
+          flags &
+          (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)
+        );
+      })
+      .map((member) => member.getName())
+      .filter(
+        (name) =>
+          !name.startsWith('#') &&
+          !name.startsWith('_') &&
+          !name.startsWith('ɵ'),
+      )
+      .sort();
+  };
+
+  return (
+    checker
+      .getExportsOfModule(symbol)
+      .sort((a, b) => a.getName().localeCompare(b.getName()))
+      .flatMap((exported) => [
+        `${kindOf(exported)} ${exported.getName()}`,
+        ...membersOf(exported).map((m) => `  .${m}`),
+      ])
+      .join('\n') + '\n'
+  );
+}

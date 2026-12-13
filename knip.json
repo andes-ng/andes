@@ -1,0 +1,38 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "ignoreIssues": {
+    "tools/architecture/fixtures/**": ["files", "exports", "types"]
+  },
+  "workspaces": {
+    ".": {
+      "entry": [
+        ".github/scripts/*.mjs",
+        "tools/architecture/src/*.spec.ts",
+        "tools/architecture/eslint/index.mjs"
+      ],
+      "project": [
+        ".github/scripts/*.mjs",
+        "tools/architecture/src/**/*.ts",
+        "tools/architecture/eslint/**/*.mjs"
+      ],
+      "ignoreDependencies": [
+        "@angular/language-service",
+        "dependency-cruiser",
+        "stylelint",
+        "stylelint-config-standard",
+        "@arethetypeswrong/cli",
+        "publint",
+        "tw-animate-css"
+      ]
+    },
+    "packages/*": {
+      "entry": [
+        "src/index.ts",
+        "src/**/*.{spec,stories}.ts",
+        "src/testing/**/*.ts"
+      ],
+      "project": ["src/**/*.ts"]
+    }
+  }
+}

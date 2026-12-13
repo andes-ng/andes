@@ -1,5 +1,6 @@
 import nx from '@nx/eslint-plugin';
 import baseConfig from '../../eslint.config.mjs';
+import { andesArchitecture } from '../../tools/architecture/eslint/index.mjs';
 
 export default [
   ...nx.configs['flat/angular'],
@@ -31,4 +32,5 @@ export default [
     // Override or add rules here
     rules: {},
   },
+  ...andesArchitecture('app'),
 ];

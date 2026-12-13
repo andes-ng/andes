@@ -1,4 +1,5 @@
 import baseConfig from '../../eslint.config.mjs';
+import { andesArchitecture } from '../../tools/architecture/eslint/index.mjs';
 
 export default [
   ...baseConfig,
@@ -27,4 +28,5 @@ export default [
   {
     ignores: ['**/out-tsc'],
   },
+  ...andesArchitecture('tokens'),
 ];

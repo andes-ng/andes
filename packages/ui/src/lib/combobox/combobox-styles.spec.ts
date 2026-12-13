@@ -1,12 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readLibFile } from '../../testing/source-file';
 
 /** The stylesheet with comments dropped and whitespace collapsed, for contract checks. */
-const css = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), 'combobox.css'),
-  'utf-8',
-)
+const css = readLibFile('combobox', 'combobox.css')
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .replace(/\s+/g, ' ');
 

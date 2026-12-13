@@ -1,7 +1,5 @@
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 import { declaredValue } from '../../testing/computed-style';
 import {
@@ -18,6 +16,7 @@ import {
 } from './slider';
 import { AndesSliderThumbContext } from './slider-templates';
 import { must } from '../../testing/must';
+import { readLibFile } from '../../testing/source-file';
 
 type LogEntry = readonly [string, unknown];
 
@@ -143,10 +142,7 @@ function key(name: string): KeyboardEvent {
   });
 }
 
-const CSS = readFileSync(
-  join(process.cwd(), new URL('./slider.css', import.meta.url).pathname),
-  'utf8',
-);
+const CSS = readLibFile('slider', 'slider.css');
 
 describe('AndesSlider features', () => {
   function mount(setup: (host: FeatureHost) => void = () => undefined) {

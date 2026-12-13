@@ -1,17 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { declaredValue, expectLength } from '../../testing/computed-style';
 import { AndesOrgChart } from './org-chart';
 import type { AndesOrgChartOrientation } from './org-chart-layout';
+import { readLibFile } from '../../testing/source-file';
 
-const CSS = readFileSync(
-  join(process.cwd(), new URL('./org-chart.css', import.meta.url).pathname),
-  'utf8',
-);
+const CSS = readLibFile('org-chart', 'org-chart.css');
 
 /**
  * A declaration of the stylesheet with the line breaks the formatter puts inside long `var()`

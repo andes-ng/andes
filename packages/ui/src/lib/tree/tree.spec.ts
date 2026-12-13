@@ -1,7 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { Directionality } from '@angular/cdk/bidi';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
@@ -10,6 +8,7 @@ import { Subject } from 'rxjs';
 
 import { declaredValue, toPx } from '../../testing/computed-style';
 import { lucideName } from '../../testing/lucide';
+import { readLibFile } from '../../testing/source-file';
 import { AndesTree } from './tree';
 import { AndesTreeNodeTemplate } from './tree-node-template';
 import { andesMoveTreeNode } from './tree-utils';
@@ -263,7 +262,7 @@ function titles(fixture: Fixture): string[] {
 }
 
 function cssText(name = 'tree.css'): string {
-  return resolveLiteralVars(readFileSync(join(__dirname, name), 'utf8'));
+  return resolveLiteralVars(readLibFile('tree', name));
 }
 
 /**
@@ -863,10 +862,7 @@ describe('AndesTree', () => {
       });
 
       it('takes the motion from the shared checkbox stylesheet', () => {
-        const shared = readFileSync(
-          join(__dirname, '../checkbox/check-motion.css'),
-          'utf8',
-        );
+        const shared = readLibFile('checkbox', 'check-motion.css');
         expect(shared).toContain(
           '@media (prefers-reduced-motion: no-preference) and (forced-colors: none)',
         );
@@ -2771,7 +2767,7 @@ describe('AndesTree', () => {
       // Every token reference carries a literal fallback (the font stack is followed by its own).
       // A literal sits only in the definition of a `--*-fallback` custom property on the host,
       // which every `var()` that reads it names; the sheet is read as written, not resolved.
-      const raw = readFileSync(join(__dirname, 'tree.css'), 'utf8');
+      const raw = readLibFile('tree', 'tree.css');
       const bare = [...raw.matchAll(/var\(--andes-[a-z-]+\)/g)].map(
         (m) => m[0],
       );

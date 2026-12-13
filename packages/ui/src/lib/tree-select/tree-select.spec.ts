@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -27,6 +24,7 @@ import type {
 } from './tree-select-types';
 import { must } from '../../testing/must';
 import { resolveLiteralVars } from '../../testing/resolve-literals';
+import { readLibFile } from '../../testing/source-file';
 
 function sample(): AndesTreeNode[] {
   return [
@@ -1197,7 +1195,7 @@ describe('AndesTreeSelect', () => {
 
   describe('stylesheet contract', () => {
     const css = resolveLiteralVars(
-      readFileSync(join(__dirname, 'tree-select.css'), 'utf8'),
+      readLibFile('tree-select', 'tree-select.css'),
     );
     const noPreference = '@media (prefers-reduced-motion: no-preference)';
 

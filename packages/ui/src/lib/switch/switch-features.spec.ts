@@ -2,9 +2,6 @@ import { encapsulateStyle } from '@angular/compiler';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
 
 import { declaredValue } from '../../testing/computed-style';
@@ -14,12 +11,9 @@ import {
   AndesSwitchChangeEvent,
 } from './switch';
 import { must } from '../../testing/must';
+import { readLibFile } from '../../testing/source-file';
 
-const css = () =>
-  readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), 'switch.css'),
-    'utf-8',
-  );
+const css = () => readLibFile('switch', 'switch.css');
 
 /**
  * An empty shell whose template each test replaces (`TestBed.overrideComponent`), so a case

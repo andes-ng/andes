@@ -51,14 +51,14 @@ jobs:
 
       - run: pnpm format:check
 
-      - name: Lint, typecheck and test
+      - name: Lint, typecheck and test with the coverage floor
         env:
           AFFECTED: ${{ inputs.affected }}
         run: |
           if [ "$AFFECTED" = true ]; then
-            pnpm exec nx affected -t lint typecheck test --parallel=3
+            pnpm exec nx affected -t lint typecheck test-coverage --parallel=3
           else
-            pnpm exec nx run-many -t lint typecheck test --parallel=3
+            pnpm exec nx run-many -t lint typecheck test-coverage --parallel=3
           fi
 
       # These two check the repository as a whole, never only what changed: a rule is proven against its

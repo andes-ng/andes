@@ -44,13 +44,14 @@ Dependencies point one way: `tokens` ← `primitives` ← `ui` ← `testing`, an
 
 ### Tests
 
-| #   | Invariant                                                                                                                      | Enforced by                             |
-| --- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| Q1  | A test title states behavior: no `should`, no `test` prefix.                                                                   | `proofs.ts` Q1 · `vitest/valid-title`   |
-| Q2  | No `.only` and no `.skip`.                                                                                                     | `proofs.ts` Q2                          |
-| Q4  | No fixed `setTimeout` wait and no `Math.random` in a test.                                                                     | `proofs.ts` Q4 · `no-restricted-syntax` |
-| Q5  | Every test asserts, with a unique title, and no assertion hides in a branch.                                                   | `proofs.ts` Q5                          |
-| Q7  | Every rule of `tools/eslint-rules/*.mjs` has a case that breaks it and one that follows it, and every invariant above is real. | `completeness.spec.ts`                  |
+| #   | Invariant                                                                                                                                                                                                       | Enforced by                             |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Q1  | A test title states behavior: no `should`, no `test` prefix.                                                                                                                                                    | `proofs.ts` Q1 · `vitest/valid-title`   |
+| Q2  | No `.only` and no `.skip`.                                                                                                                                                                                      | `proofs.ts` Q2                          |
+| Q4  | No fixed `setTimeout` wait and no `Math.random` in a test.                                                                                                                                                      | `proofs.ts` Q4 · `no-restricted-syntax` |
+| Q5  | Every test asserts, with a unique title, and no assertion hides in a branch.                                                                                                                                    | `proofs.ts` Q5                          |
+| Q7  | Every rule of `tools/eslint-rules/*.mjs` has a case that breaks it and one that follows it, and every invariant above is real.                                                                                  | `completeness.spec.ts`                  |
+| X2  | Coverage never falls below a floor set a little under what the suite reaches, in `tokens`, `primitives`, `ui` and `testing`. Specs, stories, `src/testing` and barrels without logic are left out of the count. | `nx run-many -t test-coverage`          |
 
 ## Not enforced yet
 
@@ -58,7 +59,6 @@ Dependencies point one way: `tokens` ← `primitives` ← `ui` ← `testing`, an
 | --- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T1  | Templates follow the accessibility rules of `angular-eslint`.  | To be measured against the current templates before it is turned on.                                                                                                                   |
 | R1  | A component reads `document` and `window` only in the browser. | Telling a guarded read from an unguarded one needs the control flow; a syntax rule would flag the guarded ones.                                                                        |
-| X2  | A coverage floor over every package.                           | Measure first; the floor is set a little below what the suite reaches.                                                                                                                 |
 | Q6  | A spec sits next to the file it tests and shares its name.     | Many specs cover a feature of a component (`avatar-extended.spec.ts`) rather than one file; renaming them gains nothing.                                                               |
 | N3  | A service says where it is provided (`providedIn`).            | Eleven services are provided per component (`providers: [X]`) on purpose, so each instance has its own state; `providedIn` would make them shared. The rule cannot tell the two apart. |
 | F12 | Comments are in English and explain why, not what.             | No exact check exists for natural language.                                                                                                                                            |

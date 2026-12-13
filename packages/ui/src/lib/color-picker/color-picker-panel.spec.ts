@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -16,11 +12,9 @@ import type {
   AndesColorPickerValue,
 } from './color-picker-types';
 import { must } from '../../testing/must';
+import { readLibFile } from '../../testing/source-file';
 
-const css = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), 'color-picker-panel.css'),
-  'utf-8',
-)
+const css = readLibFile('color-picker', 'color-picker-panel.css')
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .replace(/\s+/g, ' ');
 

@@ -77,7 +77,7 @@ describe('docs/INVARIANTS.md matches the checks', () => {
           (m) => m[1] as string,
         );
         const external =
-          /`(nx typecheck|@nx\/enforce-module-boundaries|tsconfig\.base\.json|\.dependency-cruiser\.cjs|scripts\/package-check\.sh)/.test(
+          /`(nx typecheck|nx run-many -t test-coverage|@nx\/enforce-module-boundaries|tsconfig\.base\.json|\.dependency-cruiser\.cjs|scripts\/package-check\.sh)/.test(
             row.check,
           );
         return (
@@ -99,5 +99,41 @@ describe('docs/INVARIANTS.md matches the checks', () => {
     );
 
     expect(both).toEqual([]);
+  });
+});
+
+describe('the coverage floor is set in every package (X2)', () => {
+  const FLOORS = ['statements', 'branches', 'functions', 'lines'];
+
+  it.each(['ui', 'primitives', 'testing'])(
+    '%s has a test-coverage target with a floor for every measure',
+    (name) => {
+      const project = JSON.parse(
+        readFileSync(join(REPO, 'packages', name, 'project.json'), 'utf8'),
+      ) as {
+        targets: Record<
+          string,
+          { options?: { coverageThresholds?: Record<string, number> } }
+        >;
+      };
+      const floor =
+        project.targets['test-coverage']?.options?.coverageThresholds;
+
+      expect(
+        FLOORS.filter((measure) => !((floor?.[measure] ?? 0) > 0)),
+      ).toEqual([]);
+    },
+  );
+
+  it('tokens sets a floor for every measure in its vitest config', () => {
+    const config = readFileSync(
+      join(REPO, 'packages/tokens/vitest.config.mts'),
+      'utf8',
+    );
+    const thresholds = /thresholds:\s*\{([^}]*)\}/.exec(config)?.[1] ?? '';
+
+    expect(FLOORS.filter((measure) => !thresholds.includes(measure))).toEqual(
+      [],
+    );
   });
 });

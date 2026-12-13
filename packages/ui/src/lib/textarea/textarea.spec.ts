@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -18,6 +14,7 @@ import {
   AndesTextareaStatus,
   AndesTextareaVariant,
 } from './textarea';
+import { readLibFile } from '../../testing/source-file';
 
 function setScrollHeight(textarea: HTMLTextAreaElement, value: number): void {
   Object.defineProperty(textarea, 'scrollHeight', {
@@ -832,10 +829,7 @@ describe('AndesTextarea', () => {
 
   describe('clear button design', () => {
     const css = () =>
-      readFileSync(
-        join(dirname(fileURLToPath(import.meta.url)), 'textarea.css'),
-        'utf-8',
-      ).replace(/\/\*[\s\S]*?\*\//g, '');
+      readLibFile('textarea', 'textarea.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
     @Component({
       imports: [AndesTextarea],

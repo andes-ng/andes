@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -18,6 +14,7 @@ import {
   type AndesInputNumberValue,
   type AndesInputNumberVariant,
 } from './input-number';
+import { readLibFile } from '../../testing/source-file';
 
 @Component({
   imports: [AndesInputNumber],
@@ -1226,11 +1223,7 @@ describe('AndesInputNumber', () => {
   });
 
   describe('stylesheet contract', () => {
-    const rawCss = () =>
-      readFileSync(
-        join(dirname(fileURLToPath(import.meta.url)), 'input-number.css'),
-        'utf-8',
-      );
+    const rawCss = () => readLibFile('input-number', 'input-number.css');
     const css = () => rawCss().replace(/\/\*[\s\S]*?\*\//g, '');
     const rule = (selector: string) => {
       const source = css();

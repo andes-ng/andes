@@ -51,6 +51,38 @@
         "isolate": true
       }
     },
+    "test-coverage": {
+      "executor": "@nx/angular:unit-test",
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/.github/**/*",
+        "{workspaceRoot}/.nx/version-plans/**/*",
+        "{workspaceRoot}/apps/**/*",
+        "{workspaceRoot}/docs/**/*",
+        "{workspaceRoot}/packages/*/CHANGELOG.md",
+        "{workspaceRoot}/packages/*/README.md",
+        "{workspaceRoot}/*.md"
+      ],
+      "options": {
+        "watch": false,
+        "isolate": true,
+        "coverage": true,
+        "coverageExclude": [
+          "**/*.spec.ts",
+          "**/*.stories.ts",
+          "**/testing/**",
+          "**/index.ts"
+        ],
+        "coverageReporters": ["text-summary", "json-summary"],
+        "coverageThresholds": {
+          "statements": 93,
+          "branches": 88,
+          "functions": 93,
+          "lines": 93
+        }
+      }
+    },
     "lint": {
       "inputs": [
         "default",

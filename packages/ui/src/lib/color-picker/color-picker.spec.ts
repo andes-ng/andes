@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -17,9 +13,9 @@ import type {
 } from './color-picker-types';
 import { must } from '../../testing/must';
 import { resolveLiteralVars } from '../../testing/resolve-literals';
+import { readLibFile } from '../../testing/source-file';
 
-const read = (file: string) =>
-  readFileSync(join(dirname(fileURLToPath(import.meta.url)), file), 'utf-8');
+const read = (file: string) => readLibFile('color-picker', file);
 const css = (file: string) =>
   resolveLiteralVars(read(file).replace(/\/\*[\s\S]*?\*\//g, '')).replace(
     /\s+/g,

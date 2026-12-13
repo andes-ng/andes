@@ -1,13 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AndesButton } from '../button';
 import { AndesInput, AndesInputSize } from './input';
 import { AndesInputGroup } from './input-group';
+import { readLibFile } from '../../testing/source-file';
 
 describe('AndesInputGroup', () => {
   @Component({
@@ -21,10 +18,7 @@ describe('AndesInputGroup', () => {
     readonly block = signal(false);
   }
 
-  const css = readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), 'input-group.css'),
-    'utf-8',
-  );
+  const css = readLibFile('input', 'input-group.css');
 
   it('is a labelled group that projects its children', () => {
     const fixture = TestBed.createComponent(HostComponent);

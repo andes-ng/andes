@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import {
   Component,
   ElementRef,
@@ -29,21 +25,11 @@ import {
   AndesAlertVariant,
 } from './alert';
 import { must } from '../../testing/must';
+import { readLibFile, readTokensFile } from '../../testing/source-file';
 
-const alertCss = () =>
-  readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), 'alert.css'),
-    'utf-8',
-  );
+const alertCss = () => readLibFile('alert', 'alert.css');
 
-const themeCss = () =>
-  readFileSync(
-    join(
-      dirname(fileURLToPath(import.meta.url)),
-      '../../../../tokens/src/theme.css',
-    ),
-    'utf-8',
-  );
+const themeCss = () => readTokensFile('theme.css');
 
 /** A declared length in pixels, looking a lone `var(--andes-...)` up in the token sheet. */
 function lengthOf(declared: string | undefined): number {

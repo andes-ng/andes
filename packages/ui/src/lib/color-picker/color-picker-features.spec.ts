@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -23,13 +19,11 @@ import type {
 import { AndesGradient } from './gradient';
 import { must } from '../../testing/must';
 import { resolveLiteralVars } from '../../testing/resolve-literals';
+import { readLibFile } from '../../testing/source-file';
 
 const read = (file: string) =>
   resolveLiteralVars(
-    readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), file),
-      'utf-8',
-    ).replace(/\/\*[\s\S]*?\*\//g, ''),
+    readLibFile('color-picker', file).replace(/\/\*[\s\S]*?\*\//g, ''),
   ).replace(/\s+/g, ' ');
 
 /** jsdom has no clipboard: give `navigator` one for a test (`undefined` for none). */

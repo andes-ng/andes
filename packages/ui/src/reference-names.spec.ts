@@ -371,5 +371,7 @@ describe('reference names', () => {
       hits,
       `Reword these lines on their own terms, without naming a reference (see the comment at the top of this spec):\n${hits.join('\n')}`,
     ).toEqual([]);
-  });
+    // It reads every tracked file, so coverage instrumentation or a busy machine can pass the
+    // default 5 s; the wait is a ceiling, not a delay.
+  }, 30_000);
 });

@@ -42,7 +42,7 @@ function stubBrowser() {
     quality?: number,
   ) => {
     calls.encoded.push({ type, quality });
-    callback(new Blob(['x'], { type }));
+    callback(new Blob(['x'], type === undefined ? {} : { type }));
   }) as never);
   vi.stubGlobal(
     'Image',

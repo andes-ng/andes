@@ -111,9 +111,9 @@ export function andesOrgChartInitials(name: string): string {
   if (words.length === 0) {
     return '';
   }
-  const first = Array.from(words[0])[0] ?? '';
+  const first = Array.from(words[0] ?? '')[0] ?? '';
   const last =
-    words.length > 1 ? (Array.from(words[words.length - 1])[0] ?? '') : '';
+    words.length > 1 ? (Array.from(words.at(-1) ?? '')[0] ?? '') : '';
   return (first + last).toLocaleUpperCase();
 }
 
@@ -216,9 +216,13 @@ export function buildOrgChartTree<T>(
       depth: number,
     ): void => {
       for (let index = list.length - 1; index >= 0; index--) {
-        const key = asKey(read(list[index], names.id));
+        const data = list[index];
+        if (data === undefined) {
+          continue;
+        }
+        const key = asKey(read(data, names.id));
         if (key !== null) {
-          stack.push({ data: list[index], key, parent: owner, depth });
+          stack.push({ data, key, parent: owner, depth });
         }
       }
     };
@@ -268,13 +272,15 @@ export function buildOrgChartTree<T>(
   // Descendant counts, children before parents.
   const order: OrgChartRecord<T>[] = [];
   const walk = [...roots];
-  while (walk.length) {
-    const record = walk.pop() as OrgChartRecord<T>;
+  for (let record = walk.pop(); record; record = walk.pop()) {
     order.push(record);
     walk.push(...record.children);
   }
   for (let index = order.length - 1; index >= 0; index--) {
     const record = order[index];
+    if (record === undefined) {
+      continue;
+    }
     record.descendants = record.children.reduce(
       (sum, child) => sum + 1 + child.descendants,
       0,

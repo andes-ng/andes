@@ -1,0 +1,15 @@
+{
+  "PreToolUse": [
+    {
+      "matcher": "Bash|Read|Write|Edit|MultiEdit|Grep|multi_replace_file_content",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/andes-ng/protect-secrets.py\"",
+          "timeout": 10
+        }
+      ],
+      "_apm_source": "_local/andes-ng"
+    }
+  ]
+}

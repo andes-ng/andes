@@ -23,7 +23,10 @@ entries are added only once a decision is real, not in anticipation of one.
 
 ## Agent skills
 
-The skills in `.agents/skills` (`grilling`, `plan-task`, `implement-phase`, `create-rule`) are adapted from open-source agent skill collections published under the MIT License by Codely (agent-harness) and Matt Pocock (skills); their copyright notices apply to the adapted text.
+The skills in `.apm/skills` (`grilling`, `plan-task`, `implement-phase`, `create-rule`) are adapted from open-source agent skill collections published under the MIT License by Codely (agent-harness) and Matt Pocock (skills); their copyright notices apply to the adapted text.
+
+`apm install` also fetches, at the commit `apm.yml` pins, skills that are not committed here: `emil-design-eng`, `animate`,
+`review-animations` and `break-ui` by Emil Kowalski (MIT License), and `impeccable` by Paul Bakaus (Apache License 2.0).
 
 ## Reference Methodologies
 

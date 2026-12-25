@@ -1,0 +1,15 @@
+{
+  "PreToolUse": [
+    {
+      "matcher": "run_command|read_file|write_file|edit_file|grep_search|multi_replace_file_content",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 ./hooks/andes-ng/protect-secrets.py",
+          "timeout": 10
+        }
+      ],
+      "_apm_source": "_local/andes-ng"
+    }
+  ]
+}

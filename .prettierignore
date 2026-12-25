@@ -8,3 +8,6 @@
 
 # pnpm-managed, machine-generated — reformatting it fights pnpm's own writer on every install.
 pnpm-lock.yaml
+
+# Written by APM, which records the hash of what it writes.
+apm.lock.yaml

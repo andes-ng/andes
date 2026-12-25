@@ -3,7 +3,7 @@
 Rules that must hold in every change. Each one names what fails the build when it is broken. A rule with no check is listed at the bottom, so nobody mistakes a habit for a guarantee.
 
 Run every architecture check: `pnpm nx run architecture:architecture`. Run the linters: `pnpm nx run-many -t lint`.
-The ESLint rules live in `tools/eslint-rules/*.mjs` and every package's `eslint.config.mjs` spreads them. The case that breaks each rule and the case that follows it live in `tools/architecture/fixtures/{bad,good}`, wired in `tools/architecture/src/proofs.ts`. How to add one: the `create-rule` skill in `.agents/skills/`.
+The ESLint rules live in `tools/eslint-rules/*.mjs` and every package's `eslint.config.mjs` spreads them. The case that breaks each rule and the case that follows it live in `tools/architecture/fixtures/{bad,good}`, wired in `tools/architecture/src/proofs.ts`. How to add one: the `create-rule` skill in `.apm/skills/`.
 
 ## Enforced
 
@@ -77,6 +77,12 @@ Checked by stylelint (`stylelint.config.mjs`, `tools/stylelint-rules`) over ever
 | Q5  | Every test asserts, with a unique title, and no assertion hides in a branch.                                                                                                                                    | `proofs.ts` Q5                          |
 | Q7  | Every rule of `tools/eslint-rules/*.mjs` has a case that breaks it and one that follows it, and every invariant above is real.                                                                                  | `completeness.spec.ts`                  |
 | X2  | Coverage never falls below a floor set a little under what the suite reaches, in `tokens`, `primitives`, `ui` and `testing`. Specs, stories, `src/testing` and barrels without logic are left out of the count. | `nx run-many -t test-coverage`          |
+
+### Agents (ADR 0013)
+
+| #   | Invariant                                                                                       | Enforced by            |
+| --- | ----------------------------------------------------------------------------------------------- | ---------------------- |
+| G1  | An agent is refused a tool call that names a secret file the deny rules of the repository list. | `secrets-hook.spec.ts` |
 
 ## Not enforced yet
 

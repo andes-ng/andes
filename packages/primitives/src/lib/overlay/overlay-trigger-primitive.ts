@@ -8,12 +8,14 @@ import {
   untracked,
 } from '@angular/core';
 
+import { andesSupportsAriaExpanded } from './aria-expanded-support';
 import { AndesOverlayPrimitive } from './overlay-primitive';
 
 /**
  * How a trigger advertises its overlay to assistive tech.
  *
- * - `expanded` — `aria-haspopup` + `aria-expanded` + `aria-controls`. Correct for
+ * - `expanded` — `aria-haspopup` + `aria-expanded` + `aria-controls` (`aria-expanded` only
+ *   where the element's role takes it). Correct for
  *   Dialog, Drawer, Popover and Dropdown Menu, where the trigger opens something
  *   the user then interacts with.
  * - `described-by` — `aria-describedby` pointing at the overlay. Correct for
@@ -73,11 +75,14 @@ export class AndesOverlayTriggerPrimitive {
     }
   });
 
-  protected readonly ariaExpanded = computed(() =>
-    this.ariaAttachment() === 'expanded'
-      ? String(this.overlay.isOpen())
-      : undefined,
-  );
+  /** A method, not a computed: the element's role is an attribute, which no signal tracks. */
+  protected ariaExpanded(): string | undefined {
+    const open = this.overlay.isOpen();
+    return this.ariaAttachment() === 'expanded' &&
+      andesSupportsAriaExpanded(this.elementRef.nativeElement)
+      ? String(open)
+      : undefined;
+  }
 
   protected readonly ariaControls = computed(() =>
     this.ariaAttachment() === 'expanded' && this.overlay.isOpen()

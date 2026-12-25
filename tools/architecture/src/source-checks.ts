@@ -31,6 +31,8 @@ const NO_STORY = new Set([
   'tag-overflow',
   'date-utils',
   'match-trigger-width',
+  'visible-text',
+  'scroll-tab-stop',
 ]);
 
 /** Names the public API may export without `Andes` in them, each with the reason. */
@@ -282,4 +284,46 @@ export function publicApiSurface(root: string): string {
       ])
       .join('\n') + '\n'
   );
+}
+
+/**
+ * V1: the story tests are a gate. Stories are audited as errors, CI runs them and proves they can
+ * fail, and no story turns the audit off: an exception narrows one rule to one selector.
+ */
+export function a11yGateViolations(root: string): string[] {
+  const read = (path: string): string =>
+    existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : '';
+  const out: string[] = [];
+
+  if (
+    !/a11y:\s*\{\s*test:\s*'error'/.test(
+      read('packages/ui/.storybook/preview.ts'),
+    )
+  ) {
+    out.push(
+      "packages/ui/.storybook/preview.ts must set a11y: { test: 'error' }",
+    );
+  }
+  const workflow = read('.github/workflows/verify.yml');
+  for (const step of ['test-a11y ui', 'a11y-gate-proof.sh']) {
+    if (!workflow.includes(step)) {
+      out.push(`.github/workflows/verify.yml must run ${step}`);
+    }
+  }
+  const OFF =
+    /a11y\b.*\bdisable:\s*true|\btest:\s*'(off|todo)'|\benabled:\s*false.*\}\s*\]|id:\s*'[\w-]+',\s*enabled:\s*false/;
+  for (const file of walk(join(root, 'packages/ui/src'), (p) =>
+    p.endsWith('.stories.ts'),
+  )) {
+    readFileSync(file, 'utf8')
+      .split('\n')
+      .forEach((line, index) => {
+        if (OFF.test(line)) {
+          out.push(
+            `${relative(root, file)}:${index + 1} switches the accessibility audit off`,
+          );
+        }
+      });
+  }
+  return out;
 }

@@ -94,10 +94,38 @@ jobs:
 
       - run: pnpm build:storybook
 
+  a11y:
+    name: Audit every story for accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: tree:0
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@22
+          cache: true
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      # Every story in a real browser, never only what changed: a token or a shared style reaches all of them.
+      - run: pnpm nx test-a11y ui
+
+      - name: Prove the gate fails on an unnamed button
+        run: bash .github/scripts/a11y-gate-proof.sh
+
   result:
     name: Verified
-    needs: [quality, build]
+    needs: [quality, build, a11y]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - run: echo "format, lint, types, tests, architecture, unused code, packages and Storybook are green"
+      - run: echo "format, lint, types, tests, architecture, unused code, accessibility, packages and Storybook are green"

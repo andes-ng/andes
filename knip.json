@@ -41,6 +41,10 @@
         "src/testing/**/*.ts"
       ],
       "project": ["src/**/*.ts"],
+      "storybook": {
+        "config": [".storybook/main.ts", ".storybook-vitest/main.ts"]
+      },
+      "vitest": { "config": ["vitest.storybook.config.mts"] },
       "ignoreDependencies": ["@andes-ng/tokens"]
     },
     "packages/*": {

@@ -22,7 +22,7 @@ The safety of a release does not come from the branch topology. It comes from th
 | Merge to `main`, or push to `hotfix/**` | `cd`      | `verify` on everything, then the candidate `X.Y.Z-rc.N` under the `rc` dist-tag, installed from npm in an empty project, then marked `verified`                        | The candidate                |
 | By hand                                 | `release` | Checks the candidate is `verified`, rebuilds its commit, publishes `X.Y.Z` under `latest`, tags `vX.Y.Z`, creates the GitHub Release, opens the changelog pull request | The release                  |
 
-`verify` is a reusable workflow (`verify.yml`) called by `ci` and by `cd`, so a pull request and the merged result run the same checks: format, lint, types, tests, the architecture rules (ADR 0011), unused code, the packages and Storybook.
+`verify` is a reusable workflow (`verify.yml`) called by `ci` and by `cd`, so a pull request and the merged result run the same checks: format, lint, types, tests, the architecture rules (ADR 0011), unused code, the accessibility audit of every story, the packages and Storybook.
 
 **Version.** `BASE_VERSION` (a repository variable) names the line being built. When it has already been released, candidates move to the next patch by themselves; a hotfix always builds the patch after the last release and must start from that release's tag. `N` is the run number, so a candidate version never repeats. `.github/scripts/version.sh` holds this logic and `.github/scripts/tests/version.test.sh` proves it.
 

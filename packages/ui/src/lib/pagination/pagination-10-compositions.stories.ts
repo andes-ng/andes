@@ -320,7 +320,8 @@ export const DataGridFooter: Story = {
     const all = orders(87);
     return scene(
       `<div [style]="wide">
-        <div role="table" aria-label="Orders" [style]="card">
+        <div [style]="card">
+          <div role="table" aria-label="Orders">
           <div role="row" [style]="listRow + ' font-weight: 600;'">
             <span role="columnheader" style="flex: 1;">Order</span>
             <span role="columnheader" style="flex: 2;">Customer</span>
@@ -333,6 +334,7 @@ export const DataGridFooter: Story = {
               <span role="cell" style="flex: 1; text-align: end;">{{ order.amount }}</span>
             </div>
           }
+          </div>
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; padding: 0.75rem 1rem; justify-content: space-between;">
             <span [style]="muted">0 of {{ all.length }} rows selected.</span>
             <andes-pagination aria-label="Orders footer" layout="table" [(current)]="page" [(pageSize)]="perPage"

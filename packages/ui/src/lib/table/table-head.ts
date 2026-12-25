@@ -1,5 +1,6 @@
 import { CdkDrag } from '@angular/cdk/drag-drop';
 import {
+  afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -11,6 +12,7 @@ import {
   input,
   Renderer2,
   signal,
+  untracked,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -407,6 +409,12 @@ export class AndesTableHead {
   );
 
   constructor() {
+    // `aria-valuenow` is required of a focusable separator before anyone has focused it.
+    afterRenderEffect(() => {
+      if (this.isResizable()) {
+        untracked(() => this.measure());
+      }
+    });
     const drag = this.drag;
     drag.lockAxis = 'x';
     // The preview stays inside the row, so the table's cell styles still reach it.

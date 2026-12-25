@@ -96,12 +96,13 @@ export class AndesPopover extends AndesPopoverBase {
     andesPopoverRenderable(this.content(), this.templateContext),
   );
   // The `title` input and a composed `[andesPopoverTitle]` can coexist; both
-  // then name the panel, input first.
+  // then name the panel, input first. A dialog needs a name, so without either it
+  // takes its trigger's.
   override readonly panelLabelledBy = computed(
     () =>
       [this.panelTitle() ? this.titleId : null, this.titlePartId()]
         .filter(Boolean)
-        .join(' ') || null,
+        .join(' ') || this.triggerId(),
   );
   override readonly panelDescribedBy = computed(() => this.descriptionPartId());
 }

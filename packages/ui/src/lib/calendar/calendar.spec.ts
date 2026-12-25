@@ -1221,7 +1221,7 @@ describe('AndesCalendar', () => {
           root
             .querySelector('[data-date="2024-02-01"]')
             ?.getAttribute('aria-label'),
-        ).toBe('February 2024');
+        ).toBe('Feb, February 2024');
       });
 
       it('selects the first day of the clicked month', () => {
@@ -1695,12 +1695,12 @@ describe('AndesCalendar', () => {
         );
         expect(custom?.textContent?.trim()).toBe('15*');
         expect(custom?.getAttribute('data-view')).toBe('date');
-        // The accessible name is untouched by custom content.
-        expect(
-          root
-            .querySelector('[data-date="2024-02-15"]')
-            ?.getAttribute('aria-label'),
-        ).toBe('Thursday, February 15, 2024');
+        // The cell is named by its content, date first, so what it shows is part of the name.
+        const day = root.querySelector('[data-date="2024-02-15"]');
+        expect(day?.hasAttribute('aria-label')).toBe(false);
+        expect(day?.textContent).toMatch(
+          /^\s*Thursday, February 15, 2024\s*15\*/,
+        );
       });
 
       it('keeps the day number above the template in fullscreen', () => {

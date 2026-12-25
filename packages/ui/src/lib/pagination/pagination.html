@@ -192,6 +192,8 @@
 -->
 <ng-template #control let-entry>
   <andes-button
+    andesVisibleText
+    #shown="andesVisibleText"
     [class]="controlClass(entry)"
     [style]="entryStyle(entry)"
     [variant]="buttonVariant(entry)"
@@ -202,7 +204,7 @@
     [disabled]="entry.disabled"
     [href]="hrefFor(entry) ?? undefined"
     [aria-current]="entry.current ? 'page' : undefined"
-    [aria-label]="entry.label"
+    [aria-label]="controlName(entry.label, shown.text())"
     [attr.title]="titleFor(entry)"
     (click)="onControlClick($event, entry)"
   >

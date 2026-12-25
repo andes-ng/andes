@@ -120,12 +120,12 @@ export const Separators: Story = {
     template: `
       <ng-template #dot><span style="font-size: 1.25em; line-height: 1">&middot;</span></ng-template>
       <div style="display: grid; gap: 1rem;">
-        <andes-breadcrumb [items]="items" />
-        <andes-breadcrumb [items]="items" separator="/" />
-        <andes-breadcrumb [items]="items" separator=">" />
-        <andes-breadcrumb [items]="items" [separator]="dot" />
-        <andes-breadcrumb [items]="overridden" separator="/" />
-        <andes-breadcrumb separator="/">
+        <andes-breadcrumb aria-label="Trail 1" [items]="items" />
+        <andes-breadcrumb aria-label="Trail 2" [items]="items" separator="/" />
+        <andes-breadcrumb aria-label="Trail 3" [items]="items" separator=">" />
+        <andes-breadcrumb aria-label="Trail 4" [items]="items" [separator]="dot" />
+        <andes-breadcrumb aria-label="Trail 5" [items]="overridden" separator="/" />
+        <andes-breadcrumb aria-label="Trail 6" separator="/">
           <ol andesBreadcrumbList>
             <li andesBreadcrumbItem><a andesBreadcrumbLink href="/">Projected</a></li>
             <li andesBreadcrumbSeparator></li>
@@ -150,7 +150,7 @@ export const ItemsWithIcons: Story = {
     template: `
       ${ICON_TEMPLATES}
       <div style="display: grid; gap: 1rem;">
-        <andes-breadcrumb
+        <andes-breadcrumb aria-label="Trail 1"
           [items]="[
             { icon: homeIcon, ariaLabel: 'Home', href: '/' },
             { icon: userIcon, title: 'Application List', href: '/apps' },
@@ -158,7 +158,7 @@ export const ItemsWithIcons: Story = {
             { title: 'Application' },
           ]"
         />
-        <andes-breadcrumb
+        <andes-breadcrumb aria-label="Trail 2"
           separator="/"
           [maxItems]="3"
           [items]="[
@@ -192,13 +192,13 @@ export const TitleTemplates: Story = {
         <span style="margin-inline-start: 0.375rem; padding: 0 0.375rem; border-radius: var(--andes-radius-sm); background: var(--andes-color-accent); font-size: 0.75rem;">beta</span>
       </ng-template>
       <div style="display: grid; gap: 1rem;">
-        <andes-breadcrumb [items]="[
+        <andes-breadcrumb aria-label="Trail 1" [items]="[
           { title: strong, ariaLabel: 'Home', href: '/' },
           { title: 'Documentation', href: '/docs' },
           { title: beta, ariaLabel: 'Experiments', href: '/docs/experiments' },
           { title: strong, ariaLabel: 'Revalidating' },
         ]" />
-        <andes-breadcrumb [maxItems]="3" [items]="[
+        <andes-breadcrumb aria-label="Trail 2" [maxItems]="3" [items]="[
           { title: strong, ariaLabel: 'Home', href: '/' },
           { title: 'Documentation', href: '/docs' },
           { title: beta, ariaLabel: 'Experiments', href: '/docs/experiments' },
@@ -232,7 +232,7 @@ export const CollapsedItems: Story = {
     },
     template: `
       <div style="display: grid; gap: 1rem;">
-        <andes-breadcrumb [items]="items" [maxItems]="3" (itemClick)="onItemClick($event)" />
+        <andes-breadcrumb aria-label="Trail 1" [items]="items" [maxItems]="3" (itemClick)="onItemClick($event)" />
         <andes-breadcrumb
           aria-label="Ruta de navegación"
           ellipsisLabel="Más"

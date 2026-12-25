@@ -97,7 +97,7 @@ export const BarColors: Story = {
     template: `
       <andes-org-chart
         aria-label="Company organization"
-        style="--andes-org-chart-height: 38rem; --andes-org-chart-controls-background: color-mix(in srgb, var(--andes-color-primary) 10%, var(--andes-color-popover)); --andes-org-chart-minimap-frame-color: var(--andes-color-primary);"
+        style="--andes-org-chart-height: 38rem; --andes-org-chart-controls-background: color-mix(in srgb, var(--andes-color-primary) 8%, var(--andes-color-popover)); --andes-org-chart-minimap-frame-color: var(--andes-color-primary);"
         [data]="data"
         [controlItems]="items"
         [minimap]="true"

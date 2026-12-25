@@ -96,7 +96,10 @@ export class AndesTabsTrigger implements AndesTabsTriggerRef, OnInit {
   protected readonly isSelected = computed(
     () => this.tabs.activeValue() === this.value(),
   );
-  protected readonly panelId = computed(() => this.tabs.panelId(this.value()));
+  /** `aria-controls`, only for a panel that is there. */
+  protected readonly panelId = computed(() =>
+    this.tabs.hasPanel(this.value()) ? this.tabs.panelId(this.value()) : null,
+  );
 
   protected readonly canDrag = computed(
     () => this.tabs.draggable() && !this.disabled(),

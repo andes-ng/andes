@@ -706,7 +706,7 @@ export const AuditLog: Story = {
         <andes-table style="max-width: 52rem;" expandRowByClick [(expandedKeys)]="expanded">
           <thead andesTableHeader>
             <tr andesTableRow>
-              <th andesTableHead></th>
+              <th andesTableHead><span class="andes-table__sr-only">Details</span></th>
               <th andesTableHead>Event</th>
               <th andesTableHead>Actor</th>
               <th andesTableHead>When</th>

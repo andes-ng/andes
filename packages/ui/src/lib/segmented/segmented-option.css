@@ -121,7 +121,7 @@
   flex: 0 0 100%;
   min-width: 0;
   overflow: hidden;
-  color: color-mix(in srgb, currentColor 70%, transparent);
+  color: inherit;
   font-size: 0.75rem;
   line-height: 1rem;
   text-align: center;

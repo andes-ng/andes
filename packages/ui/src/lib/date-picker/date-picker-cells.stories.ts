@@ -55,7 +55,7 @@ export const CellRenderDays: Story = {
         <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1;">
           {{ cell.text }}
           @if (date.getDate() <= 7 && !cell.disabled) {
-            <span style="font-size: 0.5625rem; opacity: 0.75;">\${{ 40 + date.getDate() * 3 }}</span>
+            <span style="font-size: 0.5625rem;">\${{ 40 + date.getDate() * 3 }}</span>
           }
         </span>
       </ng-template>
@@ -86,20 +86,20 @@ export const CellRenderPeriods: Story = {
       <ng-template #monthCell let-date let-cell="cell">
         <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1;">
           {{ cell.text }}
-          <span style="font-size: 0.625rem; opacity: 0.75;">{{ (date.getMonth() * 7) % 12 }} ev.</span>
+          <span style="font-size: 0.625rem;">{{ (date.getMonth() * 7) % 12 }} ev.</span>
         </span>
       </ng-template>
       <ng-template #quarterCell let-date let-cell="cell">
         <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1;">
           {{ cell.text }}
-          <span style="font-size: 0.625rem; opacity: 0.75;">FY{{ date.getFullYear() % 100 }}</span>
+          <span style="font-size: 0.625rem;">FY{{ date.getFullYear() % 100 }}</span>
         </span>
       </ng-template>
       <ng-template #yearCell let-date let-cell="cell">
         <span>
           {{ cell.text }}
           @if (date.getFullYear() % 4 === 0) {
-            <span style="font-size: 0.625rem; vertical-align: super; opacity: 0.75;">leap</span>
+            <span style="font-size: 0.625rem; vertical-align: super;">leap</span>
           }
         </span>
       </ng-template>

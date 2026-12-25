@@ -50,6 +50,7 @@ import {
   AndesStepsType,
   AndesStepsVariant,
 } from './steps-types';
+import { AndesScrollTabStop } from '../scroll-tab-stop';
 
 /** Appended to repeat an identical announcement, which a live region would otherwise skip. */
 const NBSP = String.fromCharCode(160);
@@ -72,7 +73,7 @@ const NBSP = String.fromCharCode(160);
 @Component({
   selector: 'andes-steps',
   viewProviders: [provideIcons({ lucideChevronLeft, lucideChevronRight })],
-  imports: [AndesStepsMore, AndesButton, NgIcon],
+  imports: [AndesStepsMore, AndesButton, NgIcon, AndesScrollTabStop],
   templateUrl: './steps.html',
   styleUrl: './steps.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

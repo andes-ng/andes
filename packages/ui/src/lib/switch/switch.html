@@ -1,7 +1,11 @@
 <!-- The rule only recognizes native form controls and a `for` id; a `<button role="switch">`
      inside the label is a real labelable control, which is what the rule is after. -->
 <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
-<label [class]="fieldClasses()" data-slot="switch-field">
+<label
+  [class]="fieldClasses()"
+  data-slot="switch-field"
+  [attr.aria-disabled]="isDisabled() ? 'true' : null"
+>
   <button
     #control
     type="button"

@@ -584,7 +584,7 @@ ng-icon {
 .andes-color-picker__badge[data-pass] {
   background-color: color-mix(
     in srgb,
-    var(--andes-color-success, var(--andes-color-picker-success-fallback)) 14%,
+    var(--andes-color-success, var(--andes-color-picker-success-fallback)) 8%,
     transparent
   );
   color: var(

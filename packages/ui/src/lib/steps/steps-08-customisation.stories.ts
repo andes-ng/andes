@@ -198,7 +198,7 @@ export const StylesFunction: Story = {
   render: () => ({
     props: {
       parts: (info: AndesStepsPartInfo) => ({
-        item: { opacity: info.stepStatus === 'wait' ? 0.6 : 1 },
+        icon: { opacity: info.stepStatus === 'wait' ? 0.6 : 1 },
         title: {
           textDecoration: info.index === info.current ? 'underline' : 'none',
           textUnderlineOffset: '0.25rem',

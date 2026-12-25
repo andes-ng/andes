@@ -1119,11 +1119,13 @@ describe('AndesCombobox (free text, templates, events and textarea)', () => {
   });
 
   describe('a textarea as the field', () => {
-    it('acts as the combobox: role, filtering and Enter to choose', async () => {
+    it('filters and chooses with Enter, staying a textbox as ARIA in HTML asks of a textarea', async () => {
       const { input, type, labels, press, host, settle } = setup(TextareaHost);
 
       expect(input.tagName).toBe('TEXTAREA');
-      expect(input.getAttribute('role')).toBe('combobox');
+      expect(input.hasAttribute('role')).toBe(false);
+      expect(input.hasAttribute('aria-expanded')).toBe(false);
+      expect(input.getAttribute('aria-haspopup')).toBe('listbox');
 
       type('ap');
       expect(labels()).toEqual(['Apple', 'Apricot']);

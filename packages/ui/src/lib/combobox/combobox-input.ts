@@ -18,11 +18,12 @@ import { ANDES_COMBOBOX } from './combobox-token';
 /**
  * The editable text field of a Combobox. Composes `AndesOverlayTriggerPrimitive` via
  * `hostDirectives`, which registers this element as the popup's positioning anchor and
- * keeps `aria-expanded`/`aria-controls`/`aria-haspopup` in sync, and publishes the shared
+ * keeps `aria-expanded`/`aria-controls`/`aria-haspopup` in sync (`aria-expanded` only where the
+ * role takes it, so not on a `<textarea>`), and publishes the shared
  * `AndesListNavigation`'s active option as `aria-activedescendant` - this element keeps
  * real focus the whole time.
  *
- * Everything else - `role="combobox"`, filtering on input, the navigation keys,
+ * Everything else - `role="combobox"` (on an `<input>`), filtering on input, the navigation keys,
  * Enter/Escape/Backspace, backfill, the size/variant/status styling hooks, and never
  * moving real focus off this element - lives here. `AndesCombobox` renders one of these
  * itself in its `[options]` mode.
@@ -52,7 +53,6 @@ import { ANDES_COMBOBOX } from './combobox-token';
   hostDirectives: [AndesOverlayTriggerPrimitive],
   host: {
     class: 'andes-combobox-input',
-    role: 'combobox',
     autocomplete: 'off',
     autocapitalize: 'off',
     spellcheck: 'false',
@@ -94,6 +94,11 @@ export class AndesComboboxInput<T = string> {
 
   constructor() {
     this.combobox.registerInput(this.element);
+    // ARIA in HTML allows no role on a `<textarea>`: it stays a textbox that has a popup.
+    // Set here, not as a host binding, so it is there when the trigger primitive reads it.
+    if (this.element.localName === 'input') {
+      this.renderer.setAttribute(this.element, 'role', 'combobox');
+    }
 
     // Set imperatively, and only once the root's input is actually given, rather than as
     // [attr.*] host bindings: a binding would evaluate to null while the input is unset

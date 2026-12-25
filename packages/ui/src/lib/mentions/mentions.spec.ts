@@ -451,18 +451,19 @@ describe('AndesMentions', () => {
   });
 
   describe('combobox semantics', () => {
-    it('is a combobox that announces its popup', () => {
+    it('announces its popup, as a textbox because a textarea takes no other role', () => {
       const ctx = createHost();
       const field = ctx.field();
 
-      expect(field.getAttribute('role')).toBe('combobox');
+      expect(field.localName).toBe('textarea');
+      expect(field.hasAttribute('role')).toBe(false);
       expect(field.getAttribute('aria-haspopup')).toBe('listbox');
       expect(field.getAttribute('aria-autocomplete')).toBe('list');
-      expect(field.getAttribute('aria-expanded')).toBe('false');
+      expect(field.hasAttribute('aria-expanded')).toBe(false);
       expect(field.hasAttribute('aria-controls')).toBe(false);
 
       type(ctx, '@');
-      expect(field.getAttribute('aria-expanded')).toBe('true');
+      expect(field.hasAttribute('aria-expanded')).toBe(false);
       const list = ctx.panel() as HTMLElement;
       expect(field.getAttribute('aria-controls')).toBe(list.id);
       expect(list.getAttribute('role')).toBe('listbox');

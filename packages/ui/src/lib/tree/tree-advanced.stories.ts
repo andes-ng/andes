@@ -15,6 +15,7 @@ import type {
   AndesTreeNode,
 } from './tree-types';
 import { andesMoveTreeNode } from './tree-utils';
+import { NESTED_TREEITEM_A11Y } from '../../testing/a11y-nested-treeitem';
 
 const TREE_IMPORTS = [
   AndesTree,
@@ -124,7 +125,10 @@ function nested(): AndesTreeNode[] {
 const meta: Meta<AndesTree> = {
   title: 'Data Display/Tree/Advanced/Behavior',
   component: AndesTree,
-  parameters: { layout: 'centered' },
+  parameters: {
+    a11y: NESTED_TREEITEM_A11Y,
+    layout: 'centered',
+  },
 };
 
 export default meta;

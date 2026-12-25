@@ -399,6 +399,9 @@ export abstract class AndesPopoverBase {
   /** Body rendered by the shared panel shell, below the header. */
   readonly panelBody: Signal<AndesPopoverRenderable | null | undefined> =
     signal(null);
+  /** `id` of the trigger: the name a panel with no title of its own takes. */
+  protected readonly triggerId = signal<string | null>(null);
+
   /** `aria-labelledby` of the panel. */
   readonly panelLabelledBy: Signal<string | null> = signal(null);
   /** `aria-describedby` of the panel. */
@@ -550,6 +553,7 @@ export abstract class AndesPopoverBase {
   /** @internal */
   registerTriggerHost(element: HTMLElement): void {
     this.triggerHost = element;
+    this.labelFrom(element);
   }
 
   /**
@@ -586,6 +590,15 @@ export abstract class AndesPopoverBase {
   /** @internal The focusable element inside a wrapper trigger, where focus returns on close. */
   registerFocusTarget(element: HTMLElement | null): void {
     this.focusTarget = element;
+    if (element) {
+      this.labelFrom(element);
+    }
+  }
+
+  /** Keeps the id of the element that opens the panel, giving it one if it has none. */
+  private labelFrom(element: HTMLElement): void {
+    element.id ||= `${this.overlay.contentId}-trigger`;
+    this.triggerId.set(element.id);
   }
 
   /** @internal */

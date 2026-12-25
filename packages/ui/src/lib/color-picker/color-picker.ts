@@ -36,6 +36,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 
 import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
+import { andesNameWithVisibleText, AndesVisibleText } from '../visible-text';
 import { clamp, type AndesColorFormat } from './color-math';
 import { AndesColorPickerPanel } from './color-picker-panel';
 import {
@@ -132,6 +133,7 @@ const TOUCH_WINDOW = 800;
     AndesOverlayContentPrimitive,
     AndesOverlayTriggerPrimitive,
     NgTemplateOutlet,
+    AndesVisibleText,
   ],
   templateUrl: './color-picker.html',
   styleUrl: './color-picker.css',
@@ -415,12 +417,18 @@ export class AndesColorPicker
   });
   protected readonly textVisible = computed(() => this.showText() !== false);
 
+  /** The words beside the swatch, which may be a template's own: the name has to say them. */
+  private readonly visibleText = viewChild(AndesVisibleText);
+
   protected readonly triggerLabel = computed(() => {
     if (this.labelledBy()) {
       return null;
     }
     const name = `${this.ariaLabel() ?? this.ctl.text().trigger}, ${this.summary()}`;
-    return this.readOnly() ? `${name}, ${this.ctl.text().readOnly}` : name;
+    return andesNameWithVisibleText(
+      this.readOnly() ? `${name}, ${this.ctl.text().readOnly}` : name,
+      this.visibleText()?.text() ?? '',
+    );
   });
   protected readonly triggerLabelledby = computed(() => {
     const given = this.labelledBy();

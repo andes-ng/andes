@@ -169,11 +169,8 @@
    background so the panel reads as one solid shape. */
 .andes-popover-content[data-color] {
   --andes-popover-border-color: var(--andes-popover-background);
-  --andes-popover-muted-foreground: color-mix(
-    in srgb,
-    currentColor 80%,
-    transparent
-  );
+  /* On a colored fill any dimming drops the small text under 4.5:1 (red, custom hues). */
+  --andes-popover-muted-foreground: currentColor;
 }
 
 .andes-popover-content[data-color='primary'] {

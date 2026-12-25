@@ -1,4 +1,7 @@
-import { AndesOverlayTriggerPrimitive } from '@andes-ng/primitives';
+import {
+  AndesOverlayTriggerPrimitive,
+  andesSupportsAriaExpanded,
+} from '@andes-ng/primitives';
 import {
   afterNextRender,
   computed,
@@ -109,7 +112,10 @@ export class AndesPopoverTrigger {
         'aria-expanded',
         'aria-controls',
       ] as const) {
-        const value = aria?.[name] ?? null;
+        const value =
+          name === 'aria-expanded' && !andesSupportsAriaExpanded(target)
+            ? null
+            : (aria?.[name] ?? null);
         if (value === null) {
           target.removeAttribute(name);
         } else {

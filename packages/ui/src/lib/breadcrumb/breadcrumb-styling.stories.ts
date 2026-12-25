@@ -124,9 +124,13 @@ export const SemanticStyling: Story = {
       [attr.dir]="dir()"
       style="display: grid; gap: 1.25rem; margin-block-start: 1rem; padding: 1rem; border: 1px dashed var(--andes-color-border); border-radius: var(--andes-radius-lg);"
     >
-      <andes-breadcrumb [items]="items" />
-      <andes-breadcrumb [items]="items" separator="/" />
-      <andes-breadcrumb [items]="longItems" [maxItems]="4" />
+      <andes-breadcrumb aria-label="Trail 1" [items]="items" />
+      <andes-breadcrumb aria-label="Trail 2" [items]="items" separator="/" />
+      <andes-breadcrumb
+        aria-label="Trail 3"
+        [items]="longItems"
+        [maxItems]="4"
+      />
     </div>
   `,
 })

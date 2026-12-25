@@ -261,6 +261,10 @@ export interface AndesTabsContext {
   registerTrigger(trigger: AndesTabsTriggerRef): void;
   unregisterTrigger(trigger: AndesTabsTriggerRef): void;
   panelId(value: string): string;
+  /** Whether an `AndesTabsContent` for `value` exists: a tab with none controls nothing. */
+  hasPanel(value: string): boolean;
+  registerPanel(value: string): void;
+  unregisterPanel(value: string): void;
   triggerElementId(value: string): string | undefined;
 }
 

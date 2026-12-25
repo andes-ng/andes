@@ -175,7 +175,7 @@ export const CustomLabel: Story = {
       <ng-template #plan let-option let-checked="checked">
         <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; padding-block: 0.25rem;">
           <span>{{ option.label }}</span>
-          <span style="font-size: 0.75rem; opacity: 0.7;">{{ option.price }}/mo</span>
+          <span style="font-size: 0.75rem;">{{ option.price }}/mo</span>
         </span>
       </ng-template>
       <andes-segmented aria-label="Plan" size="lg" [options]="plans" [optionLabel]="plan" value="team" />

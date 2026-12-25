@@ -327,7 +327,9 @@
     [attr.data-in-range]="cell.inRange || null"
     [attr.data-in-preview]="cell.inPreview || null"
     [attr.tabindex]="cell.active ? 0 : -1"
-    [attr.aria-label]="cell.label"
+    [attr.aria-label]="
+      cellTemplate() || fullCellTemplate() ? null : cell.label
+    "
     [attr.aria-selected]="cell.selected"
     [attr.aria-disabled]="cell.disabled || null"
     [attr.aria-current]="cell.isToday ? 'date' : null"
@@ -336,7 +338,13 @@
     (mouseenter)="onCellHover(cell)"
     (focus)="onCellHover(cell)"
   >
-    @if (fullCellTemplate(); as fullTemplate) {
+    <!--
+      A cell template shows words of its own, which have to be part of the name (WCAG 2.5.3):
+      the cell is then named by its content, the date first.
+    -->
+    @if (cellTemplate() || fullCellTemplate()) {
+    <span class="andes-calendar__visually-hidden">{{ cell.label }}</span>
+    } @if (fullCellTemplate(); as fullTemplate) {
     <span
       class="andes-calendar__cell-content andes-calendar__cell-content--full"
     >

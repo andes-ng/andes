@@ -792,7 +792,7 @@ describe('AndesPopover - extended features', () => {
       ).toBe('Rich body');
     });
 
-    it('omits the header and aria-labelledby without a title', () => {
+    it('omits the header and names the panel by its trigger without a title', () => {
       const { host, trigger, panel, update } = setup();
       host.title.set(undefined);
       update();
@@ -800,7 +800,8 @@ describe('AndesPopover - extended features', () => {
       update();
 
       expect(panel()?.querySelector('.andes-popover-title')).toBeNull();
-      expect(panel()?.hasAttribute('aria-labelledby')).toBe(false);
+      expect(panel()?.getAttribute('aria-labelledby')).toBe(trigger().id);
+      expect(trigger().id).not.toBe('');
     });
 
     it('does not leak a static title attribute onto the host (no native tooltip)', () => {
@@ -1476,14 +1477,14 @@ describe('AndesPopover - composed content', () => {
     );
   });
 
-  it('drops aria-labelledby when the title part is removed', () => {
+  it('falls back to the trigger`s name when the title part is removed', () => {
     const { host, trigger, panel, update } = setup();
     host.showTitle.set(false);
     update();
     trigger().click();
     update();
 
-    expect(panel()?.hasAttribute('aria-labelledby')).toBe(false);
+    expect(panel()?.getAttribute('aria-labelledby')).toBe(trigger().id);
   });
 
   it('applies the part classes and data-slot hooks', () => {

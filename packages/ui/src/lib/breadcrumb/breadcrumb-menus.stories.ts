@@ -119,9 +119,9 @@ export const ItemWithMenu: Story = {
     template: `
       <ng-template #plus><span aria-hidden="true">+</span></ng-template>
       <div style="display: grid; gap: 1rem;">
-        <andes-breadcrumb [items]="items" (menuClick)="onMenuClick($event)" />
-        <andes-breadcrumb [items]="items" [dropdownIcon]="plus" (menuClick)="onMenuClick($event)" />
-        <andes-breadcrumb [items]="linkWithMenu" menuLabel="Show menu" (menuClick)="onMenuClick($event)" />
+        <andes-breadcrumb aria-label="Trail 1" [items]="items" (menuClick)="onMenuClick($event)" />
+        <andes-breadcrumb aria-label="Trail 2" [items]="items" [dropdownIcon]="plus" (menuClick)="onMenuClick($event)" />
+        <andes-breadcrumb aria-label="Trail 3" [items]="linkWithMenu" menuLabel="Show menu" (menuClick)="onMenuClick($event)" />
       </div>
     `,
   }),
@@ -207,7 +207,7 @@ export const DropdownProps: Story = {
     },
     template: `
       <div style="display: grid; gap: 2rem; padding-block: 8rem 2rem;">
-        <andes-breadcrumb
+        <andes-breadcrumb aria-label="Trail 1"
           (menuClick)="onMenuClick($event)"
           (menuOpenChange)="onOpenChange($event)"
           [items]="[
@@ -217,7 +217,7 @@ export const DropdownProps: Story = {
             { title: 'Button' },
           ]"
         />
-        <andes-breadcrumb
+        <andes-breadcrumb aria-label="Trail 2"
           [items]="[
             { title: 'Home', href: '/' },
             { title: 'Disabled menu', menu: siblings, dropdownProps: { disabled: true } },

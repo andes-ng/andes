@@ -53,6 +53,7 @@ import {
   type AndesTableStylesInput,
 } from './table-semantic';
 import { andesTreeDescendants, type AndesTableTree } from './table-tree';
+import { AndesScrollTabStop } from '../scroll-tab-stop';
 
 /** Cell padding scale, named for what it does rather than as a size. */
 export type AndesTableDensity = 'compact' | 'default' | 'comfortable';
@@ -261,7 +262,7 @@ let nextTableId = 0;
  */
 @Component({
   selector: 'andes-table',
-  imports: [AndesSkeletonText, NgIcon, NgTemplateOutlet],
+  imports: [AndesSkeletonText, NgIcon, NgTemplateOutlet, AndesScrollTabStop],
   viewProviders: [provideIcons({ lucideLoaderCircle })],
   templateUrl: './table.html',
   styleUrl: './table.css',
@@ -570,6 +571,31 @@ export class AndesTable {
 
   /** The table's own scroll container scrolled (with `scrollX`/`scrollY`). */
   readonly bodyScroll = output<Event>();
+
+  private readonly renderedDetails = signal<ReadonlySet<AndesTableRowKey>>(
+    new Set(),
+  );
+
+  /** Whether an `andesTableExpandedRow` of `key` is in the DOM right now. */
+  hasDetail(key: AndesTableRowKey): boolean {
+    return this.renderedDetails().has(key);
+  }
+
+  /** @internal Kept by `andesTableExpandedRow`, so no toggle points at a row that is not there. */
+  setDetailRendered(key: AndesTableRowKey, rendered: boolean): void {
+    this.renderedDetails.update((keys) => {
+      if (keys.has(key) === rendered) {
+        return keys;
+      }
+      const next = new Set(keys);
+      if (rendered) {
+        next.add(key);
+      } else {
+        next.delete(key);
+      }
+      return next;
+    });
+  }
 
   /** Id of the detail row of `key`, for the `aria-controls` of its expand toggle. */
   detailId(key: AndesTableRowKey): string {

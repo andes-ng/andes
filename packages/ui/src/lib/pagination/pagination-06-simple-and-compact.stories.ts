@@ -257,7 +257,8 @@ export const TableFooterWithData: Story = {
   render: () =>
     scene(
       `<div [style]="wide">
-        <div role="table" aria-label="Orders" [style]="card">
+        <div [style]="card">
+          <div role="table" aria-label="Orders">
           <div role="row" [style]="listRow + ' font-weight: 600;'">
             <span role="columnheader" style="flex: 1;">Order</span>
             <span role="columnheader" style="flex: 2;">Customer</span>
@@ -272,6 +273,7 @@ export const TableFooterWithData: Story = {
               <span role="cell" style="flex: 1; text-align: end;">{{ order.amount }}</span>
             </div>
           }
+          </div>
           <div style="padding: 0.75rem 1rem;">
             <andes-pagination aria-label="Orders pages" layout="table" [total]="all.length"
               [(current)]="page" [(pageSize)]="perPage" [pageSizeOptions]="[5, 10, 20]" />

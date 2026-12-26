@@ -501,11 +501,13 @@ describe('scroll area stylesheet contract', () => {
   it('shows an inset focus ring on the scroller', () => {
     expect(css).toContain('.andes-scroll-area__viewport:focus-visible');
     expect(css).toContain('--andes-color-focus-ring');
-    expect(css).toContain('outline-offset: -2px');
+    expect(css).toContain('outline-offset: calc(-1 * var(--andes-px-2, 2px))');
   });
 
   it('fades in 150ms and has no motion under reduced motion', () => {
-    expect(css).toContain('transition: opacity 150ms ease');
+    expect(css).toContain(
+      'transition: opacity var(--andes-motion-duration-mid, 150ms) ease',
+    );
     expect(css.slice(css.indexOf('prefers-reduced-motion'))).toContain(
       'transition: none',
     );

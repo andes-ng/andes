@@ -1,6 +1,6 @@
 :host {
   --andes-scroll-area-focus-ring: var(--andes-color-focus-ring, #2563eb);
-  --_size: var(--andes-scroll-area-size, 0.625rem);
+  --_size: var(--andes-scroll-area-size, var(--andes-size-2-5, 0.625rem));
   --_thumb: var(
     --andes-scroll-area-thumb-color,
     color-mix(in srgb, var(--andes-color-foreground, #0f172a) 28%, transparent)
@@ -47,8 +47,8 @@
 
 /* The focus ring sits inside the box: the host clips anything drawn outside it. */
 .andes-scroll-area__viewport:focus-visible {
-  outline: 2px solid var(--andes-scroll-area-focus-ring);
-  outline-offset: -2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-scroll-area-focus-ring);
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
 }
 
 /* Horizontal scrolling needs content that may be wider than the box. */
@@ -60,15 +60,15 @@
 /* Bars overlay the content: absolutely placed, so they never take layout space. */
 .andes-scroll-area__scrollbar {
   position: absolute;
-  z-index: 2;
+  z-index: var(--andes-z-index-raised, 2);
   display: flex;
   box-sizing: border-box;
-  padding: 0.125rem;
+  padding: var(--andes-size-0-5, 0.125rem);
   touch-action: none;
   user-select: none;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 150ms ease;
+  transition: opacity var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 .andes-scroll-area__scrollbar[data-state='visible'] {
@@ -105,21 +105,23 @@
   background-color: var(--_thumb);
   cursor: default;
   touch-action: none;
-  transition: background-color 150ms ease;
+  transition: background-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
-.andes-scroll-area__scrollbar[data-orientation='vertical']
-  .andes-scroll-area__thumb {
+/* prettier-ignore */
+.andes-scroll-area__scrollbar[data-orientation='vertical'] .andes-scroll-area__thumb {
   width: 100%;
 }
 
-.andes-scroll-area__scrollbar[data-orientation='horizontal']
-  .andes-scroll-area__thumb {
+/* prettier-ignore */
+.andes-scroll-area__scrollbar[data-orientation='horizontal'] .andes-scroll-area__thumb {
   height: 100%;
 }
 
-.andes-scroll-area__thumb:hover {
-  background-color: var(--_thumb-hover);
+@media (hover: hover) {
+  .andes-scroll-area__thumb:hover {
+    background-color: var(--_thumb-hover);
+  }
 }
 
 .andes-scroll-area__thumb[data-dragging] {
@@ -128,7 +130,7 @@
 
 .andes-scroll-area__corner {
   position: absolute;
-  z-index: 2;
+  z-index: var(--andes-z-index-raised, 2);
   inset-block-end: 0;
   inset-inline-end: 0;
   width: var(--_size);
@@ -140,10 +142,10 @@
 /* Soft edges that hint at more content; each fades in only while there is more that way. */
 .andes-scroll-area__shadow {
   position: absolute;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 150ms ease;
+  transition: opacity var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 .andes-scroll-area__shadow[data-visible] {
@@ -153,28 +155,28 @@
 .andes-scroll-area__shadow[data-edge='top'] {
   inset-block-start: 0;
   inset-inline: 0;
-  height: 0.75rem;
+  height: var(--andes-size-3, 0.75rem);
   background: linear-gradient(to bottom, var(--_shadow), transparent);
 }
 
 .andes-scroll-area__shadow[data-edge='bottom'] {
   inset-block-end: 0;
   inset-inline: 0;
-  height: 0.75rem;
+  height: var(--andes-size-3, 0.75rem);
   background: linear-gradient(to top, var(--_shadow), transparent);
 }
 
 .andes-scroll-area__shadow[data-edge='start'] {
   inset-inline-start: 0;
   inset-block: 0;
-  width: 0.75rem;
+  width: var(--andes-size-3, 0.75rem);
   background: linear-gradient(to right, var(--_shadow), transparent);
 }
 
 .andes-scroll-area__shadow[data-edge='end'] {
   inset-inline-end: 0;
   inset-block: 0;
-  width: 0.75rem;
+  width: var(--andes-size-3, 0.75rem);
   background: linear-gradient(to left, var(--_shadow), transparent);
 }
 

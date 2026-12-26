@@ -173,9 +173,10 @@ export class AndesScrollArea {
   private readonly barHovered = signal(false);
   protected readonly dragging = signal(false);
 
-  private readonly timers: Partial<
-    Record<'hover' | 'scroll' | 'bar', ReturnType<typeof setTimeout>>
-  > = {};
+  private readonly timers = new Map<
+    'hover' | 'scroll' | 'bar',
+    ReturnType<typeof setTimeout>
+  >();
 
   protected readonly verticalState = computed(() =>
     this.visible(this.vertical()) ? 'visible' : 'hidden',
@@ -236,7 +237,7 @@ export class AndesScrollArea {
     });
 
     this.destroyRef.onDestroy(() => {
-      for (const timer of Object.values(this.timers)) {
+      for (const timer of this.timers.values()) {
         clearTimeout(timer);
       }
     });
@@ -305,9 +306,10 @@ export class AndesScrollArea {
     if (!viewport) {
       return;
     }
+    const view = viewport.ownerDocument.defaultView;
     const rtl =
-      typeof getComputedStyle === 'function' &&
-      getComputedStyle(viewport).direction === 'rtl';
+      typeof view?.getComputedStyle === 'function' &&
+      view.getComputedStyle(viewport).direction === 'rtl';
     this.rtl.set(rtl);
     const min = this.minThumbSize();
     this.vertical.set(
@@ -358,7 +360,7 @@ export class AndesScrollArea {
   }
 
   protected onHostEnter(): void {
-    clearTimeout(this.timers.hover);
+    clearTimeout(this.timers.get('hover'));
     this.hovered.set(true);
   }
 
@@ -367,7 +369,7 @@ export class AndesScrollArea {
   }
 
   protected onBarEnter(): void {
-    clearTimeout(this.timers.bar);
+    clearTimeout(this.timers.get('bar'));
     this.barHovered.set(true);
   }
 
@@ -500,14 +502,15 @@ export class AndesScrollArea {
   }
 
   private later(key: 'hover' | 'scroll' | 'bar', action: () => void): void {
-    clearTimeout(this.timers[key]);
-    this.timers[key] = setTimeout(action, this.hideDelay());
+    clearTimeout(this.timers.get(key));
+    this.timers.set(key, setTimeout(action, this.hideDelay()));
   }
 
   private prefersReducedMotion(): boolean {
+    const view = this.viewport?.ownerDocument.defaultView;
     return (
-      typeof matchMedia === 'function' &&
-      matchMedia('(prefers-reduced-motion: reduce)').matches
+      typeof view?.matchMedia === 'function' &&
+      view.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
   }
 }

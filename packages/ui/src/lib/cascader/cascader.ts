@@ -641,6 +641,7 @@ export class AndesCascader
   /** The level of a column that just opened beside the others, which slides in. */
   protected readonly enteringLevel = signal<number | null>(null);
   private enterTimer: ReturnType<typeof setTimeout> | null = null;
+  private blurTimer: ReturnType<typeof setTimeout> | undefined;
   private columnTimer: ReturnType<typeof setTimeout> | null = null;
   /** How many columns were on show, while open; `null` while closed, so opening never slides. */
   private shownColumns: number | null = null;
@@ -1212,6 +1213,7 @@ export class AndesCascader
 
     this.destroyRef.onDestroy(() => {
       this.destroyed = true;
+      clearTimeout(this.blurTimer);
       clearTimeout(this.enterTimer ?? undefined);
       clearTimeout(this.columnTimer ?? undefined);
       clearTimeout(this.typeaheadTimer ?? undefined);
@@ -1512,7 +1514,7 @@ export class AndesCascader
     if (!this.hasFocus || this.ownsElement(event.relatedTarget)) {
       return;
     }
-    setTimeout(() => {
+    this.blurTimer = setTimeout(() => {
       if (
         this.destroyed ||
         !this.hasFocus ||

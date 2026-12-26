@@ -192,6 +192,21 @@ describe('AndesForm', () => {
   });
 });
 
+describe('AndesForm - destroyed while a validator is pending', () => {
+  it('leaves nothing listening to the form model, which outlives it', () => {
+    const { fixture, form } = setup();
+    const host = fixture.componentInstance;
+    host.form.controls.second.addAsyncValidators(() => new Subject<null>());
+    host.form.controls.second.setValue('x');
+    expect(host.form.pending).toBe(true);
+    form.dispatchEvent(new Event('submit'));
+
+    fixture.destroy();
+
+    expect((host.form.statusChanges as Subject<unknown>).observed).toBe(false);
+  });
+});
+
 describe('AndesForm - form-wide state and submit outputs', () => {
   const directiveOf = (fixture: ReturnType<typeof setup>['fixture']) =>
     fixture.debugElement

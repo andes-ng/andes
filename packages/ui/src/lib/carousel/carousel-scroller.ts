@@ -234,6 +234,7 @@ export class AndesCarouselScroller {
 
   private pageDrag: PageDrag | null = null;
   private suppressClick = false;
+  private clickTimer: ReturnType<typeof setTimeout> | undefined;
   private wheelQuietAt = 0;
   private refocus = false;
 
@@ -363,7 +364,8 @@ export class AndesCarouselScroller {
   /** Space the snap position keeps from the start edge (the fade's width, or CSS). */
   private snapInset(element: HTMLElement): number {
     const value = Number.parseFloat(
-      getComputedStyle(element).scrollPaddingInlineStart,
+      element.ownerDocument.defaultView?.getComputedStyle(element)
+        .scrollPaddingInlineStart ?? '',
     );
     return Number.isFinite(value) ? value : 0;
   }
@@ -556,7 +558,7 @@ export class AndesCarouselScroller {
       // Nothing was captured.
     }
     this.suppressClick = true;
-    setTimeout(() => (this.suppressClick = false), 0);
+    this.clickTimer = setTimeout(() => (this.suppressClick = false), 0);
 
     const first = drag.samples[0];
     const last = drag.samples[drag.samples.length - 1];
@@ -661,6 +663,7 @@ export class AndesCarouselScroller {
     destroyRef.onDestroy(() => {
       this.host.removeEventListener('click', this.swallowClick, true);
       this.host.removeEventListener('wheel', this.onWheel);
+      clearTimeout(this.clickTimer);
     });
   }
 }

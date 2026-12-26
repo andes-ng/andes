@@ -11,6 +11,7 @@ import {
   TemplateRef,
   untracked,
   viewChild,
+  DOCUMENT,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -103,6 +104,8 @@ interface PendingCrop {
   readonly file: File;
   readonly resolve: (result: File | false) => void;
 }
+
+let nextCropDialogId = 0;
 
 /**
  * Opens a dialog to crop a picture by hand: `crop(file)` resolves the cropped `File` (same
@@ -226,7 +229,7 @@ interface PendingCrop {
                   role="group"
                   aria-roledescription="crop area"
                   aria-label="Crop area"
-                  aria-describedby="andes-story-crop-hint andes-story-crop-size"
+                  [attr.aria-describedby]="hintId + ' ' + sizeId"
                   [style.left.px]="frame().x"
                   [style.top.px]="frame().y"
                   [style.width.px]="frame().width"
@@ -251,12 +254,12 @@ interface PendingCrop {
               }
             </div>
           </div>
-          <p id="andes-story-crop-hint" class="crop__sr">
+          <p [id]="hintId" class="crop__sr">
             Arrow keys move the frame, Shift and the arrow keys resize it, + and
             - zoom.
           </p>
           <p
-            id="andes-story-crop-size"
+            [id]="sizeId"
             class="crop__sr"
             aria-live="polite"
             aria-atomic="true"
@@ -712,6 +715,10 @@ interface PendingCrop {
 })
 export class UploadCropDialog {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
+  private readonly instance = nextCropDialogId++;
+  protected readonly hintId = `andes-story-crop-hint-${this.instance}`;
+  protected readonly sizeId = `andes-story-crop-size-${this.instance}`;
   private readonly areaRef = viewChild<ElementRef<HTMLElement>>('area');
   private readonly probeRef = viewChild<ElementRef<HTMLElement>>('probe');
   private readonly freeIcon = viewChild.required('freeIcon', {
@@ -1093,7 +1100,7 @@ export class UploadCropDialog {
     const turns = this.turns();
     const area = this.sourceArea();
     const from = unrotateRect(area, turns, this.natural());
-    const canvas = document.createElement('canvas');
+    const canvas = this.document.createElement('canvas');
     canvas.width = area.width;
     canvas.height = area.height;
     const context = canvas.getContext('2d');

@@ -168,13 +168,11 @@ describe('UploadCropDialog (story helper)', () => {
     expect(document.querySelector('.crop__sr')?.textContent).toContain(
       'Drag the frame',
     );
-    expect(document.getElementById('andes-story-crop-hint')?.className).toBe(
-      'crop__sr',
-    );
     expect(visible('[andesDialogDescription]')).toBeNull();
-    expect(frame()?.getAttribute('aria-describedby')?.split(' ') ?? []).toEqual(
-      ['andes-story-crop-hint', 'andes-story-crop-size'],
-    );
+    const described = (
+      frame()?.getAttribute('aria-describedby')?.split(' ') ?? []
+    ).map((id) => document.getElementById(id)?.className);
+    expect(described).toEqual(['crop__sr', 'crop__sr']);
     // The toolbar is icons only.
     const toolbar = document.querySelector('.crop__toolbar') as HTMLElement;
     for (const control of toolbar.querySelectorAll('button, [role="radio"]')) {
@@ -218,7 +216,7 @@ describe('UploadCropDialog (story helper)', () => {
     const [, size] = /^(\d+) × \1$/.exec(chip.textContent?.trim() ?? '') ?? [];
     expect(Number(size)).toBeGreaterThan(2000);
     expect(chip.getAttribute('aria-hidden')).toBe('true');
-    const live = document.getElementById('andes-story-crop-size');
+    const live = document.querySelector('[id^="andes-story-crop-size"]');
     expect(live?.getAttribute('aria-live')).toBe('polite');
     expect(live?.textContent?.trim()).toBe(
       `Output size ${size} by ${size} pixels`,
@@ -230,7 +228,9 @@ describe('UploadCropDialog (story helper)', () => {
     try {
       const { frame, settle } = await open();
       const live = () =>
-        document.getElementById('andes-story-crop-size')?.textContent?.trim();
+        document
+          .querySelector('[id^="andes-story-crop-size"]')
+          ?.textContent?.trim();
       const first = live();
 
       for (let step = 0; step < 5; step++) {

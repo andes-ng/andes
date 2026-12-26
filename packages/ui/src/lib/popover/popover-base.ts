@@ -815,7 +815,9 @@ export abstract class AndesPopoverBase {
     const anchor = this.overlay.anchor();
     const token = anchor
       ? Number.parseFloat(
-          getComputedStyle(anchor).getPropertyValue('--andes-popover-gap'),
+          this.document.defaultView
+            ?.getComputedStyle?.(anchor)
+            .getPropertyValue('--andes-popover-gap') ?? '',
         )
       : Number.NaN;
     const gap = Number.isFinite(token)
@@ -1200,7 +1202,10 @@ export abstract class AndesPopoverBase {
     const align = this.resolvedAlign();
     // The arrow's footprint must clear the corner radius, whatever the radius is set to.
     const radius =
-      parseFloat(getComputedStyle(panelElement).borderTopLeftRadius) || 0;
+      parseFloat(
+        this.document.defaultView?.getComputedStyle(panelElement)
+          .borderTopLeftRadius ?? '',
+      ) || 0;
     const edgeInset = Math.max(
       ARROW_EDGE_INSET,
       radius + ARROW_HALF_WIDTH + ARROW_CORNER_GAP,

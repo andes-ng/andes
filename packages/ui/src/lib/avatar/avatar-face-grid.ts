@@ -254,7 +254,9 @@ export class AndesAvatarFaceGrid {
     const row = Math.floor(current / perRow);
     const lastRow = this.rowCount() - 1;
     const rtl =
-      getComputedStyle(this.scroller().nativeElement).direction === 'rtl';
+      this.scroller().nativeElement.ownerDocument.defaultView?.getComputedStyle(
+        this.scroller().nativeElement,
+      ).direction === 'rtl';
     const jump = event.ctrlKey || event.metaKey;
     let next: number;
 

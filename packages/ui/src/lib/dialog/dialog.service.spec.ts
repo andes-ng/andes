@@ -134,6 +134,18 @@ describe('AndesDialogService', () => {
       `[data-slot="dialog-${which}"] button`,
     ) as HTMLButtonElement | null;
 
+  it('runs nothing of a closing dialog once the application is torn down', async () => {
+    const afterClose = vi.fn();
+    const ref = service.confirm({ title: 'Delete project?', afterClose });
+    await settle();
+    ref.destroy();
+    await ref.result;
+    TestBed.resetTestingModule();
+    await nextTask();
+
+    expect(afterClose).not.toHaveBeenCalled();
+  });
+
   it('opens a confirm as an alertdialog with title, content, Cancel and OK', async () => {
     service.confirm({ title: 'Delete project?', content: 'Cannot be undone.' });
     await settle();

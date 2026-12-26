@@ -957,6 +957,9 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
     null;
   private readonly seen = new Map<AndesOrgChartKey, number>();
   private fitted = false;
+  private refitTimer: ReturnType<typeof setTimeout> | undefined;
+  private clickTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly transitionTimers = new Set<ReturnType<typeof setTimeout>>();
   private lastSearch = '';
   private lastWrittenExpanded: readonly AndesOrgChartKey[] | undefined;
 
@@ -1900,6 +1903,9 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
     const onFullscreenChange = () => this.syncFullscreen();
     this.document.addEventListener('fullscreenchange', onFullscreenChange);
     this.destroyRef.onDestroy(() => {
+      clearTimeout(this.refitTimer);
+      clearTimeout(this.clickTimer);
+      for (const timer of this.transitionTimers) clearTimeout(timer);
       this.document.removeEventListener('fullscreenchange', onFullscreenChange);
       if (this.fullscreenState()) {
         void this.document.exitFullscreen?.().catch(() => undefined);
@@ -1919,11 +1925,13 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
     afterNextRender(() => {
       this.domDirection.set(this.readDirection());
       // Entry animations only after the first paint, so the chart does not bloom on load.
-      const later =
-        typeof requestAnimationFrame === 'function'
-          ? requestAnimationFrame
-          : (callback: () => void) => setTimeout(callback, 16);
-      later(() => this.ready.set(true));
+      const view = this.document.defaultView;
+      if (view?.requestAnimationFrame) {
+        const frame = view.requestAnimationFrame(() => this.ready.set(true));
+        this.destroyRef.onDestroy(() => view.cancelAnimationFrame(frame));
+      } else {
+        this.ready.set(true);
+      }
     });
   }
 
@@ -1962,9 +1970,7 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
       return scoped;
     }
     const computedDirection =
-      typeof getComputedStyle === 'function'
-        ? getComputedStyle(element).direction
-        : 'ltr';
+      this.document.defaultView?.getComputedStyle?.(element).direction ?? 'ltr';
     return computedDirection === 'rtl' ? 'rtl' : 'ltr';
   }
 
@@ -2456,10 +2462,9 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
    * `background` color fills behind the chart; without one the document is transparent.
    */
   exportSvg(background?: string): string {
-    const style =
-      typeof getComputedStyle === 'function'
-        ? getComputedStyle(this.host.nativeElement)
-        : null;
+    const style = this.document.defaultView?.getComputedStyle?.(
+      this.host.nativeElement,
+    );
     const read = (name: string, fallback: string): string =>
       style?.getPropertyValue(name).trim() || fallback;
     const card = read('--andes-color-card', '#ffffff');
@@ -2538,7 +2543,7 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
       (options.scope ?? 'chart') === 'view'
         ? await this.viewDocument(options.background, background)
         : await this.chartDocument(options.background, background);
-    return exportBlob(svg, width, height, format, {
+    return exportBlob(this.document, svg, width, height, format, {
       ...options,
       ...(background === undefined ? {} : { background }),
     });
@@ -2551,7 +2556,7 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
   ): Promise<void> {
     const blob = await this.exportImage(format, options);
     const filename = `${options.filename ?? 'org-chart'}.${exportExtension(format)}`;
-    saveBlob(blob, filename);
+    saveBlob(this.document, blob, filename);
     this.exported.emit({
       format,
       scope: options.scope ?? 'chart',
@@ -2672,10 +2677,9 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
   }
 
   private readColor(name: string, fallback: string): string {
-    const style =
-      typeof getComputedStyle === 'function'
-        ? getComputedStyle(this.host.nativeElement)
-        : null;
+    const style = this.document.defaultView?.getComputedStyle?.(
+      this.host.nativeElement,
+    );
     return style?.getPropertyValue(name).trim() || fallback;
   }
 
@@ -2739,7 +2743,8 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
     if (this.fullscreenFit()) {
       // The viewport changes size now; the frame waits for the new size (or a short while).
       this.refitPending = true;
-      setTimeout(() => this.refitIfPending(), 350);
+      clearTimeout(this.refitTimer);
+      this.refitTimer = setTimeout(() => this.refitIfPending(), 350);
     }
   }
 
@@ -3399,11 +3404,14 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
       if (!done) {
         done = true;
         element.removeEventListener('transitionend', end);
+        clearTimeout(timer);
+        this.transitionTimers.delete(timer);
         finish();
       }
     };
     element.addEventListener('transitionend', end);
-    setTimeout(end, this.animationDuration() + 80);
+    const timer = setTimeout(end, this.animationDuration() + 80);
+    this.transitionTimers.add(timer);
   }
 
   // ------------------------------------------------------------------ keyboard
@@ -3587,7 +3595,7 @@ export class AndesOrgChart<T = unknown> implements OrgChartNodeHost {
       if (this.panning()) {
         // The click that ends a drag must not select or toggle anything.
         this.suppressClick = true;
-        setTimeout(() => (this.suppressClick = false));
+        this.clickTimer = setTimeout(() => (this.suppressClick = false));
       }
       this.panning.set(false);
       this.pressStart = null;

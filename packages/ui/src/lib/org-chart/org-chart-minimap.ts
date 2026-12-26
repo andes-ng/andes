@@ -118,10 +118,8 @@ export class AndesOrgChartMinimap {
     width: number,
     height: number,
   ): void {
-    const ratio =
-      typeof window === 'undefined'
-        ? 1
-        : Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
+    const view = canvas.ownerDocument.defaultView;
+    const ratio = Math.min(Math.max(view?.devicePixelRatio || 1, 1), 2);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     let context: CanvasRenderingContext2D | null;
@@ -136,7 +134,7 @@ export class AndesOrgChartMinimap {
     context.scale(ratio, ratio);
     context.clearRect(0, 0, width, height);
     // The block color is the element's own text color, so the theme decides it.
-    context.fillStyle = getComputedStyle(canvas).color || '#71717a';
+    context.fillStyle = view?.getComputedStyle(canvas).color || '#71717a';
     context.globalAlpha = 0.5;
     const { left, top, right, bottom } = overview;
     for (let index = 0; index < left.length; index++) {

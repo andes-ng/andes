@@ -68,6 +68,7 @@ export function fittingScale(
  * document as it is (`exportSvg` already carries the background); the others are drawn from it.
  */
 export async function exportBlob(
+  document: Document,
   svg: string,
   width: number,
   height: number,
@@ -104,8 +105,12 @@ export async function exportBlob(
   });
 }
 
-/** Saves `blob` as `filename` through a temporary link. */
-export function saveBlob(blob: Blob, filename: string): void {
+/** Saves `blob` as `filename` through a temporary link in `document`. */
+export function saveBlob(
+  document: Document,
+  blob: Blob,
+  filename: string,
+): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -223,7 +228,12 @@ export async function snapshotClone(
   await inlineImages(clone);
 
   const css = await collectCss(host);
-  const hostStyle = getComputedStyle(host);
+  const document = host.ownerDocument;
+  const view = document.defaultView;
+  if (!view) {
+    throw new Error('The chart cannot be drawn: it is not in a window.');
+  }
+  const hostStyle = view.getComputedStyle(host);
   const properties = customProperties(css, hostStyle);
   const fill = background ?? hostStyle.backgroundColor;
 
@@ -311,13 +321,14 @@ async function toDataUrl(url: string): Promise<string | null> {
 /** The rules of every stylesheet of the page that can be read, with the fonts of the chart inlined. */
 async function collectCss(host: HTMLElement): Promise<string> {
   const families = new Set(
-    getComputedStyle(host)
+    host.ownerDocument.defaultView
+      ?.getComputedStyle(host)
       .fontFamily.split(',')
-      .map((family) => family.trim().replace(/^["']|["']$/g, '')),
+      .map((family) => family.trim().replace(/^["']|["']$/g, '')) ?? [],
   );
   const rules: string[] = [];
   const fonts: Promise<string>[] = [];
-  for (const sheet of Array.from(document.styleSheets)) {
+  for (const sheet of Array.from(host.ownerDocument.styleSheets)) {
     let list: CSSRuleList;
     try {
       list = sheet.cssRules;
@@ -331,7 +342,9 @@ async function collectCss(host: HTMLElement): Promise<string> {
           .trim()
           .replace(/^["']|["']$/g, '');
         if (families.has(family)) {
-          fonts.push(inlineFont(rule, sheet.href));
+          fonts.push(
+            inlineFont(rule, sheet.href ?? host.ownerDocument.baseURI),
+          );
         }
       } else {
         rules.push(rule.cssText);
@@ -343,7 +356,7 @@ async function collectCss(host: HTMLElement): Promise<string> {
 
 async function inlineFont(
   rule: CSSFontFaceRule,
-  base: string | null,
+  base: string,
 ): Promise<string> {
   let text = rule.cssText;
   const urls = Array.from(text.matchAll(/url\(["']?([^"')]+)["']?\)/g));
@@ -352,7 +365,7 @@ async function inlineFont(
     if (url === undefined || url.startsWith('data:')) {
       continue;
     }
-    const data = await toDataUrl(new URL(url, base ?? document.baseURI).href);
+    const data = await toDataUrl(new URL(url, base).href);
     if (data) {
       text = text.replace(match[0], `url("${data}")`);
     }

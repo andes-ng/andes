@@ -1319,7 +1319,7 @@ export class AndesTable {
         'thead th[data-column-key]',
       ),
     ).find((th) => th.dataset['columnKey'] === key);
-    if (cell && document.activeElement !== cell) {
+    if (cell && cell.ownerDocument.activeElement !== cell) {
       cell.focus();
     }
   }
@@ -1839,7 +1839,9 @@ export class AndesTable {
     const rows = this.gridRows(table);
     const row = cell.parentElement as HTMLTableRowElement;
     const rowIndex = rows.indexOf(row);
-    const rtl = getComputedStyle(cell).direction === 'rtl';
+    const rtl =
+      cell.ownerDocument.defaultView?.getComputedStyle(cell).direction ===
+      'rtl';
     let next: HTMLTableCellElement | undefined;
     let keepGoal = false;
 

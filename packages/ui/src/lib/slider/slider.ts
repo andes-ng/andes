@@ -1603,9 +1603,7 @@ export class AndesSlider implements ControlValueAccessor {
     }
 
     const computedDirection =
-      typeof getComputedStyle === 'function'
-        ? getComputedStyle(host).direction
-        : '';
+      host.ownerDocument.defaultView?.getComputedStyle?.(host).direction ?? '';
     return computedDirection === 'rtl' ? 'rtl' : 'ltr';
   }
 

@@ -32,6 +32,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleX, lucidePlus, lucideX } from '@ng-icons/lucide';
@@ -1023,14 +1024,14 @@ export class AndesCombobox<T = string> implements ControlValueAccessor {
     this.navigation.clearActive();
 
     // The [(open)] model follows the overlay however it opened or closed...
-    this.overlay.opened.subscribe(() => {
+    this.overlay.opened.pipe(takeUntilDestroyed()).subscribe(() => {
       this.revealSelectedPending = true;
       this.watchScroll();
       if (!this.destroyed) {
         this.isOpen.set(true);
       }
     });
-    this.overlay.closed.subscribe((reason) => {
+    this.overlay.closed.pipe(takeUntilDestroyed()).subscribe((reason) => {
       // A backfilled preview only outlives the popup when it was committed (Enter, blur);
       // any other way of closing discards it, restoring the text that was typed.
       this._backfill.set(null);

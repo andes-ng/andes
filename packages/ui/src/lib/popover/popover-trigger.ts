@@ -179,7 +179,10 @@ export class AndesPopoverTrigger {
 
   /** Whether an element paints a border, a background or a shadow of its own. */
   private drawsABox(element: HTMLElement): boolean {
-    const style = getComputedStyle(element);
+    const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+    if (!style) {
+      return false;
+    }
     const border =
       Number.parseFloat(style.borderTopWidth) > 0 &&
       style.borderTopStyle !== 'none' &&

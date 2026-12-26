@@ -735,6 +735,7 @@ export class AndesCarousel implements AndesCarouselContext {
 
   private drag: DragState | null = null;
   private suppressClick = false;
+  private clickTimer: ReturnType<typeof setTimeout> | undefined;
   private settleTimer: ReturnType<typeof setTimeout> | null = null;
   private pendingChange = false;
   private lastFocusWasInSlide = false;
@@ -1103,9 +1104,9 @@ export class AndesCarousel implements AndesCarouselContext {
         () => {
           // Flush the style so the jump is committed at 0ms: restoring the speed in the
           // same frame would let the browser animate it after all.
-          void getComputedStyle(this.host).getPropertyValue(
-            '--andes-carousel-position',
-          );
+          void this.document.defaultView
+            ?.getComputedStyle(this.host)
+            .getPropertyValue('--andes-carousel-position');
           this.instant.set(false);
         },
         { injector: this.injector },
@@ -1120,7 +1121,8 @@ export class AndesCarousel implements AndesCarouselContext {
   }
 
   private readCssTime(name: string): number | null {
-    return parseCssTime(getComputedStyle(this.host).getPropertyValue(name));
+    const style = this.document.defaultView?.getComputedStyle(this.host);
+    return parseCssTime(style?.getPropertyValue(name) ?? '');
   }
 
   /** Length of the move in flight, in ms. */
@@ -1409,7 +1411,7 @@ export class AndesCarousel implements AndesCarouselContext {
       // Nothing was captured.
     }
     this.suppressClick = true;
-    setTimeout(() => (this.suppressClick = false), 0);
+    this.clickTimer = setTimeout(() => (this.suppressClick = false), 0);
 
     const vertical = this.isVertical();
     const first = drag.samples[0];
@@ -1491,11 +1493,12 @@ export class AndesCarousel implements AndesCarouselContext {
   /** Distance in px between one slide's start and the next one's. */
   private stepSize(): number {
     const viewport = this.viewport()?.nativeElement;
-    if (!viewport) {
+    const view = this.document.defaultView;
+    if (!viewport || !view) {
       return 1;
     }
     const vertical = this.isVertical();
-    const style = getComputedStyle(viewport);
+    const style = view.getComputedStyle(viewport);
     const padding =
       (Number.parseFloat(vertical ? style.paddingTop : style.paddingLeft) ||
         0) +
@@ -1605,6 +1608,7 @@ export class AndesCarousel implements AndesCarouselContext {
       this.document.removeEventListener('visibilitychange', onVisibility);
       this.host.removeEventListener('click', this.swallowClick, true);
       this.host.removeEventListener('wheel', this.onWheelEvent);
+      clearTimeout(this.clickTimer);
       if (this.settleTimer !== null) {
         clearTimeout(this.settleTimer);
       }

@@ -53,11 +53,14 @@ export async function printOrgChartImage(
 
   return new Promise<void>((resolve) => {
     let done = false;
+    // For a browser that never says the dialog closed.
+    let fallback: ReturnType<typeof setTimeout> | undefined;
     const finish = () => {
       if (done) {
         return;
       }
       done = true;
+      clearTimeout(fallback);
       view.removeEventListener('afterprint', finish);
       root.remove();
       style.remove();
@@ -77,7 +80,9 @@ export async function printOrgChartImage(
         view.print();
       } finally {
         // Browsers that block until the dialog closes are done by now; the rest send afterprint.
-        setTimeout(finish, 120_000);
+        if (!done) {
+          fallback = setTimeout(finish, 120_000);
+        }
       }
     };
     void start();

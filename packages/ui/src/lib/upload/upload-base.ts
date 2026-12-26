@@ -799,7 +799,8 @@ export abstract class AndesUploadBase implements ControlValueAccessor {
         }
       };
       if (view?.requestAnimationFrame) {
-        view.requestAnimationFrame(ready);
+        const frame = view.requestAnimationFrame(ready);
+        this.destroyRef.onDestroy(() => view.cancelAnimationFrame(frame));
       } else {
         ready();
       }

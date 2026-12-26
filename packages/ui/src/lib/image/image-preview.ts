@@ -24,6 +24,7 @@ import {
   ViewEncapsulation,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideChevronLeft,
@@ -532,9 +533,13 @@ export class AndesImagePreview {
     });
 
     // Shortcuts work wherever focus is inside the viewer (stage, toolbar, nav buttons).
-    this.overlay.keydownEvents.subscribe((event) => this.onKeydown(event));
-    this.overlay.opened.subscribe(() => this.opened.emit());
-    this.overlay.closed.subscribe((reason) => {
+    this.overlay.keydownEvents
+      .pipe(takeUntilDestroyed())
+      .subscribe((event) => this.onKeydown(event));
+    this.overlay.opened
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.opened.emit());
+    this.overlay.closed.pipe(takeUntilDestroyed()).subscribe((reason) => {
       this.open.set(false);
       this.closed.emit(reason);
     });

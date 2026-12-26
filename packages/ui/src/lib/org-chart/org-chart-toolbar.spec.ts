@@ -779,6 +779,25 @@ describe('AndesOrgChart toolbar', () => {
       Reflect.deleteProperty(HTMLElement.prototype, 'requestFullscreen');
     });
 
+    it('does not frame the chart again once destroyed', async () => {
+      const { change } = stubFullscreen();
+      const s = setup((h) => h.items.set(['fullscreen']));
+      await sized(s);
+      const fitView = vi.spyOn(AndesOrgChart.prototype, 'fitView');
+      vi.useFakeTimers();
+      try {
+        current = s.el.querySelector('andes-org-chart');
+        change();
+        s.fixture.destroy();
+        await vi.runAllTimersAsync();
+      } finally {
+        vi.useRealTimers();
+      }
+
+      expect(fitView).not.toHaveBeenCalled();
+      fitView.mockRestore();
+    });
+
     it('enters and leaves full screen from the tool, swapping icon and name', async () => {
       const { request } = stubFullscreen();
       const s = setup((h) => h.items.set(['fullscreen']));

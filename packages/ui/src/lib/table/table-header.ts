@@ -51,7 +51,9 @@ export class AndesTableHeader {
     const ref = dropList._dropListRef;
     const started = ref.beforeStarted.subscribe(() =>
       ref.withDirection(
-        getComputedStyle(this.host.nativeElement).direction === 'rtl'
+        this.host.nativeElement.ownerDocument.defaultView?.getComputedStyle(
+          this.host.nativeElement,
+        ).direction === 'rtl'
           ? 'rtl'
           : 'ltr',
       ),

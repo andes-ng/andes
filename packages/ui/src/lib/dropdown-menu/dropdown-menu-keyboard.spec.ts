@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AndesListNavigation } from '@andes-ng/primitives';
 
 import { focused, pressKey, withElementGeometry } from '../../testing/keyboard';
 import { must } from '../../testing/must';
@@ -65,8 +66,24 @@ describe('AndesDropdownMenu keyboard and focus', () => {
       await settle();
     };
     byId('trigger').focus();
-    return { settle, press };
+    return { fixture, settle, press };
   }
+
+  it('moves no focus once destroyed, even if it was about to focus the last item', async () => {
+    const { fixture } = await setup();
+    const focusLast = vi.spyOn(AndesListNavigation.prototype, 'focusLast');
+    vi.useFakeTimers();
+    try {
+      pressKey(focused(), 'ArrowUp');
+      fixture.destroy();
+      await vi.runAllTimersAsync();
+    } finally {
+      vi.useRealTimers();
+    }
+
+    expect(focusLast).not.toHaveBeenCalled();
+    focusLast.mockRestore();
+  });
 
   it('opens with ArrowDown on the first item and with ArrowUp on the last', async () => {
     const { press } = await setup();

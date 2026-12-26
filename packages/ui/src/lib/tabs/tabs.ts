@@ -1134,7 +1134,10 @@ export class AndesTabs implements AndesTabsContext {
   }
 
   private isRtl(element: HTMLElement): boolean {
-    return getComputedStyle(element).direction === 'rtl';
+    return (
+      element.ownerDocument.defaultView?.getComputedStyle(element).direction ===
+      'rtl'
+    );
   }
 
   private measure(): void {

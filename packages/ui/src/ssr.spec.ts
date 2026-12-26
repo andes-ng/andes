@@ -99,6 +99,7 @@ const TEMPLATES: Record<string, string> = {
     <andes-dropdown-menu-sub-content></andes-dropdown-menu-sub-content></andes-dropdown-menu-sub>
     </andes-dropdown-menu-content></andes-dropdown-menu>`,
   empty: `<andes-empty />`,
+  flex: `<andes-flex><span>x</span></andes-flex><div andesFlex>x</div>`,
   formField: `<form andesForm [formGroup]="form"><andes-form-fieldset legend="L"><andes-form-field>
     <andes-form-label>L</andes-form-label><andes-input formControlName="name" />
     <andes-form-description>D</andes-form-description><andes-form-error />

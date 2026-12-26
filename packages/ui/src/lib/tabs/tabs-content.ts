@@ -11,6 +11,7 @@ import {
   input,
   signal,
   TemplateRef,
+  untracked,
 } from '@angular/core';
 
 import { ANDES_TABS } from './tabs-types';
@@ -116,6 +117,11 @@ export class AndesTabsContent {
   });
 
   constructor() {
+    effect((onCleanup) => {
+      const value = this.value();
+      untracked(() => this.tabs.registerPanel(value));
+      onCleanup(() => this.tabs.unregisterPanel(value));
+    });
     effect(() => {
       if (this.isActive()) {
         this.visited.set(true);

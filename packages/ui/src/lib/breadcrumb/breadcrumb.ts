@@ -324,7 +324,10 @@ function textDirection(element: Element): TextDirection {
   if (dir === 'rtl' || dir === 'ltr') {
     return dir;
   }
-  return getComputedStyle(element).direction === 'rtl' ? 'rtl' : 'ltr';
+  return element.ownerDocument.defaultView?.getComputedStyle(element)
+    .direction === 'rtl'
+    ? 'rtl'
+    : 'ltr';
 }
 
 /** The direction the overlay lays `start` / `end` out by: the `dir` of `<body>`, else `<html>`. */

@@ -46,12 +46,12 @@ type Story = StoryObj<AndesTable>;
  * they outrank the table's own rules the way a consumer's stylesheet would.
  */
 const CSS = `
-  .story-cn table.andes-table .cn-header.andes-table__header { background: color-mix(in srgb, var(--andes-color-primary) 10%, var(--andes-color-background)); }
+  .story-cn table.andes-table .cn-header.andes-table__header { background: color-mix(in srgb, var(--andes-color-primary) 8%, var(--andes-color-background)); }
   .story-cn table.andes-table th.cn-head { color: var(--andes-color-primary-text); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; }
   .story-cn table.andes-table .cn-body.andes-table__body { background: var(--andes-color-background); }
   .story-cn table.andes-table tr.cn-row { border-bottom-style: dashed; }
   .story-cn table.andes-table td.cn-cell { font-variant-numeric: tabular-nums; }
-  .story-cn table.andes-table .cn-footer.andes-table__footer { background: color-mix(in srgb, var(--andes-color-primary) 10%, var(--andes-color-background)); }
+  .story-cn table.andes-table .cn-footer.andes-table__footer { background: color-mix(in srgb, var(--andes-color-primary) 8%, var(--andes-color-background)); }
   .story-cn table.andes-table caption.cn-caption { color: var(--andes-color-primary-text); font-weight: 600; }
   .story-cn andes-table.cn-root { display: block; padding: 0.5rem; border-radius: var(--andes-radius-lg); background: color-mix(in srgb, var(--andes-color-primary) 6%, var(--andes-color-background)); }
   .story-cn andes-table.cn-busy { opacity: 0.7; }

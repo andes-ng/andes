@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { atRule, collapsed } from '../../testing/at-rule';
 import { declaredValue } from '../../testing/computed-style';
@@ -21,6 +21,7 @@ import {
   staggerStep,
 } from './skeleton-utils';
 import { must } from '../../testing/must';
+import { asAuthored } from '../../testing/resolve-literals';
 
 const fillCss = () =>
   readFileSync('packages/ui/src/lib/skeleton/skeleton-fill.css', 'utf8');
@@ -637,7 +638,7 @@ describe('Skeleton stylesheet (direction, stagger and motion)', () => {
   it('delays a bar by its index times the step, both settable per subtree', () => {
     const css = fillCss();
 
-    expect(collapsed(css)).toContain(
+    expect(collapsed(asAuthored(css))).toContain(
       '.andes-skeleton-fill--active, .andes-skeleton-fill--pulse { animation-delay: calc( var(--andes-skeleton-delay, 0ms) + var(--andes-skeleton-stagger, 100ms) * var(--andes-skeleton-index, 0) );',
     );
     // After the shorthands, so they do not reset the delay.

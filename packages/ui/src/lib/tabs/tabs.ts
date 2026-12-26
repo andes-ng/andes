@@ -1134,7 +1134,10 @@ export class AndesTabs implements AndesTabsContext {
   }
 
   private isRtl(element: HTMLElement): boolean {
-    return getComputedStyle(element).direction === 'rtl';
+    return (
+      element.ownerDocument.defaultView?.getComputedStyle(element).direction ===
+      'rtl'
+    );
   }
 
   private measure(): void {
@@ -1284,8 +1287,37 @@ export class AndesTabs implements AndesTabsContext {
   }
 
   /** @internal The `id` for the content panel matching `value`. */
+  /** How many panels exist for each value. */
+  private readonly panels = signal<ReadonlyMap<string, number>>(new Map());
+
+  hasPanel(value: string): boolean {
+    return this.panels().has(value);
+  }
+
+  registerPanel(value: string): void {
+    this.countPanel(value, 1);
+  }
+
+  unregisterPanel(value: string): void {
+    this.countPanel(value, -1);
+  }
+
+  private countPanel(value: string, change: number): void {
+    this.panels.update((panels) => {
+      const next = new Map(panels);
+      const count = (next.get(value) ?? 0) + change;
+      if (count > 0) {
+        next.set(value, count);
+      } else {
+        next.delete(value);
+      }
+      return next;
+    });
+  }
+
   panelId(value: string): string {
-    return `${this.tabsId}-panel-${value}`;
+    // An id takes no whitespace: `aria-controls` would read it as a list of ids.
+    return `${this.tabsId}-panel-${value.replace(/\s/g, '%20')}`;
   }
 
   /**

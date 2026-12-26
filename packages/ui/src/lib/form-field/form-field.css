@@ -41,8 +41,8 @@
 /* Helper text (description, help, extra, errors) is the 12px/20px caption size. */
 .andes-form-description {
   margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
   color: var(--andes-color-muted-foreground);
 }
 
@@ -53,8 +53,8 @@
    The hasFeedback icons below keep the fills - graphics only need 3:1. */
 .andes-form-error {
   margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
   /* --andes-color-danger-hover clears 4.5:1 in both themes (6.5:1 light, 4.8:1 dark). */
   color: var(--andes-color-danger-text, var(--andes-color-danger-hover));
 }
@@ -74,7 +74,7 @@
 /* prettier-ignore */
 .andes-form-field--invalid > .andes-form-field__control > :where(input:not([type='checkbox'], [type='radio']), select, textarea):focus {
   border-color: var(--andes-color-danger);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--andes-color-danger) 20%, transparent);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px) color-mix(in srgb, var(--andes-color-danger) 20%, transparent);
   outline: none;
 }
 
@@ -148,21 +148,24 @@ andes-form-label {
 .andes-form-field__help-item,
 .andes-form-error {
   overflow: hidden;
-  animation: andes-form-field-message-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: andes-form-field-message-in
+    var(--andes-motion-duration-slow, 200ms)
+    var(--andes-motion-ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .andes-form-field__message--leave {
   overflow: hidden;
   pointer-events: none;
-  animation: andes-form-field-message-out 150ms cubic-bezier(0.4, 0, 1, 1)
-    forwards;
+  animation: andes-form-field-message-out
+    var(--andes-motion-duration-mid, 150ms)
+    var(--andes-motion-ease-in, cubic-bezier(0.4, 0, 1, 1)) forwards;
 }
 
 @keyframes andes-form-field-message-in {
   from {
     height: 0;
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(calc(-1 * var(--andes-px-4, 4px)));
   }
 }
 
@@ -170,7 +173,7 @@ andes-form-label {
   to {
     height: 0;
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(calc(-1 * var(--andes-px-4, 4px)));
   }
 }
 
@@ -305,7 +308,7 @@ andes-form-label {
 }
 
 .andes-form-label__colon {
-  margin-inline-start: 0.125rem;
+  margin-inline-start: var(--andes-size-0-5, 0.125rem);
   color: var(--andes-color-foreground);
 }
 
@@ -330,11 +333,11 @@ andes-form-label {
   color: var(--andes-color-muted-foreground);
   /* The icon is 1em: the button sets it to 14px. */
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
   line-height: 1;
   cursor: help;
   transition: color var(--andes-motion-duration-fast, 120ms)
-    var(--andes-motion-ease-out, ease-out);
+    var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 }
 
 /* The lucide question-circle, 1em square. */
@@ -343,14 +346,19 @@ andes-form-label {
   flex: none;
 }
 
-.andes-form-label__tooltip-trigger:hover,
 .andes-form-label__tooltip-trigger:focus-visible {
   color: var(--andes-color-primary-text, var(--andes-color-primary));
 }
 
+@media (hover: hover) {
+  .andes-form-label__tooltip-trigger:hover {
+    color: var(--andes-color-primary-text, var(--andes-color-primary));
+  }
+}
+
 .andes-form-label__tooltip-trigger:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -362,8 +370,8 @@ andes-form-label {
 /* help / generated messages / extra */
 .andes-form-field__help,
 .andes-form-field__extra {
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
   color: var(--andes-color-muted-foreground);
 }
 
@@ -388,7 +396,7 @@ andes-form-label {
 /* prettier-ignore */
 .andes-form-field[data-status='warning'] > .andes-form-field__control > :where(input:not([type='checkbox'], [type='radio']), select, textarea):focus {
   border-color: var(--andes-color-warning-hover);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--andes-color-warning-hover) 20%, transparent);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px) color-mix(in srgb, var(--andes-color-warning-hover) 20%, transparent);
   outline: none;
 }
 
@@ -398,8 +406,8 @@ andes-form-label {
   top: 50%;
   inset-inline-end: var(--andes-space-3);
   display: inline-flex;
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -434,12 +442,13 @@ andes-form-label {
 }
 
 .andes-form-field__feedback[data-status='validating'] ng-icon {
-  animation: andes-form-field-spin 1s linear infinite;
+  animation: andes-form-field-spin var(--andes-motion-duration-cycle, 1s) linear
+    infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .andes-form-field__feedback[data-status='validating'] ng-icon {
-    animation-duration: 2.4s;
+    animation-duration: var(--andes-motion-duration-cycle-reduced, 2.4s);
   }
 }
 
@@ -453,13 +462,13 @@ andes-form-label {
    any padding the consumer sets with a class of their own still wins. */
 /* prettier-ignore */
 .andes-form-field--has-feedback > .andes-form-field__control > :where(input, textarea) {
-  padding-inline-end: calc(var(--andes-space-3) + 1rem + var(--andes-space-2));
+  padding-inline-end: calc(var(--andes-space-3) + var(--andes-space-4, 1rem) + var(--andes-space-2));
 }
 
 /* prettier-ignore */
 .andes-form-field--has-feedback > .andes-form-field__control > :where(select) {
   padding-inline-end: calc(
-    var(--andes-space-5) + var(--andes-space-3) + 1rem + var(--andes-space-2)
+    var(--andes-space-5) + var(--andes-space-3) + var(--andes-space-4, 1rem) + var(--andes-space-2)
   );
 }
 
@@ -486,7 +495,7 @@ andes-form-label {
 .andes-form-field--has-feedback > .andes-form-field__control:not(:has(> :is(input, textarea, select))) > .andes-form-field__feedback {
   position: static;
   flex: none;
-  margin-block-start: calc((var(--_andes-form-control-height, 2rem) - 1rem) / 2);
+  margin-block-start: calc((var(--_andes-form-control-height, var(--andes-size-8, 2rem)) - var(--andes-space-4, 1rem)) / 2);
   transform: none;
 }
 
@@ -508,7 +517,7 @@ andes-form-label {
 .andes-form--horizontal {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--andes-size-6, 1.5rem);
 }
 
 .andes-form--inline {
@@ -578,8 +587,8 @@ andes-form-label {
   width: 100%;
   margin: 0 0 var(--andes-space-2);
   padding: 0;
-  font-size: 1rem;
-  line-height: 1.5rem;
+  font-size: var(--andes-font-size-md, 1rem);
+  line-height: var(--andes-line-height-md, 1.5rem);
   font-weight: var(--andes-font-weight-semibold);
   color: var(--andes-color-foreground);
 }
@@ -597,7 +606,7 @@ andes-form-label {
 .andes-form-fieldset__content {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--andes-size-6, 1.5rem);
 }
 
 .andes-form--inline .andes-form-fieldset__content {

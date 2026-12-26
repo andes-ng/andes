@@ -68,3 +68,108 @@ export function resolveLiteralVars(css: string): string {
   }
   return rewriteVarCalls(css, literals);
 }
+
+/**
+ * A `--_value-*` property: the name a component gives a duration, length or layer no token holds,
+ * so that no declaration writes one. It has one value in a sheet, however often it is defined.
+ */
+const NAMED_VALUE = /[ \t]*(--_value-[\w-]+)\s*:\s*([^;{}]+);\n?/g;
+
+/** `var( a )`, as a formatter wraps a long value, read as `var(a)`. */
+const tight = (text: string): string =>
+  text.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
+
+/**
+ * Drops the `@media (hover: hover)` wrappers, keeping the rules inside them. A value wrapped only
+ * because the wrapper indents it is closed up again.
+ */
+function unwrapHover(css: string): string {
+  const open = '@media (hover: hover) {';
+  let out = css;
+  for (let at = out.indexOf(open); at !== -1; at = out.indexOf(open)) {
+    let depth = 0;
+    let close = at + open.length - 1;
+    for (; close < out.length; close++) {
+      if (out[close] === '{') {
+        depth++;
+      } else if (out[close] === '}' && --depth === 0) {
+        break;
+      }
+    }
+    out =
+      out.slice(0, at) +
+      tight(out.slice(at + open.length, close)) +
+      out.slice(close + 1);
+  }
+  return out;
+}
+
+/** The token families that only name a value; what a spec guards is the value. */
+const SCALE =
+  /^--andes-(?:space|radius|size|px|em|font-size|line-height|text-line-height|font-weight|motion-duration|motion-ease|swatch|shadow-popup|shadow-raised|shadow-chip|filter-shadow|z-index-(?:raised|lifted|behind|stack))(?![a-z])/;
+
+/**
+ * A sheet, or one value, with every read of a scale token replaced by its fallback, which is the
+ * token's own value: `var(--andes-space-2, 0.5rem)` reads as `0.5rem`. Which token a declaration
+ * reads is what the style rules check, not the specs.
+ */
+function withoutScaleReads(css: string): string {
+  let out = '';
+  let from = 0;
+  const call = /var\(\s*(--andes-[\w-]+)\s*,/g;
+  for (let match = call.exec(css); match; match = call.exec(css)) {
+    if (!SCALE.test(match[1] ?? '')) {
+      continue;
+    }
+    const end = closing(css, match.index + 3);
+    out +=
+      css.slice(from, match.index) +
+      plain(css.slice(call.lastIndex, end).trim());
+    from = end + 1;
+    call.lastIndex = from;
+  }
+  return (out + css.slice(from)).replace(
+    /calc\(\s*-1 \* (\d*\.?\d+(?:px|rem|em|ms|s))\s*\)/g,
+    '-$1',
+  );
+}
+
+/**
+ * {@link withoutScaleReads} over each declaration, so a `calc(` or `var(` the formatter wrapped
+ * around a scale token reads as one line once the token is gone. Untouched text stays as written.
+ */
+export function plain(css: string): string {
+  return css
+    .split(/([;{}])/)
+    .map((part) => {
+      const read = withoutScaleReads(part);
+      if (read === part) {
+        return part;
+      }
+      const lead = /^\s*/.exec(part)?.[0] ?? '';
+      return lead + tight(read.trim().replace(/\s+/g, ' '));
+    })
+    .join('');
+}
+
+/**
+ * The sheet as a pointer device reads it, with the values written where they are used: hover
+ * rules sit under the hover query and some values are named in a `--_value-*` property, and a spec
+ * that guards the painted value compares neither indirection.
+ */
+export function asAuthored(css: string): string {
+  const values = new Map<string, string>();
+  const unnamed = css.replace(
+    NAMED_VALUE,
+    (_whole, name: string, value: string) => {
+      values.set(name, tight(value.replace(/\s+/g, ' ').trim()));
+      return '';
+    },
+  );
+  return plain(
+    unwrapHover(unnamed).replace(
+      /var\(\s*(--_value-[\w-]+)\s*\)/g,
+      (whole, name: string) => values.get(name) ?? whole,
+    ),
+  );
+}

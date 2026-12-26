@@ -197,7 +197,7 @@ finish() {
 # ──────────────────────────────────────────────────────────────────────────
 
 REPO="${REPO:-andes-ng/andes}"
-CHECKS_PR='["verify / Verified","Version plan","Pull request title","Secrets scan (Gitleaks)","SAST scan (Semgrep)","Dependency scan (Trivy — filesystem)","Dependency scan (pnpm audit)"]'
+CHECKS_PR='["verify / Verified","Version plan","Pull request title","Agent files","Secrets scan (Gitleaks)","SAST scan (Semgrep)","Dependency scan (Trivy — filesystem)","Dependency scan (pnpm audit)"]'
 
 # ruleset NAME JSON creates the ruleset, or replaces the one with that name.
 ruleset() {
@@ -298,7 +298,7 @@ fi
 
 # ── 5 ─────────────────────────────────────────────────────────────────────
 stage "Rulesets"
-say "main: pull request required, squash only, the checks of ci, pr-title and security, no deletion, no force push."
+say "main: pull request required, squash only, the checks of ci, pr-title, agent-config and security, no deletion, no force push."
 say "hotfix/**: no deletion, no force push. Tags v*: no deletion, no move."
 legacy=$(gh api "repos/$REPO/rulesets" --jq '.[] | select(.name=="Protect main and develop" or .name=="Protect release and hotfix branches") | "\(.id) \(.name)"')
 if [[ -n "$legacy" ]]; then

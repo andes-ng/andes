@@ -1,6 +1,7 @@
 // Code rules for the library (F4-F19, L1 and N1/N2 of docs/INVARIANTS.md). One entry per rule family.
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
 import importX from 'eslint-plugin-import-x';
+import { fixedHostIdSelectors } from './a11y.mjs';
 import { bypassSanitizerSelector } from './security.mjs';
 import { HOW, scopes } from './scopes.mjs';
 
@@ -116,6 +117,7 @@ export const codeConfigs = (root, tsconfig, angular = true) => {
         'no-restricted-syntax': [
           'error',
           bypassSanitizerSelector,
+          ...fixedHostIdSelectors,
           {
             selector:
               "MemberExpression[object.name='ChangeDetectionStrategy'][property.name=/^(Default|Eager)$/]",

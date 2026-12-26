@@ -11,6 +11,7 @@ import {
   TemplateRef,
   untracked,
   viewChild,
+  DOCUMENT,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -103,6 +104,8 @@ interface PendingCrop {
   readonly file: File;
   readonly resolve: (result: File | false) => void;
 }
+
+let nextCropDialogId = 0;
 
 /**
  * Opens a dialog to crop a picture by hand: `crop(file)` resolves the cropped `File` (same
@@ -226,7 +229,7 @@ interface PendingCrop {
                   role="group"
                   aria-roledescription="crop area"
                   aria-label="Crop area"
-                  aria-describedby="andes-story-crop-hint andes-story-crop-size"
+                  [attr.aria-describedby]="hintId + ' ' + sizeId"
                   [style.left.px]="frame().x"
                   [style.top.px]="frame().y"
                   [style.width.px]="frame().width"
@@ -251,12 +254,12 @@ interface PendingCrop {
               }
             </div>
           </div>
-          <p id="andes-story-crop-hint" class="crop__sr">
+          <p [id]="hintId" class="crop__sr">
             Arrow keys move the frame, Shift and the arrow keys resize it, + and
             - zoom.
           </p>
           <p
-            id="andes-story-crop-size"
+            [id]="sizeId"
             class="crop__sr"
             aria-live="polite"
             aria-atomic="true"
@@ -366,9 +369,9 @@ interface PendingCrop {
 
     .crop__sr {
       position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      margin: -1px;
+      inline-size: var(--andes-px-1, 1px);
+      block-size: var(--andes-px-1, 1px);
+      margin: calc(-1 * var(--andes-px-1, 1px));
       padding: 0;
       overflow: hidden;
       border: 0;
@@ -391,7 +394,12 @@ interface PendingCrop {
       position: absolute;
       inset-block-start: 0;
       inline-size: 0;
-      block-size: clamp(8rem, calc(100dvh - 19rem), 28rem);
+      --_value-upload-crop-demo-block-size: 19rem;
+      block-size: clamp(
+        var(--andes-size-32, 8rem),
+        calc(100dvh - var(--_value-upload-crop-demo-block-size)),
+        var(--andes-size-112, 28rem)
+      );
       visibility: hidden;
       pointer-events: none;
     }
@@ -432,7 +440,9 @@ interface PendingCrop {
     /* The dimmed area outside the frame: a huge shadow, clipped by the stage. */
     .crop__mask {
       position: absolute;
-      box-shadow: 0 0 0 1000px var(--andes-color-overlay);
+      --_value-upload-crop-demo-box-shadow: 1000px;
+      box-shadow: 0 0 0 var(--_value-upload-crop-demo-box-shadow)
+        var(--andes-color-overlay);
       pointer-events: none;
       transition-property: left, top, width, height;
       transition-duration: var(--andes-motion-duration-fast);
@@ -443,7 +453,7 @@ interface PendingCrop {
     .crop__frame {
       position: absolute;
       box-sizing: border-box;
-      border: 1px solid var(--andes-color-ghost);
+      border: var(--andes-px-1, 1px) solid var(--andes-color-ghost);
       cursor: move;
       outline: none;
       transition-property: left, top, width, height;
@@ -453,8 +463,8 @@ interface PendingCrop {
 
     .crop__frame:focus-visible {
       border-color: var(--andes-color-focus-ring);
-      outline: 2px solid var(--andes-color-focus-ring);
-      outline-offset: 2px;
+      outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+      outline-offset: var(--andes-px-2, 2px);
     }
 
     .crop__stage[data-dragging] .crop__frame,
@@ -487,8 +497,8 @@ interface PendingCrop {
       bottom: 0;
       left: 33.333%;
       width: 33.334%;
-      border-left-width: 1px;
-      border-right-width: 1px;
+      border-left-width: var(--andes-px-1, 1px);
+      border-right-width: var(--andes-px-1, 1px);
     }
 
     .crop__guide--rows {
@@ -496,13 +506,13 @@ interface PendingCrop {
       right: 0;
       top: 33.333%;
       height: 33.334%;
-      border-top-width: 1px;
-      border-bottom-width: 1px;
+      border-top-width: var(--andes-px-1, 1px);
+      border-bottom-width: var(--andes-px-1, 1px);
     }
 
     /* A 24px hit area (32px for touch) around a small visible square. */
     .crop__handle {
-      --crop-hit: 1.5rem;
+      --crop-hit: var(--andes-size-6, 1.5rem);
       position: absolute;
       inline-size: var(--crop-hit);
       block-size: var(--crop-hit);
@@ -512,16 +522,16 @@ interface PendingCrop {
     .crop__handle::after {
       content: '';
       position: absolute;
-      inset: calc(50% - 0.3125rem);
+      inset: calc(50% - var(--andes-size-1-25, 0.3125rem));
       box-sizing: border-box;
-      border: 1px solid var(--andes-color-primary);
-      border-radius: 2px;
+      border: var(--andes-px-1, 1px) solid var(--andes-color-primary);
+      border-radius: var(--andes-px-2, 2px);
       background: var(--andes-color-ghost);
     }
 
     @media (pointer: coarse) {
       .crop__handle {
-        --crop-hit: 2.25rem;
+        --crop-hit: var(--andes-size-9, 2.25rem);
       }
     }
 
@@ -584,7 +594,7 @@ interface PendingCrop {
       inline-size: fit-content;
       margin-inline: auto;
       padding: 0 var(--andes-space-2);
-      border: 1px solid
+      border: var(--andes-px-1, 1px) solid
         color-mix(in srgb, var(--andes-color-ghost) 28%, transparent);
       border-radius: var(--andes-radius-sm);
       background-color: var(--andes-color-overlay);
@@ -595,7 +605,7 @@ interface PendingCrop {
       color: var(--andes-color-ghost);
       font-size: var(--andes-font-size-xs, 0.75rem);
       font-variant-numeric: tabular-nums;
-      line-height: 1.25rem;
+      line-height: var(--andes-line-height-sm, 1.25rem);
       white-space: nowrap;
       pointer-events: none;
     }
@@ -636,7 +646,9 @@ interface PendingCrop {
     @container (min-width: 30rem) {
       .crop__toolbar {
         grid-template-areas: 'aspect zoom actions';
-        grid-template-columns: auto minmax(8rem, 1fr) auto;
+        grid-template-columns:
+          auto minmax(var(--andes-size-32, 8rem), 1fr)
+          auto;
       }
     }
 
@@ -647,11 +659,12 @@ interface PendingCrop {
 
     /* Icon-sized segments: a 36px target (44px for touch) instead of a padded label. */
     .crop__aspect[data-size] {
-      --_px: 0.5625rem;
+      --_px: var(--andes-size-2-25, 0.5625rem);
     }
 
     /* The empty label and icon slots must not add their gap beside the icon. */
-    .crop__aspect ::ng-deep .andes-segmented-option__button {
+    /* prettier-ignore */
+    andes-dialog-content .crop__aspect ::ng-deep .andes-segmented-option__button {
       gap: 0;
     }
 
@@ -676,28 +689,30 @@ interface PendingCrop {
     }
 
     /* The library's own parts: their inner elements are reached from here. */
-    .crop__toolbar ::ng-deep .andes-button {
+    andes-dialog-content .crop__toolbar ::ng-deep .andes-button {
       flex: none;
     }
 
     /* The slider's press target is 24px thick; the thumb is 12px. Stretch it to 32px. */
-    .crop__slider ::ng-deep .andes-slider__control::before {
-      inset-block: -0.625rem;
+    /* prettier-ignore */
+    andes-dialog-content .crop__slider ::ng-deep .andes-slider__control::before {
+      inset-block: calc(-1 * var(--andes-size-2-5, 0.625rem));
     }
 
     @media (pointer: coarse) {
       .crop__aspect[data-size] {
-        --_h: 2.75rem;
-        --_px: 0.8125rem;
+        --_h: var(--andes-size-11, 2.75rem);
+        --_px: var(--andes-size-3-25, 0.8125rem);
       }
 
-      .crop__toolbar ::ng-deep .andes-button--icon {
-        width: 2.75rem;
-        height: 2.75rem;
+      andes-dialog-content .crop__toolbar ::ng-deep .andes-button--icon {
+        width: var(--andes-size-11, 2.75rem);
+        height: var(--andes-size-11, 2.75rem);
       }
 
-      .crop__slider ::ng-deep .andes-slider__control::before {
-        inset-block: -1rem;
+      /* prettier-ignore */
+      andes-dialog-content .crop__slider ::ng-deep .andes-slider__control::before {
+        inset-block: calc(-1 * var(--andes-size-4, 1rem));
       }
     }
 
@@ -712,6 +727,10 @@ interface PendingCrop {
 })
 export class UploadCropDialog {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
+  private readonly instance = nextCropDialogId++;
+  protected readonly hintId = `andes-story-crop-hint-${this.instance}`;
+  protected readonly sizeId = `andes-story-crop-size-${this.instance}`;
   private readonly areaRef = viewChild<ElementRef<HTMLElement>>('area');
   private readonly probeRef = viewChild<ElementRef<HTMLElement>>('probe');
   private readonly freeIcon = viewChild.required('freeIcon', {
@@ -1093,7 +1112,7 @@ export class UploadCropDialog {
     const turns = this.turns();
     const area = this.sourceArea();
     const from = unrotateRect(area, turns, this.natural());
-    const canvas = document.createElement('canvas');
+    const canvas = this.document.createElement('canvas');
     canvas.width = area.width;
     canvas.height = area.height;
     const context = canvas.getContext('2d');

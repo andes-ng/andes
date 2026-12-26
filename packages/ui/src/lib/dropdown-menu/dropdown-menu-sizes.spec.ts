@@ -2,7 +2,7 @@ import { AndesOverlayPrimitive } from '@andes-ng/primitives';
 import { Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { declaredValue } from '../../testing/computed-style';
 import { AndesDropdownMenu } from './dropdown-menu';
@@ -112,7 +112,7 @@ describe('dropdown-menu.css sizes', () => {
       'var(--andes-text-font-size, 0.875rem)',
     );
     expect(value('.andes-dropdown-menu__label', 'line-height')).toBe(
-      'var(--andes-text-line-height, 1.375rem)',
+      '1.375rem',
     );
     expect(
       value(

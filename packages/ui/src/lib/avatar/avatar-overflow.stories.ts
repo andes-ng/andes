@@ -88,7 +88,7 @@ function generatePeople(count: number): GeneratedPerson[] {
     );
     const initials = `${first[0]}${last[0]}`;
     const hue = (i * 47) % 360;
-    const background = `hsl(${hue} 55% 38%)`;
+    const background = `hsl(${hue} 55% 28%)`;
     const picture =
       i % 4 === 0
         ? `data:image/svg+xml,${encodeURIComponent(

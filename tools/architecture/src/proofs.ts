@@ -77,6 +77,47 @@ export const proofs: readonly Proof[] = [
       '@angular-eslint/template/no-any',
     ],
   },
+  {
+    invariant: 'T1',
+    case: 't1-template-accessibility',
+    ruleIds: [
+      '@angular-eslint/template/alt-text',
+      '@angular-eslint/template/click-events-have-key-events',
+      '@angular-eslint/template/elements-content',
+      '@angular-eslint/template/interactive-supports-focus',
+      '@angular-eslint/template/label-has-associated-control',
+      '@angular-eslint/template/mouse-events-have-key-events',
+      '@angular-eslint/template/no-distracting-elements',
+      '@angular-eslint/template/role-has-required-aria',
+      '@angular-eslint/template/table-scope',
+      '@angular-eslint/template/valid-aria',
+    ],
+  },
+  {
+    invariant: 'V2',
+    case: 'v2-markup-hazards',
+    ruleIds: [
+      '@angular-eslint/template/button-has-type',
+      '@angular-eslint/template/no-positive-tabindex',
+      '@angular-eslint/template/no-autofocus',
+      'no-restricted-syntax',
+    ],
+  },
+  {
+    invariant: 'R1',
+    case: 'r1-browser-globals',
+    ruleIds: ['no-restricted-globals'],
+  },
+  {
+    invariant: 'R2',
+    case: 'r2-cleanup',
+    ruleIds: [
+      'andes/timer-cleanup',
+      'andes/listener-cleanup',
+      'andes/observer-cleanup',
+      'andes/subscription-cleanup',
+    ],
+  },
   { invariant: 'Q1', case: 'q1-test-title', ruleIds: ['vitest/valid-title'] },
   {
     invariant: 'Q2',

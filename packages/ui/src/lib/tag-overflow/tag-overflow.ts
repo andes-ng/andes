@@ -76,7 +76,9 @@ export function andesMeasureTagFit(
   const rest =
     measure.querySelector<HTMLElement>('[data-measure="rest"]')?.offsetWidth ??
     0;
-  const gap = parseFloat(getComputedStyle(selection).columnGap) || 0;
+  const view = selection.ownerDocument.defaultView;
+  const gap =
+    parseFloat(view?.getComputedStyle(selection).columnGap ?? '') || 0;
   const available = selection.clientWidth - (reserve > 0 ? reserve + gap : 0);
 
   const total = widths.reduce(

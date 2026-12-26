@@ -3,7 +3,7 @@
 ## Local development
 
 1. Use the Node and pnpm versions declared by the repository.
-2. Run `corepack enable` and `pnpm install`.
+2. Run `corepack enable` and `pnpm install`. With a coding agent, also run `apm install` (APM 1.0.0) to get its skills.
 3. Run `pnpm storybook` for component work or `pnpm playground` for consumer integration.
 4. Before opening a pull request, run `pnpm format:check`, `pnpm lint`, `pnpm exec nx run-many -t typecheck`, `pnpm test`, `pnpm exec nx run architecture:architecture`, `pnpm build` and `pnpm build:storybook`. The pre-push hook runs the affected checks for you.
 

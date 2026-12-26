@@ -48,6 +48,7 @@ export {
 } from './overlay-primitive';
 export type { AndesOverlayOpenOptions } from './overlay-primitive';
 
+export { andesSupportsAriaExpanded } from './aria-expanded-support';
 export { AndesOverlayTriggerPrimitive } from './overlay-trigger-primitive';
 export type { AndesOverlayAriaAttachment } from './overlay-trigger-primitive';
 

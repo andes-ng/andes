@@ -14,6 +14,7 @@ import { AndesAvatarGroupCount } from './avatar-group-count';
 import { AndesAvatarIcon } from './avatar-icon';
 import { AndesAvatarImage } from './avatar-image';
 import { must } from '../../testing/must';
+import { plain } from '../../testing/resolve-literals';
 
 const VALID_SRC = 'https://andes-ng.dev/avatar.png';
 const BROKEN_SRC = 'https://andes-ng.dev/broken.png';
@@ -183,8 +184,10 @@ describe('AndesAvatar', () => {
         // was dead before the fix.
         expect(style.width).toBe('var(--andes-avatar-box)');
         expect(style.height).toBe('var(--andes-avatar-box)');
-        expect(style.getPropertyValue('--andes-avatar-box')).toBe(width);
-        expect(style.getPropertyValue('--andes-avatar-box')).toBe(height);
+        expect(plain(style.getPropertyValue('--andes-avatar-box'))).toBe(width);
+        expect(plain(style.getPropertyValue('--andes-avatar-box'))).toBe(
+          height,
+        );
         // Not asserting the literal --andes-radius-* value: jsdom's CSSOM
         // doesn't resolve custom properties, but a non-empty, non-zero
         // border-radius still proves `:host(.andes-avatar--${shape})`
@@ -415,8 +418,8 @@ describe('AndesAvatarGroup', () => {
     // `var(--andes-avatar-group-overlap, -0.5rem)`, which jsdom's CSSOM
     // reports verbatim rather than resolving to the fallback.
     expect(first.marginInlineStart).not.toContain('-0.5rem');
-    expect(second.marginInlineStart).toContain('-0.5rem');
-    expect(countStyle.marginInlineStart).toContain('-0.5rem');
+    expect(plain(second.marginInlineStart)).toContain('-0.5rem');
+    expect(plain(countStyle.marginInlineStart)).toContain('-0.5rem');
 
     // The separating ring, without which the overlap reads as one smeared
     // blob rather than a stack.
@@ -839,8 +842,8 @@ describe('AndesAvatarFallback', () => {
     // box (not `em`: the text size steps are not proportional to the boxes).
     const glyphSize =
       'calc(var(--andes-avatar-box, 2rem) * var(--andes-avatar-icon-scale, 0.66))';
-    expect(fallbackStyle.width).toBe(glyphSize);
-    expect(fallbackStyle.height).toBe(glyphSize);
+    expect(plain(fallbackStyle.width)).toBe(glyphSize);
+    expect(plain(fallbackStyle.height)).toBe(glyphSize);
     // The bug under regression: with a leading `::ng-deep`, this unrelated
     // svg - not a descendant of andes-avatar-fallback at all - would ALSO
     // get forced to that size, because the compiled rule has no host scope left.

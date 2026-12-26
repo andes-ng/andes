@@ -17,9 +17,9 @@ const CARET_KEYS = new Set([
 ]);
 
 /**
- * The text field of a mentions control: a `<textarea>` or an `<input>`. It carries the combobox
- * semantics (`role="combobox"` with `aria-activedescendant` pointing into the suggestion list,
- * while real focus never leaves the field) and the keyboard handling that is only active while
+ * The text field of a mentions control: a `<textarea>` or an `<input>`. It carries the popup
+ * semantics (`aria-activedescendant` pointing into the suggestion list while real focus never
+ * leaves the field, and `role="combobox"` on an `<input>`) and the keyboard handling that is only active while
  * the suggestions are open, so a closed list never swallows an arrow key or an Enter.
  */
 @Directive({
@@ -27,11 +27,12 @@ const CARET_KEYS = new Set([
   host: {
     class: 'andes-mentions__control',
     'data-slot': 'mentions',
-    role: 'combobox',
+    '[attr.role]': 'isInput ? "combobox" : null',
     autocomplete: 'off',
     'aria-haspopup': 'listbox',
     'aria-autocomplete': 'list',
-    '[attr.aria-expanded]': 'mentions.isOpen() ? "true" : "false"',
+    '[attr.aria-expanded]':
+      'isInput ? (mentions.isOpen() ? "true" : "false") : null',
     '[attr.aria-controls]': 'mentions.isOpen() ? mentions.panelId() : null',
     '[attr.aria-activedescendant]': 'mentions.activeDescendantId()',
     '[attr.aria-label]': 'mentions.ariaLabel() ?? null',
@@ -67,6 +68,12 @@ export class AndesMentionsField {
   readonly element: HTMLTextAreaElement | HTMLInputElement =
     inject<ElementRef<HTMLTextAreaElement | HTMLInputElement>>(ElementRef)
       .nativeElement;
+
+  /**
+   * ARIA in HTML allows no role on a `<textarea>`, so there the field stays a textbox: the
+   * popup, the list it controls and the active option are still announced through it.
+   */
+  protected readonly isInput = this.element.localName === 'input';
 
   // `Event`, not `KeyboardEvent`: with two possible host elements the compiler types these
   // listeners' `$event` as a plain `Event`.

@@ -1,0 +1,14 @@
+.a {
+  --_card-gap: 37px;
+  transition: color var(--andes-motion-duration-slow, 0.2s);
+  z-index: var(--andes-z-index-raised, 2);
+  gap: var(--_card-gap);
+  margin-inline-start: calc(-1 * var(--andes-px-1, 1px));
+  border: var(--andes-px-2, 2px) solid transparent;
+  inset: 0px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .a {
+    transition: none;
+  }
+}

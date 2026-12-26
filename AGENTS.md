@@ -55,7 +55,8 @@ component reaches another only through its barrel (`../button`), never a file in
 
 ## How every task runs
 
-1. **Pick the skill** in `.agents/skills/` and follow it end to end:
+1. **Pick the skill** and follow it end to end. If your agent lists none of these, run `apm install`. A skill or a hook
+   is edited in `.apm/`, followed by `apm install`; the folders it writes are output (ADR 0013).
 
    | Task                                            | Skill                                                     |
    | ----------------------------------------------- | --------------------------------------------------------- |

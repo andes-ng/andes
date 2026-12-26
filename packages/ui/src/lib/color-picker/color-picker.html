@@ -45,7 +45,7 @@
     ></span>
   </span>
   @if (textVisible()) {
-  <span class="andes-color-picker__text" aria-hidden="true">
+  <span class="andes-color-picker__text" aria-hidden="true" andesVisibleText>
     @if (textTemplate(); as template) { @if (ctl.textContext(); as context) {
     <ng-container
       [ngTemplateOutlet]="template"

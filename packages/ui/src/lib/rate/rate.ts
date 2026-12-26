@@ -461,8 +461,8 @@ export class AndesRate implements ControlValueAccessor, Validator {
   private isRtl(): boolean {
     const element = this.hostRef.nativeElement;
     return (
-      getComputedStyle(element).direction === 'rtl' ||
-      element.closest('[dir]')?.getAttribute('dir') === 'rtl'
+      element.ownerDocument.defaultView?.getComputedStyle(element).direction ===
+        'rtl' || element.closest('[dir]')?.getAttribute('dir') === 'rtl'
     );
   }
 

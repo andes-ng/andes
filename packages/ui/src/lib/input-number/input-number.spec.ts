@@ -15,6 +15,7 @@ import {
   type AndesInputNumberVariant,
 } from './input-number';
 import { readLibFile } from '../../testing/source-file';
+import { asAuthored } from '../../testing/resolve-literals';
 
 @Component({
   imports: [AndesInputNumber],
@@ -1224,7 +1225,7 @@ describe('AndesInputNumber', () => {
 
   describe('stylesheet contract', () => {
     const rawCss = () => readLibFile('input-number', 'input-number.css');
-    const css = () => rawCss().replace(/\/\*[\s\S]*?\*\//g, '');
+    const css = () => asAuthored(rawCss().replace(/\/\*[\s\S]*?\*\//g, ''));
     const rule = (selector: string) => {
       const source = css();
       let at = source.indexOf(selector);
@@ -1272,7 +1273,10 @@ describe('AndesInputNumber', () => {
         'width: 0.75rem',
       );
       expect(css()).toMatch(
-        /\.andes-input-number:hover \.andes-input-number__stepper,\s*\.andes-input-number:focus-within \.andes-input-number__stepper\s*{\s*opacity: 1/,
+        /\.andes-input-number:focus-within \.andes-input-number__stepper\s*{\s*opacity: 1/,
+      );
+      expect(css()).toMatch(
+        /\.andes-input-number:hover \.andes-input-number__stepper\s*{\s*opacity: 1/,
       );
     });
 

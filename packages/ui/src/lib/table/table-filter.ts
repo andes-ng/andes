@@ -701,7 +701,9 @@ export class AndesTableFilter implements AndesTableFilterable, OnInit {
       const option = this.findOption(value);
       if (option?.children?.length) {
         event.preventDefault();
-        const rtl = getComputedStyle(target).direction === 'rtl';
+        const rtl =
+          target.ownerDocument.defaultView?.getComputedStyle(target)
+            .direction === 'rtl';
         this.toggleExpanded(option, (event.key === 'ArrowRight') !== rtl);
       }
     }
@@ -736,7 +738,9 @@ export class AndesTableFilter implements AndesTableFilterable, OnInit {
 
   private openPanel(): void {
     this.dir.set(
-      getComputedStyle(this.host.nativeElement).direction === 'rtl'
+      this.host.nativeElement.ownerDocument.defaultView?.getComputedStyle(
+        this.host.nativeElement,
+      ).direction === 'rtl'
         ? 'rtl'
         : 'ltr',
     );

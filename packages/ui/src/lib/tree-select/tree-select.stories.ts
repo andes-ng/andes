@@ -16,6 +16,7 @@ import { AndesInput } from '../input';
 import { AndesTreeNodeTemplate } from '../tree';
 import type { AndesTreeKey, AndesTreeLoadData, AndesTreeNode } from '../tree';
 import { AndesTreeSelect } from './tree-select';
+import { NESTED_TREEITEM_A11Y } from '../../testing/a11y-nested-treeitem';
 
 const IMPORTS = [
   JsonPipe,
@@ -118,7 +119,10 @@ const meta: Meta<AndesTreeSelect> = {
     treeDefaultExpandAll: false,
     matchTriggerWidth: true,
   },
-  parameters: { layout: 'centered' },
+  parameters: {
+    a11y: NESTED_TREEITEM_A11Y,
+    layout: 'centered',
+  },
   render: (args) => ({
     moduleMetadata: { imports: IMPORTS },
     props: { ...args, nodes: regions(), selected: null },
@@ -245,9 +249,9 @@ export const Binding: Story = {
           <andes-tree-select aria-label="Region" allowClear [nodes]="regionNodes" [(value)]="selected" />
           <p class="caption">Value: <code>{{ selected | json }}</code></p>
           <div>
-            <label class="label" for="region-field">Region</label>
+            <span class="label" id="region-label">Region</span>
             <andes-tree-select
-              id="region-field"
+              aria-labelledby="region-label"
               allowClear
               placeholder="Required"
               [nodes]="regionNodes"

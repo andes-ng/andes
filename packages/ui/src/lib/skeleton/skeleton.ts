@@ -12,6 +12,7 @@ import {
   numberAttribute,
   signal,
   untracked,
+  DOCUMENT,
 } from '@angular/core';
 import clsx from 'clsx';
 
@@ -95,11 +96,10 @@ export type AndesSkeletonStyles = AndesSkeletonSemanticValue<
 /** How long the placeholder takes to fade out over kept content - the CSS transition's length. */
 const FADE_MS = 200;
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof matchMedia === 'function' &&
-    matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
+function prefersReducedMotion(document: Document): boolean {
+  return !!document.defaultView?.matchMedia?.(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
 }
 
 type SectionInput<T> = boolean | T | string | null | undefined;
@@ -298,6 +298,7 @@ export class AndesSkeleton {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    const document = inject(DOCUMENT);
 
     // The two timers behind `shown`.
     effect((onCleanup) => {
@@ -327,7 +328,7 @@ export class AndesSkeleton {
         if (shown && !wasShown) {
           this.shownSince = Date.now();
         }
-        if (!shown && wasShown && keep && !prefersReducedMotion()) {
+        if (!shown && wasShown && keep && !prefersReducedMotion(document)) {
           this.leaving.set(true);
           leaveTimer = setTimeout(() => this.leaving.set(false), FADE_MS);
         } else {

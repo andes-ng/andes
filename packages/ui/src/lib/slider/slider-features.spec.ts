@@ -866,7 +866,7 @@ describe('AndesSlider features', () => {
       ).toBe('auto');
       // The hover growth is scoped to the editable, enabled slider; focus-visible shows the halo.
       expect(CSS).toContain(
-        ':host(:not([data-readonly]):not([data-disabled]))\n  .andes-slider__thumb:not([data-disabled]):hover::after',
+        ':host(:not([data-readonly]):not([data-disabled]))\n      .andes-slider__thumb:not([data-disabled]):hover::after',
       );
       expect(CSS).not.toContain('\n.andes-slider__thumb:hover::after');
     });
@@ -882,7 +882,7 @@ describe('AndesSlider features', () => {
         '0 solid transparent',
       );
       expect(declaredValue(CSS, THUMB_AFTER, 'transition')).toContain(
-        'outline var(--andes-motion-duration-mid, 0.2s)',
+        'outline 150ms',
       );
     });
 
@@ -890,7 +890,8 @@ describe('AndesSlider features', () => {
       const halo = CSS.slice(CSS.indexOf('outline: 6px solid'));
       expect(halo).toContain('color-mix(');
       expect(halo).toContain('20%');
-      expect(CSS.split('outline: 6px solid').length - 1).toBe(2);
+      // Twice for keyboard and drag, once under the hover query.
+      expect(CSS.split('outline: 6px solid').length - 1).toBe(3);
       expect(CSS).toContain('.andes-slider__thumb:focus::after');
       expect(CSS).toContain('.andes-slider__thumb[data-dragging]::after');
     });

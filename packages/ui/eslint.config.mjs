@@ -25,6 +25,9 @@ export default [
             '{projectRoot}/eslint.config.{js,cjs,mjs,ts,cts,mts}',
             // Helpers for the stories and specs: not part of the library build (tsconfig.lib.json).
             '{projectRoot}/src/testing/**',
+            // The story audit (test-a11y): test tooling installed at the root, never published.
+            '{projectRoot}/vitest.storybook.config.mts',
+            '{projectRoot}/.storybook-vitest/**',
           ],
         },
       ],

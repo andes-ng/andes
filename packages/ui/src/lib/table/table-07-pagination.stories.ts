@@ -154,7 +154,7 @@ export const TopAndBottom: Story = {
       template: `
         <andes-table style="max-width: 44rem;">
           <div andesTableTop class="andes-table__toolbar">
-            <andes-pagination style="width: 100%;" layout="compact" align="end" size="small" [(current)]="page" [pageSize]="pageSize()" [total]="all.length" />
+            <andes-pagination aria-label="Pagination above the table" style="width: 100%;" layout="compact" align="end" size="small" [(current)]="page" [pageSize]="pageSize()" [total]="all.length" />
           </div>
           ${HEAD}
           <tbody andesTableBody>
@@ -163,7 +163,7 @@ export const TopAndBottom: Story = {
             }
           </tbody>
           <div andesTableBottom class="andes-table__toolbar">
-            <andes-pagination style="width: 100%;" layout="table" align="end" [(current)]="page" [(pageSize)]="pageSize" [total]="all.length" [pageSizeOptions]="[4, 8, 12]" />
+            <andes-pagination aria-label="Pagination below the table" style="width: 100%;" layout="table" align="end" [(current)]="page" [(pageSize)]="pageSize" [total]="all.length" [pageSizeOptions]="[4, 8, 12]" />
           </div>
         </andes-table>`,
     };
@@ -225,7 +225,7 @@ export const Sizes: Story = {
                 }
               </tbody>
               <div andesTableBottom class="andes-table__toolbar">
-                <andes-pagination style="width: 100%;" layout="table" align="end" [size]="$any(size)" [(current)]="page" [(pageSize)]="pageSize" [total]="all.length" />
+                <andes-pagination style="width: 100%;" layout="table" align="end" [aria-label]="'Pagination, ' + size" [size]="$any(size)" [(current)]="page" [(pageSize)]="pageSize" [total]="all.length" />
               </div>
             </andes-table>
           }
@@ -359,7 +359,7 @@ export const Variants: Story = {
                 }
               </tbody>
               <div andesTableBottom class="andes-table__toolbar">
-                <andes-pagination style="width: 100%;" align="end" [variant]="$any(variant)" [shape]="variant === 'ghost' ? 'pill' : 'default'" [(current)]="page" [pageSize]="pageSize()" [total]="all.length" [showSizeChanger]="false" />
+                <andes-pagination style="width: 100%;" align="end" [aria-label]="'Pagination, ' + variant" [variant]="$any(variant)" [shape]="variant === 'ghost' ? 'pill' : 'default'" [(current)]="page" [pageSize]="pageSize()" [total]="all.length" [showSizeChanger]="false" />
               </div>
             </andes-table>
           }

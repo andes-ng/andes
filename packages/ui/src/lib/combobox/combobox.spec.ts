@@ -8,6 +8,7 @@ import { AndesComboboxEmpty } from './combobox-empty';
 import { AndesComboboxInput } from './combobox-input';
 import { AndesComboboxItem } from './combobox-item';
 import { must } from '../../testing/must';
+import { plain } from '../../testing/resolve-literals';
 
 const FRUITS = ['Apple', 'Apricot', 'Banana', 'Cherry'] as const;
 
@@ -457,7 +458,7 @@ describe('AndesCombobox', () => {
       const { input } = createNgModelHost();
       input.focus();
 
-      expect(getComputedStyle(input).boxShadow).toBe(
+      expect(plain(getComputedStyle(input).boxShadow)).toBe(
         '0 0 0 2px var(--_combobox-ring)',
       );
       expect(getComputedStyle(input).outline).toBe('none');

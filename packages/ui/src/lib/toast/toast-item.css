@@ -19,24 +19,29 @@
     var(--andes-color-border) 65%,
     var(--andes-color-card)
   );
-  --_toast-pad-block: calc(0.75rem - 1px);
-  --_toast-pad-inline: calc(1rem - 1px);
-  --_toast-shadow:
-    0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 9px 28px 8px rgb(0 0 0 / 5%);
+  --_toast-pad-block: calc(
+    var(--andes-size-3, 0.75rem) - var(--andes-px-1, 1px)
+  );
+  --_toast-pad-inline: calc(var(--andes-size-4, 1rem) - var(--andes-px-1, 1px));
+  --_toast-shadow: var(
+    --andes-shadow-popup,
+    0 6px 16px 0 rgb(0 0 0 / 8%),
+    0 3px 6px -4px rgb(0 0 0 / 12%),
+    0 9px 28px 8px rgb(0 0 0 / 5%)
+  );
   position: relative;
   display: block;
   box-sizing: border-box;
   padding: var(--_toast-pad-block) var(--_toast-pad-inline);
-  border: 1px solid var(--_toast-border);
-  border-radius: var(--andes-toast-radius, 0.5rem);
+  border: var(--andes-px-1, 1px) solid var(--_toast-border);
+  border-radius: var(--andes-toast-radius, var(--andes-radius-lg, 0.5rem));
   background-color: var(--_toast-surface);
   color: var(--andes-color-card-foreground);
   box-shadow: var(--andes-toast-shadow, var(--_toast-shadow));
   font-family: var(--andes-font-family), sans-serif;
   /* Set on the surface so the text and projected icons don't inherit the page's body size. */
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
   overflow-wrap: anywhere;
   /* The region disables pointer-events on itself so empty space around a toast doesn't
      block clicks - pointer-events is inherited, so each toast opts back in. */
@@ -46,14 +51,17 @@
 
 :host-context([data-andes-theme='dark']) {
   --_toast-border: var(--andes-color-border);
-  --_toast-shadow:
-    0 6px 16px 0 rgb(0 0 0 / 32%), 0 3px 6px -4px rgb(0 0 0 / 48%),
-    0 9px 28px 8px rgb(0 0 0 / 20%);
+  --_toast-shadow: var(
+    --andes-shadow-popup-inverse,
+    0 6px 16px 0 rgb(0 0 0 / 32%),
+    0 3px 6px -4px rgb(0 0 0 / 48%),
+    0 9px 28px 8px rgb(0 0 0 / 20%)
+  );
 }
 
 :host(:focus-visible) {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* Per-severity accents, resolved through one private property per severity so the dark
@@ -132,8 +140,11 @@
    takes it out of the tab order and accessibility tree until the stack expands. */
 :host > * {
   transition:
-    opacity var(--andes-toast-duration, 200ms) var(--_toast-ease, ease),
-    visibility var(--andes-toast-duration, 200ms);
+    opacity
+      var(--andes-toast-duration, var(--andes-motion-duration-slow, 200ms))
+      var(--_toast-ease, ease),
+    visibility
+      var(--andes-toast-duration, var(--andes-motion-duration-slow, 200ms));
 }
 
 :host([data-stack-behind]) > * {
@@ -144,14 +155,14 @@
 .andes-toast__row {
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
+  gap: var(--andes-space-3, 0.75rem);
 }
 
 .andes-toast__icon {
   flex-shrink: 0;
   display: inline-flex;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: var(--andes-size-5, 1.25rem);
+  height: var(--andes-size-5, 1.25rem);
   color: var(--_toast-accent);
 }
 
@@ -187,13 +198,14 @@
 }
 
 .andes-toast__spinner {
-  animation: andes-toast-spin 1s linear infinite;
+  animation: andes-toast-spin var(--andes-motion-duration-cycle, 1s) linear
+    infinite;
 }
 
 .andes-toast__content {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--andes-size-0-5, 0.125rem);
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -205,22 +217,22 @@
 .andes-toast__title,
 .andes-toast__message {
   margin: 0;
-  font-weight: 400;
+  font-weight: var(--andes-font-weight-regular, 400);
 }
 
 .andes-toast__title {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  font-weight: 500;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+  font-weight: var(--andes-font-weight-medium, 500);
 }
 
 .andes-toast__message {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
 .andes-toast__message--description {
-  font-size: 0.8125rem;
+  font-size: var(--andes-size-3-25, 0.8125rem);
   color: color-mix(
     in srgb,
     var(--andes-color-card-foreground) 70%,
@@ -234,7 +246,7 @@
   .andes-toast__title,
 :host([data-closable]:not([data-inline-buttons], [data-flavor='message']))
   .andes-toast__message {
-  padding-inline-end: 1.25rem;
+  padding-inline-end: var(--andes-space-5, 1.25rem);
 }
 
 :host([data-closable]) .andes-toast__title + .andes-toast__message {
@@ -245,7 +257,7 @@
    button instead. */
 :host([data-closable][data-inline-buttons]:not([data-flavor='message']))
   .andes-toast__row {
-  padding-inline-end: 1.5rem;
+  padding-inline-end: var(--andes-size-6, 1.5rem);
 }
 
 /* Right-aligned, 10px under the text (the content's 2px gap plus this margin). */
@@ -254,7 +266,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--andes-space-2);
-  margin-top: 0.5rem;
+  margin-top: var(--andes-space-2, 0.5rem);
 }
 
 /* The compact inline buttons: an outlined "action" and a plain "cancel" before it, 28px high. */
@@ -265,19 +277,20 @@
   align-items: center;
   align-self: center;
   box-sizing: border-box;
-  height: 1.75rem;
-  padding: 0 0.625rem;
-  border: 1px solid transparent;
+  height: var(--andes-size-7, 1.75rem);
+  padding: 0 var(--andes-size-2-5, 0.625rem);
+  border: var(--andes-px-1, 1px) solid transparent;
   border-radius: var(--andes-radius-lg);
   font-family: inherit;
-  font-size: 0.8rem;
+  --_value-toast-item-font-size: 0.8rem;
+  font-size: var(--_value-toast-item-font-size);
   line-height: 1.2;
   font-weight: var(--andes-font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color 150ms ease,
-    opacity 150ms ease;
+    background-color var(--andes-motion-duration-mid, 150ms) ease,
+    opacity var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 .andes-toast__action {
@@ -294,12 +307,14 @@
   color: var(--andes-color-card-foreground);
 }
 
-.andes-toast__action:hover {
-  background-color: color-mix(
-    in srgb,
-    var(--andes-color-card-foreground) 9%,
-    transparent
-  );
+@media (hover: hover) {
+  .andes-toast__action:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-card-foreground) 9%,
+      transparent
+    );
+  }
 }
 
 .andes-toast__cancel {
@@ -311,12 +326,14 @@
   color: var(--andes-color-card-foreground);
 }
 
-.andes-toast__cancel:hover {
-  background-color: color-mix(
-    in srgb,
-    var(--andes-color-card-foreground) 14%,
-    transparent
-  );
+@media (hover: hover) {
+  .andes-toast__cancel:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-card-foreground) 14%,
+      transparent
+    );
+  }
 }
 
 /* A ghost icon button pinned to the top-end corner, inside the padding: 20px square, 4px
@@ -329,11 +346,11 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: var(--andes-size-5, 1.25rem);
+  height: var(--andes-size-5, 1.25rem);
   padding: 0;
   border: 0;
-  border-radius: 0.25rem;
+  border-radius: var(--andes-radius-sm, 0.25rem);
   background-color: transparent;
   color: color-mix(
     in srgb,
@@ -343,49 +360,55 @@
   font-family: inherit;
   cursor: pointer;
   transition:
-    background-color 200ms ease,
-    color 200ms ease;
+    background-color var(--andes-motion-duration-slow, 200ms) ease,
+    color var(--andes-motion-duration-slow, 200ms) ease;
 }
 
-.andes-toast__close:hover {
-  background-color: color-mix(
-    in srgb,
-    var(--andes-color-card-foreground) 6%,
-    transparent
-  );
-  color: var(--andes-color-card-foreground);
+@media (hover: hover) {
+  .andes-toast__close:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-card-foreground) 6%,
+      transparent
+    );
+    color: var(--andes-color-card-foreground);
+  }
 }
 
 .andes-toast__close svg {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: var(--andes-size-3-5, 0.875rem);
+  height: var(--andes-size-3-5, 0.875rem);
 }
 
 /* The built-in cross is lucide's, in an `ng-icon` the size of the glyph box. */
 .andes-toast__close-x {
   display: flex;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: var(--andes-size-3-5, 0.875rem);
+  height: var(--andes-size-3-5, 0.875rem);
 }
 
 .andes-toast__close-icon {
   display: inline-flex;
-  font-size: 0.875rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
   line-height: 1;
 }
 
 .andes-toast__close:focus-visible,
 .andes-toast__action:focus-visible,
 .andes-toast__cancel:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* Message flavor: a compact single-line card - icon + text, sized to its content, 9px/12px
    padding and a 16px icon 8px from the text. */
 :host([data-flavor='message']) {
-  --_toast-pad-block: calc(0.5625rem - 1px);
-  --_toast-pad-inline: calc(0.75rem - 1px);
+  --_toast-pad-block: calc(
+    var(--andes-size-2-25, 0.5625rem) - var(--andes-px-1, 1px)
+  );
+  --_toast-pad-inline: calc(
+    var(--andes-size-3, 0.75rem) - var(--andes-px-1, 1px)
+  );
   width: max-content;
   max-width: 100%;
 }
@@ -396,8 +419,8 @@
 }
 
 :host([data-flavor='message']) .andes-toast__icon {
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 /* A dismissible message keeps its close button in the row, after the text. */
@@ -418,7 +441,7 @@
    30% for the plain and loading kinds; --andes-toast-progress-bg overrides it. */
 .andes-toast__progress-clip {
   position: absolute;
-  inset: -1px;
+  inset: calc(-1 * var(--andes-px-1, 1px));
   border-radius: inherit;
   overflow: hidden;
   pointer-events: none;
@@ -428,7 +451,7 @@
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  block-size: 2px;
+  block-size: var(--andes-px-2, 2px);
   background: var(
     --andes-toast-progress-bg,
     var(
@@ -448,9 +471,14 @@
 }
 
 :host([data-paused]) .andes-toast__progress,
-:host([data-pause-on-hover]:hover) .andes-toast__progress,
 :host(:focus-within) .andes-toast__progress {
   animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  :host([data-pause-on-hover]:hover) .andes-toast__progress {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes andes-toast-progress {
@@ -475,7 +503,7 @@
   }
 
   .andes-toast__spinner {
-    animation-duration: 2.4s;
+    animation-duration: var(--andes-motion-duration-cycle-reduced, 2.4s);
   }
 
   /* A countdown is motion by nature: a static full-width line would claim time that is not

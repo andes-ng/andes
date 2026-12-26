@@ -148,12 +148,24 @@ describe('Andes design tokens', () => {
     }
   });
 
+  describe('local layers', () => {
+    it('orders the raised layers of a component below every overlay layer', () => {
+      expect(light).toMatchObject({
+        '--andes-z-index-raised': '2',
+        '--andes-z-index-raised-high': '3',
+      });
+    });
+  });
+
   describe('motion', () => {
     it('defines one set of durations and easings, not themed', () => {
       expect(light).toMatchObject({
         '--andes-motion-duration-fast': '120ms',
         '--andes-motion-duration-mid': '150ms',
         '--andes-motion-duration-slow': '200ms',
+        '--andes-motion-duration-slower': '300ms',
+        '--andes-motion-duration-cycle': '1s',
+        '--andes-motion-duration-cycle-reduced': '2.4s',
         '--andes-motion-ease-out': 'cubic-bezier(0.2, 0, 0, 1)',
         '--andes-motion-ease-in': 'cubic-bezier(0.4, 0, 1, 1)',
       });

@@ -53,7 +53,7 @@
           [placeholder]="searchPlaceholder()"
           [aria-label]="searchPlaceholder()"
           [value]="query()"
-          (valueChange)="query.set($event ?? '')"
+          (valueChange)="query.set($event)"
         >
           <ng-icon slot="prefix" name="lucideSearch" />
         </andes-input>

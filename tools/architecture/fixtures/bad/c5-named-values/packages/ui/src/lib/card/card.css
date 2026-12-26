@@ -1,0 +1,17 @@
+.a {
+  --_card-delay: 80ms;
+  --_card-gap: 37px;
+  transition: color 200ms;
+  animation-delay: var(--andes-motion-duration-slow, 100ms);
+  z-index: 1;
+  padding: 41px;
+  margin-inline-start: -1px;
+}
+.b {
+  --_card-inset: 37px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .a {
+    transition: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
@@ -14,10 +14,10 @@ import { AndesFormControl } from './form-control';
 import { AndesFormError } from './form-error';
 import { AndesFormField } from './form-field';
 import { must } from '../../testing/must';
+import { asAuthored } from '../../testing/resolve-literals';
 
-const CSS = readFileSync(
-  'packages/ui/src/lib/form-field/form-field.css',
-  'utf8',
+const CSS = asAuthored(
+  readFileSync('packages/ui/src/lib/form-field/form-field.css', 'utf8'),
 );
 
 const alwaysBad = (): { custom: string } => ({ custom: 'Same text.' });

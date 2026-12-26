@@ -2,9 +2,12 @@
   /*
  Default colors, used when no theme token supplies them; override per instance or per page.
  */
-  --andes-combobox-shadow-popover-fallback:
-    0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 9px 28px 8px rgb(0 0 0 / 5%);
+  --andes-combobox-shadow-popover-fallback: var(
+    --andes-shadow-popup,
+    0 6px 16px 0 rgb(0 0 0 / 8%),
+    0 3px 6px -4px rgb(0 0 0 / 12%),
+    0 9px 28px 8px rgb(0 0 0 / 5%)
+  );
 }
 /*
  * Every visual part of this component (the input, the popup, the options) is content
@@ -68,7 +71,7 @@
   margin: 0;
   /* The shared control scale: 24/32/40px tall, 14/14/16px text, 4/6/8px corners. */
   border-radius: var(--andes-control-radius-md, 0.375rem);
-  border: 1px solid var(--_combobox-border-color);
+  border: var(--andes-px-1, 1px) solid var(--_combobox-border-color);
   background-color: var(--_combobox-bg);
   box-shadow: none;
   color: var(--andes-color-foreground);
@@ -76,9 +79,9 @@
   font-size: var(--andes-control-font-size-md, 0.875rem);
   line-height: var(--andes-control-line-height, 1.375rem);
   transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease;
+    border-color var(--andes-motion-duration-mid, 150ms) ease,
+    box-shadow var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 .andes-combobox-input {
@@ -95,10 +98,12 @@
   }
 }
 
-.andes-combobox-input:hover,
-.andes-combobox-field[data-multiple]:hover {
-  border-color: var(--_combobox-border-hover);
-  background-color: var(--_combobox-bg-hover);
+@media (hover: hover) {
+  .andes-combobox-input:hover,
+  .andes-combobox-field[data-multiple]:hover {
+    border-color: var(--_combobox-border-hover);
+    background-color: var(--_combobox-bg-hover);
+  }
 }
 
 /* The field is its own box, so it carries the one focus indicator itself: the border takes the
@@ -108,7 +113,7 @@
 .andes-combobox-field[data-multiple]:focus-within {
   border-color: var(--_combobox-border-focus);
   background-color: var(--_combobox-bg-focus);
-  box-shadow: 0 0 0 2px var(--_combobox-ring);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px) var(--_combobox-ring);
   outline: none;
 }
 
@@ -116,7 +121,7 @@
 @media (forced-colors: active) {
   .andes-combobox-input:focus,
   .andes-combobox-field[data-multiple]:focus-within {
-    outline: 2px solid Highlight;
+    outline: var(--andes-px-2, 2px) solid Highlight;
   }
 }
 
@@ -143,7 +148,7 @@
 
   border-radius: var(--andes-control-radius-lg, 0.5rem);
   font-size: var(--andes-control-font-size-lg, 1rem);
-  line-height: 1.5rem;
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
 .andes-combobox-input[data-size='lg'] {
@@ -155,7 +160,7 @@
 textarea.andes-combobox-input {
   height: auto;
   min-height: var(--andes-control-height-md, 2rem);
-  padding-block: 0.25rem;
+  padding-block: var(--andes-space-1, 0.25rem);
   resize: vertical;
 }
 
@@ -168,35 +173,38 @@ textarea.andes-combobox-input[data-size='sm'] {
 textarea.andes-combobox-input[data-size='lg'] {
   height: auto;
   min-height: var(--andes-control-height-lg, 2.5rem);
-  padding-block: 0.4375rem;
+  padding-block: var(--andes-size-1-75, 0.4375rem);
 }
 
 /* Room for the clear button, spinner and/or suffix icon (1em each, 4px apart, 8px from
    the text), so text never runs underneath them. */
 .andes-combobox-input[data-suffix='1'] {
   padding-inline-end: calc(
-    var(--_combobox-padding-x) + 1em + var(--andes-space-2)
+    var(--_combobox-padding-x) + var(--andes-em-1, 1em) + var(--andes-space-2)
   );
 }
 
 .andes-combobox-input[data-suffix='2'] {
+  --_value-combobox-padding-inline-end: 2em;
   padding-inline-end: calc(
-    var(--_combobox-padding-x) + 2em + var(--andes-space-1) +
-      var(--andes-space-2)
+    var(--_combobox-padding-x) + var(--_value-combobox-padding-inline-end) +
+      var(--andes-space-1) + var(--andes-space-2)
   );
 }
 
 .andes-combobox-input[data-suffix='3'] {
+  --_value-combobox-padding-inline-end-2: 3em;
   padding-inline-end: calc(
-    var(--_combobox-padding-x) + 3em + 2 * var(--andes-space-1) +
-      var(--andes-space-2)
+    var(--_combobox-padding-x) + var(--_value-combobox-padding-inline-end-2) +
+      2 * var(--andes-space-1) + var(--andes-space-2)
   );
 }
 
 /* Room for the prefix, whose width the field measures (1em until it has). */
 .andes-combobox-input[data-prefix] {
   padding-inline-start: calc(
-    var(--_combobox-padding-x) + var(--_combobox-prefix-width, 1em) +
+    var(--_combobox-padding-x) +
+      var(--_combobox-prefix-width, var(--andes-em-1, 1em)) +
       var(--andes-space-2)
   );
 }
@@ -228,7 +236,7 @@ textarea.andes-combobox-input[data-size='lg'] {
 .andes-combobox-input[data-variant='underlined'],
 .andes-combobox-field[data-multiple][data-variant='underlined'] {
   --_combobox-bg: transparent;
-  border-width: 0 0 1px;
+  border-width: 0 0 var(--andes-px-1, 1px);
   border-radius: 0;
 }
 
@@ -298,27 +306,31 @@ textarea.andes-combobox-input[data-size='lg'] {
 */
 .andes-combobox-field[data-multiple] {
   /* The chip height: the control height minus 10px (8px for the small box). */
-  --_combobox-tag-height: calc(var(--andes-control-height-md, 2rem) - 0.625rem);
+  --_combobox-tag-height: calc(
+    var(--andes-control-height-md, 2rem) - var(--andes-size-2-5, 0.625rem)
+  );
 
   display: flex;
   align-items: flex-start;
   min-height: var(--andes-control-height-md, 2rem);
-  padding-block: 0.25rem;
-  padding-inline: 0.25rem var(--_combobox-padding-x);
+  padding-block: var(--andes-space-1, 0.25rem);
+  padding-inline: var(--andes-space-1, 0.25rem) var(--_combobox-padding-x);
   cursor: text;
 }
 
 .andes-combobox-field[data-multiple][data-size='sm'] {
-  --_combobox-tag-height: calc(var(--andes-control-height-sm, 1.5rem) - 0.5rem);
+  --_combobox-tag-height: calc(
+    var(--andes-control-height-sm, 1.5rem) - var(--andes-size-2, 0.5rem)
+  );
 
   min-height: var(--andes-control-height-sm, 1.5rem);
-  padding-block: 0.1875rem;
-  padding-inline-start: 0.1875rem;
+  padding-block: var(--andes-size-0-75, 0.1875rem);
+  padding-inline-start: var(--andes-size-0-75, 0.1875rem);
 }
 
 .andes-combobox-field[data-multiple][data-size='lg'] {
   --_combobox-tag-height: calc(
-    var(--andes-control-height-lg, 2.5rem) - 0.625rem
+    var(--andes-control-height-lg, 2.5rem) - var(--andes-size-2-5, 0.625rem)
   );
 
   min-height: var(--andes-control-height-lg, 2.5rem);
@@ -338,9 +350,9 @@ textarea.andes-combobox-input[data-size='lg'] {
   /* The box's size, not the input's own default. */
   --_combobox-padding-x: inherit;
 
-  flex: 1 1 2rem;
+  flex: 1 1 var(--andes-size-8, 2rem);
   width: auto;
-  min-width: 2rem;
+  min-width: var(--andes-size-8, 2rem);
   height: var(--_combobox-tag-height);
   padding: 0 0 0 var(--andes-space-1);
   border: 0;
@@ -354,12 +366,14 @@ textarea.andes-combobox-input[data-size='lg'] {
 
 /* With no chip before it, the text starts where a single field's would. */
 .andes-combobox-field[data-multiple] .andes-combobox-input:first-child {
-  padding-inline-start: calc(var(--_combobox-padding-x) - 0.25rem);
+  padding-inline-start: calc(
+    var(--_combobox-padding-x) - var(--andes-space-1, 0.25rem)
+  );
 }
 
 /* prettier-ignore */
 .andes-combobox-field[data-multiple][data-size='sm'] .andes-combobox-input:first-child {
-  padding-inline-start: calc(var(--_combobox-padding-x) - 0.1875rem);
+  padding-inline-start: calc(var(--_combobox-padding-x) - var(--andes-size-0-75, 0.1875rem));
 }
 
 .andes-combobox-field[data-multiple][data-disabled] .andes-combobox-input {
@@ -379,12 +393,12 @@ textarea.andes-combobox-input[data-size='lg'] {
   align-items: center;
   gap: var(--andes-space-1);
   padding-inline: var(--andes-space-2) var(--andes-space-1);
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   border-radius: var(--andes-control-radius-sm, 0.25rem);
   background-color: var(--andes-color-muted);
   color: var(--andes-color-foreground);
   font-size: inherit;
-  line-height: calc(var(--_combobox-tag-height) - 2px);
+  line-height: calc(var(--_combobox-tag-height) - var(--andes-px-2, 2px));
   cursor: default;
 }
 
@@ -396,8 +410,8 @@ textarea.andes-combobox-input[data-size='lg'] {
 /* The small box's 16px chips take the caption size. */
 .andes-combobox-field[data-size='sm'] .andes-combobox-tag {
   padding-inline: var(--andes-space-1);
-  border-radius: 0.125rem;
-  font-size: 0.75rem;
+  border-radius: var(--andes-size-0-5, 0.125rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
 }
 
 .andes-combobox-field[data-size='lg'] .andes-combobox-tag {
@@ -436,8 +450,10 @@ textarea.andes-combobox-input[data-size='lg'] {
   cursor: pointer;
 }
 
-.andes-combobox-tag__remove:hover {
-  color: var(--andes-color-foreground);
+@media (hover: hover) {
+  .andes-combobox-tag__remove:hover {
+    color: var(--andes-color-foreground);
+  }
 }
 
 /* The combobox's own icons are lucide glyphs in an `ng-icon`; as a flex box its svg never
@@ -453,8 +469,8 @@ ng-icon.andes-combobox-empty__icon {
 }
 
 ng-icon.andes-combobox-tag__remove-icon {
-  width: 0.75em;
-  height: 0.75em;
+  width: var(--andes-em-0-75, 0.75em);
+  height: var(--andes-em-0-75, 0.75em);
 }
 
 /* Prefix, over the input's inline start in the single mode. */
@@ -478,7 +494,9 @@ ng-icon.andes-combobox-tag__remove-icon {
 }
 
 .andes-combobox-field[data-multiple] > .andes-combobox-prefix {
-  padding-inline: calc(var(--_combobox-padding-x) - 0.25rem)
+  padding-inline: calc(
+      var(--_combobox-padding-x) - var(--andes-space-1, 0.25rem)
+    )
     var(--andes-space-1);
 }
 
@@ -503,13 +521,13 @@ ng-icon.andes-combobox-tag__remove-icon {
 /* `:where()` keeps this look at zero specificity, so a `panelClass` rule from page CSS
    restyles the popup without having to outweigh it. */
 :where(.andes-combobox-content) {
-  max-height: 16rem;
+  max-height: var(--andes-size-64, 16rem);
   overflow-y: auto;
   padding: var(--andes-space-1);
   border-radius: var(--andes-control-radius-lg, 0.5rem);
   /* Transparent, so the edge only shows in forced-colors mode (which paints borders in
      a system colour but drops the shadow); the shadow draws it everywhere else. */
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   background-color: var(--andes-color-popover);
   color: var(--andes-color-popover-foreground);
   font-size: var(--andes-control-font-size-md, 0.875rem);
@@ -552,28 +570,30 @@ ng-icon.andes-combobox-tag__remove-icon {
 @keyframes andes-combobox-enter {
   from {
     opacity: 0;
-    transform: translateY(-0.1875rem) scale(0.98);
+    transform: translateY(calc(-1 * var(--andes-size-0-75, 0.1875rem)))
+      scale(0.98);
   }
 }
 
 @keyframes andes-combobox-enter-above {
   from {
     opacity: 0;
-    transform: translateY(0.1875rem) scale(0.98);
+    transform: translateY(var(--andes-size-0-75, 0.1875rem)) scale(0.98);
   }
 }
 
 @keyframes andes-combobox-exit {
   to {
     opacity: 0;
-    transform: translateY(-0.1875rem) scale(0.98);
+    transform: translateY(calc(-1 * var(--andes-size-0-75, 0.1875rem)))
+      scale(0.98);
   }
 }
 
 @keyframes andes-combobox-exit-above {
   to {
     opacity: 0;
-    transform: translateY(0.1875rem) scale(0.98);
+    transform: translateY(var(--andes-size-0-75, 0.1875rem)) scale(0.98);
   }
 }
 
@@ -636,14 +656,14 @@ ng-icon.andes-combobox-tag__remove-icon {
   /* 32px rows: 5px + a 22px line + 5px, 12px from the popup's inner edge. */
   min-height: var(--andes-control-height-md, 2rem);
   box-sizing: border-box;
-  padding: 0.3125rem 0.75rem;
+  padding: var(--andes-size-1-25, 0.3125rem) var(--andes-space-3, 0.75rem);
   border-radius: var(--andes-radius-sm, 0.25rem);
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
   cursor: pointer;
   user-select: none;
   scroll-margin-block: var(--andes-space-1);
-  transition: background-color var(--andes-motion-duration-fast, 0.1s)
+  transition: background-color var(--andes-motion-duration-fast, 120ms)
     var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 }
 
@@ -703,8 +723,8 @@ ng-icon.andes-combobox-tag__remove-icon {
    the system's own selected-item colours. */
 @media (forced-colors: active) {
   .andes-combobox-item[data-active] {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
+    outline: var(--andes-px-2, 2px) solid Highlight;
+    outline-offset: calc(-1 * var(--andes-px-2, 2px));
   }
 
   .andes-combobox-item[data-selected] {
@@ -729,15 +749,15 @@ ng-icon.andes-combobox-tag__remove-icon {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
   /* The text tone, not the fill: the fill only reaches 2.8:1 on the dark popover. */
   color: var(--andes-color-primary-text);
 }
 
 ng-icon.andes-combobox-item__check {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
 }
 
 /* The `allowCreate` row: the primary text tone and a plus before the label. */
@@ -746,10 +766,10 @@ ng-icon.andes-combobox-item__check {
 }
 
 ng-icon.andes-combobox-item__create-icon {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
   margin-inline-end: var(--andes-space-2);
-  vertical-align: -0.125em;
+  vertical-align: calc(-1 * var(--andes-em-0-125, 0.125em));
 }
 
 .andes-combobox-empty {
@@ -758,15 +778,15 @@ ng-icon.andes-combobox-item__create-icon {
   align-items: center;
   gap: var(--andes-space-2);
   padding: var(--andes-space-4) var(--andes-space-3);
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
   color: var(--andes-color-muted-foreground);
   text-align: center;
 }
 
 ng-icon.andes-combobox-empty__icon {
-  width: 2rem;
-  height: 2rem;
+  width: var(--andes-size-8, 2rem);
+  height: var(--andes-size-8, 2rem);
   opacity: 0.65;
   --ng-icon__stroke-width: 1.5;
 }
@@ -788,10 +808,10 @@ ng-icon.andes-combobox-empty__icon {
 
 /* A group title: 12px muted text on a 32px row. */
 .andes-combobox-group__label {
-  padding: 0.3125rem 0.75rem;
-  font-size: 0.75rem;
+  padding: var(--andes-size-1-25, 0.3125rem) var(--andes-space-3, 0.75rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
   font-weight: var(--andes-font-weight-medium);
-  line-height: 1.25rem;
+  line-height: var(--andes-line-height-sm, 1.25rem);
   color: var(--andes-color-muted-foreground);
   user-select: none;
 }
@@ -802,8 +822,8 @@ ng-icon.andes-combobox-empty__icon {
   justify-content: center;
   gap: var(--andes-space-2);
   padding: var(--andes-space-4) var(--andes-space-3);
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
   color: var(--andes-color-muted-foreground);
 }
 
@@ -816,7 +836,7 @@ ng-icon.andes-combobox-empty__icon {
   display: flex;
   align-items: center;
   gap: var(--andes-space-1);
-  font-size: 0.875rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
   color: var(--andes-color-muted-foreground);
   /* Clicks on the gap fall through to the input; the clear button opts back in. */
   pointer-events: none;
@@ -825,7 +845,7 @@ ng-icon.andes-combobox-empty__icon {
 /* The field's text size, so the 1em glyphs follow it. */
 .andes-combobox-field[data-size='lg'] > .andes-combobox-suffix,
 .andes-combobox-field[data-size='lg'] > .andes-combobox-prefix {
-  font-size: 1rem;
+  font-size: var(--andes-font-size-md, 1rem);
 }
 
 .andes-combobox-suffix__icon {
@@ -836,8 +856,8 @@ ng-icon.andes-combobox-empty__icon {
 
 .andes-combobox-suffix__icon > svg,
 .andes-combobox-prefix > svg {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
 }
 
 /* Over a textarea, the clear button and spinner stay level with the first line rather
@@ -845,17 +865,17 @@ ng-icon.andes-combobox-empty__icon {
 .andes-combobox-field:has(textarea.andes-combobox-input)
   > .andes-combobox-suffix {
   align-items: flex-start;
-  padding-block-start: 0.375rem;
+  padding-block-start: var(--andes-size-1-5, 0.375rem);
 }
 
 /* prettier-ignore */
 .andes-combobox-field[data-size='sm']:has(textarea.andes-combobox-input) > .andes-combobox-suffix {
-  padding-block-start: 0.125rem;
+  padding-block-start: var(--andes-size-0-5, 0.125rem);
 }
 
 /* prettier-ignore */
 .andes-combobox-field[data-size='lg']:has(textarea.andes-combobox-input) > .andes-combobox-suffix {
-  padding-block-start: 0.625rem;
+  padding-block-start: var(--andes-size-2-5, 0.625rem);
 }
 
 /*
@@ -872,8 +892,8 @@ ng-icon.andes-combobox-empty__icon {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  padding: calc((1.5rem - 1em) / 2);
-  margin: calc((1em - 1.5rem) / 2);
+  padding: calc((var(--andes-size-6, 1.5rem) - var(--andes-em-1, 1em)) / 2);
+  margin: calc((var(--andes-em-1, 1em) - var(--andes-size-6, 1.5rem)) / 2);
   border: 0;
   border-radius: var(--andes-radius-full);
   background: none;
@@ -891,9 +911,14 @@ ng-icon.andes-combobox-empty__icon {
   transition: color var(--andes-duration-base, 150ms) ease;
 }
 
-.andes-combobox-field:hover .andes-combobox-clear,
 .andes-combobox-field:focus-within .andes-combobox-clear {
   visibility: visible;
+}
+
+@media (hover: hover) {
+  .andes-combobox-field:hover .andes-combobox-clear {
+    visibility: visible;
+  }
 }
 
 @media (hover: none) {
@@ -902,25 +927,30 @@ ng-icon.andes-combobox-empty__icon {
   }
 }
 
-.andes-combobox-clear:hover {
-  color: var(--andes-color-muted-foreground);
+@media (hover: hover) {
+  .andes-combobox-clear:hover {
+    color: var(--andes-color-muted-foreground);
+  }
 }
 
 /* Hugs the 1em disc with a 2px gap, inside the 24px hit area. */
 .andes-combobox-clear:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: calc((1em - 1.5rem) / 2 + 2px);
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(
+    (var(--andes-em-1, 1em) - var(--andes-size-6, 1.5rem)) / 2 +
+      var(--andes-px-2, 2px)
+  );
 }
 
 .andes-combobox-clear svg {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
   flex-shrink: 0;
 }
 
 ng-icon.andes-combobox-clear__icon {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
 }
 
 /* Lucide's circle-x as a filled disc: the ring's 4-unit stroke takes the disc to the edge of
@@ -938,17 +968,18 @@ ng-icon.andes-combobox-clear__icon {
   display: inline-block;
   flex: 0 0 auto;
   box-sizing: border-box;
-  width: 1em;
-  height: 1em;
-  border: 2px solid currentcolor;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
+  border: var(--andes-px-2, 2px) solid currentcolor;
   border-right-color: transparent;
   border-radius: var(--andes-radius-full);
-  animation: andes-combobox-spin 1s linear infinite;
+  animation: andes-combobox-spin var(--andes-motion-duration-cycle, 1s) linear
+    infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .andes-combobox-spinner {
-    animation-duration: 1.5s;
+    animation-duration: var(--andes-motion-duration-1500ms, 1.5s);
   }
 }
 

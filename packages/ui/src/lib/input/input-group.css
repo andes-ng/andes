@@ -31,23 +31,25 @@
   max-width: 100%;
   border-radius: var(--_andes-compact-radius);
   font-family: var(--andes-font-family), sans-serif;
-  transition: box-shadow 150ms ease;
+  transition: box-shadow var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 :host::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: var(--andes-z-index-raised-high, 3);
   box-sizing: border-box;
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   border-radius: inherit;
   pointer-events: none;
-  transition: border-color 150ms ease;
+  transition: border-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
-:host(:hover)::after {
-  border-color: var(--_andes-compact-border-hover);
+@media (hover: hover) {
+  :host(:hover)::after {
+    border-color: var(--_andes-compact-border-hover);
+  }
 }
 
 :host(:focus-within)::after {
@@ -55,12 +57,12 @@
 }
 
 :host(:focus-within) {
-  box-shadow: 0 0 0 2px var(--_andes-compact-ring);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px) var(--_andes-compact-ring);
 }
 
 @media (forced-colors: active) {
   :host(:focus-within) {
-    outline: 2px solid Highlight;
+    outline: var(--andes-px-2, 2px) solid Highlight;
   }
 }
 
@@ -162,8 +164,8 @@
 /* prettier-ignore */
 :host ::ng-deep > andes-button .andes-button:focus-visible,
 :host ::ng-deep > :is(select, button, a[href]):focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: -3px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(-1 * var(--andes-px-3, 3px));
 }
 
 /* A solid primary or danger button swallows a mark in the focus-ring colour, so it draws the
@@ -179,7 +181,7 @@
   /* prettier-ignore */
   :host ::ng-deep > andes-button .andes-button:focus-visible,
   :host ::ng-deep > :is(select, button, a[href]):focus-visible {
-    outline: 2px solid Highlight;
+    outline: var(--andes-px-2, 2px) solid Highlight;
   }
 }
 
@@ -188,19 +190,19 @@
 /* prettier-ignore */
 :host ::ng-deep > :has(.andes-input-group--invalid, .andes-input-group--warning) {
   position: relative;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
 }
 
 /* prettier-ignore */
 :host ::ng-deep > [aria-invalid='true'] {
   position: relative;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
 }
 
 /* Neighbours overlap by their 1px border, so two adjoining edges read as one line. */
 /* prettier-ignore */
 :host ::ng-deep > :not(:first-child) {
-  margin-inline-start: -1px;
+  margin-inline-start: calc(-1 * var(--andes-px-1, 1px));
 }
 
 /* prettier-ignore */

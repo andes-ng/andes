@@ -15,6 +15,7 @@ import {
   AndesTextareaVariant,
 } from './textarea';
 import { readLibFile } from '../../testing/source-file';
+import { plain } from '../../testing/resolve-literals';
 
 function setScrollHeight(textarea: HTMLTextAreaElement, value: number): void {
   Object.defineProperty(textarea, 'scrollHeight', {
@@ -57,6 +58,27 @@ class HostComponent {
   readonly variant = signal<AndesTextareaVariant>('outlined');
   readonly status = signal<AndesTextareaStatus | undefined>(undefined);
   readonly clearable = signal(false);
+}
+
+/**
+ * jsdom reports a longhand that reads a token as written, and autosize measures from the computed
+ * line height: read it as a browser would, as the token's fallback.
+ */
+function substituteLineHeightTokens(): void {
+  const real = window.getComputedStyle.bind(window);
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+    const style = real(element, pseudo);
+    return new Proxy(style, {
+      get(target, key) {
+        const value: unknown = Reflect.get(target, key);
+        if (key === 'lineHeight') {
+          const read = String(value);
+          return read.includes('var(') ? `${toPx(read)}px` : read;
+        }
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+  });
 }
 
 describe('AndesTextarea', () => {
@@ -328,7 +350,7 @@ describe('AndesTextarea', () => {
       expect(wrapper.matches(':focus-within')).toBe(false);
       textarea.focus();
 
-      expect(getComputedStyle(wrapper).boxShadow).toBe(
+      expect(plain(getComputedStyle(wrapper).boxShadow)).toBe(
         '0 0 0 2px var(--_andes-textarea-ring)',
       );
       expect(getComputedStyle(wrapper).outline).toBe('none');
@@ -1024,6 +1046,9 @@ describe('AndesTextarea', () => {
     // row math below is built on. (The block padding is a `var()` shorthand jsdom leaves
     // unexpanded, so it adds 0 here.)
     const MD_LINE_HEIGHT = toPx('1.375rem');
+
+    beforeEach(substituteLineHeightTokens);
+    afterEach(() => vi.restoreAllMocks());
 
     it('grows to fit content up to autoSize maxRows', () => {
       const { fixture, textarea } = createHost();

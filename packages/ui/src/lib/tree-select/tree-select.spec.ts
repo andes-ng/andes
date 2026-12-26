@@ -1288,7 +1288,7 @@ describe('AndesTreeSelect', () => {
           'animation',
         ),
       ).toBe(
-        'andes-tree-select-panel-exit var(--andes-motion-duration-fast, 120ms) var(--andes-motion-ease-in, ease-in) forwards',
+        'andes-tree-select-panel-exit 120ms cubic-bezier(0.4, 0, 1, 1) forwards',
       );
       const exitItems = atRuleBodies('@keyframes andes-tree-select-panel-exit');
       const exit = must(exitItems[0], 'exit');
@@ -1303,9 +1303,7 @@ describe('AndesTreeSelect', () => {
           ".andes-tree-select__panel[data-state='open']",
           'animation',
         ),
-      ).toBe(
-        'andes-tree-select-panel-enter var(--andes-motion-duration-mid, 150ms) var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))',
-      );
+      ).toBe('andes-tree-select-panel-enter 150ms cubic-bezier(0.2, 0, 0, 1)');
       // Outside the query the panel carries no animation at all.
       expect(
         declaredValue(
@@ -1451,7 +1449,7 @@ describe('AndesTreeSelect', () => {
           'opacity',
         ),
       ).toBe('1');
-      expect(css).toContain(
+      expect(css.replace(/\s+/g, ' ')).toContain(
         '.andes-tree-select__trigger[data-clearable]:focus-within .andes-tree-select__indicator',
       );
       expect(

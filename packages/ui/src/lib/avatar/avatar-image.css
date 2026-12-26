@@ -18,7 +18,8 @@ img {
 
   /* A photo fades in when it arrives (it is shown only once loaded) rather than popping in
      over the initials. */
-  animation: andes-avatar-image-in 320ms ease-out;
+  animation: andes-avatar-image-in var(--andes-motion-duration-320ms, 320ms)
+    ease-out;
 }
 
 @keyframes andes-avatar-image-in {

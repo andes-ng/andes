@@ -359,7 +359,9 @@ export class AndesStep {
       return;
     }
     const rtl =
-      getComputedStyle(this.elementRef.nativeElement).direction === 'rtl';
+      this.elementRef.nativeElement.ownerDocument.defaultView?.getComputedStyle(
+        this.elementRef.nativeElement,
+      ).direction === 'rtl';
     let move: 'next' | 'previous' | 'first' | 'last' | null = null;
     switch (event.key) {
       case 'ArrowDown':

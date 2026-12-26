@@ -492,7 +492,8 @@ export class AndesSlider implements ControlValueAccessor {
   readonly endAriaLabel = input<string | undefined>(undefined);
   /**
    * Accessible name per handle in range mode, for sliders with more than two handles.
-   * Wins over `startAriaLabel`/`endAriaLabel` when set.
+   * Wins over `startAriaLabel`/`endAriaLabel` when set. A handle left without a name takes
+   * the slider's `aria-label` and its position ("Thresholds 2").
    */
   readonly thumbAriaLabel = input<
     ((index: number, count: number) => string) | undefined
@@ -773,6 +774,11 @@ export class AndesSlider implements ControlValueAccessor {
       } else {
         ariaLabel = null;
       }
+      // A handle always needs a name: one without its own takes the slider's, numbered.
+      const groupLabel = this.ariaLabel();
+      if (isRange && !ariaLabel && groupLabel) {
+        ariaLabel = `${groupLabel} ${index + 1}`;
+      }
 
       const thumbDragging = dragging && activeIndex === index;
       const thumbFocused = focusedIndex === index;
@@ -785,7 +791,8 @@ export class AndesSlider implements ControlValueAccessor {
         valueText: formatted ?? null,
         ariaLabel,
         id: isRange ? null : (this.controlId() ?? null),
-        ariaLabelledby: isRange ? null : (this.labelledBy() ?? null),
+        ariaLabelledby:
+          isRange && ariaLabel ? null : (this.labelledBy() ?? null),
         ariaDescribedby: isRange ? null : (this.describedBy() ?? null),
         disabled: this.isThumbDisabled(index),
         removing: removing === index,
@@ -1596,9 +1603,7 @@ export class AndesSlider implements ControlValueAccessor {
     }
 
     const computedDirection =
-      typeof getComputedStyle === 'function'
-        ? getComputedStyle(host).direction
-        : '';
+      host.ownerDocument.defaultView?.getComputedStyle?.(host).direction ?? '';
     return computedDirection === 'rtl' ? 'rtl' : 'ltr';
   }
 

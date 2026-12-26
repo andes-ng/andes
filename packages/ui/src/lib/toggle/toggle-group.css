@@ -20,14 +20,14 @@
   ::ng-deep
   andes-toggle
   + andes-toggle[data-variant='outline'] {
-  margin-inline-start: -1px;
+  margin-inline-start: calc(-1 * var(--andes-px-1, 1px));
 }
 
 :host([data-joined][data-orientation='vertical'])
   ::ng-deep
   andes-toggle
   + andes-toggle[data-variant='outline'] {
-  margin-block-start: -1px;
+  margin-block-start: calc(-1 * var(--andes-px-1, 1px));
 }
 
 :host([data-joined][data-orientation='horizontal'])
@@ -68,5 +68,5 @@
   .andes-toggle__button,
 :host([data-joined]) ::ng-deep andes-toggle[data-status] .andes-toggle__button {
   position: relative;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
 }

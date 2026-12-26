@@ -400,6 +400,7 @@ export class AndesDropdownMenu
   private appliedMinWidth: number | undefined;
   private hoverOpenTimer: ReturnType<typeof setTimeout> | undefined;
   private hoverCloseTimer: ReturnType<typeof setTimeout> | undefined;
+  private focusTimer: ReturnType<typeof setTimeout> | undefined;
   private stopArrowTracking: (() => void) | null = null;
 
   constructor() {
@@ -533,6 +534,7 @@ export class AndesDropdownMenu
       .subscribe(() => this.hide('tab-out'));
 
     inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.focusTimer);
       this.clearHoverTimers();
       this.stopArrowTracking?.();
       this.releaseVirtualAnchor();
@@ -844,7 +846,7 @@ export class AndesDropdownMenu
     if (focus === 'last') {
       // The overlay's own autofocus may resolve asynchronously; deferring one
       // macrotask lets this land after it instead of racing it.
-      setTimeout(() => this.navigation.focusLast());
+      this.focusTimer = setTimeout(() => this.navigation.focusLast());
     }
     if (this.arrowEnabled()) {
       this.trackArrow();
@@ -1030,13 +1032,13 @@ export class AndesDropdownMenu
     }
     let frame = 0;
     const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
+      view.cancelAnimationFrame(frame);
+      frame = view.requestAnimationFrame(update);
     };
     view.addEventListener('scroll', schedule, { capture: true, passive: true });
     view.addEventListener('resize', schedule, { passive: true });
     this.stopArrowTracking = () => {
-      cancelAnimationFrame(frame);
+      view.cancelAnimationFrame(frame);
       view.removeEventListener('scroll', schedule, { capture: true });
       view.removeEventListener('resize', schedule);
     };

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { declaredValue } from '../../testing/computed-style';
 

@@ -103,7 +103,7 @@ describe('AndesSelect panel exit animation', () => {
       /@keyframes andes-select-panel-exit \{ from \{ opacity: 1; transform: none; \} to \{ opacity: 0; transform: scale\(0\.97\); \} \}/,
     );
     expect(styles).toContain(
-      '.andes-select__panel[data-andes-closing] { transform-origin: top center; animation: andes-select-panel-exit var(--andes-duration-fast, 120ms) var(--andes-ease-in, ease-in) forwards; }',
+      '.andes-select__panel[data-andes-closing] { transform-origin: top center; animation: andes-select-panel-exit var(--andes-duration-fast, 120ms) var(--andes-ease-in, cubic-bezier(0.4, 0, 1, 1)) forwards; }',
     );
   });
 

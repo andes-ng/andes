@@ -1,0 +1,9 @@
+.a {
+  outline: none;
+}
+.a:hover {
+  color: inherit;
+}
+.a:focus-visible {
+  cursor: pointer;
+}

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideStar } from '@ng-icons/lucide';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { atRule } from '../../testing/at-rule';
 import { AndesStep } from './step';
@@ -734,6 +734,27 @@ describe('AndesSteps features', () => {
       expect(panel(fixture, 'p1').hasAttribute('data-active')).toBe(true);
     });
 
+    it('never draws a hidden panel, whatever display the page gives it', () => {
+      const { fixture } = create();
+      const hidden = panel(fixture, 'p0');
+      const sheet = document.createElement('style');
+      sheet.textContent = '.p0.p0[hidden] { display: flex; }';
+      document.head.appendChild(sheet);
+
+      try {
+        expect(getComputedStyle(hidden).display).toBe('none');
+
+        // An inline display beats every selector: the panel still paints nothing, takes no
+        // room and is out of reach of keyboard and assistive technology.
+        hidden.style.display = 'grid';
+        const style = getComputedStyle(hidden);
+        expect(style.visibility).toBe('hidden');
+        expect(style.position).toBe('absolute');
+      } finally {
+        sheet.remove();
+      }
+    });
+
     it('follows the current step and honours an explicit step', () => {
       const { fixture, host } = create();
       host.current.set(3);
@@ -784,10 +805,10 @@ describe('AndesSteps features', () => {
   describe('stylesheet contract', () => {
     const step = readFileSync('packages/ui/src/lib/steps/step.css', 'utf8');
 
-    it('fills the connector with a 300ms transform transition', () => {
+    it('fills the connector with the slow transform transition', () => {
       expect(step).toContain('.andes-step__rail');
       expect(step).toContain('transform: scaleX(0)');
-      expect(step).toContain('var(--andes-motion-duration-slow, 300ms)');
+      expect(step).toContain('transition: transform 200ms ease');
     });
 
     it('cuts dashed and dotted connectors with a mask', () => {

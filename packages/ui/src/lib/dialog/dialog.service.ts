@@ -4,6 +4,7 @@ import {
   ApplicationRef,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   createComponent,
   EnvironmentInjector,
@@ -745,6 +746,13 @@ export class AndesDialogService {
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly open = new Set<AndesDialogMethodRef>();
   private readonly waiting: AndesDialogMethodRef[] = [];
+  private readonly teardowns = new Set<ReturnType<typeof setTimeout>>();
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      for (const timer of this.teardowns) clearTimeout(timer);
+    });
+  }
 
   /** A confirmation with OK and Cancel. */
   confirm(config: AndesDialogMethodConfig): AndesDialogMethodRef {
@@ -825,11 +833,13 @@ export class AndesDialogService {
       this.open.delete(ref);
       // Deferred a task: the close that settled `result` is still unwinding
       // through the dialog being torn down here.
-      setTimeout(() => {
+      const timer = setTimeout(() => {
+        this.teardowns.delete(timer);
         componentRef.destroy();
         ref.config().afterClose?.();
         this.next();
       });
+      this.teardowns.add(timer);
     });
   }
 }

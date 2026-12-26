@@ -2,9 +2,12 @@
    reverse it visually while keeping the tablist first in DOM (and so in Tab order). */
 :host {
   /* Default colors, used when no theme token supplies them; override per instance or per page. */
-  --andes-tabs-mask-opaque: #000;
-  --andes-tabs-shadow-md-fallback:
-    0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -2px rgb(0 0 0 / 10%);
+  --andes-tabs-mask-opaque: var(--andes-swatch-black, #000);
+  --andes-tabs-shadow-md-fallback: var(
+    --andes-shadow-raised,
+    0 4px 6px -1px rgb(0 0 0 / 10%),
+    0 2px 4px -2px rgb(0 0 0 / 10%)
+  );
 
   display: flex;
   flex-direction: column;
@@ -60,7 +63,7 @@
   content: '';
   position: absolute;
   inset: auto 0 0 0;
-  border-bottom: 1px solid var(--andes-color-border);
+  border-bottom: var(--andes-px-1, 1px) solid var(--andes-color-border);
   pointer-events: none;
 }
 
@@ -72,21 +75,21 @@
 .andes-tabs__bar--bottom::before {
   inset: 0 0 auto 0;
   border-bottom: none;
-  border-top: 1px solid var(--andes-color-border);
+  border-top: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 .andes-tabs__bar--left::before {
   inset-block: 0;
   inset-inline: auto 0;
   border-bottom: none;
-  border-inline-end: 1px solid var(--andes-color-border);
+  border-inline-end: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 .andes-tabs__bar--right::before {
   inset-block: 0;
   inset-inline: 0 auto;
   border-bottom: none;
-  border-inline-start: 1px solid var(--andes-color-border);
+  border-inline-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 .andes-tabs__extra {
@@ -110,7 +113,7 @@
 
 .andes-tabs__nav-group {
   position: relative;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
   display: flex;
   align-items: stretch;
   flex: 0 1 auto;
@@ -174,7 +177,7 @@
    tab reads as "more this way" rather than as clipped. Only the edges with hidden tabs fade;
    the start edge follows the reading direction, and a vertical bar fades top and bottom. */
 .andes-tabs__nav-wrap {
-  --andes-tabs-fade-size: 2rem;
+  --andes-tabs-fade-size: var(--andes-size-8, 2rem);
   --andes-tabs-fade-direction: to right;
 }
 
@@ -232,36 +235,48 @@
 
 .andes-tabs__bar--top .andes-tabs__ink-bar {
   bottom: 0;
-  height: var(--andes-tabs-indicator-size, 2px);
+  height: var(--andes-tabs-indicator-size, var(--andes-px-2, 2px));
 }
 
 .andes-tabs__bar--bottom .andes-tabs__ink-bar {
   top: 0;
-  height: var(--andes-tabs-indicator-size, 2px);
+  height: var(--andes-tabs-indicator-size, var(--andes-px-2, 2px));
 }
 
 .andes-tabs__bar--left .andes-tabs__ink-bar {
   inset-inline-end: 0;
-  width: var(--andes-tabs-indicator-size, 2px);
+  width: var(--andes-tabs-indicator-size, var(--andes-px-2, 2px));
 }
 
 .andes-tabs__bar--right .andes-tabs__ink-bar {
   inset-inline-start: 0;
-  width: var(--andes-tabs-indicator-size, 2px);
+  width: var(--andes-tabs-indicator-size, var(--andes-px-2, 2px));
 }
 
 /* Quick and settling (no overshoot), so the indicator glides to the new tab rather than
    trailing visibly behind the click. */
 .andes-tabs__ink-bar--animated {
   transition:
-    left var(--andes-tabs-duration, 200ms)
-      var(--andes-tabs-easing, cubic-bezier(0.2, 0, 0, 1)),
-    width var(--andes-tabs-duration, 200ms)
-      var(--andes-tabs-easing, cubic-bezier(0.2, 0, 0, 1)),
-    top var(--andes-tabs-duration, 200ms)
-      var(--andes-tabs-easing, cubic-bezier(0.2, 0, 0, 1)),
-    height var(--andes-tabs-duration, 200ms)
-      var(--andes-tabs-easing, cubic-bezier(0.2, 0, 0, 1));
+    left var(--andes-tabs-duration, var(--andes-motion-duration-slow, 200ms))
+      var(
+        --andes-tabs-easing,
+        var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))
+      ),
+    width var(--andes-tabs-duration, var(--andes-motion-duration-slow, 200ms))
+      var(
+        --andes-tabs-easing,
+        var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))
+      ),
+    top var(--andes-tabs-duration, var(--andes-motion-duration-slow, 200ms))
+      var(
+        --andes-tabs-easing,
+        var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))
+      ),
+    height var(--andes-tabs-duration, var(--andes-motion-duration-slow, 200ms))
+      var(
+        --andes-tabs-easing,
+        var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))
+      );
 }
 
 /* ---- Thumb (pill and segmented) ----------------------------------------------------------- */
@@ -275,7 +290,7 @@
 .andes-tabs__bar--pill,
 .andes-tabs__bar--segmented {
   --_radius: var(--andes-radius-md, 0.375rem);
-  --_item-radius: calc(var(--_radius) - 2px);
+  --_item-radius: calc(var(--_radius) - var(--andes-px-2, 2px));
   --_track-bg: var(--andes-tabs-track-bg, transparent);
   --_thumb-bg: var(
     --andes-tabs-thumb-bg,
@@ -313,7 +328,7 @@
 
 .andes-tabs__bar--pill .andes-tabs__nav,
 .andes-tabs__bar--segmented .andes-tabs__nav {
-  padding: 2px;
+  padding: var(--andes-px-2, 2px);
 }
 
 /* Placed with measured pixels, so it uses physical left/top on purpose: the measured offsets
@@ -326,7 +341,7 @@
   z-index: 0;
   box-sizing: border-box;
   pointer-events: none;
-  border: 1px solid var(--_thumb-border);
+  border: var(--andes-px-1, 1px) solid var(--_thumb-border);
   border-radius: var(--_item-radius);
   background: var(--_thumb-bg);
   box-shadow: var(--_thumb-shadow);
@@ -336,12 +351,23 @@
    a corner; every later change of tab (or of size) glides. */
 .andes-tabs__thumb--animated {
   transition:
-    transform var(--andes-tabs-duration, 300ms)
-      var(--andes-tabs-easing, cubic-bezier(0.645, 0.045, 0.355, 1)),
-    width var(--andes-tabs-duration, 300ms)
-      var(--andes-tabs-easing, cubic-bezier(0.645, 0.045, 0.355, 1)),
-    height var(--andes-tabs-duration, 300ms)
-      var(--andes-tabs-easing, cubic-bezier(0.645, 0.045, 0.355, 1));
+    transform
+      var(--andes-tabs-duration, var(--andes-motion-duration-slower, 300ms))
+      var(
+        --andes-tabs-easing,
+        var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1))
+      ),
+    width var(--andes-tabs-duration, var(--andes-motion-duration-slower, 300ms))
+      var(
+        --andes-tabs-easing,
+        var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1))
+      ),
+    height
+      var(--andes-tabs-duration, var(--andes-motion-duration-slower, 300ms))
+      var(
+        --andes-tabs-easing,
+        var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1))
+      );
 }
 
 /* ---- Scroll arrows and add button --------------------------------------------------------- */
@@ -360,14 +386,14 @@
 }
 
 .andes-tabs__scroll {
-  width: 1.5rem;
+  width: var(--andes-size-6, 1.5rem);
   border: none;
   background: none;
 }
 
 .andes-tabs__bar--vertical .andes-tabs__scroll {
   width: auto;
-  height: 1.5rem;
+  height: var(--andes-size-6, 1.5rem);
 }
 
 /* A horizontal bar scrolls toward the inline start/end, so its chevrons mirror with the
@@ -381,11 +407,16 @@
   transform: rotate(90deg);
 }
 
-.andes-tabs__scroll:hover:not(:disabled),
-.andes-tabs__more:hover,
-.andes-tabs__more[aria-expanded='true'],
-.andes-tabs__add:hover {
+.andes-tabs__more[aria-expanded='true'] {
   color: var(--andes-color-foreground);
+}
+
+@media (hover: hover) {
+  .andes-tabs__scroll:hover:not(:disabled),
+  .andes-tabs__more:hover,
+  .andes-tabs__add:hover {
+    color: var(--andes-color-foreground);
+  }
 }
 
 .andes-tabs__scroll:disabled {
@@ -397,17 +428,17 @@
    text baseline. */
 .andes-tabs__icon-glyph {
   display: flex;
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 .andes-tabs__add {
-  min-width: 2rem;
+  min-width: var(--andes-size-8, 2rem);
   margin-inline-start: var(--andes-space-1);
-  border: 1px solid var(--andes-color-border);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--andes-radius-lg) var(--andes-radius-lg) 0 0;
   background: var(--andes-color-muted);
-  transition: color var(--andes-motion-duration-fast, 0.1s)
+  transition: color var(--andes-motion-duration-fast, 120ms)
     var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
 }
 
@@ -416,7 +447,7 @@
 }
 
 .andes-tabs__bar--vertical .andes-tabs__add {
-  min-height: 2rem;
+  min-height: var(--andes-size-8, 2rem);
   margin-inline-start: 0;
   margin-block-start: var(--andes-space-1);
 }
@@ -437,55 +468,59 @@
 
 /* The overflow menu button: as wide as a control is tall (32px), the bar's full height. */
 .andes-tabs__more {
-  min-width: 2rem;
+  min-width: var(--andes-size-8, 2rem);
   border: none;
   border-radius: var(--andes-radius-sm);
   background: none;
-  transition: color 0.15s ease;
+  transition: color var(--andes-motion-duration-mid, 0.15s) ease;
 }
 
 .andes-tabs__bar--vertical .andes-tabs__more {
-  min-height: 2rem;
+  min-height: var(--andes-size-8, 2rem);
 }
 
 .andes-tabs__more ::ng-deep svg {
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 .andes-tabs__more:focus-visible,
 .andes-tabs__add:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: -2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
 }
 
 /* A consumer `moreTemplate` renders in this panel, in the overlay container under <body>:
    it carries the surface and the font itself. */
 .andes-tabs__more-panel {
   box-sizing: border-box;
-  min-width: 10rem;
-  max-width: min(20rem, 100vw - 2 * var(--andes-space-4));
-  max-height: min(20rem, 100dvh - 2 * var(--andes-space-4));
+  min-width: var(--andes-size-40, 10rem);
+  max-width: min(var(--andes-size-80, 20rem), 100vw - 2 * var(--andes-space-4));
+  max-height: min(
+    var(--andes-size-80, 20rem),
+    100dvh - 2 * var(--andes-space-4)
+  );
   overflow-y: auto;
   padding: var(--andes-space-1);
-  border: 1px solid var(--andes-color-border);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--andes-radius-lg);
   background-color: var(--andes-color-popover);
   color: var(--andes-color-popover-foreground);
   box-shadow: var(--andes-shadow-md, var(--andes-tabs-shadow-md-fallback));
   font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
   outline: none;
   /* Same entry and exit as the built-in menu. */
   transform-origin: top right;
-  animation: andes-tabs-more-panel-in 0.15s cubic-bezier(0.2, 0, 0, 1);
+  animation: andes-tabs-more-panel-in var(--andes-motion-duration-mid, 0.15s)
+    var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 }
 
 .andes-tabs__more-panel[data-andes-closing] {
   pointer-events: none;
   animation: andes-tabs-more-panel-out var(--andes-duration-fast, 120ms)
-    var(--andes-ease-in, ease-in) forwards;
+    var(--andes-ease-in, cubic-bezier(0.4, 0, 1, 1)) forwards;
 }
 
 @keyframes andes-tabs-more-panel-in {
@@ -528,8 +563,8 @@
 @media (forced-colors: active) {
   .andes-tabs__bar--pill .andes-tabs__nav-group,
   .andes-tabs__bar--segmented .andes-tabs__nav-group {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
+    outline: var(--andes-px-1, 1px) solid CanvasText;
+    outline-offset: calc(-1 * var(--andes-px-1, 1px));
   }
 
   .andes-tabs__thumb {

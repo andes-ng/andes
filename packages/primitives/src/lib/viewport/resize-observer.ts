@@ -1,4 +1,10 @@
-import { DestroyRef, inject, Injectable, PLATFORM_ID } from '@angular/core';
+import {
+  DestroyRef,
+  inject,
+  Injectable,
+  PLATFORM_ID,
+  DOCUMENT,
+} from '@angular/core';
 
 /** Which box of an element is measured. */
 export type AndesElementBox = 'content-box' | 'border-box';
@@ -52,10 +58,8 @@ function measureEntry(
   if (box === 'border-box') {
     const size = entry.borderBoxSize?.[0];
     if (size) {
-      const mode =
-        typeof getComputedStyle === 'function'
-          ? getComputedStyle(entry.target).writingMode
-          : '';
+      const view = entry.target.ownerDocument?.defaultView;
+      const mode = view?.getComputedStyle?.(entry.target).writingMode ?? '';
       const vertical =
         typeof mode === 'string' &&
         (mode.startsWith('vertical') || mode.startsWith('sideways'));
@@ -94,6 +98,7 @@ function measureEntry(
 @Injectable({ providedIn: 'root' })
 export class AndesResizeObserver {
   private readonly browser = inject(PLATFORM_ID) === 'browser';
+  private readonly view = inject(DOCUMENT).defaultView;
   private readonly channels: Record<AndesElementBox, Channel> = {
     'content-box': {
       box: 'content-box',
@@ -229,19 +234,19 @@ export class AndesResizeObserver {
     if (this.frame !== null) {
       return;
     }
-    if (typeof requestAnimationFrame !== 'function') {
+    if (typeof this.view?.requestAnimationFrame !== 'function') {
       this.flush();
       return;
     }
-    this.frame = requestAnimationFrame(() => {
+    this.frame = this.view.requestAnimationFrame(() => {
       this.frame = null;
       this.flush();
     });
   }
 
   private cancelFrame(): void {
-    if (this.frame !== null && typeof cancelAnimationFrame === 'function') {
-      cancelAnimationFrame(this.frame);
+    if (this.frame !== null) {
+      this.view?.cancelAnimationFrame?.(this.frame);
     }
     this.frame = null;
   }

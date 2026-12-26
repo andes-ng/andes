@@ -6,10 +6,12 @@ import {
   Directive,
   effect,
   type EmbeddedViewRef,
+  DestroyRef,
   inject,
   input,
   Renderer2,
   TemplateRef,
+  untracked,
   ViewContainerRef,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -84,7 +86,10 @@ export class AndesTableExpandToggle {
     return {
       'aria-expanded': expanded,
       'aria-controls':
-        expanded && key !== undefined ? this.table.detailId(key) : null,
+        // Tree rows expand into sibling rows: there is nothing to point at then.
+        expanded && key !== undefined && this.table.hasDetail(key)
+          ? this.table.detailId(key)
+          : null,
     };
   });
 
@@ -238,6 +243,12 @@ export class AndesTableExpandedRow {
   private view: EmbeddedViewRef<unknown> | undefined;
 
   constructor() {
+    let registered: AndesTableRowKey | undefined;
+    inject(DestroyRef).onDestroy(() => {
+      if (registered !== undefined) {
+        this.table.setDetailRendered(registered, false);
+      }
+    });
     effect(() => {
       const expanded = this.table.isExpanded(this.rowKey());
       const keep = this.forceRender();
@@ -259,6 +270,9 @@ export class AndesTableExpandedRow {
         this.viewContainer.clear();
         this.view = undefined;
       }
+      const rendered = this.view !== undefined;
+      registered = this.rowKey();
+      untracked(() => this.table.setDetailRendered(this.rowKey(), rendered));
 
       for (const node of this.view?.rootNodes ?? []) {
         if (node instanceof Element) {

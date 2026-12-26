@@ -91,41 +91,41 @@
    proportion of the avatar. */
 
 :host(.andes-avatar--xs) {
-  --andes-avatar-box: 1.25rem;
+  --andes-avatar-box: var(--andes-size-5, 1.25rem);
 
   width: var(--andes-avatar-box);
   height: var(--andes-avatar-box);
-  font-size: 0.625rem;
+  font-size: var(--andes-size-2-5, 0.625rem);
 }
 
 :host(.andes-avatar--sm) {
-  --andes-avatar-box: 1.5rem;
+  --andes-avatar-box: var(--andes-size-6, 1.5rem);
 
   width: var(--andes-avatar-box);
   height: var(--andes-avatar-box);
-  font-size: 0.75rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
 }
 
 :host(.andes-avatar--md) {
-  --andes-avatar-box: 2rem;
+  --andes-avatar-box: var(--andes-size-8, 2rem);
 
   width: var(--andes-avatar-box);
   height: var(--andes-avatar-box);
-  font-size: 0.875rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
 }
 
 :host(.andes-avatar--lg) {
-  --andes-avatar-box: 2.5rem;
+  --andes-avatar-box: var(--andes-size-10, 2.5rem);
 
   width: var(--andes-avatar-box);
   height: var(--andes-avatar-box);
-  font-size: 1rem;
+  font-size: var(--andes-font-size-md, 1rem);
 }
 
 :host(.andes-avatar--xl) {
-  --andes-avatar-box: 3.5rem;
+  --andes-avatar-box: var(--andes-size-14, 3.5rem);
 
   width: var(--andes-avatar-box);
   height: var(--andes-avatar-box);
-  font-size: 1.25rem;
+  font-size: var(--andes-font-size-xl, 1.25rem);
 }

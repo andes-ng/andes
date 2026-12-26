@@ -7,7 +7,7 @@
     "types": ["vitest/globals"]
   },
   "exclude": ["../**/*.spec.ts"],
-  "include": ["../src/**/*.ts", "*.js", "*.ts"],
+  "include": ["../src/**/*.ts", "../.storybook-vitest/**/*.ts", "*.js", "*.ts"],
   "references": [
     {
       "path": "../../tokens/tsconfig.lib.json"

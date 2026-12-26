@@ -4,7 +4,8 @@
 
 :host {
   /* Default colors, used when no theme token supplies them; override per instance or per page. */
-  --andes-avatar-shadow: 0 4px 12px rgb(15 23 42 / 12%);
+  --andes-avatar-shadow: 0 var(--andes-px-4, 4px) var(--andes-px-12, 12px)
+    rgb(15 23 42 / 12%);
 
   position: relative;
   display: inline-flex;
@@ -49,33 +50,33 @@
 }
 
 :host(.andes-avatar-group-count--xs) {
-  width: 1.25rem;
-  height: 1.25rem;
-  font-size: 0.625rem;
+  width: var(--andes-size-5, 1.25rem);
+  height: var(--andes-size-5, 1.25rem);
+  font-size: var(--andes-size-2-5, 0.625rem);
 }
 
 :host(.andes-avatar-group-count--sm) {
-  width: 1.5rem;
-  height: 1.5rem;
-  font-size: 0.75rem;
+  width: var(--andes-size-6, 1.5rem);
+  height: var(--andes-size-6, 1.5rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
 }
 
 :host(.andes-avatar-group-count--md) {
-  width: 2rem;
-  height: 2rem;
-  font-size: 0.875rem;
+  width: var(--andes-size-8, 2rem);
+  height: var(--andes-size-8, 2rem);
+  font-size: var(--andes-font-size-sm, 0.875rem);
 }
 
 :host(.andes-avatar-group-count--lg) {
-  width: 2.5rem;
-  height: 2.5rem;
-  font-size: 1rem;
+  width: var(--andes-size-10, 2.5rem);
+  height: var(--andes-size-10, 2.5rem);
+  font-size: var(--andes-font-size-md, 1rem);
 }
 
 :host(.andes-avatar-group-count--xl) {
-  width: 3.5rem;
-  height: 3.5rem;
-  font-size: 1.25rem;
+  width: var(--andes-size-14, 3.5rem);
+  height: var(--andes-size-14, 3.5rem);
+  font-size: var(--andes-font-size-xl, 1.25rem);
 }
 
 /* --- Hover/focus reveal of the hidden avatars ------------------------------
@@ -105,8 +106,8 @@
 }
 
 .andes-avatar-group-count__trigger:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 .andes-avatar-group-count__panel {
@@ -123,12 +124,12 @@
   box-sizing: border-box;
   gap: var(--andes-space-1);
   min-width: max-content;
-  max-width: 14rem;
-  max-height: 12rem;
+  max-width: var(--andes-size-56, 14rem);
+  max-height: var(--andes-size-48, 12rem);
   overflow-y: auto;
   padding: var(--andes-space-2) var(--andes-space-3);
   transform: translateX(calc(-50% + var(--_andes-avatar-panel-shift, 0px)));
-  border: 1px solid var(--andes-color-border);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--andes-radius-md);
   background-color: var(--andes-color-popover);
   box-shadow: var(--andes-avatar-shadow);
@@ -137,9 +138,9 @@
      reading matter, so it must stay legible even hanging off an `xs` chip
      whose own font-size is 0.625rem. Same reason it resets the host's
      `line-height: 1` and `text-transform`. */
-  font-size: 0.875rem;
-  font-weight: 400;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  font-weight: var(--andes-font-weight-regular, 400);
+  line-height: var(--andes-text-line-height, 1.375rem);
   text-align: start;
   text-transform: none;
   white-space: nowrap;
@@ -148,13 +149,15 @@
      instead of snapping into place.
      `translate` and `scale` compose with the centering `transform` above instead of
      replacing it. */
-  --_andes-avatar-panel-nudge: 0.5rem;
+  --_andes-avatar-panel-nudge: var(--andes-size-2, 0.5rem);
   transform-origin: 50% 100%;
-  animation: andes-avatar-panel-in 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: andes-avatar-panel-in var(--andes-motion-duration-280ms, 280ms)
+    var(--andes-motion-ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .andes-avatar-group-count__panel--leave {
-  animation: andes-avatar-panel-out 200ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
+  animation: andes-avatar-panel-out var(--andes-motion-duration-slow, 200ms)
+    cubic-bezier(0.4, 0, 0.6, 1) forwards;
   /* A panel on its way out must not catch the pointer it is fading under. */
   pointer-events: none;
 }
@@ -189,18 +192,18 @@
 :host(.andes-avatar-group-count--bottom) .andes-avatar-group-count__panel {
   inset-block-start: calc(100% + var(--andes-space-2));
   inset-block-end: auto;
-  --_andes-avatar-panel-nudge: -0.5rem;
+  --_andes-avatar-panel-nudge: calc(-1 * var(--andes-size-2, 0.5rem));
   transform-origin: 50% 0;
   /* The face name floats on the far side from the chip: below this panel. */
-  --_andes-avatar-caption-start: calc(100% + 0.25rem);
+  --_andes-avatar-caption-start: calc(100% + var(--andes-size-1, 0.25rem));
   --_andes-avatar-caption-end: auto;
 }
 
 .andes-avatar-group-count__panel-label {
   margin: 0;
   color: var(--andes-color-muted-foreground);
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
 .andes-avatar-group-count__name {

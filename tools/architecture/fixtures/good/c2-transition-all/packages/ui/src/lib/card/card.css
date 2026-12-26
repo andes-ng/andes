@@ -1,0 +1,5 @@
+.a {
+  transition:
+    color var(--andes-motion-duration-fast) ease,
+    opacity var(--andes-motion-duration-fast) ease;
+}

@@ -7,6 +7,7 @@ import {
   PLATFORM_ID,
   signal,
   Signal,
+  DOCUMENT,
 } from '@angular/core';
 
 /** Options for {@link andesMediaQuery} and the ready-made preference signals. */
@@ -25,18 +26,15 @@ export interface AndesMediaQueryOptions {
   readonly injector?: Injector;
 }
 
-/** `window.matchMedia`, or `null` where there is no browser window to ask. */
+/** The window's `matchMedia`, or `null` where there is no browser window to ask. */
 function matchMediaFor(
   platformId: unknown,
+  view: Window | null,
 ): ((query: string) => MediaQueryList) | null {
-  if (
-    platformId !== 'browser' ||
-    typeof window === 'undefined' ||
-    typeof window.matchMedia !== 'function'
-  ) {
+  if (platformId !== 'browser' || typeof view?.matchMedia !== 'function') {
     return null;
   }
-  return (query) => window.matchMedia(query);
+  return (query) => view.matchMedia(query);
 }
 
 /**
@@ -60,7 +58,10 @@ export function andesMediaQuery(
   }
   const injector = options.injector ?? inject(Injector);
   const ssrDefault = options.ssrDefault ?? false;
-  const matchMedia = matchMediaFor(injector.get(PLATFORM_ID));
+  const matchMedia = matchMediaFor(
+    injector.get(PLATFORM_ID),
+    injector.get(DOCUMENT).defaultView,
+  );
   const read = isSignal(query) ? query : () => query;
 
   const matches = signal(matchMedia ? matchMedia(read()).matches : ssrDefault);

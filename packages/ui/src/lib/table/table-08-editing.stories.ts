@@ -119,7 +119,7 @@ export const EditableCells: Story = {
                         <andes-input size="sm" [aria-label]="'Edit ' + field" [value]="draft()"
                           (valueChange)="draft.set($event)" (pressEnter)="commit()" (blurred)="commit()" (keydown.escape)="cancel()" />
                       } @else {
-                        <andes-button variant="ghost" size="sm" style="margin-inline: -0.4375rem;" [aria-label]="'Edit ' + field + ' of ' + row.name" (click)="start(row, field, $event)">
+                        <andes-button variant="ghost" size="sm" style="margin-inline: -0.4375rem;" [aria-label]="(field === 'name' ? row.name : row.city) + ', edit ' + field + ' of ' + row.name" (click)="start(row, field, $event)">
                           {{ field === 'name' ? row.name : row.city }}
                         </andes-button>
                       }
@@ -202,10 +202,10 @@ export const EditableWithValidation: Story = {
                     } @else {
                       <span style="${iconText}">
                         @if (valid(row.email)) {
-                          <andes-button variant="ghost" size="sm" [aria-label]="'Edit email of ' + row.name" (click)="start(row, $event)">{{ row.email }}</andes-button>
+                          <andes-button variant="ghost" size="sm" [aria-label]="row.email + ', edit email of ' + row.name" (click)="start(row, $event)">{{ row.email }}</andes-button>
                         } @else {
                           <ng-icon name="lucideCircleAlert" style="color: var(--andes-color-danger-text);" />
-                          <andes-button variant="ghost" size="sm" [aria-label]="'Fix email of ' + row.name" (click)="start(row, $event)">{{ row.email }}</andes-button>
+                          <andes-button variant="ghost" size="sm" [aria-label]="row.email + ', fix email of ' + row.name" (click)="start(row, $event)">{{ row.email }}</andes-button>
                         }
                       </span>
                     }

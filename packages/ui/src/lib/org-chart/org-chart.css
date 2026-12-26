@@ -60,7 +60,7 @@
 :host {
   --_andes-org-chart-motion: var(
     --andes-org-chart-duration,
-    var(--_andes-org-chart-duration, 240ms)
+    var(--_andes-org-chart-duration, var(--andes-motion-duration-240ms, 240ms))
   );
   --_andes-org-chart-ease: var(
     --andes-motion-ease-out,
@@ -86,8 +86,8 @@
   overflow: hidden;
   isolation: isolate;
   box-sizing: border-box;
-  block-size: var(--andes-org-chart-height, 32rem);
-  border: 1px solid
+  block-size: var(--andes-org-chart-height, var(--andes-size-128, 32rem));
+  border: var(--andes-px-1, 1px) solid
     var(--andes-org-chart-border-color, var(--_andes-org-chart-hairline));
   border-radius: var(--andes-org-chart-radius, var(--andes-radius-lg));
   background: var(--andes-org-chart-background, var(--_andes-org-chart-canvas));
@@ -124,12 +124,13 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  background-image: radial-gradient(
+  --_value-org-chart__viewport-background-image: radial-gradient(
     circle,
-    var(--andes-org-chart-dot-color, transparent) 1px,
+    var(--andes-org-chart-dot-color, transparent) var(--andes-px-1, 1px),
     transparent 1.2px
   );
-  background-size: 24px 24px;
+  background-image: var(--_value-org-chart__viewport-background-image);
+  background-size: var(--andes-px-24, 24px) var(--andes-px-24, 24px);
 }
 
 :host([data-panning]) .andes-org-chart__viewport {
@@ -178,7 +179,7 @@
 .andes-org-chart__link {
   fill: none;
   stroke: var(--andes-org-chart-connector-color, var(--_andes-org-chart-line));
-  stroke-width: var(--andes-org-chart-connector-width, 1px);
+  stroke-width: var(--andes-org-chart-connector-width, var(--andes-px-1, 1px));
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -188,7 +189,10 @@
     --andes-org-chart-connector-highlight-color,
     var(--_andes-org-chart-accent)
   );
-  stroke-width: calc(var(--andes-org-chart-connector-width, 1px) + 0.5px);
+  stroke-width: calc(
+    var(--andes-org-chart-connector-width, var(--andes-px-1, 1px)) +
+      var(--andes-px-0-5, 0.5px)
+  );
 }
 
 .andes-org-chart__link--secondary {
@@ -267,7 +271,7 @@
   overflow: hidden;
   padding-block: var(--andes-space-3);
   padding-inline: var(--andes-space-4);
-  border: 1px solid
+  border: var(--andes-px-1, 1px) solid
     var(--andes-org-chart-node-border-color, var(--_andes-org-chart-hairline));
   border-radius: var(--andes-org-chart-node-radius, var(--andes-radius-lg));
   background: var(--andes-org-chart-node-background, var(--andes-color-card));
@@ -277,15 +281,17 @@
     var(--andes-color-card-foreground)
   );
   transition:
-    border-color var(--andes-motion-duration-fast, 150ms) ease,
-    background-color var(--andes-motion-duration-fast, 150ms) ease;
+    border-color var(--andes-motion-duration-fast, 120ms) ease,
+    background-color var(--andes-motion-duration-fast, 120ms) ease;
 }
 
-.andes-org-chart__node:hover .andes-org-chart__card {
-  border-color: var(
-    --andes-org-chart-node-hover-border-color,
-    var(--_andes-org-chart-hairline-strong)
-  );
+@media (hover: hover) {
+  .andes-org-chart__node:hover .andes-org-chart__card {
+    border-color: var(
+      --andes-org-chart-node-hover-border-color,
+      var(--_andes-org-chart-hairline-strong)
+    );
+  }
 }
 
 .andes-org-chart__node[data-selected] .andes-org-chart__card {
@@ -304,17 +310,17 @@
 }
 
 .andes-org-chart__node:focus-visible .andes-org-chart__card {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 .andes-org-chart__node:focus-visible {
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
 }
 
 .andes-org-chart__node[data-matched] .andes-org-chart__card {
   border-color: var(--andes-org-chart-match-color, var(--andes-color-warning));
-  box-shadow: inset 0 0 0 1px
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px)
     var(--andes-org-chart-match-color, var(--andes-color-warning));
 }
 
@@ -350,8 +356,8 @@
   flex: none;
   place-items: center;
   overflow: hidden;
-  inline-size: var(--andes-org-chart-avatar-size, 2.5rem);
-  block-size: var(--andes-org-chart-avatar-size, 2.5rem);
+  inline-size: var(--andes-org-chart-avatar-size, var(--andes-size-10, 2.5rem));
+  block-size: var(--andes-org-chart-avatar-size, var(--andes-size-10, 2.5rem));
   border-radius: var(--andes-radius-full);
   background: var(
     --andes-org-chart-avatar-background,
@@ -368,7 +374,8 @@
   font-size: var(--andes-font-size-sm);
   font-weight: var(--andes-font-weight-medium);
   line-height: 1;
-  letter-spacing: 0.01em;
+  --_value-org-chart-letter-spacing: 0.01em;
+  letter-spacing: var(--_value-org-chart-letter-spacing);
   user-select: none;
 }
 
@@ -395,7 +402,7 @@
 .andes-org-chart__text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--andes-px-2, 2px);
   min-inline-size: 0;
 }
 
@@ -440,17 +447,20 @@
   --_andes-org-chart-chevron: 0deg;
 
   position: absolute;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: var(--andes-px-2, 2px);
   box-sizing: border-box;
-  min-inline-size: var(--andes-org-chart-toggle-size, 1.5rem);
-  block-size: var(--andes-org-chart-toggle-size, 1.5rem);
+  min-inline-size: var(
+    --andes-org-chart-toggle-size,
+    var(--andes-size-6, 1.5rem)
+  );
+  block-size: var(--andes-org-chart-toggle-size, var(--andes-size-6, 1.5rem));
   margin: 0;
   padding: 0;
-  border: 1px solid
+  border: var(--andes-px-1, 1px) solid
     var(
       --andes-org-chart-toggle-border-color,
       var(--_andes-org-chart-hairline-strong)
@@ -462,25 +472,27 @@
     var(--andes-color-muted-foreground)
   );
   font: inherit;
-  font-size: 0.6875rem;
+  font-size: var(--andes-size-2-75, 0.6875rem);
   font-variant-numeric: tabular-nums;
   font-weight: var(--andes-font-weight-medium);
   line-height: 1;
   cursor: pointer;
   translate: -50% -50%;
   transition:
-    border-color var(--andes-motion-duration-fast, 150ms) ease,
-    color var(--andes-motion-duration-fast, 150ms) ease;
+    border-color var(--andes-motion-duration-fast, 120ms) ease,
+    color var(--andes-motion-duration-fast, 120ms) ease;
 }
 
 /* With a count the circle becomes a small pill. */
 .andes-org-chart__toggle[data-count] {
-  padding-inline: 0.375rem 0.25rem;
+  padding-inline: var(--andes-size-1-5, 0.375rem) var(--andes-space-1, 0.25rem);
 }
 
-.andes-org-chart__toggle:hover {
-  border-color: var(--andes-color-muted-foreground);
-  color: var(--andes-color-foreground);
+@media (hover: hover) {
+  .andes-org-chart__toggle:hover {
+    border-color: var(--andes-color-muted-foreground);
+    color: var(--andes-color-foreground);
+  }
 }
 
 /* The toggle sits on the card edge that faces the reports. */
@@ -522,7 +534,7 @@
 .andes-org-chart__spinner {
   display: flex;
   flex: none;
-  font-size: 1rem;
+  font-size: var(--andes-font-size-md, 1rem);
 }
 
 .andes-org-chart__chevron {
@@ -540,7 +552,8 @@
 }
 
 .andes-org-chart__spinner {
-  animation: andes-org-chart-spin 0.8s linear infinite;
+  animation: andes-org-chart-spin var(--andes-motion-duration-800ms, 0.8s)
+    linear infinite;
 }
 
 @keyframes andes-org-chart-spin {
@@ -558,19 +571,20 @@
 :host {
   --_andes-org-chart-gap: var(--andes-space-3);
   --_andes-org-chart-bar: calc(
-    var(--andes-control-height-md, 2rem) + 2 * var(--andes-space-1) + 2px
+    var(--andes-control-height-md, 2rem) + 2 * var(--andes-space-1) +
+      var(--andes-px-2, 2px)
   );
 }
 
 .andes-org-chart__controls {
   position: absolute;
-  z-index: 2;
+  z-index: var(--andes-z-index-raised, 2);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: var(--andes-px-2, 2px);
   padding: var(--andes-space-1);
-  border: 1px solid var(--_andes-org-chart-hairline);
+  border: var(--andes-px-1, 1px) solid var(--_andes-org-chart-hairline);
   border-radius: var(--andes-radius-lg);
   background: var(
     --andes-org-chart-controls-background,
@@ -628,36 +642,36 @@
 }
 
 .andes-org-chart__zoom {
-  min-inline-size: 2.25rem;
+  min-inline-size: var(--andes-size-9, 2.25rem);
   color: var(--andes-color-muted-foreground);
-  font-size: 0.6875rem;
+  font-size: var(--andes-size-2-75, 0.6875rem);
   font-variant-numeric: tabular-nums;
-  line-height: 1.25rem;
+  line-height: var(--andes-line-height-sm, 1.25rem);
   text-align: center;
   user-select: none;
 }
 
 .andes-org-chart__divider {
   inline-size: 60%;
-  block-size: 1px;
-  margin-block: 2px;
+  block-size: var(--andes-px-1, 1px);
+  margin-block: var(--andes-px-2, 2px);
   background: var(--_andes-org-chart-hairline);
 }
 
-.andes-org-chart__controls[data-orientation='horizontal']
-  .andes-org-chart__divider {
-  inline-size: 1px;
+/* prettier-ignore */
+.andes-org-chart__controls[data-orientation='horizontal'] .andes-org-chart__divider {
+  inline-size: var(--andes-px-1, 1px);
   block-size: 60%;
   margin-block: 0;
-  margin-inline: 2px;
+  margin-inline: var(--andes-px-2, 2px);
   align-self: center;
-  min-block-size: 1.25rem;
+  min-block-size: var(--andes-size-5, 1.25rem);
 }
 
 .andes-org-chart__tip {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--andes-space-2, 0.5rem);
 }
 
 .andes-org-chart__kbd {
@@ -665,13 +679,13 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-inline-size: 1.25rem;
-  block-size: 1.25rem;
-  padding-inline: 0.25rem;
-  border: 1px solid currentColor;
-  border-radius: 3px;
+  min-inline-size: var(--andes-size-5, 1.25rem);
+  block-size: var(--andes-size-5, 1.25rem);
+  padding-inline: var(--andes-space-1, 0.25rem);
+  border: var(--andes-px-1, 1px) solid currentColor;
+  border-radius: var(--andes-px-3, 3px);
   font-family: inherit;
-  font-size: 0.6875rem;
+  font-size: var(--andes-size-2-75, 0.6875rem);
   line-height: 1;
   opacity: 0.75;
 }
@@ -680,19 +694,22 @@
    of the chart, level with the corner the bar is in. */
 .andes-org-chart__search {
   position: absolute;
-  z-index: 2;
+  z-index: var(--andes-z-index-raised, 2);
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--andes-px-2, 2px);
   padding: var(--andes-space-1);
-  border: 1px solid var(--_andes-org-chart-hairline);
+  border: var(--andes-px-1, 1px) solid var(--_andes-org-chart-hairline);
   border-radius: var(--andes-radius-lg);
   background: var(
     --andes-org-chart-controls-background,
     var(--andes-color-popover)
   );
   color: var(--andes-color-popover-foreground);
-  inline-size: min(28rem, calc(100% - 2 * var(--_andes-org-chart-gap)));
+  inline-size: min(
+    var(--andes-size-112, 28rem),
+    calc(100% - 2 * var(--_andes-org-chart-gap))
+  );
 }
 
 .andes-org-chart__search-input {
@@ -706,10 +723,10 @@
 }
 
 .andes-org-chart__matches {
-  min-inline-size: 4.5rem;
+  min-inline-size: var(--andes-size-18, 4.5rem);
   padding-inline: var(--andes-space-2);
   color: var(--andes-color-muted-foreground);
-  font-size: 0.75rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
   font-variant-numeric: tabular-nums;
   text-align: center;
   white-space: nowrap;
@@ -717,13 +734,15 @@
 
 .andes-org-chart__search[data-orientation='vertical'] {
   --_andes-org-chart-offset: calc(
-    var(--_andes-org-chart-gap) + var(--_andes-org-chart-bar) + 0.5rem
+    var(--_andes-org-chart-gap) + var(--_andes-org-chart-bar) +
+      var(--andes-size-2, 0.5rem)
   );
 }
 
 .andes-org-chart__search[data-orientation='horizontal'] {
   --_andes-org-chart-offset: calc(
-    var(--_andes-org-chart-gap) + var(--_andes-org-chart-bar) + 0.5rem
+    var(--_andes-org-chart-gap) + var(--_andes-org-chart-bar) +
+      var(--andes-size-2, 0.5rem)
   );
 }
 
@@ -764,7 +783,7 @@
 /* The top start corner: the consumer's toolbar and, under it, the trail of an isolated team. */
 .andes-org-chart__top {
   position: absolute;
-  z-index: 2;
+  z-index: var(--andes-z-index-raised, 2);
   inset-block-start: var(--_andes-org-chart-gap);
   inset-inline-start: var(--_andes-org-chart-gap);
   display: flex;
@@ -782,18 +801,20 @@
 :host([data-controls='top-start'][data-controls-orientation='vertical'])
   .andes-org-chart__top {
   inset-inline-start: calc(
-    var(--_andes-org-chart-gap) + var(--_andes-org-chart-bar) + 0.5rem
+    var(--_andes-org-chart-gap) + var(--_andes-org-chart-bar) +
+      var(--andes-size-2, 0.5rem)
   );
   max-inline-size: calc(
     100% - 2 * var(--_andes-org-chart-gap) - var(--_andes-org-chart-bar) -
-      0.5rem
+      var(--andes-size-2, 0.5rem)
   );
 }
 
 :host([data-controls='top-start'][data-controls-orientation='horizontal'])
   .andes-org-chart__top {
   inset-block-start: calc(
-    var(--_andes-org-chart-gap) + var(--_andes-org-chart-bar) + 0.5rem
+    var(--_andes-org-chart-gap) + var(--_andes-org-chart-bar) +
+      var(--andes-size-2, 0.5rem)
   );
 }
 
@@ -806,7 +827,7 @@
 
 .andes-org-chart__trail {
   padding: var(--andes-space-1) var(--andes-space-3);
-  border: 1px solid var(--_andes-org-chart-hairline);
+  border: var(--andes-px-1, 1px) solid var(--_andes-org-chart-hairline);
   border-radius: var(--andes-radius-lg);
   background: var(
     --andes-org-chart-controls-background,
@@ -817,7 +838,7 @@
 /* The overview sits at the bottom, on the side the bar is not. */
 .andes-org-chart__minimap {
   position: absolute;
-  z-index: 2;
+  z-index: var(--andes-z-index-raised, 2);
   inset-block-end: var(--_andes-org-chart-gap);
 }
 
@@ -835,9 +856,9 @@
 .andes-org-chart__node[data-current] .andes-org-chart__card {
   border-color: var(--andes-org-chart-match-color, var(--andes-color-warning));
   box-shadow:
-    inset 0 0 0 2px
+    inset 0 0 0 var(--andes-px-2, 2px)
       var(--andes-org-chart-match-color, var(--andes-color-warning)),
-    0 0 0 3px
+    0 0 0 var(--andes-px-3, 3px)
       color-mix(
         in srgb,
         var(--andes-org-chart-match-color, var(--andes-color-warning)) 30%,
@@ -856,11 +877,11 @@
 
 /* On paper the chart is only its picture: no bar, toolbar, trail or overview. */
 @media print {
-  .andes-org-chart__controls,
-  .andes-org-chart__search,
-  .andes-org-chart__top,
-  .andes-org-chart__minimap {
-    display: none !important;
+  .andes-org-chart__controls:not(#andes-print),
+  .andes-org-chart__search:not(#andes-print),
+  .andes-org-chart__top:not(#andes-print),
+  .andes-org-chart__minimap:not(#andes-print) {
+    display: none;
   }
 
   :host {
@@ -872,19 +893,19 @@
 /* ------------------------------------------------------------------ preferences */
 
 @media (prefers-reduced-motion: reduce) {
-  .andes-org-chart__canvas,
-  .andes-org-chart__node,
-  .andes-org-chart__link,
-  .andes-org-chart__link-group,
-  .andes-org-chart__card,
-  .andes-org-chart__toggle,
-  .andes-org-chart__chevron {
-    transition: none !important;
-    animation: none !important;
+  .andes-org-chart__canvas:not(#andes-still),
+  .andes-org-chart__node:not(#andes-still),
+  .andes-org-chart__link:not(#andes-still),
+  .andes-org-chart__link-group:not(#andes-still),
+  .andes-org-chart__card:not(#andes-still),
+  .andes-org-chart__toggle:not(#andes-still),
+  .andes-org-chart__chevron:not(#andes-still) {
+    transition: none;
+    animation: none;
   }
 
   .andes-org-chart__spinner {
-    animation-duration: 2.4s;
+    animation-duration: var(--andes-motion-duration-cycle-reduced, 2.4s);
   }
 }
 
@@ -900,16 +921,16 @@
 
   .andes-org-chart__node[data-selected] .andes-org-chart__card {
     border-color: Highlight;
-    outline: 2px solid Highlight;
-    outline-offset: -3px;
+    outline: var(--andes-px-2, 2px) solid Highlight;
+    outline-offset: calc(-1 * var(--andes-px-3, 3px));
   }
 
   .andes-org-chart__node:focus-visible .andes-org-chart__card {
-    outline: 2px solid CanvasText;
+    outline: var(--andes-px-2, 2px) solid CanvasText;
   }
 
   .andes-org-chart__node[data-matched] .andes-org-chart__card {
-    border-width: 3px;
+    border-width: var(--andes-px-3, 3px);
   }
 
   .andes-org-chart__link {

@@ -1,0 +1,8 @@
+.a {
+  animation: spin var(--andes-motion-duration-spin) linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .a {
+    animation: none;
+  }
+}

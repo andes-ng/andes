@@ -116,7 +116,7 @@ export const StatusAndReadOnly: Story = {
         <div>
           <p style="${caption}">Default variant: none, warning, error (unpressed and pressed)</p>
           <div style="${row}">
-            <andes-toggle aria-label="No status">Plain</andes-toggle>
+            <andes-toggle aria-label="Plain, no status">Plain</andes-toggle>
             <andes-toggle status="warning" aria-label="Warning">Warning</andes-toggle>
             <andes-toggle status="error" aria-label="Error">Error</andes-toggle>
             <andes-toggle status="warning" [pressed]="true" aria-label="Warning pressed">Warning</andes-toggle>
@@ -126,7 +126,7 @@ export const StatusAndReadOnly: Story = {
         <div>
           <p style="${caption}">Outline variant</p>
           <div style="${row}">
-            <andes-toggle variant="outline" aria-label="No status">Plain</andes-toggle>
+            <andes-toggle variant="outline" aria-label="Plain, no status">Plain</andes-toggle>
             <andes-toggle variant="outline" status="warning" aria-label="Warning">Warning</andes-toggle>
             <andes-toggle variant="outline" status="error" aria-label="Error">Error</andes-toggle>
             <andes-toggle variant="outline" status="error" [pressed]="true" aria-label="Error pressed">Error</andes-toggle>

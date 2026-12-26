@@ -406,15 +406,15 @@ export const CustomSemanticDomStyling: Story = {
       classNames: { root: 'story-tag-root' },
       objectStyles: {
         root: { backgroundColor: '#e6f7ff' },
-        icon: { color: '#52c41a' },
+        icon: { color: '#2b6a0e' },
         content: { color: '#262626' },
       },
       functionStyles: (info: { props: { variant: string } }) =>
         info.props.variant === 'filled'
           ? {
               root: { backgroundColor: '#F5EFFF' },
-              icon: { color: '#8F87F1' },
-              content: { color: '#8F87F1' },
+              icon: { color: '#4b44b8' },
+              content: { color: '#4b44b8' },
             }
           : undefined,
       groupStyles: {
@@ -427,7 +427,7 @@ export const CustomSemanticDomStyling: Story = {
         item: {
           backgroundColor: 'rgba(82, 196, 26, 0.1)',
           borderColor: 'rgba(82, 196, 26, 0.3)',
-          color: '#52c41a',
+          color: '#2b6a0e',
         },
       },
       groupStylesFn: (info: { props: { multiple: boolean } }) =>
@@ -442,7 +442,7 @@ export const CustomSemanticDomStyling: Story = {
               item: {
                 backgroundColor: 'rgba(143, 135, 241, 0.1)',
                 borderColor: 'rgba(143, 135, 241, 0.3)',
-                color: '#8F87F1',
+                color: '#4b44b8',
                 fontWeight: 500,
               },
             }

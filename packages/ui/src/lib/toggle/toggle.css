@@ -1,22 +1,22 @@
 /* Sizes are 24 / 32 / 40px tall; text is 14px (16px at lg). An icon-only toggle is square. */
 :host {
   /* Default colors, used when no theme token supplies them; override per instance or per page. */
-  --andes-toggle-foreground-fallback: #0f172a;
-  --andes-toggle-input-fallback: #d1d5db;
-  --andes-toggle-accent-fallback: #f3f4f6;
-  --andes-toggle-accent-hover-fallback: #e5e7eb;
+  --andes-toggle-foreground-fallback: var(--andes-swatch-0f172a, #0f172a);
+  --andes-toggle-input-fallback: var(--andes-swatch-d1d5db, #d1d5db);
+  --andes-toggle-accent-fallback: var(--andes-swatch-f3f4f6, #f3f4f6);
+  --andes-toggle-accent-hover-fallback: var(--andes-swatch-e5e7eb, #e5e7eb);
   --andes-toggle-accent-foreground-fallback: #111827;
-  --andes-toggle-focus-ring-fallback: #2563eb;
-  --andes-toggle-danger-fallback: #dc2626;
-  --andes-toggle-warning-hover-fallback: #d97706;
+  --andes-toggle-focus-ring-fallback: var(--andes-swatch-2563eb, #2563eb);
+  --andes-toggle-danger-fallback: var(--andes-swatch-dc2626, #dc2626);
+  --andes-toggle-warning-hover-fallback: var(--andes-swatch-d97706, #d97706);
 
-  --_h: 2rem;
-  --_px: 0.6875rem;
-  --_fs: 0.875rem;
-  --_lh: 1.375rem;
+  --_h: var(--andes-size-8, 2rem);
+  --_px: var(--andes-size-2-75, 0.6875rem);
+  --_fs: var(--andes-size-3-5, 0.875rem);
+  --_lh: var(--andes-size-5-5, 1.375rem);
   /* How far the click ring reaches past the button (4 / 6 / 8px with the size) and its color:
      the primary, the outline variant's own gray accent, or the status color. */
-  --_ring: 0.375rem;
+  --_ring: var(--andes-size-1-5, 0.375rem);
   --_ring-color: var(--andes-color-primary, #2563eb);
   display: inline-flex;
   font-family: var(--andes-font-family), sans-serif;
@@ -35,18 +35,18 @@
 }
 
 :host([data-size='sm']) {
-  --_ring: 0.25rem;
-  --_h: 1.5rem;
-  --_px: 0.4375rem;
-  --_lh: 1.25rem;
+  --_ring: var(--andes-size-1, 0.25rem);
+  --_h: var(--andes-size-6, 1.5rem);
+  --_px: var(--andes-size-1-75, 0.4375rem);
+  --_lh: var(--andes-size-5, 1.25rem);
 }
 
 :host([data-size='lg']) {
-  --_ring: 0.5rem;
-  --_h: 2.5rem;
-  --_px: 0.9375rem;
-  --_fs: 1rem;
-  --_lh: 1.5rem;
+  --_ring: var(--andes-size-2, 0.5rem);
+  --_h: var(--andes-size-10, 2.5rem);
+  --_px: var(--andes-size-3-75, 0.9375rem);
+  --_fs: var(--andes-size-4, 1rem);
+  --_lh: var(--andes-size-6, 1.5rem);
 }
 
 .andes-toggle__button {
@@ -59,7 +59,7 @@
   min-width: var(--_h);
   margin: 0;
   padding: 0 var(--_px);
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   border-radius: var(--andes-toggle-radius, var(--andes-radius-md, 0.375rem));
   background-color: transparent;
   color: var(--andes-color-foreground, var(--andes-toggle-foreground-fallback));
@@ -71,9 +71,12 @@
   -webkit-appearance: none;
   appearance: none;
   transition:
-    background-color 200ms cubic-bezier(0.78, 0.14, 0.15, 0.86),
-    border-color 200ms cubic-bezier(0.78, 0.14, 0.15, 0.86),
-    color 200ms cubic-bezier(0.78, 0.14, 0.15, 0.86),
+    background-color var(--andes-motion-duration-slow, 200ms)
+      var(--andes-motion-ease-in-out-circ, cubic-bezier(0.78, 0.14, 0.15, 0.86)),
+    border-color var(--andes-motion-duration-slow, 200ms)
+      var(--andes-motion-ease-in-out-circ, cubic-bezier(0.78, 0.14, 0.15, 0.86)),
+    color var(--andes-motion-duration-slow, 200ms)
+      var(--andes-motion-ease-in-out-circ, cubic-bezier(0.78, 0.14, 0.15, 0.86)),
     transform var(--andes-motion-duration-fast, 120ms)
       var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 }
@@ -84,11 +87,13 @@
 
 /* A read-only toggle will not change, so it neither lights up on hover nor shows a pointer. A
    disabled one gets no hover either. */
-:host(:not([data-readonly])) .andes-toggle__button:hover:not(:disabled) {
-  background-color: var(
-    --andes-color-accent,
-    var(--andes-toggle-accent-fallback)
-  );
+@media (hover: hover) {
+  :host(:not([data-readonly])) .andes-toggle__button:hover:not(:disabled) {
+    background-color: var(
+      --andes-color-accent,
+      var(--andes-toggle-accent-fallback)
+    );
+  }
 }
 
 :host([data-readonly]) .andes-toggle__button {
@@ -106,25 +111,27 @@
   );
 }
 
-:host(:not([data-readonly]))
-  .andes-toggle__button[aria-pressed='true']:hover:not(:disabled) {
-  /* Hovering a pressed toggle lightens it (never darkens it): the pressed fill mixed toward
+@media (hover: hover) {
+  :host(:not([data-readonly]))
+    .andes-toggle__button[aria-pressed='true']:hover:not(:disabled) {
+    /* Hovering a pressed toggle lightens it (never darkens it): the pressed fill mixed toward
      white, the same formula as the checkbox, radio and switch. White (not a theme token) so it
      lightens the same way in the dark theme. */
-  background-color: color-mix(
-    in srgb,
-    var(--andes-color-accent-hover, var(--andes-toggle-accent-hover-fallback))
-      82%,
-    white
-  );
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-accent-hover, var(--andes-toggle-accent-hover-fallback))
+        82%,
+      white
+    );
+  }
 }
 
 .andes-toggle__button:focus-visible {
   position: relative;
-  z-index: 1;
-  outline: 2px solid
+  z-index: var(--andes-z-index-lifted, 1);
+  outline: var(--andes-px-2, 2px) solid
     var(--andes-color-focus-ring, var(--andes-toggle-focus-ring-fallback));
-  outline-offset: 2px;
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* Status: `error` and the softer warning tier (the same shade AndesInput uses) paint the border
@@ -174,8 +181,8 @@
 
 .andes-toggle__button ::ng-deep svg {
   flex: none;
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -257,15 +264,15 @@
   /* prettier-ignore */
   :host(:not([data-readonly])) .andes-toggle__button[data-motion='press']:not(:disabled) {
     position: relative;
-    z-index: 2;
-    animation: andes-toggle-ripple 1s linear;
+    z-index: var(--andes-z-index-raised, 2);
+    animation: andes-toggle-ripple var(--andes-motion-duration-cycle, 1s) linear;
   }
 
   /* prettier-ignore */
   :host(:not([data-readonly])) .andes-toggle__button[data-motion='press-alt']:not(:disabled) {
     position: relative;
-    z-index: 2;
-    animation: andes-toggle-ripple-alt 1s linear;
+    z-index: var(--andes-z-index-raised, 2);
+    animation: andes-toggle-ripple-alt var(--andes-motion-duration-cycle, 1s) linear;
   }
 
   /* prettier-ignore */

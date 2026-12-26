@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 import { join } from 'node:path';
 
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
@@ -14,6 +14,7 @@ import {
 import { ANDES_PALETTE_COLORS } from '../palette';
 import { expectLength, px, toPx } from '../../testing/computed-style';
 import { must } from '../../testing/must';
+import { asAuthored } from '../../testing/resolve-literals';
 
 @Component({
   imports: [AndesBadge],
@@ -1052,9 +1053,11 @@ describe('AndesBadge motion', () => {
   });
 
   it('keeps every badge animation soft: no overshoot, no zoom from nothing, a slow ping', () => {
-    const css = readFileSync(
-      join(process.cwd(), 'packages/ui/src/lib/badge/badge.css'),
-      'utf8',
+    const css = asAuthored(
+      readFileSync(
+        join(process.cwd(), 'packages/ui/src/lib/badge/badge.css'),
+        'utf8',
+      ),
     );
     const beziers = [...css.matchAll(/cubic-bezier\(([^)]*)\)/g)].map((m) =>
       must(m[1], 'm[1]').split(',').map(Number),

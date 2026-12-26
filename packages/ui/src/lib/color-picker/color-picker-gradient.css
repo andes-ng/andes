@@ -7,16 +7,18 @@
   /*
   Default colors, used when no theme token supplies them; override per instance or per page.
 */
-  --andes-color-picker-foreground-fallback: #0f172a;
-  --andes-color-picker-thumb-border: #fff;
+  --andes-color-picker-foreground-fallback: var(--andes-swatch-0f172a, #0f172a);
+  --andes-color-picker-thumb-border: var(--andes-swatch-white, #fff);
   --andes-color-picker-thumb-shadow:
-    0 0 0 1px color-mix(in srgb, #000 28%, transparent),
-    0 1px 3px color-mix(in srgb, #000 28%, transparent);
-  --andes-color-picker-thumb-shadow-ink: #000;
-  --andes-color-picker-primary-fallback: #2563eb;
-  --andes-color-picker-focus-ring-fallback: #2563eb;
+    0 0 0 var(--andes-px-1, 1px)
+      color-mix(in srgb, var(--andes-swatch-black, #000) 28%, transparent),
+    0 var(--andes-px-1, 1px) var(--andes-px-3, 3px)
+      color-mix(in srgb, var(--andes-swatch-black, #000) 28%, transparent);
+  --andes-color-picker-thumb-shadow-ink: var(--andes-swatch-black, #000);
+  --andes-color-picker-primary-fallback: var(--andes-swatch-2563eb, #2563eb);
+  --andes-color-picker-focus-ring-fallback: var(--andes-swatch-2563eb, #2563eb);
 
-  --_handle: 1rem;
+  --_handle: var(--andes-size-4, 1rem);
   --_checker: conic-gradient(
     color-mix(in srgb, var(--andes-color-foreground, #0f172a) 14%, transparent)
       25%,
@@ -29,7 +31,7 @@
   position: relative;
   display: block;
   box-sizing: border-box;
-  height: 1.25rem;
+  height: var(--andes-size-5, 1.25rem);
   direction: ltr;
   touch-action: none;
   user-select: none;
@@ -42,13 +44,13 @@
 
 .andes-color-gradient__rail {
   position: absolute;
-  inset-block: 0.25rem;
+  inset-block: var(--andes-size-1, 0.25rem);
   inset-inline: 0;
   border-radius: var(--andes-radius-sm, 0.25rem);
   background-size:
     auto,
-    0.5rem 0.5rem;
-  box-shadow: inset 0 0 1px 0
+    var(--andes-size-2, 0.5rem) var(--andes-size-2, 0.5rem);
+  box-shadow: inset 0 0 var(--andes-px-1, 1px) 0
     color-mix(
       in srgb,
       var(
@@ -75,14 +77,14 @@
 
 .andes-color-gradient__stop {
   position: absolute;
-  top: 0.125rem;
+  top: var(--andes-size-0-5, 0.125rem);
   inset-inline-start: calc(
     var(--andes-color-gradient-position, 0) * (100% - var(--_handle))
   );
   box-sizing: border-box;
   width: var(--_handle);
   height: var(--_handle);
-  border: 2px solid var(--andes-color-picker-thumb-border);
+  border: var(--andes-px-2, 2px) solid var(--andes-color-picker-thumb-border);
   border-radius: var(--andes-radius-sm, 0.25rem);
   background-image:
     linear-gradient(
@@ -92,12 +94,13 @@
     var(--_checker);
   background-size:
     auto,
-    0.5rem 0.5rem;
+    var(--andes-size-2, 0.5rem) var(--andes-size-2, 0.5rem);
   box-shadow: var(--andes-color-picker-thumb-shadow);
   cursor: grab;
   outline: none;
   pointer-events: auto;
-  transition: transform 120ms var(--andes-motion-ease-out, ease-out);
+  transition: transform var(--andes-motion-duration-fast, 120ms)
+    var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 }
 
 .andes-color-gradient__stop:active {
@@ -111,29 +114,29 @@
 
 /* The selected stop: lifted and ringed in the primary colour. */
 .andes-color-gradient__stop[data-active] {
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
   box-shadow:
-    0 0 0 1px
+    0 0 0 var(--andes-px-1, 1px)
       color-mix(
         in srgb,
         var(--andes-color-picker-thumb-shadow-ink) 28%,
         transparent
       ),
-    0 0 0 3px
+    0 0 0 var(--andes-px-3, 3px)
       var(--andes-color-primary, var(--andes-color-picker-primary-fallback)),
-    0 1px 3px
+    0 var(--andes-px-1, 1px) var(--andes-px-3, 3px)
       color-mix(
         in srgb,
         var(--andes-color-picker-thumb-shadow-ink) 28%,
         transparent
       );
-  transform: translateY(-1px);
+  transform: translateY(calc(-1 * var(--andes-px-1, 1px)));
 }
 
 .andes-color-gradient__stop:focus-visible {
-  outline: 2px solid
+  outline: var(--andes-px-2, 2px) solid
     var(--andes-color-focus-ring, var(--andes-color-picker-focus-ring-fallback));
-  outline-offset: 3px;
+  outline-offset: var(--andes-px-3, 3px);
 }
 
 @media (prefers-reduced-motion: reduce) {

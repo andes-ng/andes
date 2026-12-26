@@ -33,6 +33,7 @@
   [class]="classes()"
   [style.--andes-tag-color]="customColor()"
   [style]="rootStyle()"
+  [attr.aria-disabled]="disabled() ? 'true' : null"
   animate.leave="andes-tag-leave"
 >
   <ng-container [ngTemplateOutlet]="content" />
@@ -82,6 +83,7 @@
   [class]="classes()"
   [style.--andes-tag-color]="customColor()"
   [style]="rootStyle()"
+  [attr.aria-disabled]="disabled() ? 'true' : null"
 >
   <ng-container [ngTemplateOutlet]="content" />
 </span>

@@ -495,7 +495,11 @@ export class AndesTextarea implements ControlValueAccessor {
     }
 
     const bounds = autoSize === true ? {} : autoSize;
-    const style = getComputedStyle(element);
+    const view = element.ownerDocument.defaultView;
+    if (!view) {
+      return;
+    }
+    const style = view.getComputedStyle(element);
     const lineHeight = parseFloat(style.lineHeight) || 20;
     const paddingTop = parseFloat(style.paddingTop) || 0;
     const paddingBottom = parseFloat(style.paddingBottom) || 0;

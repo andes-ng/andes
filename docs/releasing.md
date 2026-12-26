@@ -170,13 +170,13 @@ These are settings, not code. `scripts/setup-github.sh` applies them.
 
 ### Repository and rulesets
 
-| Setting                | Value                                                                                                                                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Default branch         | `main`                                                                                                                                                                                                  |
-| Merge                  | squash only; delete the branch when merged; allow auto-merge                                                                                                                                            |
-| Ruleset on `main`      | no deletion, no force push, pull request required, required checks `verify / Verified`, `Version plan`, `Pull request title` and the jobs of `security` (the dependency review once its variable is on) |
-| Ruleset on `hotfix/**` | no deletion, no force push                                                                                                                                                                              |
-| Tag ruleset `v*`       | no deletion, no update                                                                                                                                                                                  |
+| Setting                | Value                                                                                                                                                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default branch         | `main`                                                                                                                                                                                                                 |
+| Merge                  | squash only; delete the branch when merged; allow auto-merge                                                                                                                                                           |
+| Ruleset on `main`      | no deletion, no force push, pull request required, required checks `verify / Verified`, `Version plan`, `Pull request title`, `Agent files` and the jobs of `security` (the dependency review once its variable is on) |
+| Ruleset on `hotfix/**` | no deletion, no force push                                                                                                                                                                                             |
+| Tag ruleset `v*`       | no deletion, no update                                                                                                                                                                                                 |
 
 ## One-time setup you still have to do
 

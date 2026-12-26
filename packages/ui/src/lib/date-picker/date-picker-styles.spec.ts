@@ -50,10 +50,9 @@ describe('AndesDatePicker styles', () => {
     });
 
     it('cross-fades with the calendar icon over 0.2s, moving visibility at the far end of the fade', () => {
-      const fade =
-        'opacity var(--andes-motion-duration-slow, 200ms) var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))';
-      const slow = 'var(--andes-motion-duration-slow, 200ms)';
-      const mid = 'color var(--andes-motion-duration-mid, 150ms) ease';
+      const fade = 'opacity 200ms cubic-bezier(0.2, 0, 0, 1)';
+      const slow = '200ms';
+      const mid = 'color 150ms ease';
       const shown =
         '.andes-date-picker__field:focus-within .andes-date-picker__clear';
       const iconHidden =
@@ -117,7 +116,7 @@ describe('AndesDatePicker styles', () => {
           'animation',
         ),
       ).toBe(
-        'andes-date-picker-panel-exit var(--andes-motion-duration-fast, 120ms) var(--andes-motion-ease-in, cubic-bezier(0.4, 0, 1, 1)) forwards',
+        'andes-date-picker-panel-exit 120ms cubic-bezier(0.4, 0, 1, 1) forwards',
       );
     });
 
@@ -141,9 +140,7 @@ describe('AndesDatePicker styles', () => {
           ".andes-date-picker__panel[data-state='open']",
           'animation',
         ),
-      ).toBe(
-        'andes-date-picker-panel-enter var(--andes-motion-duration-mid, 150ms) var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))',
-      );
+      ).toBe('andes-date-picker-panel-enter 150ms cubic-bezier(0.2, 0, 0, 1)');
     });
   });
 
@@ -185,8 +182,8 @@ describe('AndesDatePicker styles', () => {
   describe('range active bar and arrow', () => {
     const bar = '.andes-date-picker__active-bar';
     const arrow = '.andes-date-picker__arrow';
-    const ease = 'var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))';
-    const slide = `calc(var(--andes-motion-duration-slow, 200ms) * 1.5) ${ease}`;
+    const ease = 'cubic-bezier(0.2, 0, 0, 1)';
+    const slide = `calc(200ms * 1.5) ${ease}`;
 
     it('is one 2px bar over the field bottom edge, in the accent colour, hidden until shown', () => {
       expect(declaredValue(source, bar, 'position')).toBe('absolute');
@@ -220,7 +217,7 @@ describe('AndesDatePicker styles', () => {
         declaredValue(source, `${bar}[data-animated]`, 'transition'),
       ).toBeUndefined();
       expect(declaredValue(motion, `${bar}[data-animated]`, 'transition')).toBe(
-        `opacity var(--andes-motion-duration-fast, 120ms) ${ease}, left ${slide}, width ${slide}`,
+        `opacity 120ms ${ease}, left ${slide}, width ${slide}`,
       );
       expect(
         declaredValue(motion, `${arrow}[data-animated]`, 'transition'),
@@ -248,7 +245,7 @@ describe('AndesDatePicker styles', () => {
 
     it('fades with the panel when it opens and closes', () => {
       expect(declaredValue(motion, arrow, 'animation')).toBe(
-        'andes-date-picker-arrow-enter var(--andes-motion-duration-mid, 150ms) var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))',
+        'andes-date-picker-arrow-enter 150ms cubic-bezier(0.2, 0, 0, 1)',
       );
       expect(
         declaredValue(motion, `${arrow}[data-andes-closing]`, 'animation'),
@@ -355,7 +352,7 @@ describe('AndesDatePicker styles', () => {
       const pane = '::ng-deep .andes-date-picker__pane--shifting';
       expect(declaredValue(source, pane, 'transition')).toBeUndefined();
       expect(declaredValue(motion, pane, 'transition')).toBe(
-        'transform calc(var(--andes-motion-duration-slow, 200ms) * 1.5) var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))',
+        'transform calc(200ms * 1.5) cubic-bezier(0.2, 0, 0, 1)',
       );
     });
   });
@@ -504,11 +501,11 @@ describe('AndesDatePicker styles', () => {
         'transition',
       );
       expect(field).toBe(
-        'border-color var(--andes-motion-duration-mid, 150ms) ease, box-shadow var(--andes-motion-duration-mid, 150ms) ease, background-color var(--andes-motion-duration-mid, 150ms) ease',
+        'border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease',
       );
       expect(
         declaredValue(motion, '.andes-date-picker__preset', 'transition'),
-      ).toBe('background-color var(--andes-motion-duration-mid, 150ms) ease');
+      ).toBe('background-color 150ms ease');
     });
 
     it('uses the legacy duration aliases nowhere', () => {
@@ -519,9 +516,7 @@ describe('AndesDatePicker styles', () => {
     it('fades the time options on hover with the fast token', () => {
       expect(
         declaredValue(motion, '.andes-date-picker__time-option', 'transition'),
-      ).toBe(
-        'background-color var(--andes-motion-duration-fast, 120ms) var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))',
-      );
+      ).toBe('background-color 120ms cubic-bezier(0.2, 0, 0, 1)');
     });
   });
 

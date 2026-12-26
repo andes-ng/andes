@@ -85,9 +85,9 @@ export class AndesPopoverContent {
     }
     const from =
       this.popover.takeSwapHeight() ?? surface.getBoundingClientRect().height;
-    const reduced =
-      typeof matchMedia === 'function' &&
-      matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = !!surface.ownerDocument.defaultView?.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
     afterNextRender(
       {
         // Measure the new height, then start from the old one: both in one callback, since the

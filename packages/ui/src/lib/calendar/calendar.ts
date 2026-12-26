@@ -29,6 +29,7 @@ import {
 } from '@ng-icons/lucide';
 
 import { AndesSelect } from '../select';
+import { andesNameWithVisibleText } from '../visible-text';
 
 import {
   addDays,
@@ -978,7 +979,11 @@ export class AndesCalendar {
                     day,
                     'date',
                     String(day.dayOfMonth),
-                    formatDayLabel(day.date, locale),
+                    // A locale may write the label in other digits than the cell shows.
+                    andesNameWithVisibleText(
+                      formatDayLabel(day.date, locale),
+                      String(day.dayOfMonth),
+                    ),
                   ),
             ),
           }),
@@ -1037,7 +1042,10 @@ export class AndesCalendar {
             day,
             view,
             shortMonth.format(date),
-            longMonth.format(date),
+            andesNameWithVisibleText(
+              longMonth.format(date),
+              shortMonth.format(date),
+            ),
           );
         case 'quarter': {
           const text = `Q${date.getMonth() / 3 + 1}`;

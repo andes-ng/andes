@@ -83,7 +83,24 @@
         }
       }
     },
+    "stylelint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/stylelint.config.mjs",
+        "{workspaceRoot}/tools/stylelint-rules/**/*",
+        {
+          "externalDependencies": ["stylelint"]
+        }
+      ],
+      "options": {
+        "command": "stylelint \"packages/{ui,tokens,primitives}/src/**/*.{css,ts}\""
+      }
+    },
     "lint": {
+      "dependsOn": ["stylelint"],
       "inputs": [
         "default",
         "^default",
@@ -133,6 +150,15 @@
         "ci": {
           "quiet": true
         }
+      }
+    },
+    "test-a11y": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production", "{workspaceRoot}/package.json"],
+      "options": {
+        "command": "vitest run --config packages/ui/vitest.storybook.config.mts"
       }
     }
   }

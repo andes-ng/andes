@@ -7,6 +7,7 @@ import {
   expectInherited,
   expectLength,
   px,
+  toPx,
 } from '../../testing/computed-style';
 import {
   AndesInput,
@@ -19,6 +20,8 @@ import {
 import { AndesInputSearch } from './input-search';
 import { must } from '../../testing/must';
 import { readLibFile } from '../../testing/source-file';
+import { asAuthored } from '../../testing/resolve-literals';
+import { plain } from '../../testing/resolve-literals';
 
 const inputCss = () => readLibFile('input', 'input.css');
 
@@ -297,9 +300,9 @@ describe('AndesInput', () => {
     });
 
     it('animates the spinner and slows it under reduced motion', () => {
-      const sheet = readLibFile('input', 'input.css');
+      const sheet = asAuthored(readLibFile('input', 'input.css'));
 
-      expect(sheet).toContain(
+      expect(sheet.replace(/\s+/g, ' ')).toContain(
         'animation: andes-input-spin 0.8s linear infinite',
       );
       expect(sheet).toContain('animation-duration: 2.4s');
@@ -362,9 +365,14 @@ describe('AndesInput', () => {
       // The padding is half the gap between the 1em glyph and 24px (5px at 14px text, 4px at
       // 16px), so the hit area stays 24px at every size, and the margin takes it back out.
       const glyph = { fontSize: px(style.fontSize) };
-      expectLength(style.padding, 'calc((1.5rem - 1em) / 2)', glyph);
-      expectLength(style.margin, 'calc((1em - 1.5rem) / 2)', glyph);
-      expect(px(style.fontSize) + 2 * px(style.padding)).toBe(24);
+      // jsdom does not expand a shorthand that reads a custom property: the rule is asserted.
+      const padding =
+        declaredValue(inputCss(), '.andes-input__clear', 'padding') ?? '';
+      expect(padding).toBe('calc((1.5rem - 1em) / 2)');
+      expect(declaredValue(inputCss(), '.andes-input__clear', 'margin')).toBe(
+        'calc((1em - 1.5rem) / 2)',
+      );
+      expect(px(style.fontSize) + 2 * toPx(padding, glyph)).toBe(24);
     });
 
     it('does not render a clear button while disabled, even with a value', () => {
@@ -393,7 +401,9 @@ describe('AndesInput', () => {
     // values are compared as authored. The stylesheet is read directly where the point is which selector carries a
     // declaration.
     const css = () =>
-      readLibFile('input', 'input.css').replace(/\/\*[\s\S]*?\*\//g, '');
+      asAuthored(
+        readLibFile('input', 'input.css').replace(/\/\*[\s\S]*?\*\//g, ''),
+      );
 
     it("hides the browser's own search cross on every field, so a clearable search shows one", () => {
       const sheet = css();
@@ -413,7 +423,7 @@ describe('AndesInput', () => {
 
       expect(document.activeElement).toBe(input);
       expect(getComputedStyle(group).outline).toBe('none');
-      expect(getComputedStyle(group).boxShadow).toBe(
+      expect(plain(getComputedStyle(group).boxShadow)).toBe(
         '0 0 0 var(--_andes-input-ring-width, 2px) var(--_andes-input-ring)',
       );
     });
@@ -716,7 +726,7 @@ describe('AndesInput', () => {
 
       expectLength(getComputedStyle(input).outline, 0);
       expect(getComputedStyle(group).outline).toBe('none');
-      expect(getComputedStyle(group).boxShadow).toBe(
+      expect(plain(getComputedStyle(group).boxShadow)).toBe(
         '0 0 0 var(--_andes-input-ring-width, 2px) var(--_andes-input-ring)',
       );
       expect(
@@ -1189,7 +1199,9 @@ describe('AndesInput clearIcon', () => {
 
 describe('AndesInput clear button design', () => {
   const css = () =>
-    readLibFile('input', 'input.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    asAuthored(
+      readLibFile('input', 'input.css').replace(/\/\*[\s\S]*?\*\//g, ''),
+    );
 
   @Component({
     imports: [AndesInput],
@@ -1253,7 +1265,10 @@ describe('AndesInput clear button design', () => {
 
   it('shows on hover or focus-within, and always without hover', () => {
     expect(css()).toMatch(
-      /\.andes-input-wrapper:hover \.andes-input__clear,\s*\.andes-input-wrapper:focus-within \.andes-input__clear\s*{\s*visibility: visible;/,
+      /\.andes-input-wrapper:focus-within \.andes-input__clear\s*{\s*visibility: visible;/,
+    );
+    expect(css()).toMatch(
+      /\.andes-input-wrapper:hover \.andes-input__clear\s*{\s*visibility: visible;/,
     );
     expect(css()).toMatch(
       /@media \(hover: none\)\s*{\s*\.andes-input__clear\s*{\s*visibility: visible;/,
@@ -1324,7 +1339,9 @@ describe('AndesInput group parts', () => {
   class PartsHost {}
 
   const css = () =>
-    readLibFile('input', 'input.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    asAuthored(
+      readLibFile('input', 'input.css').replace(/\/\*[\s\S]*?\*\//g, ''),
+    );
 
   function createParts() {
     const fixture = TestBed.createComponent(PartsHost);

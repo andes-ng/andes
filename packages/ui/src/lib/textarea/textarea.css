@@ -39,14 +39,14 @@
   min-height: 0;
   overflow: hidden;
   border-radius: var(--andes-control-radius-md, 0.375rem);
-  border: 1px solid var(--_andes-textarea-border);
+  border: var(--andes-px-1, 1px) solid var(--_andes-textarea-border);
   background-color: var(--_andes-textarea-bg);
   color: var(--andes-color-foreground);
   font-family: var(--andes-font-family), sans-serif;
   transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease;
+    border-color var(--andes-motion-duration-mid, 150ms) ease,
+    box-shadow var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -55,9 +55,11 @@
   }
 }
 
-.andes-textarea-wrapper:hover {
-  border-color: var(--_andes-textarea-border-hover);
-  background-color: var(--_andes-textarea-bg-hover);
+@media (hover: hover) {
+  .andes-textarea-wrapper:hover {
+    border-color: var(--_andes-textarea-border-hover);
+    background-color: var(--_andes-textarea-bg-hover);
+  }
 }
 
 /* One focus indicator, on the wrapper: the border takes the focus colour and a soft 2px ring
@@ -66,14 +68,14 @@
 .andes-textarea-wrapper:focus-within {
   border-color: var(--_andes-textarea-border-focus);
   background-color: var(--_andes-textarea-bg-focus);
-  box-shadow: 0 0 0 2px var(--_andes-textarea-ring);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px) var(--_andes-textarea-ring);
   outline: none;
 }
 
 /* Forced-colors mode drops `box-shadow`; a real outline is the one indicator there. */
 @media (forced-colors: active) {
   .andes-textarea-wrapper:focus-within {
-    outline: 2px solid Highlight;
+    outline: var(--andes-px-2, 2px) solid Highlight;
   }
 }
 
@@ -99,7 +101,7 @@
   resize: none;
   /* Explicit so `getComputedStyle(...).lineHeight` resolves to a real length for the
      auto-size row math instead of `normal`; each size overrides it below. */
-  line-height: 1.375rem;
+  line-height: var(--andes-text-line-height, 1.375rem);
   padding: var(--andes-space-1) var(--andes-control-padding-x-md, 0.6875rem);
 }
 
@@ -142,7 +144,7 @@
 /* Only the bottom edge is drawn; that edge is the focus indicator, so no ring. */
 .andes-textarea-wrapper--underlined {
   --_andes-textarea-bg: transparent;
-  border-width: 0 0 1px;
+  border-width: 0 0 var(--andes-px-1, 1px);
   border-radius: 0;
 }
 
@@ -260,7 +262,7 @@
 }
 
 .andes-textarea-wrapper--sm .andes-textarea__control {
-  line-height: 1.375rem;
+  line-height: var(--andes-text-line-height, 1.375rem);
   padding: 0 var(--andes-control-padding-x-sm, 0.4375rem);
 }
 
@@ -269,7 +271,7 @@
 }
 
 .andes-textarea-wrapper--md .andes-textarea__control {
-  line-height: 1.375rem;
+  line-height: var(--andes-text-line-height, 1.375rem);
 }
 
 .andes-textarea-wrapper--lg {
@@ -279,8 +281,9 @@
 
 /* 7px block padding (1px under 8px) so the borders don't push one row past 40px. */
 .andes-textarea-wrapper--lg .andes-textarea__control {
-  line-height: 1.5rem;
-  padding: 0.4375rem var(--andes-control-padding-x-lg, 0.6875rem);
+  line-height: var(--andes-line-height-md, 1.5rem);
+  padding: var(--andes-size-1-75, 0.4375rem)
+    var(--andes-control-padding-x-lg, 0.6875rem);
 }
 
 /* Resize - applied to the wrapper; `none` whenever autoSize is on (see effectiveResize). */
@@ -322,7 +325,7 @@
   /* Where the first line's text starts (the control's block-start padding) and how tall it
      is; each size sets them to match its control padding and line-height below. */
   --_andes-textarea-first-line-top: var(--andes-space-1);
-  --_andes-textarea-first-line-height: 1.375rem;
+  --_andes-textarea-first-line-height: var(--andes-size-5-5, 1.375rem);
   --_andes-textarea-clear-inset: var(--andes-control-padding-x-md, 0.6875rem);
 }
 
@@ -332,13 +335,14 @@
 }
 
 .andes-textarea-wrapper--lg {
-  --_andes-textarea-first-line-top: 0.4375rem;
-  --_andes-textarea-first-line-height: 1.5rem;
+  --_andes-textarea-first-line-top: var(--andes-size-1-75, 0.4375rem);
+  --_andes-textarea-first-line-height: var(--andes-size-6, 1.5rem);
 }
 
 .andes-textarea-wrapper--clearable .andes-textarea__control {
   padding-inline-end: calc(
-    var(--_andes-textarea-clear-inset) + 1em + var(--andes-space-2)
+    var(--_andes-textarea-clear-inset) + var(--andes-em-1, 1em) +
+      var(--andes-space-2)
   );
 }
 
@@ -348,13 +352,13 @@
   /* Centred on the first line. */
   top: calc(
     var(--_andes-textarea-first-line-top) +
-      (var(--_andes-textarea-first-line-height) - 1em) / 2
+      (var(--_andes-textarea-first-line-height) - var(--andes-em-1, 1em)) / 2
   );
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: calc((1.5rem - 1em) / 2);
-  margin: calc((1em - 1.5rem) / 2);
+  padding: calc((var(--andes-size-6, 1.5rem) - var(--andes-em-1, 1em)) / 2);
+  margin: calc((var(--andes-em-1, 1em) - var(--andes-size-6, 1.5rem)) / 2);
   border: 0;
   border-radius: var(--andes-radius-full);
   background: none;
@@ -371,9 +375,14 @@
   transition: color var(--andes-duration-base, 150ms) ease;
 }
 
-.andes-textarea-wrapper:hover .andes-textarea__clear,
 .andes-textarea-wrapper:focus-within .andes-textarea__clear {
   visibility: visible;
+}
+
+@media (hover: hover) {
+  .andes-textarea-wrapper:hover .andes-textarea__clear {
+    visibility: visible;
+  }
 }
 
 @media (hover: none) {
@@ -382,22 +391,27 @@
   }
 }
 
-.andes-textarea__clear:hover {
-  color: var(--andes-color-muted-foreground);
+@media (hover: hover) {
+  .andes-textarea__clear:hover {
+    color: var(--andes-color-muted-foreground);
+  }
 }
 
 /* Hugs the 1em disc with a 2px gap, inside the 24px hit area. */
 .andes-textarea__clear:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: calc((1em - 1.5rem) / 2 + 2px);
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(
+    (var(--andes-em-1, 1em) - var(--andes-size-6, 1.5rem)) / 2 +
+      var(--andes-px-2, 2px)
+  );
 }
 
 /* The default glyph is lucide's circle-x in an `ng-icon`, laid out as a flex box so its svg
    never sits on a text baseline. */
 .andes-textarea__clear ng-icon {
   display: inline-flex;
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
   flex-shrink: 0;
 }
 
@@ -418,8 +432,8 @@
    encapsulation, so ::ng-deep (scoped under the button) is what lets it get the same 1em box
    as the default glyph. */
 .andes-textarea__clear ::ng-deep svg {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
   flex-shrink: 0;
 }
 
@@ -428,8 +442,8 @@
 .andes-textarea__count {
   align-self: flex-end;
   font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
   /* Fixed-width digits, as on AndesInput's count, so it doesn't jitter while typing. */
   font-variant-numeric: tabular-nums;
   color: var(--andes-color-muted-foreground);

@@ -90,7 +90,7 @@
    carries no margin: the screen decides the space around a component. */
 .andes-empty__body {
   box-sizing: border-box;
-  padding: var(--andes-empty-margin, 0 0.5rem);
+  padding: var(--andes-empty-margin, 0 var(--andes-space-2, 0.5rem));
 }
 
 /* The simple illustration is the compact look: more air above and below, muted text. */
@@ -99,7 +99,10 @@
 }
 
 :host([data-image='simple']) .andes-empty__body {
-  padding: var(--andes-empty-margin, 2rem 0.5rem);
+  padding: var(
+    --andes-empty-margin,
+    var(--andes-size-8, 2rem) var(--andes-space-2, 0.5rem)
+  );
 }
 
 :host([data-size='small']) {
@@ -107,7 +110,7 @@
 }
 
 :host([data-size='small']) .andes-empty__body {
-  padding: var(--andes-empty-margin, 0.5rem);
+  padding: var(--andes-empty-margin, var(--andes-space-2, 0.5rem));
 }
 
 .andes-empty__image {
@@ -115,16 +118,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  block-size: var(--andes-empty-image-size, 6.25rem);
-  margin-block-end: 0.5rem;
+  block-size: var(--andes-empty-image-size, var(--andes-size-25, 6.25rem));
+  margin-block-end: var(--andes-space-2, 0.5rem);
 }
 
 :host([data-image='simple']) .andes-empty__image {
-  block-size: var(--andes-empty-image-size, 2.5rem);
+  block-size: var(--andes-empty-image-size, var(--andes-size-10, 2.5rem));
 }
 
 :host([data-size='small']) .andes-empty__image {
-  block-size: var(--andes-empty-image-size, 2.1875rem);
+  --_value-empty-block-size: 2.1875rem;
+  block-size: var(--andes-empty-image-size, var(--_value-empty-block-size));
 }
 
 .andes-empty__svg {
@@ -134,11 +138,12 @@
 }
 
 .andes-empty__svg--default {
-  inline-size: 11.5rem;
+  --_value-empty-inline-size: 11.5rem;
+  inline-size: var(--_value-empty-inline-size);
 }
 
 .andes-empty__svg--simple {
-  inline-size: 4rem;
+  inline-size: var(--andes-size-16, 4rem);
 }
 
 .andes-empty__img {
@@ -184,10 +189,10 @@
 }
 
 .andes-empty__heading {
-  margin: 0 0 0.25rem;
+  margin: 0 0 var(--andes-space-1, 0.25rem);
   font-size: var(--andes-font-size-md, 1rem);
-  line-height: 1.5rem;
-  font-weight: 600;
+  line-height: var(--andes-line-height-md, 1.5rem);
+  font-weight: var(--andes-font-weight-semibold, 600);
   color: var(--andes-color-foreground);
 }
 
@@ -201,8 +206,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  margin-block-start: 1rem;
+  gap: var(--andes-space-2, 0.5rem);
+  margin-block-start: var(--andes-space-4, 1rem);
 }
 
 .andes-empty__actions:empty {

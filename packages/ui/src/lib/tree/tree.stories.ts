@@ -14,6 +14,7 @@ import { AndesTreeNodeTemplate } from './tree-node-template';
 import type { AndesTreeKey, AndesTreeNode } from './tree-types';
 import { andesTreeFromFlat } from './tree-utils';
 import { must } from '../../testing/must';
+import { NESTED_TREEITEM_A11Y } from '../../testing/a11y-nested-treeitem';
 
 const TREE_IMPORTS = [
   JsonPipe,
@@ -212,7 +213,10 @@ const meta: Meta<AndesTree> = {
     virtualScroll: false,
     loading: false,
   },
-  parameters: { layout: 'centered' },
+  parameters: {
+    a11y: NESTED_TREEITEM_A11Y,
+    layout: 'centered',
+  },
   render: (args) => ({
     moduleMetadata: { imports: TREE_IMPORTS },
     props: { ...args, nodes: warehouses(), expanded: ['lima'] },

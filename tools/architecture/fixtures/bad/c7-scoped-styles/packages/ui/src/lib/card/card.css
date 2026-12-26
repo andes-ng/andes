@@ -1,0 +1,9 @@
+::ng-deep .andes-button {
+  color: inherit;
+}
+.wrapper ::ng-deep p {
+  color: inherit;
+}
+:host-context(.dark) ::ng-deep p {
+  color: inherit;
+}

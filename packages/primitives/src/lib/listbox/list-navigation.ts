@@ -12,7 +12,7 @@ import {
   signal,
   Signal,
 } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, Subscription } from 'rxjs';
 
 import {
   AndesListFocusMode,
@@ -168,6 +168,7 @@ export class AndesListNavigation {
   readonly tabOut: Observable<void> = this._tabOut.asObservable();
 
   private keyManager: ItemKeyNavigation | null = null;
+  private managerSubscriptions = new Subscription();
   private keyManagerMode: AndesListFocusMode | null = null;
   private appliedTypeaheadDebounce: number | null = null;
   private destroyed = false;
@@ -175,6 +176,7 @@ export class AndesListNavigation {
   constructor() {
     this.destroyRef.onDestroy(() => {
       this.destroyed = true;
+      this.managerSubscriptions.unsubscribe();
       this.keyManager?.destroy();
       this.keyManager = null;
       this._tabOut.complete();
@@ -339,6 +341,8 @@ export class AndesListNavigation {
 
     if (!this.keyManager || this.keyManagerMode !== mode) {
       const previousActive = this._activeItem();
+      this.managerSubscriptions.unsubscribe();
+      this.managerSubscriptions = new Subscription();
       this.keyManager?.destroy();
 
       const manager: ItemKeyNavigation =
@@ -356,8 +360,12 @@ export class AndesListNavigation {
       // directive with a signal input cannot provide — see AndesListNavigationItemRef.
       manager.skipPredicate((item) => this.shouldSkip(item));
       // Typeahead resolves asynchronously (it is debounced), so mirror its result too.
-      manager.change.subscribe(() => this.syncActive(manager));
-      manager.tabOut.subscribe(() => this._tabOut.next());
+      this.managerSubscriptions.add(
+        manager.change.subscribe(() => this.syncActive(manager)),
+      );
+      this.managerSubscriptions.add(
+        manager.tabOut.subscribe(() => this._tabOut.next()),
+      );
 
       this.keyManager = manager;
       this.keyManagerMode = mode;

@@ -13,7 +13,7 @@
 }
 
 :host([data-size='lg']) {
-  --_own-pad-x: 1.5rem;
+  --_own-pad-x: var(--andes-size-6, 1.5rem);
 }
 
 /* An accordion nested in a panel (whose body publishes its inline inset as
@@ -30,7 +30,7 @@
 /* Bordered: one rounded, outlined block around all panels. `overflow: hidden`
    clips the tinted header bands to the rounded corners. */
 :host([data-variant='bordered']) {
-  border: 1px solid var(--andes-color-border);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--andes-radius-lg);
   overflow: hidden;
 }

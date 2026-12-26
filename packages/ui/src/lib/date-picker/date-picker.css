@@ -15,13 +15,22 @@
 */
 :host {
   /* Default colors, used when no theme token supplies them; override per instance or per page. */
-  --andes-date-picker-shadow-popover-fallback:
-    0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 9px 28px 8px rgb(0 0 0 / 5%);
-  --andes-date-picker-arrow-shadow-up: -2px -2px 5px -1px rgb(0 0 0 / 8%);
-  --andes-date-picker-arrow-shadow-down: 2px 2px 5px -1px rgb(0 0 0 / 8%);
+  --andes-date-picker-shadow-popover-fallback: var(
+    --andes-shadow-popup,
+    0 6px 16px 0 rgb(0 0 0 / 8%),
+    0 3px 6px -4px rgb(0 0 0 / 12%),
+    0 9px 28px 8px rgb(0 0 0 / 5%)
+  );
+  --andes-date-picker-arrow-shadow-up: calc(-1 * var(--andes-px-2, 2px))
+    calc(-1 * var(--andes-px-2, 2px)) var(--andes-px-5, 5px)
+    calc(-1 * var(--andes-px-1, 1px))
+    var(--andes-swatch-black-8, rgb(0 0 0 / 8%));
+  --andes-date-picker-arrow-shadow-down: var(--andes-px-2, 2px)
+    var(--andes-px-2, 2px) var(--andes-px-5, 5px)
+    calc(-1 * var(--andes-px-1, 1px))
+    var(--andes-swatch-black-8, rgb(0 0 0 / 8%));
 
-  --_date-picker-input-width: 6.5625em;
+  --_date-picker-input-width: var(--andes-em-6-5625, 6.5625em);
   display: inline-block;
   width: var(--andes-date-picker-width, auto);
   max-width: 100%;
@@ -33,7 +42,7 @@
 
 /* "9:30:00 AM" is a date's length. */
 :host([data-picker='time'][data-time='12h']) {
-  --_date-picker-input-width: 6.5625em;
+  --_date-picker-input-width: var(--andes-em-6-5625, 6.5625em);
 }
 
 /* A date with a time of day: "15 Feb 2024, 14:30:00". */
@@ -79,7 +88,7 @@
   min-width: 0;
   height: var(--andes-control-height-md, 2rem);
   padding-inline: var(--andes-control-padding-x-md, 0.6875rem);
-  border: 1px solid var(--andes-color-input);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-input);
   border-radius: var(--andes-control-radius-md, 0.375rem);
   background-color: var(--andes-color-background);
   color: var(--andes-color-foreground);
@@ -101,18 +110,20 @@
 
 /* Hover never overrides the focused or open look. */
 /* prettier-ignore */
-.andes-date-picker__field:hover:not([data-disabled], :focus-within, .andes-date-picker__field--open) {
+@media (hover: hover) {
+  .andes-date-picker__field:hover:not([data-disabled], :focus-within, .andes-date-picker__field--open) {
   border-color: color-mix(
     in srgb,
     var(--andes-color-primary) 65%,
     var(--andes-color-input)
   );
 }
+}
 
 .andes-date-picker__field:focus-within,
 .andes-date-picker__field--open {
   border-color: var(--_date-picker-accent);
-  box-shadow: 0 0 0 2px
+  box-shadow: 0 0 0 var(--andes-px-2, 2px)
     color-mix(in srgb, var(--_date-picker-accent) 20%, transparent);
 }
 
@@ -137,7 +148,7 @@
   padding-inline: var(--andes-control-padding-x-lg, 0.6875rem);
   border-radius: var(--andes-control-radius-lg, 0.5rem);
   font-size: var(--andes-control-font-size-lg, 1rem);
-  line-height: 1.5rem;
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
 /* Variants. */
@@ -148,13 +159,15 @@
 }
 
 /* prettier-ignore */
-.andes-date-picker__field--filled:hover:not([data-disabled], :focus-within, .andes-date-picker__field--open) {
+@media (hover: hover) {
+  .andes-date-picker__field--filled:hover:not([data-disabled], :focus-within, .andes-date-picker__field--open) {
   border-color: transparent;
   background-color: color-mix(
     in srgb,
     var(--andes-color-muted) 92%,
     var(--andes-color-foreground)
   );
+}
 }
 
 .andes-date-picker__field--filled:focus-within,
@@ -165,10 +178,15 @@
 
 /* No border at all: focus shows only the soft ring. */
 .andes-date-picker__field--borderless,
-.andes-date-picker__field--borderless:hover:not([data-disabled]),
 .andes-date-picker__field--borderless:focus-within,
 .andes-date-picker__field--borderless.andes-date-picker__field--open {
   border-color: transparent;
+}
+
+@media (hover: hover) {
+  .andes-date-picker__field--borderless:hover:not([data-disabled]) {
+    border-color: transparent;
+  }
 }
 
 .andes-date-picker__field--borderless {
@@ -176,7 +194,7 @@
 }
 
 .andes-date-picker__field--underlined {
-  border-width: 0 0 1px;
+  border-width: 0 0 var(--andes-px-1, 1px);
   border-radius: 0;
   background-color: transparent;
 }
@@ -198,9 +216,16 @@
 }
 
 /* prettier-ignore */
-:is(.andes-date-picker__field--error, .andes-date-picker__field--warning):not(.andes-date-picker__field--borderless),
-:is(.andes-date-picker__field--error, .andes-date-picker__field--warning):not(.andes-date-picker__field--borderless):hover:not([data-disabled]) {
+:is(.andes-date-picker__field--error, .andes-date-picker__field--warning):not(.andes-date-picker__field--borderless) {
   border-color: var(--_date-picker-accent);
+}
+
+@media (hover: hover) {
+  :is(.andes-date-picker__field--error, .andes-date-picker__field--warning):not(
+      .andes-date-picker__field--borderless
+    ):hover:not([data-disabled]) {
+    border-color: var(--_date-picker-accent);
+  }
 }
 
 /* Inputs: the field draws the box, so the inputs themselves are bare. Each starts at the width
@@ -226,8 +251,10 @@
 /* A range's inputs are a quarter rem wider each, so the separator between them has room
    around it. */
 :host([data-mode='range']) .andes-date-picker__input {
-  flex-basis: calc(var(--_date-picker-input-width) + 0.25rem);
-  width: calc(var(--_date-picker-input-width) + 0.25rem);
+  flex-basis: calc(
+    var(--_date-picker-input-width) + var(--andes-size-1, 0.25rem)
+  );
+  width: calc(var(--_date-picker-input-width) + var(--andes-size-1, 0.25rem));
 }
 
 .andes-date-picker__input::placeholder {
@@ -253,8 +280,8 @@
 */
 .andes-date-picker__active-bar {
   position: absolute;
-  bottom: -1px;
-  height: 2px;
+  bottom: calc(-1 * var(--andes-px-1, 1px));
+  height: var(--andes-px-2, 2px);
   background-color: var(--_date-picker-accent);
   opacity: 0;
   pointer-events: none;
@@ -296,17 +323,18 @@
 */
 /* Its content is a row of tags that wraps, so it takes a range's width rather than its own. */
 .andes-date-picker__field--multiple {
-  width: 16.625rem;
+  --_value-date-picker-width: 16.625rem;
+  width: var(--_value-date-picker-width);
   height: auto;
   min-height: var(--andes-control-height-md, 2rem);
-  padding-block: 0.25rem;
-  padding-inline-start: 0.25rem;
+  padding-block: var(--andes-space-1, 0.25rem);
+  padding-inline-start: var(--andes-space-1, 0.25rem);
 }
 
 .andes-date-picker__field--multiple.andes-date-picker__field--sm {
   min-height: var(--andes-control-height-sm, 1.5rem);
-  padding-block: 0.1875rem;
-  padding-inline-start: 0.1875rem;
+  padding-block: var(--andes-size-0-75, 0.1875rem);
+  padding-inline-start: var(--andes-size-0-75, 0.1875rem);
 }
 
 .andes-date-picker__field--multiple.andes-date-picker__field--lg {
@@ -319,7 +347,7 @@
   flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--andes-space-1) 0.375rem;
+  gap: var(--andes-space-1) var(--andes-size-1-5, 0.375rem);
   min-width: 0;
   align-self: stretch;
 }
@@ -328,12 +356,12 @@
    field. */
 /* prettier-ignore */
 .andes-date-picker__field--multiple[data-empty] .andes-date-picker__selection {
-  padding-inline-start: calc(var(--andes-control-padding-x-md, 0.6875rem) - 0.25rem);
+  padding-inline-start: calc(var(--andes-control-padding-x-md, 0.6875rem) - var(--andes-space-1, 0.25rem));
 }
 
 /* prettier-ignore */
 .andes-date-picker__field--multiple.andes-date-picker__field--sm[data-empty] .andes-date-picker__selection {
-  padding-inline-start: calc(var(--andes-control-padding-x-sm, 0.4375rem) - 0.1875rem);
+  padding-inline-start: calc(var(--andes-control-padding-x-sm, 0.4375rem) - var(--andes-size-0-75, 0.1875rem));
 }
 
 /* Idle, the input takes no room of its own: it shares what the tags leave and its negative
@@ -344,13 +372,15 @@
   flex: 1 1 0;
   width: auto;
   min-width: 0;
-  margin-inline-start: -0.375rem;
-  height: calc(var(--andes-control-height-md, 2rem) - 0.625rem);
+  margin-inline-start: calc(-1 * var(--andes-size-1-5, 0.375rem));
+  height: calc(
+    var(--andes-control-height-md, 2rem) - var(--andes-size-2-5, 0.625rem)
+  );
 }
 
 .andes-date-picker__selection .andes-date-picker__input:focus,
 .andes-date-picker__field--multiple[data-empty] .andes-date-picker__input {
-  min-width: 6rem;
+  min-width: var(--andes-size-24, 6rem);
   margin-inline-start: 0;
 }
 
@@ -378,7 +408,7 @@
   inset-inline-start: 0;
   display: flex;
   width: max-content;
-  gap: 0.375rem;
+  gap: var(--andes-size-1-5, 0.375rem);
   pointer-events: none;
   visibility: hidden;
 }
@@ -394,16 +424,20 @@
   display: inline-flex;
   max-width: 100%;
   box-sizing: border-box;
-  height: calc(var(--andes-control-height-md, 2rem) - 0.625rem);
+  height: calc(
+    var(--andes-control-height-md, 2rem) - var(--andes-size-2-5, 0.625rem)
+  );
   align-items: center;
   gap: var(--andes-space-1);
   padding-inline: var(--andes-space-2) var(--andes-space-1);
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   border-radius: var(--andes-control-radius-sm, 0.25rem);
   background-color: var(--andes-color-muted);
   color: var(--andes-color-foreground);
   font-size: inherit;
-  line-height: calc(var(--andes-control-height-md, 2rem) - 0.75rem);
+  line-height: calc(
+    var(--andes-control-height-md, 2rem) - var(--andes-size-3, 0.75rem)
+  );
   white-space: nowrap;
   cursor: default;
 }
@@ -415,30 +449,40 @@
 
 .andes-date-picker__field--sm .andes-date-picker__tag,
 .andes-date-picker__overflow[data-size='sm'] .andes-date-picker__tag {
-  height: calc(var(--andes-control-height-sm, 1.5rem) - 0.5rem);
+  height: calc(
+    var(--andes-control-height-sm, 1.5rem) - var(--andes-size-2, 0.5rem)
+  );
   padding-inline: var(--andes-space-1);
-  border-radius: 0.125rem;
-  font-size: 0.75rem;
-  line-height: calc(var(--andes-control-height-sm, 1.5rem) - 0.625rem);
+  border-radius: var(--andes-size-0-5, 0.125rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: calc(
+    var(--andes-control-height-sm, 1.5rem) - var(--andes-size-2-5, 0.625rem)
+  );
 }
 
 .andes-date-picker__field--lg .andes-date-picker__tag,
 .andes-date-picker__overflow[data-size='lg'] .andes-date-picker__tag {
-  height: calc(var(--andes-control-height-lg, 2.5rem) - 0.625rem);
+  height: calc(
+    var(--andes-control-height-lg, 2.5rem) - var(--andes-size-2-5, 0.625rem)
+  );
   border-radius: var(--andes-control-radius-md, 0.375rem);
-  line-height: calc(var(--andes-control-height-lg, 2.5rem) - 0.75rem);
+  line-height: calc(
+    var(--andes-control-height-lg, 2.5rem) - var(--andes-size-3, 0.75rem)
+  );
 }
 
-.andes-date-picker__field--sm
-  .andes-date-picker__selection
-  .andes-date-picker__input {
-  height: calc(var(--andes-control-height-sm, 1.5rem) - 0.5rem);
+/* prettier-ignore */
+.andes-date-picker__field--sm .andes-date-picker__selection .andes-date-picker__input {
+  height: calc(
+    var(--andes-control-height-sm, 1.5rem) - var(--andes-size-2, 0.5rem)
+  );
 }
 
-.andes-date-picker__field--lg
-  .andes-date-picker__selection
-  .andes-date-picker__input {
-  height: calc(var(--andes-control-height-lg, 2.5rem) - 0.625rem);
+/* prettier-ignore */
+.andes-date-picker__field--lg .andes-date-picker__selection .andes-date-picker__input {
+  height: calc(
+    var(--andes-control-height-lg, 2.5rem) - var(--andes-size-2-5, 0.625rem)
+  );
 }
 
 /* The filled field is tinted with the tag's own colour, so its tags take the plain
@@ -470,15 +514,17 @@
   cursor: pointer;
 }
 
-.andes-date-picker__tag-remove:hover {
-  color: var(--andes-color-foreground);
+@media (hover: hover) {
+  .andes-date-picker__tag-remove:hover {
+    color: var(--andes-color-foreground);
+  }
 }
 
 /* Only a Tab stop inside the "+ N" popover; in the field, Backspace removes dates. */
 .andes-date-picker__tag-remove:focus-visible {
   color: var(--andes-color-foreground);
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
 }
 
 /* Every icon is a lucide glyph in an `ng-icon`; as a flex box its svg never sits on a text
@@ -489,8 +535,8 @@ ng-icon {
 }
 
 .andes-date-picker__tag-remove ng-icon {
-  width: 0.75em;
-  height: 0.75em;
+  width: var(--andes-em-0-75, 0.75em);
+  height: var(--andes-em-0-75, 0.75em);
 }
 
 /* The "+ N" tag is a button opening the popover of the hidden dates. */
@@ -506,7 +552,6 @@ ng-icon {
     color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
-.andes-date-picker__tag--rest[role='button']:hover,
 .andes-date-picker__tag--rest[role='button'][data-state='open'] {
   background-color: color-mix(
     in srgb,
@@ -516,9 +561,20 @@ ng-icon {
   color: var(--andes-color-foreground);
 }
 
+@media (hover: hover) {
+  .andes-date-picker__tag--rest[role='button']:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-muted) 88%,
+      var(--andes-color-foreground)
+    );
+    color: var(--andes-color-foreground);
+  }
+}
+
 .andes-date-picker__tag--rest[role='button']:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
 }
 
 .andes-date-picker__tag--rest[aria-disabled='true'] {
@@ -540,9 +596,12 @@ ng-icon {
   position: relative;
   display: flex;
   box-sizing: border-box;
-  max-width: min(20rem, calc(100vw - 1rem));
+  max-width: min(
+    var(--andes-size-80, 20rem),
+    calc(100vw - var(--andes-size-4, 1rem))
+  );
   flex-direction: column;
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   border-radius: var(--andes-control-radius-lg, 0.5rem);
   background-color: var(--andes-color-popover);
   color: var(--andes-color-popover-foreground);
@@ -560,7 +619,7 @@ ng-icon {
 .andes-date-picker__overflow::before,
 .andes-date-picker__overflow::after {
   position: absolute;
-  height: 0.375rem;
+  height: var(--andes-size-1-5, 0.375rem);
   content: '';
   inset-inline: 0;
 }
@@ -575,11 +634,11 @@ ng-icon {
 
 .andes-date-picker__overflow[data-size='lg'] {
   font-size: var(--andes-control-font-size-lg, 1rem);
-  line-height: 1.5rem;
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
 .andes-date-picker__overflow-body {
-  max-height: 15rem;
+  max-height: var(--andes-size-60, 15rem);
   box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -589,7 +648,7 @@ ng-icon {
 .andes-date-picker__overflow-list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--andes-space-1) 0.375rem;
+  gap: var(--andes-space-1) var(--andes-size-1-5, 0.375rem);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -604,7 +663,7 @@ ng-icon {
 @keyframes andes-date-picker-overflow-enter {
   from {
     opacity: 0;
-    transform: translateY(-2px);
+    transform: translateY(calc(-1 * var(--andes-px-2, 2px)));
   }
 
   to {
@@ -671,8 +730,8 @@ ng-icon {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
 }
 
 .andes-date-picker__icon {
@@ -682,8 +741,8 @@ ng-icon {
 }
 
 .andes-date-picker__icon ng-icon {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
 }
 
 /*
@@ -701,7 +760,7 @@ ng-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: calc((1.5rem - 1em) / 2);
+  padding: calc((var(--andes-size-6, 1.5rem) - var(--andes-em-1, 1em)) / 2);
   border: 0;
   border-radius: var(--andes-radius-full);
   background: transparent;
@@ -719,19 +778,24 @@ ng-icon {
   visibility: hidden;
 }
 
-.andes-date-picker__clear:hover {
-  color: var(--andes-color-muted-foreground);
+@media (hover: hover) {
+  .andes-date-picker__clear:hover {
+    color: var(--andes-color-muted-foreground);
+  }
 }
 
 /* Hugs the 1em disc with a 2px gap, inside the 24px hit area. */
 .andes-date-picker__clear:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: calc((1em - 1.5rem) / 2 + 2px);
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(
+    (var(--andes-em-1, 1em) - var(--andes-size-6, 1.5rem)) / 2 +
+      var(--andes-px-2, 2px)
+  );
 }
 
 .andes-date-picker__clear ng-icon {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
 }
 
 /* Lucide's circle-x as a filled disc: a radius of 12 takes the disc to the edge of the
@@ -750,21 +814,33 @@ ng-icon {
 /* A custom `clearIcon` comes from the consumer's template, outside this component's
    encapsulation, so ::ng-deep (scoped under the button) gives it the same 1em box. */
 .andes-date-picker__clear ::ng-deep svg {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
 }
 
-.andes-date-picker__field:hover .andes-date-picker__clear,
 .andes-date-picker__field:focus-within .andes-date-picker__clear {
   opacity: 1;
   visibility: visible;
 }
 
+@media (hover: hover) {
+  .andes-date-picker__field:hover .andes-date-picker__clear {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
 /* prettier-ignore */
-.andes-date-picker__field:hover .andes-date-picker__icon--hidden-on-hover,
 .andes-date-picker__field:focus-within .andes-date-picker__icon--hidden-on-hover {
   opacity: 0;
   visibility: hidden;
+}
+
+@media (hover: hover) {
+  .andes-date-picker__field:hover .andes-date-picker__icon--hidden-on-hover {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 @media (hover: none) {
@@ -795,13 +871,22 @@ ng-icon {
   }
 
   /* prettier-ignore */
-  .andes-date-picker__field:hover .andes-date-picker__clear,
   .andes-date-picker__field:focus-within .andes-date-picker__clear {
     transition:
       opacity var(--andes-motion-duration-slow, 200ms)
         var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
       visibility 0s linear 0s,
       color var(--andes-motion-duration-mid, 150ms) ease;
+  }
+
+  @media (hover: hover) {
+    .andes-date-picker__field:hover .andes-date-picker__clear {
+      transition:
+        opacity var(--andes-motion-duration-slow, 200ms)
+          var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
+        visibility 0s linear 0s,
+        color var(--andes-motion-duration-mid, 150ms) ease;
+    }
   }
 
   .andes-date-picker__icon--hidden-on-hover {
@@ -812,12 +897,20 @@ ng-icon {
   }
 
   /* prettier-ignore */
-  .andes-date-picker__field:hover .andes-date-picker__icon--hidden-on-hover,
   .andes-date-picker__field:focus-within .andes-date-picker__icon--hidden-on-hover {
     transition:
       opacity var(--andes-motion-duration-slow, 200ms)
         var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
       visibility 0s linear var(--andes-motion-duration-slow, 200ms);
+  }
+
+  @media (hover: hover) {
+    .andes-date-picker__field:hover .andes-date-picker__icon--hidden-on-hover {
+      transition:
+        opacity var(--andes-motion-duration-slow, 200ms)
+          var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
+        visibility 0s linear var(--andes-motion-duration-slow, 200ms);
+    }
   }
 }
 
@@ -827,7 +920,7 @@ ng-icon {
   overflow: hidden;
   /* Transparent, so the edge only shows in forced-colors mode (which paints borders in a
      system colour but drops the shadow); the shadow draws it everywhere else. */
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   border-radius: var(--andes-radius-lg);
   background-color: var(--andes-color-popover);
   color: var(--andes-color-popover-foreground);
@@ -845,8 +938,8 @@ ng-icon {
 
 .andes-date-picker__panel {
   font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
 }
 
 /*
@@ -942,13 +1035,13 @@ ng-icon {
   half of it lies over the panel, in the panel's own colour. Hidden until it has been measured.
 */
 .andes-date-picker__arrow {
-  --_date-picker-arrow-size: 0.4375rem;
+  --_date-picker-arrow-size: var(--andes-size-1-75, 0.4375rem);
   position: absolute;
   top: calc(var(--_date-picker-arrow-size) / -2);
   box-sizing: border-box;
   width: var(--_date-picker-arrow-size);
   height: var(--_date-picker-arrow-size);
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   /* The two edges facing away from the panel get a hairline, so the diamond reads as an arrow
      even where the panel's own soft shadow is faint. */
   border-top-color: var(--andes-color-border);
@@ -1028,17 +1121,17 @@ ng-icon {
   display: flex;
   flex-direction: column;
   gap: var(--andes-space-2);
-  min-width: 7.5rem;
-  max-width: 12.5rem;
+  min-width: var(--andes-size-30, 7.5rem);
+  max-width: var(--andes-size-50, 12.5rem);
   margin: 0;
   padding: var(--andes-space-2);
-  border-inline-end: 1px solid var(--andes-color-border);
+  border-inline-end: var(--andes-px-1, 1px) solid var(--andes-color-border);
   list-style: none;
 }
 
 .andes-date-picker__preset {
   width: 100%;
-  padding: 1px var(--andes-space-2);
+  padding: var(--andes-px-1, 1px) var(--andes-space-2);
   border: 0;
   border-radius: var(--andes-radius-sm);
   background: transparent;
@@ -1057,20 +1150,22 @@ ng-icon {
 }
 
 /* accent-hover, not accent: in the dark theme accent is the popover color itself. */
-.andes-date-picker__preset:hover {
-  background-color: var(--andes-color-accent-hover);
+@media (hover: hover) {
+  .andes-date-picker__preset:hover {
+    background-color: var(--andes-color-accent-hover);
+  }
 }
 
 .andes-date-picker__preset:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
 }
 
 /* Time columns beside the calendar. */
 
 .andes-date-picker__time {
   display: flex;
-  border-inline-start: 1px solid var(--andes-color-border);
+  border-inline-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 /* `height: 0` + `min-height: 100%` makes each column exactly as tall as the
@@ -1082,7 +1177,7 @@ ng-icon {
   flex: none;
   box-sizing: border-box;
   width: auto;
-  min-width: 3.5rem;
+  min-width: var(--andes-size-14, 3.5rem);
   height: 0;
   min-height: 100%;
   margin: 0;
@@ -1096,17 +1191,17 @@ ng-icon {
    option. */
 .andes-date-picker__time-column::after {
   display: block;
-  height: calc(100% - 1.75rem);
+  height: calc(100% - var(--andes-size-7, 1.75rem));
   content: '';
 }
 
 .andes-date-picker__time-column + .andes-date-picker__time-column {
-  border-inline-start: 1px solid var(--andes-color-border);
+  border-inline-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 .andes-date-picker__time-column:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: -2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
 }
 
 /* Each option spans the column, so the hover and the selected chip are as wide as the column
@@ -1116,15 +1211,17 @@ ng-icon {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  height: 1.75rem;
+  height: var(--andes-size-7, 1.75rem);
   padding-inline: var(--andes-space-2);
   border-radius: var(--andes-radius-sm);
   white-space: nowrap;
   cursor: pointer;
 }
 
-.andes-date-picker__time-option:hover {
-  background-color: var(--andes-color-accent-hover);
+@media (hover: hover) {
+  .andes-date-picker__time-option:hover {
+    background-color: var(--andes-color-accent-hover);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1136,14 +1233,24 @@ ng-icon {
 
 /* A primary tint, like the calendar's range band, rather than a solid fill: the
    column is a list, and the solid primary stays reserved for the picked day. */
-.andes-date-picker__time-option--selected,
-.andes-date-picker__time-option--selected:hover {
+.andes-date-picker__time-option--selected {
   background-color: color-mix(
     in srgb,
     var(--andes-color-primary) 15%,
     transparent
   );
   font-weight: var(--andes-font-weight-medium);
+}
+
+@media (hover: hover) {
+  .andes-date-picker__time-option--selected:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-primary) 15%,
+      transparent
+    );
+    font-weight: var(--andes-font-weight-medium);
+  }
 }
 
 /* Ruled out by timeDisabled: listed, not pickable. A selected one (the time
@@ -1159,8 +1266,10 @@ ng-icon {
 }
 
 /* prettier-ignore */
-.andes-date-picker__time-option--disabled:not(.andes-date-picker__time-option--selected):hover {
+@media (hover: hover) {
+  .andes-date-picker__time-option--disabled:not(.andes-date-picker__time-option--selected):hover {
   background-color: transparent;
+}
 }
 
 /* picker="time": no calendar to borrow a height from, so the columns set one. */
@@ -1170,7 +1279,7 @@ ng-icon {
 
 /* prettier-ignore */
 .andes-date-picker__panel-body--time-only .andes-date-picker__time-column {
-  height: 14rem;
+  height: var(--andes-size-56, 14rem);
   min-height: 0;
 }
 
@@ -1181,14 +1290,14 @@ ng-icon {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  border-top: 1px solid var(--andes-color-border);
+  border-top: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 .andes-date-picker__extra-footer {
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: 2.375rem;
+  min-height: var(--andes-size-9-5, 2.375rem);
   padding-inline: var(--andes-space-3);
   color: var(--andes-color-muted-foreground);
 }
@@ -1203,7 +1312,7 @@ ng-icon {
 
 /* prettier-ignore */
 .andes-date-picker__extra-footer + .andes-date-picker__footer-actions {
-  border-top: 1px solid var(--andes-color-border);
+  border-top: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 /* An extra footer alone leaves no empty row behind it. */
@@ -1232,13 +1341,15 @@ ng-icon {
   cursor: pointer;
 }
 
-.andes-date-picker__now:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .andes-date-picker__now:hover {
+    text-decoration: underline;
+  }
 }
 
 .andes-date-picker__now:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /*
@@ -1250,8 +1361,8 @@ ng-icon {
   .andes-date-picker__field:focus-within,
   .andes-date-picker__field--open {
     border-color: Highlight;
-    outline: 2px solid Highlight;
-    outline-offset: 1px;
+    outline: var(--andes-px-2, 2px) solid Highlight;
+    outline-offset: var(--andes-px-1, 1px);
   }
 
   .andes-date-picker__field[data-disabled] {
@@ -1280,17 +1391,26 @@ ng-icon {
     stroke: Canvas;
   }
 
-  .andes-date-picker__preset:hover,
-  .andes-date-picker__time-option:hover {
-    outline: 1px solid Highlight;
-    outline-offset: -1px;
+  @media (hover: hover) {
+    .andes-date-picker__preset:hover,
+    .andes-date-picker__time-option:hover {
+      outline: var(--andes-px-1, 1px) solid Highlight;
+      outline-offset: calc(-1 * var(--andes-px-1, 1px));
+    }
   }
 
-  .andes-date-picker__time-option--selected,
-  .andes-date-picker__time-option--selected:hover {
+  .andes-date-picker__time-option--selected {
     background-color: SelectedItem;
     color: SelectedItemText;
     forced-color-adjust: none;
+  }
+
+  @media (hover: hover) {
+    .andes-date-picker__time-option--selected:hover {
+      background-color: SelectedItem;
+      color: SelectedItemText;
+      forced-color-adjust: none;
+    }
   }
 
   .andes-date-picker__time-option--disabled:not(

@@ -1,4 +1,5 @@
-import { resolveLiteralVars } from './resolve-literals';
+import { collapsed } from './at-rule';
+import { asAuthored, resolveLiteralVars } from './resolve-literals';
 
 describe('resolveLiteralVars', () => {
   it('puts a color back where a rule reads it through a custom property of the sheet', () => {
@@ -43,5 +44,25 @@ describe('resolveLiteralVars', () => {
   it('leaves a custom property the sheet does not define alone', () => {
     const css = '.a { color: var(--andes-x-undefined); }';
     expect(resolveLiteralVars(css)).toBe(css);
+  });
+});
+
+describe('asAuthored', () => {
+  it('writes private durations and lengths where they are read and drops the hover query', () => {
+    const css = `
+      .a {
+        --_value-a-duration: 2s;
+        animation: ping var(--_value-a-duration) linear;
+      }
+      @media (hover: hover) {
+        .a:hover {
+          color: red;
+        }
+      }
+    `;
+
+    expect(collapsed(asAuthored(css))).toBe(
+      ' .a { animation: ping 2s linear; } .a:hover { color: red; } ',
+    );
   });
 });

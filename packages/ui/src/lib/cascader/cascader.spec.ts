@@ -1937,7 +1937,7 @@ describe('AndesCascader', () => {
     it('plays the exit animation on the panel root and honours reduced motion', () => {
       const closing = '.andes-cascader__panel[data-andes-closing]';
       expect(declaredInAtRule(source, noPreference, closing, 'animation')).toBe(
-        'andes-cascader-panel-exit var(--andes-motion-duration-fast, 120ms) var(--andes-motion-ease-in, ease-in) forwards',
+        'andes-cascader-panel-exit 120ms cubic-bezier(0.4, 0, 1, 1) forwards',
       );
       // The enter and exit animations live only inside the no-preference query.
       expect(declaredValue(source, closing, 'animation')).toBeUndefined();
@@ -2036,7 +2036,7 @@ describe('AndesCascader', () => {
 
     it('keeps the checkbox edge above 3:1 by mixing the input colour towards the foreground', () => {
       expect(declaredValue(source, '.andes-cascader__check', 'border')).toBe(
-        '1px solid color-mix( in srgb, var(--andes-color-input), var(--andes-color-foreground) 35% )',
+        '1px solid color-mix(in srgb, var(--andes-color-input), var(--andes-color-foreground) 35%)',
       );
     });
 

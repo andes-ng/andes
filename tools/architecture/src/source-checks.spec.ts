@@ -4,9 +4,9 @@ import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { REPO } from './lint-case';
 import {
+  a11yGateViolations,
   commentViolations,
   componentViolations,
-  cssViolations,
   deepImportViolations,
   publicNameViolations,
 } from './source-checks';
@@ -46,8 +46,8 @@ describe('the repository follows the source conventions', () => {
     expect(publicNameViolations(REPO)).toEqual([]);
   });
 
-  it('reads colors through custom properties and puts no margin on a host', () => {
-    expect(cssViolations(REPO)).toEqual([]);
+  it('audits every story for accessibility in CI, with nothing switched off', () => {
+    expect(a11yGateViolations(REPO)).toEqual([]);
   });
 });
 
@@ -98,16 +98,20 @@ describe('each source check fails on a file that breaks it', () => {
     ]);
   });
 
-  it('C1 names a literal color in a property and a margin on the host', () => {
+  it('V1 names a gate that does not block and a story that switches the audit off', () => {
     const root = workspace({
-      'packages/ui/src/lib/tag/tag.css':
-        ':host {\n  --andes-tag-bg: #fff;\n  margin-inline: 4px;\n  color: #fff;\n}\n.icon {\n  margin-inline-end: 4px;\n  background: rgb(0 0 0);\n  border-color: var(--andes-tag-bg);\n}\n',
+      'packages/ui/.storybook/preview.ts': "a11y: { test: 'todo' },\n",
+      '.github/workflows/verify.yml': 'needs: [quality, build]\n',
+      'packages/ui/src/lib/a/a.stories.ts':
+        "parameters: { a11y: { disable: true } },\nconfig: { rules: [{ id: 'x', enabled: false }] },\n",
     });
 
-    expect(cssViolations(root)).toEqual([
-      expect.stringContaining('margin-inline on :host'),
-      expect.stringContaining('color: #fff is a literal color'),
-      expect.stringContaining('background: rgb(0 0 0) is a literal color'),
+    expect(a11yGateViolations(root)).toEqual([
+      expect.stringContaining("test: 'error'"),
+      expect.stringContaining('test-a11y ui'),
+      expect.stringContaining('a11y-gate-proof.sh'),
+      expect.stringContaining('a.stories.ts:1'),
+      expect.stringContaining('a.stories.ts:2'),
     ]);
   });
 

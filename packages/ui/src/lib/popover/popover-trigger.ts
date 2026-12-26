@@ -1,4 +1,7 @@
-import { AndesOverlayTriggerPrimitive } from '@andes-ng/primitives';
+import {
+  AndesOverlayTriggerPrimitive,
+  andesSupportsAriaExpanded,
+} from '@andes-ng/primitives';
 import {
   afterNextRender,
   computed,
@@ -109,7 +112,10 @@ export class AndesPopoverTrigger {
         'aria-expanded',
         'aria-controls',
       ] as const) {
-        const value = aria?.[name] ?? null;
+        const value =
+          name === 'aria-expanded' && !andesSupportsAriaExpanded(target)
+            ? null
+            : (aria?.[name] ?? null);
         if (value === null) {
           target.removeAttribute(name);
         } else {
@@ -173,7 +179,10 @@ export class AndesPopoverTrigger {
 
   /** Whether an element paints a border, a background or a shadow of its own. */
   private drawsABox(element: HTMLElement): boolean {
-    const style = getComputedStyle(element);
+    const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+    if (!style) {
+      return false;
+    }
     const border =
       Number.parseFloat(style.borderTopWidth) > 0 &&
       style.borderTopStyle !== 'none' &&

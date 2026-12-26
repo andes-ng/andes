@@ -1,5 +1,6 @@
 # Hooks run the same checks the pull request runs, earlier. gitleaks and actionlint are skipped when they are
-# not installed (CI runs both again), so a contributor does not need them to commit.
+# not installed (CI runs both again), so a contributor does not need them to commit. The same goes for apm: without it
+# a clone has no agent skills, and everything else works.
 pre-commit:
   parallel: false
   commands:
@@ -16,6 +17,9 @@ pre-commit:
       glob: '**/*.{ts,html}'
       run: 'pnpm exec eslint --fix {staged_files}'
       stage_fixed: true
+    styles:
+      glob: 'packages/*/src/**/*.{css,ts}'
+      run: 'pnpm exec stylelint --allow-empty-input {staged_files}'
     format:
       glob: '**/*.{ts,html,css,scss,json,md,yml,mjs,cjs,mts}'
       run: 'pnpm exec prettier --write {staged_files}'
@@ -32,3 +36,18 @@ pre-push:
       run: 'scripts/check-branch-name.sh'
     gates:
       run: 'pnpm exec nx affected -t lint typecheck test --base=origin/main && pnpm exec nx run-many -t architecture knip'
+
+# The agent skills are not versioned: they are installed from apm.lock.yaml after the files change (ADR 0013).
+post-checkout:
+  commands:
+    agent-files:
+      skip:
+        - run: '! command -v apm >/dev/null'
+      run: 'apm install --frozen'
+
+post-merge:
+  commands:
+    agent-files:
+      skip:
+        - run: '! command -v apm >/dev/null'
+      run: 'apm install --frozen'

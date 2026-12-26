@@ -96,7 +96,10 @@ export class AndesTabsTrigger implements AndesTabsTriggerRef, OnInit {
   protected readonly isSelected = computed(
     () => this.tabs.activeValue() === this.value(),
   );
-  protected readonly panelId = computed(() => this.tabs.panelId(this.value()));
+  /** `aria-controls`, only for a panel that is there. */
+  protected readonly panelId = computed(() =>
+    this.tabs.hasPanel(this.value()) ? this.tabs.panelId(this.value()) : null,
+  );
 
   protected readonly canDrag = computed(
     () => this.tabs.draggable() && !this.disabled(),
@@ -216,7 +219,10 @@ export class AndesTabsTrigger implements AndesTabsTriggerRef, OnInit {
       return;
     }
     const vertical = this.tabs.resolvedOrientation() === 'vertical';
-    const rtl = !vertical && getComputedStyle(this.element).direction === 'rtl';
+    const rtl =
+      !vertical &&
+      this.element.ownerDocument.defaultView?.getComputedStyle(this.element)
+        .direction === 'rtl';
     let step: -1 | 1 | 0 = 0;
     if (vertical) {
       step = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;

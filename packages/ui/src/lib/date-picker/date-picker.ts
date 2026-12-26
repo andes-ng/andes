@@ -2659,7 +2659,7 @@ export class AndesDatePicker implements ControlValueAccessor {
    * panel just as tabbing away does.
    */
   blur(): void {
-    const active = document.activeElement;
+    const active = this.field().nativeElement.ownerDocument.activeElement;
     if (
       active instanceof HTMLElement &&
       (this.field().nativeElement.contains(active) ||
@@ -3600,13 +3600,14 @@ export class AndesDatePicker implements ControlValueAccessor {
 
     // Focus was inside the panel, which is gone now: hand it back to the input,
     // unless the user deliberately moved it elsewhere (a click or Tab away).
-    const active = document.activeElement;
+    const { activeElement: active, body } =
+      this.field().nativeElement.ownerDocument;
     const leftByBlur = this.closingForBlur;
     this.closingForBlur = false;
     if (
       !leftByBlur &&
       reason !== 'outside-click' &&
-      (!active || active === document.body)
+      (!active || active === body)
     ) {
       this.inputFor(this.editableSide(this.activeSide()))?.focus();
     }

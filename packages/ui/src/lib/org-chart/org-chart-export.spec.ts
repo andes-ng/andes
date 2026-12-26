@@ -71,14 +71,14 @@ describe('org chart export', () => {
   });
 
   it('returns the svg document as it is', async () => {
-    const blob = await exportBlob(SVG, 400, 200, 'svg', {});
+    const blob = await exportBlob(document, SVG, 400, 200, 'svg', {});
     expect(blob.type).toBe('image/svg+xml');
     expect(await blob.text()).toBe(SVG);
   });
 
   it('draws a png at twice the size of the chart, transparent', async () => {
     const calls = stubBrowser();
-    const blob = await exportBlob(SVG, 400, 200, 'png', {});
+    const blob = await exportBlob(document, SVG, 400, 200, 'png', {});
     expect(blob.type).toBe('image/png');
     expect(calls.size).toEqual([800, 400]);
     expect(calls.drawn).toEqual([[0, 0, 800, 400]]);
@@ -87,7 +87,10 @@ describe('org chart export', () => {
 
   it('honours the scale and fills behind the chart when a background is given', async () => {
     const calls = stubBrowser();
-    await exportBlob(SVG, 400, 200, 'png', { scale: 1, background: '#101010' });
+    await exportBlob(document, SVG, 400, 200, 'png', {
+      scale: 1,
+      background: '#101010',
+    });
     expect(calls.size).toEqual([400, 200]);
     expect(calls.fill).toEqual(['#101010']);
     expect(calls.fillRect).toEqual([[0, 0, 400, 200]]);
@@ -95,7 +98,9 @@ describe('org chart export', () => {
 
   it('gives a jpeg an opaque background and passes its quality on', async () => {
     const calls = stubBrowser();
-    const blob = await exportBlob(SVG, 400, 200, 'jpeg', { quality: 0.8 });
+    const blob = await exportBlob(document, SVG, 400, 200, 'jpeg', {
+      quality: 0.8,
+    });
     expect(blob.type).toBe('image/jpeg');
     expect(calls.fill).toEqual(['#ffffff']);
     expect(calls.encoded).toEqual([{ type: 'image/jpeg', quality: 0.8 }]);
@@ -113,9 +118,9 @@ describe('org chart export', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(((
       callback: BlobCallback,
     ) => callback(null)) as never);
-    await expect(exportBlob(SVG, 400, 200, 'webp', {})).rejects.toThrow(
-      'cannot encode webp',
-    );
+    await expect(
+      exportBlob(document, SVG, 400, 200, 'webp', {}),
+    ).rejects.toThrow('cannot encode webp');
   });
 
   it('saves the blob through a download link and cleans up', () => {
@@ -129,7 +134,7 @@ describe('org chart export', () => {
     ) {
       clicked.push({ href: this.href, download: this.download });
     });
-    saveBlob(new Blob(['x']), 'company.png');
+    saveBlob(document, new Blob(['x']), 'company.png');
     expect(clicked).toEqual([{ href: 'blob:chart', download: 'company.png' }]);
     expect(document.querySelector('a[download]')).toBeNull();
     vi.runAllTimers();

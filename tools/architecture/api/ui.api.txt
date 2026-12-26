@@ -4880,6 +4880,7 @@ class AndesTable
   .framed
   .freezeColumns
   .gridNavigation
+  .hasDetail
   .hasSelectableRows
   .indentSize
   .invertSelection
@@ -4917,6 +4918,7 @@ class AndesTable
   .selectedKeys
   .selectionTree
   .selectionType
+  .setDetailRendered
   .setFilter
   .setResizing
   .sort
@@ -5211,6 +5213,7 @@ class AndesTabs
   .edit
   .editable
   .handleTabClick
+  .hasPanel
   .hideAdd
   .indicator
   .items
@@ -5231,6 +5234,7 @@ class AndesTabs
   .partStyles
   .pickFromMore
   .position
+  .registerPanel
   .registerTrigger
   .removeIcon
   .reorder
@@ -5255,6 +5259,7 @@ class AndesTabs
   .thumbState
   .triggerElementId
   .type
+  .unregisterPanel
   .unregisterTrigger
   .value
   .variant

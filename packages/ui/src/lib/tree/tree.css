@@ -2,15 +2,18 @@
   /*
   Default colors, used when no theme token supplies them; override per instance or per page.
 */
-  --andes-tree-foreground-fallback: #0f172a;
-  --andes-tree-muted-foreground-fallback: #64748b;
-  --andes-tree-primary-fallback: #2563eb;
-  --andes-tree-background-fallback: #fff;
-  --andes-tree-input-fallback: #cbd5e1;
-  --andes-tree-primary-foreground-fallback: #fff;
-  --andes-tree-muted-fallback: #f1f5f9;
-  --andes-tree-shadow-md-fallback:
-    0 6px 16px 0 rgb(0 0 0 / 0.12), 0 3px 6px -4px rgb(0 0 0 / 0.12);
+  --andes-tree-foreground-fallback: var(--andes-swatch-0f172a, #0f172a);
+  --andes-tree-muted-foreground-fallback: var(--andes-swatch-64748b, #64748b);
+  --andes-tree-primary-fallback: var(--andes-swatch-2563eb, #2563eb);
+  --andes-tree-background-fallback: var(--andes-swatch-white, #fff);
+  --andes-tree-input-fallback: var(--andes-swatch-cbd5e1, #cbd5e1);
+  --andes-tree-primary-foreground-fallback: var(--andes-swatch-white, #fff);
+  --andes-tree-muted-fallback: var(--andes-swatch-f1f5f9, #f1f5f9);
+  --andes-tree-shadow-md-fallback: var(
+    --andes-shadow-popup-compact,
+    0 6px 16px 0 rgb(0 0 0 / 0.12),
+    0 3px 6px -4px rgb(0 0 0 / 0.12)
+  );
 
   display: block;
 }
@@ -23,16 +26,16 @@
   the content, and the boxed +/- of `showLine` is 14px.
 */
 .andes-tree {
-  --_indent: 1.5rem;
-  --_title-height: 1.5rem;
-  --_gap: 0.25rem;
-  --_switcher-gap: 0.25rem;
-  --_box: 0.875rem;
+  --_indent: var(--andes-size-6, 1.5rem);
+  --_title-height: var(--andes-size-6, 1.5rem);
+  --_gap: var(--andes-size-1, 0.25rem);
+  --_switcher-gap: var(--andes-size-1, 0.25rem);
+  --_box: var(--andes-size-3-5, 0.875rem);
   /* The drag grip column that opens every row of a draggable tree. */
   --_lead: 0rem;
   --_row-height: calc(var(--_title-height) + var(--_gap));
   --_dir: 1;
-  --_line: var(--andes-color-border, #e2e8f0);
+  --_line: var(--andes-color-border, #d1d5db);
   --_hover: color-mix(
     in srgb,
     var(--andes-color-foreground, #0f172a) 4%,
@@ -83,13 +86,13 @@
   block and directory trees, whose highlight is the row).
 */
 .andes-tree__item:focus-visible > .andes-tree__row > .andes-tree__content {
-  outline: 2px solid var(--_ring);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--_ring);
+  outline-offset: var(--andes-px-1, 1px);
 }
 
 /* prettier-ignore */
 .andes-tree[data-block] .andes-tree__item:focus-visible > .andes-tree__row > .andes-tree__content {
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
 }
 
 .andes-tree__row {
@@ -143,9 +146,17 @@ ng-icon {
 }
 
 /* prettier-ignore */
-.andes-tree__row:hover > .andes-tree__handle,
 .andes-tree__item:focus-visible > .andes-tree__row > .andes-tree__handle {
   color: var(--andes-color-muted-foreground, var(--andes-tree-muted-foreground-fallback));
+}
+
+@media (hover: hover) {
+  .andes-tree__row:hover > .andes-tree__handle {
+    color: var(
+      --andes-color-muted-foreground,
+      var(--andes-tree-muted-foreground-fallback)
+    );
+  }
 }
 
 /* Indentation: one cell per ancestor level. */
@@ -178,12 +189,14 @@ ng-icon {
   cursor: default;
 }
 
-.andes-tree__switcher:not([data-leaf]):hover {
-  color: var(--andes-color-foreground, var(--andes-tree-foreground-fallback));
+@media (hover: hover) {
+  .andes-tree__switcher:not([data-leaf]):hover {
+    color: var(--andes-color-foreground, var(--andes-tree-foreground-fallback));
+  }
 }
 
 .andes-tree__switcher > ng-icon {
-  width: 1rem;
+  width: var(--andes-size-4, 1rem);
   height: var(--_title-height);
 }
 
@@ -200,7 +213,7 @@ ng-icon {
 }
 
 .andes-tree__switcher > .andes-tree__spinner {
-  width: 0.875rem;
+  width: var(--andes-size-3-5, 0.875rem);
 }
 
 .andes-tree__chevron {
@@ -223,7 +236,8 @@ ng-icon {
 }
 
 .andes-tree__spinner {
-  animation: andes-tree-spin 1.4s linear infinite;
+  animation: andes-tree-spin var(--andes-motion-duration-1400ms, 1.4s) linear
+    infinite;
   color: var(--andes-color-primary, var(--andes-tree-primary-fallback));
 }
 
@@ -247,7 +261,7 @@ ng-icon {
   position: absolute;
   inset-block: 0 calc(-1 * var(--_gap));
   inset-inline-start: 50%;
-  border-inline-start: 1px solid var(--_line);
+  border-inline-start: var(--andes-px-1, 1px) solid var(--_line);
 }
 
 /* An elbow whose node is the last child turns at the title's middle instead of running on. */
@@ -263,7 +277,7 @@ ng-icon {
   top: calc(var(--_title-height) / 2);
   inset-inline-start: 50%;
   width: calc(var(--_indent) / 2 + (var(--_indent) - var(--_box)) / 2);
-  border-top: 1px solid var(--_line);
+  border-top: var(--andes-px-1, 1px) solid var(--_line);
 }
 
 /* A leaf has no box: its tick crosses the empty switcher and stops where the content starts.
@@ -280,12 +294,12 @@ ng-icon {
   position: absolute;
   inset-block: calc((var(--_title-height) + var(--_box)) / 2) calc(-1 * var(--_gap));
   inset-inline-start: 50%;
-  border-inline-start: 1px solid var(--_line);
+  border-inline-start: var(--andes-px-1, 1px) solid var(--_line);
 }
 
 .andes-tree__box {
   position: relative;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
 }
 
 .andes-tree__box ::ng-deep rect {
@@ -300,14 +314,16 @@ ng-icon {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 1rem;
-  height: 1rem;
-  margin-block-start: calc((var(--_title-height) - 1rem) / 2);
-  margin-inline-end: 0.25rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+  margin-block-start: calc(
+    (var(--_title-height) - var(--andes-space-4, 1rem)) / 2
+  );
+  margin-inline-end: var(--andes-space-1, 0.25rem);
   /* The input colour alone is about 1.5:1 against the surface; mixed 35% towards the
      foreground it clears the 3:1 minimum for a control's edge, light and dark, as the
      checkbox's own box does. */
-  border: 1px solid
+  border: var(--andes-px-1, 1px) solid
     color-mix(
       in srgb,
       var(--andes-color-input, var(--andes-tree-input-fallback)),
@@ -329,12 +345,17 @@ ng-icon {
 }
 
 .andes-tree__checkbox > ng-icon {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: var(--andes-size-3, 0.75rem);
+  height: var(--andes-size-3, 0.75rem);
 }
 
-.andes-tree__checkbox:hover:not([data-disabled]) {
-  border-color: var(--andes-color-primary, var(--andes-tree-primary-fallback));
+@media (hover: hover) {
+  .andes-tree__checkbox:hover:not([data-disabled]) {
+    border-color: var(
+      --andes-color-primary,
+      var(--andes-tree-primary-fallback)
+    );
+  }
 }
 
 /* prettier-ignore */
@@ -367,9 +388,9 @@ ng-icon {
   min-width: 0;
   min-height: var(--_title-height);
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--andes-space-1, 0.25rem);
   box-sizing: border-box;
-  padding-inline: 0.5rem;
+  padding-inline: var(--andes-space-2, 0.5rem);
   border-radius: var(--andes-radius-md, 0.375rem);
   cursor: pointer;
   transition: background-color var(--andes-motion-duration-mid, 150ms) ease;
@@ -379,8 +400,10 @@ ng-icon {
   flex: 1 1 auto;
 }
 
-.andes-tree__content:hover {
-  background-color: var(--_hover);
+@media (hover: hover) {
+  .andes-tree__content:hover {
+    background-color: var(--_hover);
+  }
 }
 
 .andes-tree__row[data-selected] .andes-tree__content {
@@ -392,7 +415,7 @@ ng-icon {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 1rem;
+  width: var(--andes-size-4, 1rem);
   color: var(
     --andes-color-muted-foreground,
     var(--andes-tree-muted-foreground-fallback)
@@ -400,8 +423,8 @@ ng-icon {
 }
 
 .andes-tree__icon > ng-icon {
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
   --ng-icon__stroke-width: 1.5;
 }
 
@@ -436,8 +459,10 @@ ng-icon {
   opacity: 0.6;
 }
 
-.andes-tree__row[data-disabled] .andes-tree__content:hover {
-  background-color: transparent;
+@media (hover: hover) {
+  .andes-tree__row[data-disabled] .andes-tree__content:hover {
+    background-color: transparent;
+  }
 }
 
 /* Directory: the whole row is the highlight - a hover fill, and a solid selected fill. */
@@ -450,7 +475,7 @@ ng-icon {
    background to its content box would cut the fill square at the bottom. */
 .andes-tree[data-directory] .andes-tree__row::before {
   position: absolute;
-  z-index: -1;
+  z-index: var(--andes-z-index-behind, -1);
   inset: 0 0 var(--_gap);
   border-radius: var(--andes-radius-md, 0.375rem);
   background-color: transparent;
@@ -459,8 +484,10 @@ ng-icon {
 }
 
 /* prettier-ignore */
-.andes-tree[data-directory] .andes-tree__row:not([data-selected]):not([data-disabled]):hover::before {
+@media (hover: hover) {
+  .andes-tree[data-directory] .andes-tree__row:not([data-selected]):not([data-disabled]):hover::before {
   background-color: var(--_hover);
+}
 }
 
 /* prettier-ignore */
@@ -475,9 +502,14 @@ ng-icon {
 
 /* The row draws the fills; the content keeps none of its own. */
 /* prettier-ignore */
-.andes-tree[data-directory] .andes-tree__content:hover,
 .andes-tree[data-directory] .andes-tree__row[data-selected] .andes-tree__content {
   background-color: transparent;
+}
+
+@media (hover: hover) {
+  .andes-tree[data-directory] .andes-tree__content:hover {
+    background-color: transparent;
+  }
 }
 
 /* prettier-ignore */
@@ -543,7 +575,7 @@ ng-icon {
 
   .andes-tree__collapse[data-animate]:not([data-expanded]) {
     animation: andes-tree-collapse var(--andes-motion-duration-mid, 150ms)
-      var(--andes-motion-ease-in, ease-in) forwards;
+      var(--andes-motion-ease-in, cubic-bezier(0.4, 0, 1, 1)) forwards;
   }
 }
 
@@ -561,12 +593,12 @@ ng-icon {
   }
 
   .andes-tree__row[data-dragging]::after {
-    animation-duration: 0.01ms;
+    animation-duration: var(--andes-motion-duration-0-01ms, 0.01ms);
   }
 
   /* Slower, not frozen: a ring that stands still no longer says something is loading. */
   .andes-tree__spinner {
-    animation-duration: 2.4s;
+    animation-duration: var(--andes-motion-duration-cycle-reduced, 2.4s);
   }
 }
 
@@ -611,10 +643,10 @@ ng-icon {
 */
 .andes-tree__ghost {
   position: fixed;
-  inset-block-start: -9999px;
+  inset-block-start: calc(-1 * var(--andes-px-9999, 9999px));
   inset-inline-start: 0;
   display: inline-block;
-  padding-inline-end: 0.5rem;
+  padding-inline-end: var(--andes-space-2, 0.5rem);
   border-radius: var(--andes-radius-md, 0.375rem);
   background-color: var(
     --andes-color-background,
@@ -634,10 +666,16 @@ ng-icon {
 }
 
 /* prettier-ignore */
-.andes-tree .andes-tree__ghost .andes-tree__content,
-.andes-tree .andes-tree__ghost .andes-tree__content:hover {
+.andes-tree .andes-tree__ghost .andes-tree__content {
   flex: none;
   background-color: transparent;
+}
+
+@media (hover: hover) {
+  .andes-tree .andes-tree__ghost .andes-tree__content:hover {
+    flex: none;
+    background-color: transparent;
+  }
 }
 
 .andes-tree .andes-tree__ghost .andes-tree__row::before,
@@ -662,10 +700,10 @@ ng-icon {
 .andes-tree__row[data-dragging]::after,
 .andes-tree__row[data-drop='inside']::after {
   position: absolute;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
   inset: 0 0 var(--_gap);
   box-sizing: border-box;
-  border: 1px solid var(--andes-color-primary, var(--andes-tree-primary-fallback));
+  border: var(--andes-px-1, 1px) solid var(--andes-color-primary, var(--andes-tree-primary-fallback));
   border-radius: var(--andes-radius-md, 0.375rem);
   background-color: color-mix(
     in srgb,
@@ -687,10 +725,10 @@ ng-icon {
   );
 
   position: absolute;
-  z-index: 2;
-  inset-inline: calc(var(--_content-start) + 0.25rem) 0;
-  height: 2px;
-  border-radius: 1px;
+  z-index: var(--andes-z-index-raised, 2);
+  inset-inline: calc(var(--_content-start) + var(--andes-size-1, 0.25rem)) 0;
+  height: var(--andes-px-2, 2px);
+  border-radius: var(--andes-px-1, 1px);
   background-color: var(
     --andes-color-primary,
     var(--andes-tree-primary-fallback)
@@ -701,12 +739,12 @@ ng-icon {
 .andes-tree__drop-indicator::before {
   content: '';
   position: absolute;
-  top: -3px;
-  inset-inline-start: -0.375rem;
+  top: calc(-1 * var(--andes-px-3, 3px));
+  inset-inline-start: calc(-1 * var(--andes-size-1-5, 0.375rem));
   box-sizing: border-box;
-  width: 8px;
-  height: 8px;
-  border: 2px solid
+  width: var(--andes-px-8, 8px);
+  height: var(--andes-px-8, 8px);
+  border: var(--andes-px-2, 2px) solid
     var(--andes-color-primary, var(--andes-tree-primary-fallback));
   border-radius: 50%;
   background-color: var(
@@ -717,13 +755,13 @@ ng-icon {
 
 /* Centred in the gap above the row (the previous row's), or in the row's own gap below. */
 .andes-tree__drop-indicator[data-position='before'] {
-  top: calc(var(--_gap) / -2 - 1px);
+  top: calc(var(--_gap) / -2 - var(--andes-px-1, 1px));
 }
 
 /* prettier-ignore */
 .andes-tree__drop-indicator[data-position='after'],
 .andes-tree__drop-indicator[data-position='inside'] {
-  top: calc(var(--_title-height) + var(--_gap) / 2 - 1px);
+  top: calc(var(--_title-height) + var(--_gap) / 2 - var(--andes-px-1, 1px));
 }
 
 /* Empty and loading states, and the screen-reader announcements. */
@@ -732,8 +770,8 @@ ng-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  gap: var(--andes-space-2, 0.5rem);
+  padding: var(--andes-space-2, 0.5rem) var(--andes-space-3, 0.75rem);
   color: var(
     --andes-color-muted-foreground,
     var(--andes-tree-muted-foreground-fallback)
@@ -742,15 +780,15 @@ ng-icon {
 }
 
 .andes-tree__empty > ng-icon {
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 /* Nothing to show: a muted empty tray above the text. */
 .andes-tree__empty[data-empty] {
   flex-direction: column;
-  gap: 0.25rem;
-  padding-block: 0.75rem;
+  gap: var(--andes-space-1, 0.25rem);
+  padding-block: var(--andes-space-3, 0.75rem);
 }
 
 /* A template of the host's own (an andes-empty, say) brings its own spacing. */
@@ -760,8 +798,8 @@ ng-icon {
 }
 
 .andes-tree__empty > .andes-tree__empty-icon {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--andes-size-7, 1.75rem);
+  height: var(--andes-size-7, 1.75rem);
   --ng-icon__stroke-width: 1.5;
   color: color-mix(
     in srgb,
@@ -776,9 +814,9 @@ ng-icon {
 
 .andes-tree__live {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   padding: 0;
   overflow: hidden;
   border: 0;
@@ -788,7 +826,7 @@ ng-icon {
 
 @media (forced-colors: active) {
   .andes-tree__row[data-selected] .andes-tree__content {
-    outline: 1px solid Highlight;
+    outline: var(--andes-px-1, 1px) solid Highlight;
   }
 
   .andes-tree__drop-indicator {

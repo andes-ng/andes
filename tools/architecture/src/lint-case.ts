@@ -38,6 +38,8 @@ function configFor(caseDir: string): Linter.Config[] {
     {
       files: ['**/*.ts'],
       languageOptions: { parser: tseslint.parser as Linter.Parser },
+      // As the package configs do: an inline template is linted as a `.html` file of its component.
+      processor: angularEslint.processInlineTemplates as never,
       plugins: {
         '@typescript-eslint': tseslint.plugin as never,
         '@angular-eslint': angularEslint.tsPlugin as never,

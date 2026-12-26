@@ -6,7 +6,7 @@
   flex: none;
   align-items: stretch;
   /* 24px between line tabs; `tabBarGutter` overrides it inline. */
-  gap: 1.5rem;
+  gap: var(--andes-size-6, 1.5rem);
 }
 
 :host([aria-orientation='vertical']) {

@@ -14,14 +14,14 @@
 }
 
 :host(:focus-visible) {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* A short cross-fade only: the panel swaps in place, so sliding it as well made the
    whole content block lurch on every tab change. */
 :host(.andes-tabs-content--animated) {
-  animation: andes-tabs-pane-in 0.15s ease-out;
+  animation: andes-tabs-pane-in var(--andes-motion-duration-mid, 0.15s) ease-out;
 }
 
 @keyframes andes-tabs-pane-in {
@@ -37,22 +37,25 @@
 /* The sliding motion adds a short move toward the side the previous tab was on, mirrored
    in right-to-left text. */
 :host(.andes-tabs-content--slide) {
-  --_slide-from: 0.75rem;
+  --_slide-from: var(--andes-size-3, 0.75rem);
   animation-name: andes-tabs-pane-slide;
-  animation-duration: 0.2s;
-  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  animation-duration: var(--andes-motion-duration-slow, 0.2s);
+  animation-timing-function: var(
+    --andes-motion-ease-out,
+    cubic-bezier(0.2, 0, 0, 1)
+  );
 }
 
 :host(.andes-tabs-content--slide.andes-tabs-content--backward) {
-  --_slide-from: -0.75rem;
+  --_slide-from: calc(-1 * var(--andes-size-3, 0.75rem));
 }
 
 :host(.andes-tabs-content--slide:dir(rtl)) {
-  --_slide-from: -0.75rem;
+  --_slide-from: calc(-1 * var(--andes-size-3, 0.75rem));
 }
 
 :host(.andes-tabs-content--slide.andes-tabs-content--backward:dir(rtl)) {
-  --_slide-from: 0.75rem;
+  --_slide-from: var(--andes-size-3, 0.75rem);
 }
 
 @keyframes andes-tabs-pane-slide {

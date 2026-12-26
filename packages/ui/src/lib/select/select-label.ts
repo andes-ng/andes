@@ -12,13 +12,14 @@ import { AndesSelectGroup } from './select-group';
   styles: `
     :host {
       display: block;
-      padding: 0.3125rem 0.75rem;
+      padding: var(--andes-size-1-25, 0.3125rem) var(--andes-space-3, 0.75rem);
       color: var(--andes-color-muted-foreground);
-      font-size: 0.75rem;
-      line-height: 1.25rem;
+      font-size: var(--andes-font-size-xs, 0.75rem);
+      line-height: var(--andes-line-height-sm, 1.25rem);
       font-weight: var(--andes-font-weight-medium);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      --_value-select-label-letter-spacing: 0.04em;
+      letter-spacing: var(--_value-select-label-letter-spacing);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -75,19 +75,19 @@ export const Trails: Story = {
     moduleMetadata: { imports },
     template: `
       <div style="display: grid; gap: 1rem;">
-        <andes-breadcrumb>
+        <andes-breadcrumb aria-label="Trail 1">
           <ol andesBreadcrumbList>
             <li andesBreadcrumbItem><a andesBreadcrumbLink href="/">Home</a></li>
             <li andesBreadcrumbSeparator></li>
             <li andesBreadcrumbItem><span andesBreadcrumbPage>Settings</span></li>
           </ol>
         </andes-breadcrumb>
-        <andes-breadcrumb>
+        <andes-breadcrumb aria-label="Trail 2">
           <ol andesBreadcrumbList>
             <li andesBreadcrumbItem><span andesBreadcrumbPage>Home</span></li>
           </ol>
         </andes-breadcrumb>
-        <andes-breadcrumb>
+        <andes-breadcrumb aria-label="Trail 3">
           <ol andesBreadcrumbList>
             <li andesBreadcrumbItem><a andesBreadcrumbLink href="/">Home</a></li>
             <li andesBreadcrumbSeparator>/</li>
@@ -134,7 +134,7 @@ export const Collapsed: Story = {
     },
     template: `
       <div style="display: grid; gap: 1rem;">
-        <andes-breadcrumb>
+        <andes-breadcrumb aria-label="Trail 1">
           <ol andesBreadcrumbList>
             <li andesBreadcrumbItem><a andesBreadcrumbLink href="/">Home</a></li>
             <li andesBreadcrumbSeparator></li>
@@ -147,7 +147,7 @@ export const Collapsed: Story = {
             <li andesBreadcrumbItem><span andesBreadcrumbPage>Breadcrumb</span></li>
           </ol>
         </andes-breadcrumb>
-        <andes-breadcrumb>
+        <andes-breadcrumb aria-label="Trail 2">
           <ol andesBreadcrumbList>
             <li andesBreadcrumbItem><a andesBreadcrumbLink href="/">Home</a></li>
             <li andesBreadcrumbSeparator></li>
@@ -208,7 +208,7 @@ export const NarrowContainers: Story = {
     template: `
       <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start;">
         <div style="max-width: 220px; border: 1px dashed var(--andes-color-border); padding: 0.5rem;">
-          <andes-breadcrumb>
+          <andes-breadcrumb aria-label="Trail 1">
             <ol andesBreadcrumbList>
               <li andesBreadcrumbItem><a andesBreadcrumbLink href="/">Home</a></li>
               <li andesBreadcrumbSeparator></li>
@@ -221,7 +221,7 @@ export const NarrowContainers: Story = {
           </andes-breadcrumb>
         </div>
         <div style="max-width: 220px; border: 1px dashed var(--andes-color-border); padding: 0.5rem;">
-          <andes-breadcrumb [items]="narrowItems" />
+          <andes-breadcrumb aria-label="Trail 2" [items]="narrowItems" />
         </div>
       </div>
     `,

@@ -1078,7 +1078,9 @@ describe('AndesTable layout and states', () => {
     fixture.detectChanges();
 
     expect(table.style.minWidth).toBe('900px');
-    expect(container.style.maxHeight).toBe('20rem');
+    expect(
+      container.style.getPropertyValue('--_andes-table-scroll-height'),
+    ).toBe('20rem');
     expect(container.classList).toContain('andes-table__container--scroll-y');
     expect(table.classList).toContain('andes-table--sticky-header');
   });

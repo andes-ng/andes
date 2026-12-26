@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 import { join } from 'node:path';
 
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
@@ -1111,7 +1111,7 @@ describe('AndesRate', () => {
       expect(css).toContain(
         '.andes-rate__star:hover { transform: scale(1.1); }',
       );
-      expect(css).toContain('var(--andes-motion-duration-fast, 120ms)');
+      expect(css).toContain('120ms');
     });
 
     it('turns the hover scale and its transition off under reduced motion', () => {

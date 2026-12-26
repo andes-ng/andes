@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
+import { readSource as readFileSync } from '../testing/source-file';
 import { join } from 'node:path';
 
 /**

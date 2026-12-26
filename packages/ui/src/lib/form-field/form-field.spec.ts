@@ -1,6 +1,6 @@
 import { Component, forwardRef, Input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 import {
   ControlValueAccessor,
   FormControl,
@@ -15,6 +15,7 @@ import { AndesFormError } from './form-error';
 import { AndesFormField } from './form-field';
 import { AndesFormLabel } from './form-label';
 import { declaredValue, expectLength } from '../../testing/computed-style';
+import { plain } from '../../testing/resolve-literals';
 
 /**
  * Minimal stand-in for a wrapping `ControlValueAccessor` *component* (the shape AndesInput/
@@ -585,7 +586,7 @@ describe('AndesFormField', () => {
       const style = getComputedStyle(renderStyled().label);
 
       expect(style.fontSize).toBe('var(--andes-text-font-size, 0.875rem)');
-      expect(style.lineHeight).toBe('var(--andes-text-line-height, 1.375rem)');
+      expect(plain(style.lineHeight)).toBe('1.375rem');
       expect(style.fontWeight).toBe('var(--andes-font-weight-medium)');
       expect(style.color).toBe('var(--andes-color-foreground)');
     });
@@ -654,7 +655,7 @@ describe('AndesFormField', () => {
 
       input.focus();
 
-      expect(getComputedStyle(input).boxShadow).toBe(
+      expect(plain(getComputedStyle(input).boxShadow)).toBe(
         '0 0 0 2px color-mix(in srgb, var(--andes-color-danger) 20%, transparent)',
       );
       expect(getComputedStyle(input).outline).toBe('none');

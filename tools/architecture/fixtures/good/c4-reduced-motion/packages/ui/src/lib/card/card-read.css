@@ -1,0 +1,6 @@
+:host {
+  transition: transform var(--andes-motion-duration-fast);
+}
+:host([data-reduced]) {
+  transition: none;
+}

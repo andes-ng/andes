@@ -17,6 +17,8 @@
  * Internal to the unit tests: excluded from the library build in `tsconfig.lib.json`.
  */
 
+import { asAuthored, plain } from './resolve-literals';
+
 /** The root font size jsdom (and a browser with default settings) resolves `rem` against. */
 export const ROOT_FONT_SIZE_PX = 16;
 
@@ -35,6 +37,11 @@ const PX_VALUE = /^(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(px)?$/i;
  * initial zero) as a number. Throws on anything else, so an unresolved value fails loudly.
  */
 export function px(value: string): number {
+  // jsdom reports a longhand that reads a scale token as written; its fallback is what paints.
+  const read = plain(value);
+  if (read !== value) {
+    return toPx(read);
+  }
   const match = PX_VALUE.exec(value.trim());
   const amount = match ? Number(match[1]) : Number.NaN;
   if (!match || Number.isNaN(amount) || (!match[2] && amount !== 0)) {
@@ -97,8 +104,9 @@ export function expectLength(
     return;
   }
   const want = toPx(expected, context);
+  const read = plain(actual);
   expect(
-    px(actual),
+    read === actual ? px(actual) : toPx(read, context),
     `"${actual}" should resolve to ${expected} (${want}px)`,
   ).toBeCloseTo(want, 3);
 }
@@ -133,7 +141,8 @@ export function expectInherited(
 /**
  * Returns the value a stylesheet declares for `property` in the last top-level rule whose
  * selector list contains `selector` (compared as written, whitespace collapsed), or `undefined`.
- * Rules inside at-rules (`@media`, `@supports`) are skipped. For declarations jsdom cannot
+ * Rules inside at-rules (`@media`, `@supports`) are skipped, but for the hover query, which is
+ * read as part of the sheet (see {@link asAuthored}). For declarations jsdom cannot
  * compute, such as a shorthand holding `var()`.
  */
 export function declaredValue(
@@ -144,7 +153,8 @@ export function declaredValue(
   const wanted = collapse(selector);
   const name = property.trim().toLowerCase();
   let found: string | undefined;
-  for (const rule of topLevelRules(css.replace(/\/\*[\s\S]*?\*\//g, ''))) {
+  const sheet = asAuthored(css.replace(/\/\*[\s\S]*?\*\//g, ''));
+  for (const rule of topLevelRules(sheet)) {
     if (
       !splitTopLevel(rule.prelude, ',').some(
         (part) => collapse(part) === wanted,

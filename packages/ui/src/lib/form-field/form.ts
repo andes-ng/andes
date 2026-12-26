@@ -149,6 +149,7 @@ export function collectAndesFormErrors(
   },
 })
 export class AndesForm implements AndesFormApi, AndesLinkedForm {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly element =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
@@ -337,7 +338,7 @@ export class AndesForm implements AndesFormApi, AndesLinkedForm {
   );
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
+    const destroyRef = this.destroyRef;
     const provider = this.provider;
     if (provider) {
       // Linked forms are known by name; a form with none stays out of the registry.
@@ -444,7 +445,8 @@ export class AndesForm implements AndesFormApi, AndesLinkedForm {
           map(() => form),
         )
       : of(form);
-    settled.subscribe(() => {
+    // The form model is the consumer's and may outlive this directive with a validator still pending.
+    settled.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       if (form.valid || form.disabled) {
         this.finished(form.value);
         return;

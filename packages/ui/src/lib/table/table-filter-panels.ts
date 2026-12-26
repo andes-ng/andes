@@ -151,7 +151,7 @@ const DEFAULT_OPERATOR_LABELS: AndesTextFilterOperatorLabels = {
       [placeholder]="placeholder()"
       [aria-label]="placeholder()"
       [value]="text()"
-      (valueChange)="write(1, $event ?? '')"
+      (valueChange)="write(1, $event)"
       (keydown.enter)="filter.confirm()"
     />
   `,
@@ -236,7 +236,7 @@ export class AndesTableTextFilter {
         [placeholder]="minPlaceholder()"
         [status]="minError() ? 'error' : undefined"
         [value]="min()"
-        (valueChange)="write(0, $event ?? '')"
+        (valueChange)="write(0, $event)"
         (keydown.enter)="filter.confirm()"
       />
     </div>
@@ -252,7 +252,7 @@ export class AndesTableTextFilter {
         [placeholder]="maxPlaceholder()"
         [status]="maxError() ? 'error' : undefined"
         [value]="max()"
-        (valueChange)="write(1, $event ?? '')"
+        (valueChange)="write(1, $event)"
         (keydown.enter)="filter.confirm()"
       />
     </div>

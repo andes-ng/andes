@@ -246,7 +246,7 @@ export const Compound: Story = {
         <andes-form-field label="Mobile phone" extra="Nine digits.">
           <div style="display: flex; gap: 0.5rem;">
             <andes-form-field noStyle>
-              <andes-select formControlName="code" [options]="codes" style="width: 6rem;" />
+              <andes-select formControlName="code" aria-label="Country code" [options]="codes" style="width: 6rem;" />
             </andes-form-field>
             <andes-form-field noStyle>
               <andes-input formControlName="number" aria-label="Number" />

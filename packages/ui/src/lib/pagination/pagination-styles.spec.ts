@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
+import { asAuthored } from '../../testing/resolve-literals';
 
 /*
  * The visual rules that a jsdom run cannot measure, pinned in the stylesheet: tabular
@@ -53,9 +54,7 @@ describe('pagination styles', () => {
   });
 
   it('puts 8px between the rows label and the select', () => {
-    expect(rule('.andes-pagination__size-group')).toContain(
-      'gap: var(--andes-space-2, 0.5rem)',
-    );
+    expect(rule('.andes-pagination__size-group')).toContain('gap: 0.5rem');
   });
 
   it('draws the totals in the muted colour', () => {
@@ -89,7 +88,7 @@ describe('pagination styles', () => {
         '.andes-pagination__item:not(.andes-pagination__page--active)',
       );
       const start = css.indexOf('{', first);
-      const body = css.slice(start, css.indexOf('}', start));
+      const body = asAuthored(css.slice(start, css.indexOf('}', start)));
 
       expect(first).toBeGreaterThan(-1);
       expect(body).toContain('background-color 80ms ease');
@@ -105,11 +104,13 @@ describe('pagination styles', () => {
         .filter((line) => line.trim().startsWith('transition'))
         .map((line) => line.trim());
 
-      // none (items), the multi-line hover list, the jump glyph, none (reduced motion x2).
+      // none (items), the multi-line hover list, the jump glyph, none (reduced motion x3: the
+      // hover rule sits under its own query).
       expect(declarations).toEqual([
         'transition: none;',
-        'transition:',
+        'transition: background-color 80ms ease, color 80ms ease, border-color 80ms ease;',
         'transition: opacity 150ms ease;',
+        'transition: none;',
         'transition: none;',
         'transition: none;',
       ]);

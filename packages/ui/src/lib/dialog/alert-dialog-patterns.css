@@ -14,9 +14,9 @@
    for assistive technology, invisible and out of the layout. */
 .andes-alert-dialog__sr {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   padding: 0;
   border: 0;
   overflow: hidden;
@@ -63,11 +63,11 @@
   position: absolute;
   /* A 20px disc, the size of the service's confirm icon, nudged down 1px so it is centred
      on the title's 22px first line. */
-  inset-block-start: 1px;
+  inset-block-start: var(--andes-px-1, 1px);
   inset-inline-start: 0;
   display: inline-flex;
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
+  inline-size: var(--andes-size-5, 1.25rem);
+  block-size: var(--andes-size-5, 1.25rem);
   color: var(--andes-alert-tone);
 }
 
@@ -84,7 +84,7 @@
    radius, the disc grows to the edge of the slot; elsewhere it keeps lucide's own size. */
 .andes-alert-dialog__icon ng-icon circle,
 .andes-alert-dialog__error-icon circle {
-  r: 11px;
+  r: var(--andes-px-11, 11px);
   fill: currentcolor;
 }
 
@@ -98,7 +98,9 @@
 /* Room for the icon beside the title and description. The header is already a sticky
    (so positioned) box inside the dialog's viewport, which the icon anchors to. */
 .andes-dialog__header:has(> .andes-alert-dialog__icon) {
-  padding-inline-start: calc(1.25rem + var(--andes-space-3));
+  padding-inline-start: calc(
+    var(--andes-space-5, 1.25rem) + var(--andes-space-3)
+  );
 }
 
 /* ---------------------------------------------------------------------- density */
@@ -114,7 +116,7 @@
   --andes-dialog-padding-inline: var(--andes-space-5);
   --andes-dialog-gap: var(--andes-space-2);
   --andes-dialog-footer-gap: var(--andes-space-3);
-  --andes-dialog-close-size: 1.5rem;
+  --andes-dialog-close-size: var(--andes-size-6, 1.5rem);
   --andes-dialog-close-inset: var(--andes-space-2);
   --_alert-border: color-mix(
     in srgb,
@@ -131,17 +133,17 @@
 }
 
 .andes-dialog--alert .andes-dialog__header {
-  gap: 0.125rem;
+  gap: var(--andes-size-0-5, 0.125rem);
 }
 
 .andes-dialog--alert .andes-dialog__title {
-  font-size: 1rem;
+  font-size: var(--andes-font-size-md, 1rem);
   font-weight: var(--andes-font-weight-medium);
-  line-height: 1.375rem;
+  line-height: var(--andes-text-line-height, 1.375rem);
 }
 
 .andes-dialog--alert .andes-dialog__description {
-  line-height: 1.25rem;
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
 .andes-dialog--alert .andes-dialog__footer {
@@ -206,12 +208,14 @@
   box-sizing: border-box;
   display: inline-block;
   flex-shrink: 0;
-  inline-size: 1em;
-  block-size: 1em;
-  border: max(1.5px, 0.12em) solid currentcolor;
+  inline-size: var(--andes-em-1, 1em);
+  block-size: var(--andes-em-1, 1em);
+  border: max(var(--andes-px-1-5, 1.5px), var(--andes-em-0-12, 0.12em)) solid
+    currentcolor;
   border-inline-end-color: transparent;
   border-radius: var(--andes-radius-full);
-  animation: andes-alert-dialog-spin 1s linear infinite;
+  animation: andes-alert-dialog-spin var(--andes-motion-duration-cycle, 1s)
+    linear infinite;
 }
 
 .andes-dialog__action[data-pending]:is(button, a)::before {
@@ -251,8 +255,9 @@
 
 .andes-dialog__action[data-holding] .andes-button::after,
 .andes-dialog__action[data-holding]:is(button, a)::after {
-  animation: andes-alert-dialog-hold var(--andes-hold-duration, 1500ms) linear
-    forwards;
+  animation: andes-alert-dialog-hold
+    var(--andes-hold-duration, var(--andes-motion-duration-1500ms, 1500ms))
+    linear forwards;
 }
 
 @keyframes andes-alert-dialog-hold {
@@ -264,17 +269,18 @@
 /* A blocked attempt: a short side-to-side shake of the control. */
 .andes-dialog__action[data-shake] .andes-button,
 .andes-dialog__action[data-shake]:is(button, a) {
-  animation: andes-alert-dialog-shake 400ms var(--andes-motion-ease-out) both;
+  animation: andes-alert-dialog-shake var(--andes-motion-duration-400ms, 400ms)
+    var(--andes-motion-ease-out) both;
 }
 
 @keyframes andes-alert-dialog-shake {
   20%,
   60% {
-    transform: translateX(-4px);
+    transform: translateX(calc(-1 * var(--andes-px-4, 4px)));
   }
   40%,
   80% {
-    transform: translateX(4px);
+    transform: translateX(var(--andes-px-4, 4px));
   }
 }
 
@@ -300,13 +306,13 @@
 .andes-alert-dialog__phrase-label {
   color: var(--andes-color-popover-foreground);
   font-weight: var(--andes-font-weight-medium);
-  line-height: 1.25rem;
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
 /* The phrase to type. A quiet
    chip: a faint wash of the ink, a small radius, and no border or tint of its own. */
 .andes-alert-dialog__phrase {
-  padding: 0 0.3125rem;
+  padding: 0 var(--andes-size-1-25, 0.3125rem);
   border-radius: var(--andes-radius-sm);
   background-color: color-mix(
     in srgb,
@@ -314,8 +320,8 @@
     transparent
   );
   font-family: var(--andes-font-family-mono), monospace;
-  font-size: 0.8125rem;
-  font-weight: 400;
+  font-size: var(--andes-size-3-25, 0.8125rem);
+  font-weight: var(--andes-font-weight-regular, 400);
   overflow-wrap: anywhere;
   cursor: text;
 }
@@ -333,11 +339,11 @@
 
 /* Always occupies its line, so the dialog does not jump when the first message arrives. */
 .andes-alert-dialog__phrase-hint {
-  min-block-size: 1.25rem;
+  min-block-size: var(--andes-size-5, 1.25rem);
   margin: 0;
   color: var(--andes-color-muted-foreground);
   font-size: var(--andes-font-size-xs);
-  line-height: 1.25rem;
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
 .andes-alert-dialog__phrase-hint[data-state='matched'] {
@@ -364,7 +370,7 @@
 
 .andes-alert-dialog__countdown-bar {
   display: block;
-  block-size: 3px;
+  block-size: var(--andes-px-3, 3px);
   overflow: hidden;
   border-radius: var(--andes-radius-full);
   background-color: color-mix(
@@ -378,16 +384,16 @@
   display: block;
   block-size: 100%;
   background-color: var(--andes-alert-tone, var(--andes-color-primary));
-  transition: inline-size 1s linear;
+  transition: inline-size var(--andes-motion-duration-cycle, 1s) linear;
 }
 
-.andes-alert-dialog__countdown[data-state='ready']
-  .andes-alert-dialog__countdown-fill {
+/* prettier-ignore */
+.andes-alert-dialog__countdown[data-state='ready'] .andes-alert-dialog__countdown-fill {
   background-color: var(--andes-color-success);
 }
 
-.andes-alert-dialog__countdown[data-state='ready']
-  .andes-alert-dialog__countdown-text {
+/* prettier-ignore */
+.andes-alert-dialog__countdown[data-state='ready'] .andes-alert-dialog__countdown-text {
   color: var(--andes-color-success-text);
 }
 
@@ -398,7 +404,7 @@
   flex-direction: column;
   gap: var(--andes-space-1);
   padding: var(--andes-space-2) var(--andes-space-3);
-  border: 1px solid var(--andes-color-border);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--andes-radius-md);
   background-color: color-mix(
     in srgb,
@@ -438,13 +444,13 @@
 .andes-alert-dialog__impact-detail {
   color: var(--andes-color-muted-foreground);
   font-size: var(--andes-font-size-xs);
-  line-height: 1rem;
+  line-height: var(--andes-line-height-xs, 1rem);
 }
 
 .andes-alert-dialog__impact-count {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: var(--andes-font-weight-semibold, 600);
 }
 
 .andes-alert-dialog__impact-toggle {
@@ -457,11 +463,11 @@
   display: flex;
   align-items: flex-start;
   gap: var(--andes-space-2);
-  padding: 0.375rem var(--andes-space-3);
-  border: 1px solid
+  padding: var(--andes-size-1-5, 0.375rem) var(--andes-space-3);
+  border: var(--andes-px-1, 1px) solid
     color-mix(in srgb, var(--andes-color-danger) 40%, transparent);
   border-radius: var(--andes-radius-md);
-  line-height: 1.25rem;
+  line-height: var(--andes-line-height-sm, 1.25rem);
   background-color: color-mix(
     in srgb,
     var(--andes-color-danger) 8%,
@@ -479,9 +485,9 @@
 .andes-alert-dialog__error-icon {
   flex-shrink: 0;
   display: flex;
-  inline-size: 1rem;
-  block-size: 1rem;
-  margin-block-start: 0.125rem;
+  inline-size: var(--andes-size-4, 1rem);
+  block-size: var(--andes-size-4, 1rem);
+  margin-block-start: var(--andes-size-0-5, 0.125rem);
 }
 
 /* The failure line of an imperative dialog is a <p>. */
@@ -501,7 +507,7 @@ p.andes-alert-dialog__error {
 @media (prefers-reduced-motion: reduce) {
   .andes-dialog__action[data-pending] .andes-button::before,
   .andes-dialog__action[data-pending]:is(button, a)::before {
-    animation-duration: 2.4s;
+    animation-duration: var(--andes-motion-duration-cycle-reduced, 2.4s);
   }
 
   /* The hold still has to be held, so its progress stays visible - in steps. */

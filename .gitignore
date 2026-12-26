@@ -49,8 +49,8 @@ Thumbs.db
 .nx/migrate-runs
 .angular
 
-# AI-agent tooling that is not in use. `AGENTS.md`, `CLAUDE.md`, `.agents/` and `.claude/settings.json` are the
-# repository's rules for agents and are versioned; what is personal to a machine is ignored.
+# AI-agent tooling that is not in use. `AGENTS.md`, `CLAUDE.md`, `.apm/`, `.claude/settings.json` and the hook files APM
+# writes are versioned; the skills it installs are not (ADR 0013), nor is what is personal to a machine.
 .claude/launch.json
 CLAUDE.local.md
 .codex/
@@ -67,3 +67,8 @@ __screenshots__/
 test-output
 
 vitest.config.*.timestamp*
+
+# APM: dependencies and the skills it installs
+apm_modules/
+/.claude/skills/
+/.agents/skills/

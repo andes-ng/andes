@@ -7,6 +7,7 @@ import {
   PLATFORM_ID,
   signal,
   Signal,
+  DOCUMENT,
 } from '@angular/core';
 
 /** The names of Andes' responsive breakpoints. */
@@ -95,10 +96,10 @@ export class AndesBreakpoints {
   readonly active: Signal<AndesBreakpoint> = this.state.asReadonly();
 
   constructor() {
+    const view = inject(DOCUMENT).defaultView;
     if (
       inject(PLATFORM_ID) !== 'browser' ||
-      typeof window === 'undefined' ||
-      typeof window.matchMedia !== 'function'
+      typeof view?.matchMedia !== 'function'
     ) {
       return;
     }
@@ -106,7 +107,7 @@ export class AndesBreakpoints {
     const queries = ANDES_BREAKPOINT_NAMES.filter((name) => name !== 'xs').map(
       (name) => ({
         name,
-        list: window.matchMedia(`(min-width: ${ANDES_BREAKPOINTS[name]}px)`),
+        list: view.matchMedia(`(min-width: ${ANDES_BREAKPOINTS[name]}px)`),
       }),
     );
     const update = () => {

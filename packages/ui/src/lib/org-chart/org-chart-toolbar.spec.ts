@@ -11,6 +11,7 @@ import type {
 import type { AndesOrgChartLabels } from './org-chart-labels';
 import type { AndesOrgChartKey } from './org-chart-layout';
 import { PRINT_ATTRIBUTE } from './org-chart-print';
+import { stubFramePrint } from '../../testing/print-frame';
 import {
   ANDES_ORG_CHART_ALL_CONTROLS,
   ANDES_ORG_CHART_DEFAULT_CONTROLS,
@@ -280,9 +281,6 @@ describe('AndesOrgChart toolbar', () => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     document.body.innerHTML = '';
-    document.head
-      .querySelectorAll(`[${PRINT_ATTRIBUTE}]`)
-      .forEach((n) => n.remove());
   });
 
   describe('the default bar', () => {
@@ -779,6 +777,25 @@ describe('AndesOrgChart toolbar', () => {
       Reflect.deleteProperty(HTMLElement.prototype, 'requestFullscreen');
     });
 
+    it('does not frame the chart again once destroyed', async () => {
+      const { change } = stubFullscreen();
+      const s = setup((h) => h.items.set(['fullscreen']));
+      await sized(s);
+      const fitView = vi.spyOn(AndesOrgChart.prototype, 'fitView');
+      vi.useFakeTimers();
+      try {
+        current = s.el.querySelector('andes-org-chart');
+        change();
+        s.fixture.destroy();
+        await vi.runAllTimersAsync();
+      } finally {
+        vi.useRealTimers();
+      }
+
+      expect(fitView).not.toHaveBeenCalled();
+      fitView.mockRestore();
+    });
+
     it('enters and leaves full screen from the tool, swapping icon and name', async () => {
       const { request } = stubFullscreen();
       const s = setup((h) => h.items.set(['fullscreen']));
@@ -1015,62 +1032,40 @@ describe('AndesOrgChart toolbar', () => {
   });
 
   describe('print', () => {
-    function stubPrint(onPrint: () => void) {
+    function stubPrint(onPrint: (frame: HTMLIFrameElement) => void) {
       vi.stubGlobal('URL', {
         createObjectURL: () => 'blob:chart',
         revokeObjectURL: () => undefined,
       });
-      return vi.spyOn(window, 'print').mockImplementation(() => {
-        onPrint();
-        window.dispatchEvent(new Event('afterprint'));
-      });
+      return stubFramePrint(onPrint);
     }
 
     it('puts the whole chart alone on the page while the dialog is open, then cleans up', async () => {
-      let during: {
-        root: Element | null;
-        style: string;
-        hidden: boolean;
-      } | null = null;
-      const print = stubPrint(() => {
-        const root = document.body.querySelector(`[${PRINT_ATTRIBUTE}]`);
-        during = {
-          root,
-          style:
-            document.head.querySelector(`style[${PRINT_ATTRIBUTE}]`)
-              ?.textContent ?? '',
-          hidden: !!root?.querySelector('img'),
-        };
+      let page: string[] = [];
+      let style = '';
+      const print = stubPrint((frame) => {
+        const printed = frame.contentDocument;
+        page = [...(printed?.body.children ?? [])].map((el) => el.tagName);
+        style = printed?.head.querySelector('style')?.textContent ?? '';
       });
       const s = setup((h) => h.items.set(['print']));
       await sized(s);
       s.tool('print').click();
       await s.settle();
       await vi.waitFor(() => expect(print).toHaveBeenCalledTimes(1));
-      expect(during).not.toBeNull();
-      const seen = during as unknown as {
-        root: Element;
-        style: string;
-        hidden: boolean;
-      };
-      expect(seen.root).not.toBeNull();
-      expect(seen.hidden).toBe(true);
-      expect(seen.style).toContain('@media print');
-      expect(seen.style).toContain('display: none');
-      expect(seen.style).toContain('@page');
-      expect(seen.style).toContain('landscape');
+      // The image is the only thing on the printed page.
+      expect(page).toEqual(['IMG']);
+      expect(style).toContain('@page');
+      expect(style).toContain('landscape');
+      expect(style).not.toContain('!important');
       expect(document.body.querySelector(`[${PRINT_ATTRIBUTE}]`)).toBeNull();
-      expect(
-        document.head.querySelector(`style[${PRINT_ATTRIBUTE}]`),
-      ).toBeNull();
     });
 
     it('prints a tall chart on a portrait page', async () => {
       let style = '';
-      stubPrint(() => {
+      stubPrint((frame) => {
         style =
-          document.head.querySelector(`style[${PRINT_ATTRIBUTE}]`)
-            ?.textContent ?? '';
+          frame.contentDocument?.head.querySelector('style')?.textContent ?? '';
       });
       const s = setup((h) => h.data.set({ id: 'a', name: 'Solo' } as Person));
       await sized(s);

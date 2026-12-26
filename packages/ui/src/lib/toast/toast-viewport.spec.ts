@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -502,7 +502,7 @@ describe('AndesToastViewport', () => {
           )?.[1] ?? '';
         expect(block).toContain('transition: opacity 150ms ease');
         expect(block).toContain('animation: andes-toast-fade 150ms ease');
-        expect(block).toContain(
+        expect(block.replace(/\s+/g, ' ')).toContain(
           'animation: andes-toast-fade-out 150ms ease forwards',
         );
         expect(block).not.toContain('translate');

@@ -187,7 +187,7 @@ export const Variants: Story = {
       <div style="${WIDTH} display: grid; gap: 1.5rem;">
         <andes-accordion [activeKey]="['what-is']">${FAQ_ITEMS}</andes-accordion>
         <andes-accordion bordered type="multiple" [activeKey]="['styling']">${FAQ_ITEMS}</andes-accordion>
-        <andes-accordion ghost [activeKey]="['what-is']">${FAQ_ITEMS}</andes-accordion>
+        <andes-accordion ghost [activeKey]="['a11y']">${FAQ_ITEMS}</andes-accordion>
       </div>
     `,
   }),
@@ -200,8 +200,8 @@ export const Sizes: Story = {
     template: `
       <div style="${WIDTH} display: grid; gap: 1.5rem;">
         <andes-accordion bordered size="sm" [activeKey]="['what-is']">${FAQ_ITEMS}</andes-accordion>
-        <andes-accordion bordered size="md" [activeKey]="['what-is']">${FAQ_ITEMS}</andes-accordion>
-        <andes-accordion bordered size="lg" [activeKey]="['what-is']">${FAQ_ITEMS}</andes-accordion>
+        <andes-accordion bordered size="md" [activeKey]="['styling']">${FAQ_ITEMS}</andes-accordion>
+        <andes-accordion bordered size="lg" [activeKey]="['a11y']">${FAQ_ITEMS}</andes-accordion>
       </div>
     `,
   }),

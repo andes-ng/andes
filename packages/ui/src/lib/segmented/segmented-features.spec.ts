@@ -3,7 +3,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { AndesSegmented } from './segmented';
 import { AndesSegmentedOption } from './segmented-option';
@@ -812,12 +812,15 @@ describe('segmented features stylesheet contract', () => {
     expect(group).toContain(':host([data-columns][data-block])');
   });
 
-  it('grows the segments for descriptions and mutes the second line', () => {
+  it('grows the segments for descriptions and keeps the second line at full contrast', () => {
     expect(option).toMatch(
       /data-described\]\) \.andes-segmented-option__button \{[^}]*height: auto[^}]*min-height/,
     );
     expect(option).toContain('.andes-segmented-option__description');
-    expect(option).toContain('color-mix(in srgb, currentColor 70%');
+    // Any dimming of the segment's own ink drops the 12px line under 4.5:1.
+    expect(option).toMatch(
+      /\.andes-segmented-option__description \{[^}]*color: inherit/,
+    );
   });
 
   it('maps the track, thumb and selected label onto the system palette in forced colors', () => {

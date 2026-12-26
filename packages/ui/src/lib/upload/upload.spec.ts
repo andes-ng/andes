@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 import { join } from 'node:path';
 
 import { Component, signal, viewChild } from '@angular/core';
@@ -33,7 +33,7 @@ import {
   type AndesUploadStyles,
 } from './upload-types';
 import { must } from '../../testing/must';
-import { resolveLiteralVars } from '../../testing/resolve-literals';
+import { asAuthored, resolveLiteralVars } from '../../testing/resolve-literals';
 
 /* ---------------------------------------------------------------- test hosts */
 
@@ -869,9 +869,11 @@ describe('AndesUpload', () => {
       const bar = root.querySelector('[role="progressbar"]') as HTMLElement;
       expect(bar.getAttribute('aria-valuenow')).toBe('40');
       expect(bar.getAttribute('aria-label')).toBe('Uploading a.pdf');
-      expect((bar.firstElementChild as HTMLElement).style.inlineSize).toBe(
-        '40%',
-      );
+      expect(
+        (bar.firstElementChild as HTMLElement).style.getPropertyValue(
+          '--_andes-upload-percent',
+        ),
+      ).toBe('40%');
 
       must(requests[0], 'requests[0]').onSuccess({ id: 99 });
       await flush();
@@ -3180,8 +3182,9 @@ describe('AndesUpload', () => {
       expect(bar().hasAttribute('data-indeterminate')).toBe(false);
       expect(bar().getAttribute('aria-valuenow')).toBe('30');
       expect(
-        (root.querySelector('.andes-upload__progress-bar') as HTMLElement).style
-          .inlineSize,
+        (
+          root.querySelector('.andes-upload__progress-bar') as HTMLElement
+        ).style.getPropertyValue('--_andes-upload-percent'),
       ).toBe('30%');
     });
 
@@ -3239,10 +3242,12 @@ describe('AndesUpload', () => {
   });
 
   describe('stylesheet contract', () => {
-    const css = resolveLiteralVars(
-      readFileSync(
-        join(process.cwd(), 'packages/ui/src/lib/upload/upload.css'),
-        'utf8',
+    const css = asAuthored(
+      resolveLiteralVars(
+        readFileSync(
+          join(process.cwd(), 'packages/ui/src/lib/upload/upload.css'),
+          'utf8',
+        ),
       ),
     ).replace(/\s+/g, ' ');
 
@@ -3258,7 +3263,7 @@ describe('AndesUpload', () => {
     describe('default sizes', () => {
       const declared = (selector: string, property: string) =>
         declaredValue(css, selector, property);
-      const space2 = 'var(--andes-space-2, 0.5rem)';
+      const space2 = '0.5rem';
 
       it('makes a card or circle tile 102px, with an 84px square for the picture', () => {
         expect(declared('.andes-upload', '--_andes-upload-card-size')).toBe(
@@ -3295,7 +3300,7 @@ describe('AndesUpload', () => {
         expect(toPx('3rem')).toBe(48);
         expect(toPx('3rem') + 2 * toPx('0.5rem') + 2).toBe(66);
         expect(declared('.andes-upload__row--boxed', 'border-radius')).toBe(
-          'var(--andes-radius-lg, 0.5rem)',
+          '0.5rem',
         );
         expect(declared('.andes-upload__list', '--_andes-upload-gap')).toBe(
           space2,
@@ -3371,12 +3376,10 @@ describe('AndesUpload', () => {
       });
 
       it('draws the drop area with a 48px icon, a 16px title and 16px of padding', () => {
-        expect(declared('.andes-upload__select--drag', 'padding')).toBe(
-          'var(--andes-space-4, 1rem)',
-        );
+        expect(declared('.andes-upload__select--drag', 'padding')).toBe('1rem');
         expect(declared('.andes-upload__drag-icon', 'font-size')).toBe('3rem');
         expect(declared('.andes-upload__drag-icon', 'margin-block-end')).toBe(
-          'var(--andes-space-4, 1rem)',
+          '1rem',
         );
         expect(declared('.andes-upload__drag-title', 'font-size')).toBe('1rem');
       });
@@ -3539,7 +3542,7 @@ describe('AndesUpload', () => {
           'animation',
         );
         expect(enter).toContain('andes-upload-row-in');
-        expect(enter).toContain('var(--andes-motion-duration-slow');
+        expect(enter).toContain('200ms');
         expect(enter).toContain('var(--_andes-upload-ease)');
         const leave = declaredValue(
           motion,
@@ -3547,8 +3550,8 @@ describe('AndesUpload', () => {
           'animation',
         );
         expect(leave).toContain('andes-upload-row-out');
-        expect(leave).toContain('var(--andes-motion-duration-slow');
-        expect(leave).toContain('var(--andes-motion-ease-in');
+        expect(leave).toContain('200ms');
+        expect(leave).toContain('cubic-bezier(0.4, 0, 1, 1)');
         expect(leave).toContain('forwards');
         expect(
           declaredValue(motion, '.andes-upload__item--leave', 'display'),
@@ -3582,7 +3585,7 @@ describe('AndesUpload', () => {
             ".andes-upload__item[data-status='done'] .andes-upload__progress-bar",
             'inline-size',
           ),
-        ).toBe('100% !important');
+        ).toBe('100%');
         // A failed one has no fill to wait for, so its fade starts at once.
         expect(
           declaredValue(
@@ -3781,19 +3784,13 @@ describe('AndesUpload', () => {
         const ring = ':has(.andes-upload__input:focus-visible)';
         const radius = (selector: string) =>
           declaredValue(css, `${selector}${ring}`, 'border-radius');
-        expect(radius('.andes-upload__select--drag')).toBe(
-          'var(--andes-radius-lg, 0.5rem)',
-        );
-        expect(radius('.andes-upload__select--card')).toBe(
-          'var(--andes-radius-lg, 0.5rem)',
-        );
-        expect(radius('.andes-upload__select[data-circle]')).toBe(
-          'var(--andes-radius-full, 9999px)',
-        );
+        expect(radius('.andes-upload__select--drag')).toBe('0.5rem');
+        expect(radius('.andes-upload__select--card')).toBe('0.5rem');
+        expect(radius('.andes-upload__select[data-circle]')).toBe('9999px');
         // The drop area itself is drawn with the same radius.
         expect(
           declaredValue(css, '.andes-upload__select--drag', 'border-radius'),
-        ).toBe('var(--andes-radius-lg, 0.5rem)');
+        ).toBe('0.5rem');
       });
     });
 

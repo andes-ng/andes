@@ -107,11 +107,12 @@ export function andesPlacePanel(
   anchor: HTMLElement,
 ): AndesPanelSide {
   const rect = anchor.getBoundingClientRect();
-  const viewportWidth = document.documentElement.clientWidth;
-  const viewportHeight = document.documentElement.clientHeight;
+  const { documentElement, defaultView } = anchor.ownerDocument;
+  const viewportWidth = documentElement.clientWidth;
+  const viewportHeight = documentElement.clientHeight;
   const width = panel.offsetWidth;
   const height = panel.offsetHeight;
-  const rtl = getComputedStyle(anchor).direction === 'rtl';
+  const rtl = defaultView?.getComputedStyle(anchor).direction === 'rtl';
 
   const preferredLeft = rtl ? rect.left : rect.right - width;
   const left = Math.min(

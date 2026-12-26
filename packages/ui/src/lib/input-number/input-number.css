@@ -15,7 +15,7 @@
   align-items: stretch;
   width: 100%;
   font-family: var(--andes-font-family), sans-serif;
-  line-height: 1.375rem;
+  line-height: var(--andes-text-line-height, 1.375rem);
 }
 
 .andes-input-number {
@@ -48,15 +48,15 @@
   /* Keeps the stepper's square corners inside the field's rounded border. */
   overflow: hidden;
   border-radius: var(--_andes-radius);
-  border: 1px solid var(--_andes-border);
+  border: var(--andes-px-1, 1px) solid var(--_andes-border);
   background-color: var(--_andes-bg);
   color: var(--andes-color-foreground);
   font-family: var(--andes-font-family), sans-serif;
-  line-height: 1.375rem;
+  line-height: var(--andes-text-line-height, 1.375rem);
   transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease;
+    border-color var(--andes-motion-duration-mid, 150ms) ease,
+    box-shadow var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -65,9 +65,11 @@
   }
 }
 
-.andes-input-number:hover {
-  border-color: var(--_andes-border-hover);
-  background-color: var(--_andes-bg-hover);
+@media (hover: hover) {
+  .andes-input-number:hover {
+    border-color: var(--_andes-border-hover);
+    background-color: var(--_andes-bg-hover);
+  }
 }
 
 /* One box, one focus indicator: the border turns the focus colour and a soft 2px ring hugs it.
@@ -75,13 +77,13 @@
 .andes-input-number:focus-within {
   border-color: var(--_andes-border-focus);
   background-color: var(--_andes-bg-focus);
-  box-shadow: 0 0 0 2px var(--_andes-ring);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px) var(--_andes-ring);
   outline: none;
 }
 
 @media (forced-colors: active) {
   .andes-input-number:focus-within {
-    outline: 2px solid Highlight;
+    outline: var(--andes-px-2, 2px) solid Highlight;
   }
 }
 
@@ -108,7 +110,7 @@
 
 .andes-input-number--underlined {
   --_andes-bg: transparent;
-  border-width: 0 0 1px;
+  border-width: 0 0 var(--andes-px-1, 1px);
   border-radius: 0;
 }
 
@@ -192,8 +194,8 @@
 
 .andes-input-number__prefix ::ng-deep svg,
 .andes-input-number__suffix ::ng-deep svg {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
   flex-shrink: 0;
 }
 
@@ -207,16 +209,21 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: 1.375rem;
-  border-inline-start: 1px solid var(--andes-color-border);
+  width: var(--andes-size-5-5, 1.375rem);
+  border-inline-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
   background-color: var(--_andes-bg);
   opacity: 0;
-  transition: opacity 150ms ease;
+  transition: opacity var(--andes-motion-duration-mid, 150ms) ease;
 }
 
-.andes-input-number:hover .andes-input-number__stepper,
 .andes-input-number:focus-within .andes-input-number__stepper {
   opacity: 1;
+}
+
+@media (hover: hover) {
+  .andes-input-number:hover .andes-input-number__stepper {
+    opacity: 1;
+  }
 }
 
 @media (hover: none) {
@@ -246,12 +253,12 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    color 150ms ease,
-    background-color 150ms ease;
+    color var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 .andes-input-number__step--down {
-  border-top: 1px solid var(--andes-color-border);
+  border-top: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 /* The steppers' glyphs are lucide icons in an `ng-icon`: as a flex box its svg never sits on a
@@ -262,13 +269,15 @@ ng-icon {
 }
 
 .andes-input-number__step ng-icon {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: var(--andes-size-3, 0.75rem);
+  height: var(--andes-size-3, 0.75rem);
 }
 
-.andes-input-number__step:hover:not(:disabled) {
-  background-color: var(--andes-color-accent);
-  color: var(--andes-color-primary);
+@media (hover: hover) {
+  .andes-input-number__step:hover:not(:disabled) {
+    background-color: var(--andes-color-accent);
+    color: var(--andes-color-primary);
+  }
 }
 
 .andes-input-number__step:active:not(:disabled) {
@@ -315,26 +324,28 @@ ng-icon {
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    color 150ms ease,
-    background-color 150ms ease;
+    color var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 .andes-input-number__spin--down {
-  border-inline-end: 1px solid var(--andes-color-border);
+  border-inline-end: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 .andes-input-number__spin--up {
-  border-inline-start: 1px solid var(--andes-color-border);
+  border-inline-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 .andes-input-number__spin ng-icon {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
 }
 
-.andes-input-number__spin:hover:not(:disabled) {
-  background-color: var(--andes-color-accent);
-  color: var(--andes-color-foreground);
+@media (hover: hover) {
+  .andes-input-number__spin:hover:not(:disabled) {
+    background-color: var(--andes-color-accent);
+    color: var(--andes-color-foreground);
+  }
 }
 
 .andes-input-number__spin:disabled {
@@ -354,7 +365,7 @@ ng-icon {
   flex-shrink: 0;
   gap: var(--andes-space-2, 0.5rem);
   padding-inline: var(--andes-control-padding-x-md, 0.6875rem);
-  border: 1px solid var(--andes-color-input);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-input);
   background-color: var(--andes-color-muted);
   color: var(--andes-color-foreground);
   white-space: nowrap;
@@ -377,8 +388,8 @@ ng-icon {
 }
 
 .andes-input-number__addon ::ng-deep svg {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
   flex-shrink: 0;
 }
 
@@ -397,10 +408,16 @@ ng-icon {
 }
 
 /* Lift the hovered/focused field above its addons so their paint doesn't cover its edge or ring. */
-.andes-input-number-group > .andes-input-number:hover,
 .andes-input-number-group > .andes-input-number:focus-within {
   position: relative;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
+}
+
+@media (hover: hover) {
+  .andes-input-number-group > .andes-input-number:hover {
+    position: relative;
+    z-index: var(--andes-z-index-lifted, 1);
+  }
 }
 
 .andes-input-number-group--disabled .andes-input-number__addon {
@@ -421,7 +438,7 @@ ng-icon {
 
 /* prettier-ignore */
 .andes-input-number-group:has(> .andes-input-number--underlined) > .andes-input-number__addon {
-  border-width: 0 0 1px;
+  border-width: 0 0 var(--andes-px-1, 1px);
   border-radius: 0;
   background-color: transparent;
 }
@@ -429,40 +446,40 @@ ng-icon {
 /* Sizes: 24/32/40px tall, 14px text on a 22px line (16px on 24px for lg). */
 
 .andes-input-number--sm {
-  height: 1.5rem;
+  height: var(--andes-size-6, 1.5rem);
   padding-inline: var(--andes-space-2, 0.5rem);
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
 }
 
 .andes-input-number--md {
-  height: 2rem;
+  height: var(--andes-size-8, 2rem);
   padding-inline: var(--andes-space-3, 0.75rem);
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
 }
 
 .andes-input-number--lg {
-  height: 2.5rem;
+  height: var(--andes-size-10, 2.5rem);
   padding-inline: var(--andes-space-3, 0.75rem);
-  font-size: 1rem;
-  line-height: 1.5rem;
+  font-size: var(--andes-font-size-md, 1rem);
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
 .andes-input-number--lg .andes-input-number__stepper {
-  width: 1.5rem;
+  width: var(--andes-size-6, 1.5rem);
 }
 
 .andes-input-number--sm.andes-input-number--spinner .andes-input-number__spin {
-  width: 1.5rem;
+  width: var(--andes-size-6, 1.5rem);
 }
 
 .andes-input-number--md.andes-input-number--spinner .andes-input-number__spin {
-  width: 2rem;
+  width: var(--andes-size-8, 2rem);
 }
 
 .andes-input-number--lg.andes-input-number--spinner .andes-input-number__spin {
-  width: 2.5rem;
+  width: var(--andes-size-10, 2.5rem);
 }
 
 .andes-input-number-group--sm {

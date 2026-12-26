@@ -367,7 +367,11 @@ export class AndesToastItem {
   private reportHeight(): void {
     const element = this.host.nativeElement;
     const row = this.row().nativeElement;
-    const style = getComputedStyle(element);
+    const view = element.ownerDocument.defaultView;
+    if (!view) {
+      return;
+    }
+    const style = view.getComputedStyle(element);
     const chrome = [
       style.paddingTop,
       style.paddingBottom,

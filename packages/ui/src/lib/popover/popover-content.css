@@ -2,7 +2,7 @@
   /*
  Default colors, used when no theme token supplies them; override per instance or per page.
  */
-  --andes-popover-fg: #fff;
+  --andes-popover-fg: var(--andes-swatch-white, #fff);
 }
 /*
  * The popover surface, in the slim language the toast and the alert share: a 12px by
@@ -18,15 +18,15 @@
 .andes-popover-content {
   --_pad-block: var(
     --andes-popover-padding-block,
-    var(--andes-popover-padding, 0.75rem)
+    var(--andes-popover-padding, var(--andes-size-3, 0.75rem))
   );
   --_pad-inline: var(
     --andes-popover-padding-inline,
-    var(--andes-popover-padding, 1rem)
+    var(--andes-popover-padding, var(--andes-size-4, 1rem))
   );
   /* What is left of the padding once the 1px border has taken its share. */
-  --_inset-block: max(0px, calc(var(--_pad-block) - 1px));
-  --_inset-inline: max(0px, calc(var(--_pad-inline) - 1px));
+  --_inset-block: max(0px, calc(var(--_pad-block) - var(--andes-px-1, 1px)));
+  --_inset-inline: max(0px, calc(var(--_pad-inline) - var(--andes-px-1, 1px)));
   --_border: var(
     --andes-popover-border-color,
     color-mix(
@@ -41,26 +41,35 @@
      filter list (`none` for no shadow). The same three soft layers as before,
      as drop shadows (a blur radius here is about half a box blur, and there is no
      spread). Each layer is faint, so the shadow of one layer's shadow is invisible. */
-  --_shadow: drop-shadow(0 6px 8px rgb(0 0 0 / 8%))
-    drop-shadow(0 2px 3px rgb(0 0 0 / 7%))
-    drop-shadow(0 9px 14px rgb(0 0 0 / 5%));
+  --_shadow: drop-shadow(
+      0 var(--andes-px-6, 6px) var(--andes-px-8, 8px)
+        var(--andes-swatch-black-8, rgb(0 0 0 / 8%))
+    )
+    drop-shadow(0 var(--andes-px-2, 2px) var(--andes-px-3, 3px) rgb(0 0 0 / 7%))
+    drop-shadow(
+      0 var(--andes-px-9, 9px) var(--andes-px-14, 14px)
+        var(--andes-swatch-black-5, rgb(0 0 0 / 5%))
+    );
   position: relative;
   display: block;
   box-sizing: border-box;
   width: var(--andes-popover-width, auto);
-  min-width: var(--andes-popover-min-width, 8rem);
-  max-width: var(--andes-popover-max-width, min(24rem, calc(100vw - 1.5rem)));
+  min-width: var(--andes-popover-min-width, var(--andes-size-32, 8rem));
+  max-width: var(
+    --andes-popover-max-width,
+    min(var(--andes-size-96, 24rem), calc(100vw - var(--andes-size-6, 1.5rem)))
+  );
   padding: var(--_inset-block) var(--_inset-inline);
   border-radius: var(--andes-popover-radius, var(--andes-radius-lg));
-  border: 1px solid var(--_border);
+  border: var(--andes-px-1, 1px) solid var(--_border);
   background-color: var(--andes-popover-background, var(--andes-color-popover));
   color: var(--andes-popover-foreground, var(--andes-color-popover-foreground));
   filter: var(--andes-popover-shadow, var(--_shadow));
   /* The panel renders in the overlay container, outside the consumer's tree, so
      it sets its own type instead of inheriting the page's 16px body text. */
   font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
   overflow-wrap: anywhere;
   outline: none;
   /* Motion: see the block below. */
@@ -77,9 +86,15 @@
 /* On the dark surface the border keeps its full strength and the shadow deepens. */
 [data-andes-theme='dark'] .andes-popover-content {
   --_border: var(--andes-popover-border-color, var(--andes-color-border));
-  --_shadow: drop-shadow(0 6px 8px rgb(0 0 0 / 32%))
-    drop-shadow(0 2px 3px rgb(0 0 0 / 28%))
-    drop-shadow(0 9px 14px rgb(0 0 0 / 20%));
+  --_shadow: drop-shadow(
+      0 var(--andes-px-6, 6px) var(--andes-px-8, 8px) rgb(0 0 0 / 32%)
+    )
+    drop-shadow(
+      0 var(--andes-px-2, 2px) var(--andes-px-3, 3px) rgb(0 0 0 / 28%)
+    )
+    drop-shadow(
+      0 var(--andes-px-9, 9px) var(--andes-px-14, 14px) rgb(0 0 0 / 20%)
+    );
 }
 
 /* Motion. The panel is a plain panel with a transition on opacity, translate and scale, so
@@ -95,11 +110,23 @@
    `--andes-popover-exit-ease`, `--andes-popover-distance`, `--andes-popover-scale`. With
    reduced motion there is no drift or scale, only an 80ms fade in, and no exit at all. */
 .andes-popover-content {
-  --_duration: var(--andes-popover-duration, 200ms);
-  --_exit-duration: var(--andes-popover-exit-duration, 140ms);
-  --_ease: var(--andes-popover-ease, cubic-bezier(0.16, 1, 0.3, 1));
-  --_exit-ease: var(--andes-popover-exit-ease, cubic-bezier(0.4, 0, 1, 1));
-  --_distance: var(--andes-popover-distance, 6px);
+  --_duration: var(
+    --andes-popover-duration,
+    var(--andes-motion-duration-slow, 200ms)
+  );
+  --_exit-duration: var(
+    --andes-popover-exit-duration,
+    var(--andes-motion-duration-140ms, 140ms)
+  );
+  --_ease: var(
+    --andes-popover-ease,
+    var(--andes-motion-ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1))
+  );
+  --_exit-ease: var(
+    --andes-popover-exit-ease,
+    var(--andes-motion-ease-in, cubic-bezier(0.4, 0, 1, 1))
+  );
+  --_distance: var(--andes-popover-distance, var(--andes-px-6, 6px));
   --_scale: var(--andes-popover-scale, 0.97);
   --_from: 0 calc(var(--_distance) * -1);
 }
@@ -121,19 +148,19 @@
 
 /* Before the trigger's position is measured: the edge the alignment names. */
 .andes-popover-content[data-align='start'] {
-  --_along: 24px;
+  --_along: var(--andes-px-24, 24px);
 }
 
 .andes-popover-content[data-align='end'] {
-  --_along: calc(100% - 24px);
+  --_along: calc(100% - var(--andes-px-24, 24px));
 }
 
 .andes-popover-content[data-align='start']:dir(rtl) {
-  --_along: calc(100% - 24px);
+  --_along: calc(100% - var(--andes-px-24, 24px));
 }
 
 .andes-popover-content[data-align='end']:dir(rtl) {
-  --_along: 24px;
+  --_along: var(--andes-px-24, 24px);
 }
 
 @starting-style {
@@ -158,7 +185,7 @@
   .andes-popover-content {
     --_distance: 0px;
     --_scale: 1;
-    --_duration: 80ms;
+    --_duration: var(--andes-motion-duration-80ms, 80ms);
     --_exit-duration: 0ms;
   }
 }
@@ -169,11 +196,8 @@
    background so the panel reads as one solid shape. */
 .andes-popover-content[data-color] {
   --andes-popover-border-color: var(--andes-popover-background);
-  --andes-popover-muted-foreground: color-mix(
-    in srgb,
-    currentColor 80%,
-    transparent
-  );
+  /* On a colored fill any dimming drops the small text under 4.5:1 (red, custom hues). */
+  --andes-popover-muted-foreground: currentColor;
 }
 
 .andes-popover-content[data-color='primary'] {
@@ -195,7 +219,7 @@
   --andes-popover-background: color-mix(
     in srgb,
     var(--andes-color-success) 80%,
-    #000
+    var(--andes-swatch-black, #000)
   );
   --andes-popover-foreground: var(--andes-color-success-foreground);
 }
@@ -205,7 +229,7 @@
   --andes-popover-foreground: color-mix(
     in srgb,
     var(--andes-color-warning-foreground) 70%,
-    #000
+    var(--andes-swatch-black, #000)
   );
 }
 
@@ -218,7 +242,7 @@
   --andes-popover-background: color-mix(
     in srgb,
     var(--andes-color-info) 85%,
-    #000
+    var(--andes-swatch-black, #000)
   );
   --andes-popover-foreground: var(--andes-color-info-foreground);
 }
@@ -238,7 +262,7 @@
 .andes-popover-header {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--andes-size-0-5, 0.125rem);
 }
 
 .andes-popover-header:not(:last-child) {
@@ -248,15 +272,15 @@
 .andes-popover-title {
   margin: 0;
   /* A 14px/20px medium title, the same as the toast's and the alert's. */
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  font-weight: var(--andes-font-weight-medium, 500);
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
 .andes-popover-description {
   margin: 0;
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-size-3-25, 0.8125rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
   color: var(
     --andes-popover-muted-foreground,
     var(--andes-color-muted-foreground)
@@ -268,7 +292,7 @@
 }
 
 .andes-popover-title:not(:last-child) {
-  margin-bottom: 0.125rem;
+  margin-bottom: var(--andes-size-0-5, 0.125rem);
 }
 
 /* Everything below the title: the `content` body and any projected children. With
@@ -280,7 +304,7 @@
 /* Under a title the body steps back to 13px in the muted foreground, so the title
    leads. Presets supply their own muted ink (the panel's text at 80%). */
 .andes-popover-title + .andes-popover-scroll > .andes-popover-body {
-  font-size: 0.8125rem;
+  font-size: var(--andes-size-3-25, 0.8125rem);
   color: var(
     --andes-popover-muted-foreground,
     var(--andes-color-muted-foreground)
@@ -320,10 +344,10 @@
   padding-block-end: var(--_inset-block);
   /* Clipped to the surface's inner curve (its radius less the 1px border). */
   border-end-start-radius: calc(
-    var(--andes-popover-radius, var(--andes-radius-lg)) - 1px
+    var(--andes-popover-radius, var(--andes-radius-lg)) - var(--andes-px-1, 1px)
   );
   border-end-end-radius: calc(
-    var(--andes-popover-radius, var(--andes-radius-lg)) - 1px
+    var(--andes-popover-radius, var(--andes-radius-lg)) - var(--andes-px-1, 1px)
   );
 }
 
@@ -332,25 +356,25 @@
   margin-block-start: calc(var(--_inset-block) * -1);
   padding-block-start: var(--_inset-block);
   border-start-start-radius: calc(
-    var(--andes-popover-radius, var(--andes-radius-lg)) - 1px
+    var(--andes-popover-radius, var(--andes-radius-lg)) - var(--andes-px-1, 1px)
   );
   border-start-end-radius: calc(
-    var(--andes-popover-radius, var(--andes-radius-lg)) - 1px
+    var(--andes-popover-radius, var(--andes-radius-lg)) - var(--andes-px-1, 1px)
   );
 }
 
 /* The region is a tab stop while it scrolls, so keyboard users can reach and scroll
    long text that has no control of its own. */
 .andes-popover-scroll:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: -2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
 }
 
 /* While the content swaps (a hover preview pinned by a click) the surface clips its content
    as it changes height; the margin keeps the arrow outside it from being cut. */
 .andes-popover-content[data-swapping] {
   overflow: clip;
-  overflow-clip-margin: 1rem;
+  overflow-clip-margin: var(--andes-size-4, 1rem);
 }
 
 /* Host for template content moved in by `AndesPopoverOutlet`. */
@@ -379,13 +403,13 @@
 .andes-popover-arrow {
   position: absolute;
   box-sizing: border-box;
-  width: 24px;
-  height: 9px;
+  width: var(--andes-px-24, 24px);
+  height: var(--andes-px-9, 9px);
   background-color: var(--_border);
   clip-path: path(
     'M 0 9 L 0 8 A 4.5 4.5 0 0 0 2.911 6.932 L 10.383 0.594 A 2.5 2.5 0 0 1 13.617 0.594 L 21.089 6.932 A 4.5 4.5 0 0 0 24 8 L 24 9 Z'
   );
-  transform-origin: 12px 8px;
+  transform-origin: var(--andes-px-12, 12px) var(--andes-px-8, 8px);
   pointer-events: none;
 }
 
@@ -400,24 +424,24 @@
 }
 
 .andes-popover-arrow[data-side='bottom'] {
-  top: -9px;
-  left: calc(var(--andes-popover-arrow-offset, 50%) - 12px);
+  top: calc(-1 * var(--andes-px-9, 9px));
+  left: calc(var(--andes-popover-arrow-offset, 50%) - var(--andes-px-12, 12px));
 }
 
 .andes-popover-arrow[data-side='top'] {
-  bottom: -2px;
-  left: calc(var(--andes-popover-arrow-offset, 50%) - 12px);
+  bottom: calc(-1 * var(--andes-px-2, 2px));
+  left: calc(var(--andes-popover-arrow-offset, 50%) - var(--andes-px-12, 12px));
   transform: rotate(180deg);
 }
 
 .andes-popover-arrow[data-side='right'] {
-  left: -13px;
-  top: calc(var(--andes-popover-arrow-offset, 50%) - 8px);
+  left: calc(-1 * var(--andes-px-13, 13px));
+  top: calc(var(--andes-popover-arrow-offset, 50%) - var(--andes-px-8, 8px));
   transform: rotate(-90deg);
 }
 
 .andes-popover-arrow[data-side='left'] {
-  right: -13px;
-  top: calc(var(--andes-popover-arrow-offset, 50%) - 8px);
+  right: calc(-1 * var(--andes-px-13, 13px));
+  top: calc(var(--andes-popover-arrow-offset, 50%) - var(--andes-px-8, 8px));
   transform: rotate(90deg);
 }

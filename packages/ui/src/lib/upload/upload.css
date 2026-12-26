@@ -1,19 +1,22 @@
 :host {
   /* Default colors, used when no theme token supplies them; override per instance or per page. */
-  --andes-upload-foreground-fallback: #0f172a;
-  --andes-upload-focus-ring-fallback: #2563eb;
-  --andes-upload-border-fallback: #d1d5db;
-  --andes-upload-background-fallback: #ffffff;
-  --andes-upload-muted-fallback: #f1f5f9;
-  --andes-upload-primary-fallback: #2563eb;
-  --andes-upload-muted-foreground-fallback: #64748b;
-  --andes-upload-accent-fallback: #f3f4f6;
-  --andes-upload-danger-fallback: #dc2626;
-  --andes-upload-overlay-fallback: rgb(15 23 42 / 45%);
-  --andes-upload-action-fg: #ffffff;
-  --andes-upload-action-outline: #ffffff;
-  --andes-upload-accent-hover-fallback: #e5e7eb;
-  --andes-upload-secondary-fallback: #e5e7eb;
+  --andes-upload-foreground-fallback: var(--andes-swatch-0f172a, #0f172a);
+  --andes-upload-focus-ring-fallback: var(--andes-swatch-2563eb, #2563eb);
+  --andes-upload-border-fallback: var(--andes-swatch-d1d5db, #d1d5db);
+  --andes-upload-background-fallback: var(--andes-swatch-white, #ffffff);
+  --andes-upload-muted-fallback: var(--andes-swatch-f1f5f9, #f1f5f9);
+  --andes-upload-primary-fallback: var(--andes-swatch-2563eb, #2563eb);
+  --andes-upload-muted-foreground-fallback: var(--andes-swatch-64748b, #64748b);
+  --andes-upload-accent-fallback: var(--andes-swatch-f3f4f6, #f3f4f6);
+  --andes-upload-danger-fallback: var(--andes-swatch-dc2626, #dc2626);
+  --andes-upload-overlay-fallback: var(
+    --andes-swatch-15-23-42-45,
+    rgb(15 23 42 / 45%)
+  );
+  --andes-upload-action-fg: var(--andes-swatch-white, #ffffff);
+  --andes-upload-action-outline: var(--andes-swatch-white, #ffffff);
+  --andes-upload-accent-hover-fallback: var(--andes-swatch-e5e7eb, #e5e7eb);
+  --andes-upload-secondary-fallback: var(--andes-swatch-e5e7eb, #e5e7eb);
 
   display: block;
 }
@@ -23,8 +26,8 @@
 .andes-upload__icon {
   display: inline-flex;
   flex: none;
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
   --ng-icon__stroke-width: 1.75;
 }
 
@@ -37,7 +40,7 @@
   --_andes-upload-duration: var(--andes-motion-duration-mid, 150ms);
   /* How long the bar takes to follow a new percent: longer than the gap between two events of a
      fast upload, so it flows instead of stepping. */
-  --_andes-upload-fill: 350ms;
+  --_andes-upload-fill: var(--andes-motion-duration-350ms, 350ms);
 
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-text-font-size, 0.875rem);
@@ -46,8 +49,8 @@
 }
 
 .andes-upload--lg {
-  font-size: 1rem;
-  line-height: 1.5rem;
+  font-size: var(--andes-font-size-md, 1rem);
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
 /* ---------------------------------------------------------------- trigger */
@@ -70,9 +73,9 @@
 /* The real file input: invisible, but a normal focusable control with a name. */
 .andes-upload__input {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   padding: 0;
   border: 0;
   opacity: 0;
@@ -87,9 +90,9 @@
 
 /* The content stands in for the whole control, so it shows the focus ring. */
 .andes-upload__select:has(.andes-upload__input:focus-visible) {
-  outline: 2px solid
+  outline: var(--andes-px-2, 2px) solid
     var(--andes-color-focus-ring, var(--andes-upload-focus-ring-fallback));
-  outline-offset: 2px;
+  outline-offset: var(--andes-px-2, 2px);
   border-radius: var(--andes-radius-md, 0.375rem);
 }
 
@@ -120,7 +123,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--andes-space-4, 1rem);
-  border: 1px dashed
+  border: var(--andes-px-1, 1px) dashed
     var(--andes-color-border, var(--andes-upload-border-fallback));
   border-radius: var(--andes-radius-lg, 0.5rem);
   background-color: color-mix(
@@ -134,12 +137,20 @@
     background-color var(--_andes-upload-duration) ease;
 }
 
-.andes-upload__select--drag:not([data-disabled]):hover,
 .andes-upload__select--drag[data-dragging] {
   border-color: var(
     --andes-color-primary,
     var(--andes-upload-primary-fallback)
   );
+}
+
+@media (hover: hover) {
+  .andes-upload__select--drag:not([data-disabled]):hover {
+    border-color: var(
+      --andes-color-primary,
+      var(--andes-upload-primary-fallback)
+    );
+  }
 }
 
 .andes-upload__select--drag[data-dragging] {
@@ -170,7 +181,7 @@
 .andes-upload__drag-icon {
   display: inline-flex;
   margin-block-end: var(--andes-space-4, 1rem);
-  font-size: 3rem;
+  font-size: var(--andes-size-12, 3rem);
   color: var(
     --andes-color-primary-text,
     var(--andes-color-primary, var(--andes-upload-primary-fallback))
@@ -188,7 +199,7 @@
 
 .andes-upload__drag-title {
   margin-block-end: var(--andes-space-1, 0.25rem);
-  font-size: 1rem;
+  font-size: var(--andes-font-size-md, 1rem);
   line-height: 1.5715;
 }
 
@@ -234,16 +245,18 @@
 .andes-upload__row {
   display: flex;
   align-items: center;
-  min-block-size: 1.375rem;
+  min-block-size: var(--andes-size-5-5, 1.375rem);
   border-radius: var(--andes-radius-sm, 0.25rem);
   transition: background-color var(--_andes-upload-duration) ease;
 }
 
-.andes-upload__item:hover .andes-upload__row {
-  background-color: var(
-    --andes-color-accent,
-    var(--andes-upload-accent-fallback)
-  );
+@media (hover: hover) {
+  .andes-upload__item:hover .andes-upload__row {
+    background-color: var(
+      --andes-color-accent,
+      var(--andes-upload-accent-fallback)
+    );
+  }
 }
 
 /* The file icon of a text row is 14px (the row's text size, whatever the control's size):
@@ -253,7 +266,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  font-size: 0.875rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
   color: var(
     --andes-color-muted-foreground,
     var(--andes-upload-muted-foreground-fallback)
@@ -294,8 +307,10 @@
   );
 }
 
-.andes-upload__name--link:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .andes-upload__name--link:hover {
+    text-decoration: underline;
+  }
 }
 
 /* The name of a file with no address to link to (one just chosen) is a button that looks like
@@ -315,9 +330,9 @@
 }
 
 .andes-upload__name--link:focus-visible {
-  outline: 2px solid
+  outline: var(--andes-px-2, 2px) solid
     var(--andes-color-focus-ring, var(--andes-upload-focus-ring-fallback));
-  outline-offset: 2px;
+  outline-offset: var(--andes-px-2, 2px);
   border-radius: var(--andes-radius-sm, 0.25rem);
 }
 
@@ -345,7 +360,7 @@
    breaking even a long word, instead of keeping its natural width and pushing the name to
    nothing and the page sideways. */
 .andes-upload__error {
-  flex: 1 1 8rem;
+  flex: 1 1 var(--andes-size-32, 8rem);
   min-inline-size: 0;
   overflow-wrap: anywhere;
   color: var(
@@ -358,7 +373,7 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  margin-block: -1px;
+  margin-block: calc(-1 * var(--andes-px-1, 1px));
 }
 
 .andes-upload__action {
@@ -366,8 +381,8 @@
   text-decoration: none;
   align-items: center;
   justify-content: center;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
+  inline-size: var(--andes-size-6, 1.5rem);
+  block-size: var(--andes-size-6, 1.5rem);
   padding: 0;
   border: 0;
   border-radius: var(--andes-radius-sm, 0.25rem);
@@ -385,27 +400,31 @@
    small text button does (7px either side, the 14px text of the row). */
 .andes-upload__action--custom {
   inline-size: auto;
-  min-inline-size: 1.5rem;
-  padding-inline: 0.4375rem;
+  min-inline-size: var(--andes-size-6, 1.5rem);
+  padding-inline: var(--andes-size-1-75, 0.4375rem);
   white-space: nowrap;
 }
 
-.andes-upload__action:hover {
-  color: var(--andes-color-foreground, var(--andes-upload-foreground-fallback));
+@media (hover: hover) {
+  .andes-upload__action:hover {
+    color: var(
+      --andes-color-foreground,
+      var(--andes-upload-foreground-fallback)
+    );
+  }
 }
 
 .andes-upload__action:focus-visible {
-  outline: 2px solid
+  outline: var(--andes-px-2, 2px) solid
     var(--andes-color-focus-ring, var(--andes-upload-focus-ring-fallback));
-  outline-offset: 1px;
+  outline-offset: var(--andes-px-1, 1px);
 }
 
 /* Error rows: the name, the icon and the action icons take the danger colour. */
+/* prettier-ignore */
 .andes-upload__item[data-status='error'] .andes-upload__thumb,
 .andes-upload__item[data-status='error'] .andes-upload__name,
-.andes-upload:not(.andes-upload--card)
-  .andes-upload__item[data-status='error']
-  .andes-upload__action {
+.andes-upload:not(.andes-upload--card) .andes-upload__item[data-status='error'] .andes-upload__action {
   color: var(
     --andes-color-danger-text,
     var(--andes-color-danger, var(--andes-upload-danger-fallback))
@@ -420,9 +439,10 @@
    over the gap to the next row and does not make the row taller. */
 .andes-upload__progress {
   position: absolute;
-  inset-inline: 1.375rem 0;
-  inset-block-start: 1.5625rem;
-  block-size: var(--andes-upload-progress-size, 2px);
+  inset-inline: var(--andes-size-5-5, 1.375rem) 0;
+  --_value-upload-inset-block-start: 1.5625rem;
+  inset-block-start: var(--_value-upload-inset-block-start);
+  block-size: var(--andes-upload-progress-size, var(--andes-px-2, 2px));
   overflow: hidden;
   border-radius: var(--andes-radius-full, 9999px);
   background-color: color-mix(
@@ -434,6 +454,8 @@
 
 .andes-upload__progress-bar {
   display: block;
+  /* Bound by the template; a finished file overrides it below. */
+  inline-size: var(--_andes-upload-percent);
   block-size: 100%;
   border-radius: inherit;
   background-color: var(
@@ -484,7 +506,7 @@
    modifier classes instead of long descendant chains. */
 
 .andes-upload__row--boxed {
-  border: 1px solid
+  border: var(--andes-px-1, 1px) solid
     var(--andes-color-border, var(--andes-upload-border-fallback));
   border-radius: var(--andes-radius-lg, 0.5rem);
   background-color: var(
@@ -493,11 +515,13 @@
   );
 }
 
-.andes-upload__item:hover .andes-upload__row--boxed {
-  background-color: var(
-    --andes-color-background,
-    var(--andes-upload-background-fallback)
-  );
+@media (hover: hover) {
+  .andes-upload__item:hover .andes-upload__row--boxed {
+    background-color: var(
+      --andes-color-background,
+      var(--andes-upload-background-fallback)
+    );
+  }
 }
 
 .andes-upload__item[data-status='error'] .andes-upload__row--boxed {
@@ -509,9 +533,8 @@
 }
 
 /* A tile being sent is the add tile's pale fill with the dashed border. */
-.andes-upload--card
-  .andes-upload__item[data-status='uploading']
-  .andes-upload__row--boxed {
+/* prettier-ignore */
+.andes-upload--card .andes-upload__item[data-status='uploading'] .andes-upload__row--boxed {
   background-color: color-mix(
     in srgb,
     var(--andes-color-muted, var(--andes-upload-muted-fallback)) 55%,
@@ -527,16 +550,15 @@
 /* The thumbnail is a 48px square with no corners of its own; a file without a picture, a
    failed one and the spinner of one being sent put a 30px icon in it. */
 .andes-upload--picture .andes-upload__thumb {
-  inline-size: 3rem;
-  block-size: 3rem;
+  inline-size: var(--andes-size-12, 3rem);
+  block-size: var(--andes-size-12, 3rem);
   overflow: hidden;
   border-radius: 0;
-  font-size: 1.875rem;
+  font-size: var(--andes-size-7-5, 1.875rem);
 }
 
-.andes-upload--picture
-  .andes-upload__item[data-status='uploading']
-  .andes-upload__thumb {
+/* prettier-ignore */
+.andes-upload--picture .andes-upload__item[data-status='uploading'] .andes-upload__thumb {
   color: var(
     --andes-color-primary-text,
     var(--andes-color-primary, var(--andes-upload-primary-fallback))
@@ -551,13 +573,12 @@
 }
 
 /* While sending, the name rides 2.5px up and the line sits under it, with the percent after. */
-.andes-upload--picture
-  .andes-upload__item[data-status='uploading']
-  .andes-upload__meta {
+/* prettier-ignore */
+.andes-upload--picture .andes-upload__item[data-status='uploading'] .andes-upload__meta {
   flex-direction: row;
   align-items: baseline;
   gap: 0 var(--andes-space-2, 0.5rem);
-  padding-block-end: 5px;
+  padding-block-end: var(--andes-px-5, 5px);
 }
 
 .andes-upload--picture .andes-upload__error {
@@ -567,8 +588,10 @@
 /* The line starts at the name's text (1px border + 8px padding + 48px thumbnail + 8px) and
    ends 8px inside the row, 17px above its bottom edge. */
 .andes-upload--picture .andes-upload__progress {
-  inset-inline: 4.0625rem 1.0625rem;
-  inset-block: auto 1.0625rem;
+  --_value-upload-inset-inline: 4.0625rem;
+  inset-inline: var(--_value-upload-inset-inline)
+    var(--andes-size-4-25, 1.0625rem);
+  inset-block: auto var(--andes-size-4-25, 1.0625rem);
 }
 
 .andes-upload__cards {
@@ -594,7 +617,7 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  border: 1px dashed
+  border: var(--andes-px-1, 1px) dashed
     var(--andes-color-border, var(--andes-upload-border-fallback));
   border-radius: var(--andes-radius-lg, 0.5rem);
   background-color: color-mix(
@@ -606,11 +629,13 @@
   transition: border-color var(--_andes-upload-duration) ease;
 }
 
-.andes-upload__select--card:not([data-disabled]):hover {
-  border-color: var(
-    --andes-color-primary,
-    var(--andes-upload-primary-fallback)
-  );
+@media (hover: hover) {
+  .andes-upload__select--card:not([data-disabled]):hover {
+    border-color: var(
+      --andes-color-primary,
+      var(--andes-upload-primary-fallback)
+    );
+  }
 }
 
 .andes-upload__select--card[data-disabled] {
@@ -633,8 +658,8 @@
 }
 
 .andes-upload__card-default-icon {
-  margin-block: 0.25rem;
-  font-size: 0.875rem;
+  margin-block: var(--andes-space-1, 0.25rem);
+  font-size: var(--andes-font-size-sm, 0.875rem);
 }
 
 .andes-upload--card .andes-upload__row {
@@ -657,7 +682,7 @@
   inset: var(--andes-space-2, 0.5rem);
   border-radius: 0;
   overflow: hidden;
-  font-size: 1.875rem;
+  font-size: var(--andes-size-7-5, 1.875rem);
 }
 
 .andes-upload--card .andes-upload__img {
@@ -672,7 +697,7 @@
    under its border, with the name below it. */
 .andes-upload--card .andes-upload__thumb:not(.andes-upload__thumb--picture) {
   align-items: flex-start;
-  padding-block-start: 0.5625rem;
+  padding-block-start: var(--andes-size-2-25, 0.5625rem);
   box-sizing: border-box;
 }
 
@@ -682,7 +707,7 @@
   inset-block-start: 0;
   inset-inline: 0;
   font-size: var(--andes-text-font-size, 0.875rem);
-  line-height: 3.75rem;
+  line-height: var(--andes-size-15, 3.75rem);
   text-align: center;
   color: var(--andes-color-foreground, var(--andes-upload-foreground-fallback));
 }
@@ -691,14 +716,15 @@
    picture it is only read out. */
 .andes-upload--card .andes-upload__meta {
   position: relative;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
   flex-direction: column;
   flex-wrap: nowrap;
   align-items: center;
   inline-size: 100%;
   min-inline-size: 0;
   box-sizing: border-box;
-  margin-block-start: 3.375rem;
+  --_value-upload-margin-block-start: 3.375rem;
+  margin-block-start: var(--_value-upload-margin-block-start);
   gap: 0;
   text-align: center;
 }
@@ -716,18 +742,18 @@
 .andes-upload--card .andes-upload__extra {
   flex: none;
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   overflow: hidden;
   clip-path: inset(50%);
 }
 
 .andes-upload__meta--sr {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   overflow: hidden;
   clip-path: inset(50%);
 }
@@ -737,7 +763,7 @@
 .andes-upload--card .andes-upload__actions {
   position: absolute;
   inset: var(--andes-space-2, 0.5rem);
-  z-index: 2;
+  z-index: var(--andes-z-index-raised, 2);
   justify-content: center;
   margin: 0;
   background-color: var(
@@ -752,9 +778,14 @@
   border-radius: var(--andes-radius-full, 9999px);
 }
 
-.andes-upload--card .andes-upload__item:hover .andes-upload__actions,
 .andes-upload--card .andes-upload__item:focus-within .andes-upload__actions {
   opacity: 1;
+}
+
+@media (hover: hover) {
+  .andes-upload--card .andes-upload__item:hover .andes-upload__actions {
+    opacity: 1;
+  }
 }
 
 @media (hover: none) {
@@ -764,12 +795,14 @@
 }
 
 .andes-upload--card .andes-upload__action {
-  font-size: 1rem;
+  font-size: var(--andes-font-size-md, 1rem);
   color: var(--andes-upload-action-fg);
 }
 
-.andes-upload--card .andes-upload__action:hover {
-  color: var(--andes-upload-action-fg);
+@media (hover: hover) {
+  .andes-upload--card .andes-upload__action:hover {
+    color: var(--andes-upload-action-fg);
+  }
 }
 
 .andes-upload--card .andes-upload__action:focus-visible {
@@ -778,9 +811,10 @@
 
 /* The line runs along the square (9px in from the tile's edges) and ends 33px above the bottom. */
 .andes-upload--card .andes-upload__progress {
-  inset-inline: 0.5625rem;
-  inset-block: auto 2.0625rem;
-  z-index: 3;
+  inset-inline: var(--andes-size-2-25, 0.5625rem);
+  --_value-upload-inset-block: 2.0625rem;
+  inset-block: auto var(--_value-upload-inset-block);
+  z-index: var(--andes-z-index-raised-high, 3);
 }
 
 .andes-upload--card .andes-upload__actions--busy {
@@ -793,11 +827,19 @@
    so that it wins over them, and through hover and a file being dragged over. The default
    trigger has no box of its own: it is a button, which draws its own invalid state. */
 .andes-upload__select--drag.andes-upload__select--invalid,
-.andes-upload__select--drag.andes-upload__select--invalid:hover,
 .andes-upload__select--drag.andes-upload__select--invalid[data-dragging],
-.andes-upload__select--card.andes-upload__select--invalid,
-.andes-upload__select--card.andes-upload__select--invalid:hover {
+.andes-upload__select--card.andes-upload__select--invalid {
   border-color: var(--andes-color-danger, var(--andes-upload-danger-fallback));
+}
+
+@media (hover: hover) {
+  .andes-upload__select--drag.andes-upload__select--invalid:hover,
+  .andes-upload__select--card.andes-upload__select--invalid:hover {
+    border-color: var(
+      --andes-color-danger,
+      var(--andes-upload-danger-fallback)
+    );
+  }
 }
 
 /* ----------------------------------------------------------------- field */
@@ -832,7 +874,7 @@
   min-inline-size: 0;
   block-size: var(--_andes-upload-field-height);
   overflow: hidden;
-  border: 1px solid var(--_andes-upload-field-border);
+  border: var(--andes-px-1, 1px) solid var(--_andes-upload-field-border);
   border-radius: var(--_andes-upload-field-radius);
   background-color: var(--_andes-upload-field-bg);
   color: var(--andes-color-foreground, var(--andes-upload-foreground-fallback));
@@ -856,24 +898,26 @@
   --_andes-upload-field-height: var(--andes-control-height-lg, 2.5rem);
   --_andes-upload-field-radius: var(--andes-control-radius-lg, 0.5rem);
   font-size: var(--andes-control-font-size-lg, 1rem);
-  line-height: 1.5rem;
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
-.andes-upload__field:hover {
-  border-color: var(--_andes-upload-field-border-hover);
+@media (hover: hover) {
+  .andes-upload__field:hover {
+    border-color: var(--_andes-upload-field-border-hover);
+  }
 }
 
 /* The hidden file input (or the clear button) holds the focus; the row shows it, on a mouse
    click as well as from the keyboard, as the text field does. */
 .andes-upload__field:focus-within {
   border-color: var(--_andes-upload-field-border-focus);
-  box-shadow: 0 0 0 2px var(--_andes-upload-field-ring);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px) var(--_andes-upload-field-ring);
   outline: none;
 }
 
 @media (forced-colors: active) {
   .andes-upload__field:focus-within {
-    outline: 2px solid Highlight;
+    outline: var(--andes-px-2, 2px) solid Highlight;
   }
 }
 
@@ -923,12 +967,13 @@
   align-self: stretch;
   max-inline-size: 60%;
   padding-inline: var(--_andes-upload-field-padding-x);
-  border-inline-end: 1px solid var(--_andes-upload-field-border);
+  border-inline-end: var(--andes-px-1, 1px) solid
+    var(--_andes-upload-field-border);
   background-color: var(
     --andes-color-muted,
     var(--andes-upload-muted-fallback)
   );
-  font-weight: 500;
+  font-weight: var(--andes-font-weight-medium, 500);
   white-space: nowrap;
   transition:
     background-color var(--_andes-upload-duration) ease,
@@ -941,12 +986,14 @@
   text-overflow: ellipsis;
 }
 
-.andes-upload__field:not([data-blocked]):hover .andes-upload__field-button {
-  background-color: color-mix(
-    in srgb,
-    var(--andes-color-muted, var(--andes-upload-muted-fallback)),
-    var(--andes-color-foreground, var(--andes-upload-foreground-fallback)) 6%
-  );
+@media (hover: hover) {
+  .andes-upload__field:not([data-blocked]):hover .andes-upload__field-button {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-muted, var(--andes-upload-muted-fallback)),
+      var(--andes-color-foreground, var(--andes-upload-foreground-fallback)) 6%
+    );
+  }
 }
 
 .andes-upload__field[data-disabled] .andes-upload__field-button {
@@ -993,8 +1040,8 @@
 
 .andes-upload__field-percent {
   flex: none;
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
   font-variant-numeric: tabular-nums;
   color: var(
     --andes-color-muted-foreground,
@@ -1008,10 +1055,14 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  max-block-size: calc(var(--_andes-upload-field-height) - 2px);
-  margin-inline: calc(var(--_andes-upload-field-padding-x) - 0.5rem);
+  inline-size: var(--andes-size-6, 1.5rem);
+  block-size: var(--andes-size-6, 1.5rem);
+  max-block-size: calc(
+    var(--_andes-upload-field-height) - var(--andes-px-2, 2px)
+  );
+  margin-inline: calc(
+    var(--_andes-upload-field-padding-x) - var(--andes-space-2, 0.5rem)
+  );
   margin-inline-start: 0;
   padding: 0;
   border: 0;
@@ -1028,18 +1079,23 @@
     background-color var(--_andes-upload-duration) ease;
 }
 
-.andes-upload__field-clear:hover {
-  background-color: var(
-    --andes-color-accent-hover,
-    var(--andes-upload-accent-hover-fallback)
-  );
-  color: var(--andes-color-foreground, var(--andes-upload-foreground-fallback));
+@media (hover: hover) {
+  .andes-upload__field-clear:hover {
+    background-color: var(
+      --andes-color-accent-hover,
+      var(--andes-upload-accent-hover-fallback)
+    );
+    color: var(
+      --andes-color-foreground,
+      var(--andes-upload-foreground-fallback)
+    );
+  }
 }
 
 .andes-upload__field-clear:focus-visible {
-  outline: 2px solid
+  outline: var(--andes-px-2, 2px) solid
     var(--andes-color-focus-ring, var(--andes-upload-focus-ring-fallback));
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
 }
 
 /* A thin progress line along the bottom edge, inside the border. */
@@ -1047,7 +1103,7 @@
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
-  block-size: 2px;
+  block-size: var(--andes-px-2, 2px);
   background-color: var(
     --andes-color-secondary,
     var(--andes-upload-secondary-fallback)
@@ -1057,6 +1113,7 @@
 
 .andes-upload__field-progress-bar {
   display: block;
+  inline-size: var(--_andes-upload-percent);
   block-size: 100%;
   background-color: var(
     --andes-upload-progress-color,
@@ -1068,9 +1125,9 @@
 
 .andes-upload__sr {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -1088,9 +1145,9 @@
 
 .andes-upload__live {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
@@ -1113,7 +1170,8 @@
 @media (prefers-reduced-motion: no-preference) {
   /* The loader turns while a file is sending. */
   .andes-upload__spin {
-    animation: andes-upload-spin 1s linear infinite;
+    animation: andes-upload-spin var(--andes-motion-duration-cycle, 1s) linear
+      infinite;
   }
 
   @keyframes andes-upload-spin {
@@ -1163,16 +1221,17 @@
       ease-out var(--_andes-upload-fill) forwards;
   }
 
+  /* prettier-ignore */
   .andes-upload__item[data-status='error'] .andes-upload__progress--leave,
-  .andes-upload__field[data-status='error']
-    .andes-upload__field-progress--leave {
+  .andes-upload__field[data-status='error'] .andes-upload__field-progress--leave {
     animation-delay: 0s;
   }
 
   /* Waiting for the first progress event: a segment sweeps along the track. */
   .andes-upload__progress[data-indeterminate]::after,
   .andes-upload__field-progress[data-indeterminate]::after {
-    animation: andes-upload-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    animation: andes-upload-sweep var(--andes-motion-duration-1400ms, 1.4s)
+      var(--andes-motion-ease-standard, cubic-bezier(0.4, 0, 0.2, 1)) infinite;
   }
 
   /* What changes when a file finishes (the spinner becomes the file's icon, the percent the
@@ -1184,7 +1243,7 @@
 
   .andes-upload__item[data-status='done'] .andes-upload__progress-bar,
   .andes-upload__field[data-status='done'] .andes-upload__field-progress-bar {
-    inline-size: 100% !important;
+    inline-size: 100%;
   }
 
   /* A thumbnail fades in when it arrives. */
@@ -1292,13 +1351,13 @@
   }
 
   .andes-upload--card .andes-upload__actions {
-    border: 1px solid CanvasText;
+    border: var(--andes-px-1, 1px) solid CanvasText;
   }
 
   .andes-upload__select--drag[data-dragging],
   .andes-upload__field[data-dragging] {
-    outline: 2px dashed Highlight;
-    outline-offset: -2px;
+    outline: var(--andes-px-2, 2px) dashed Highlight;
+    outline-offset: calc(-1 * var(--andes-px-2, 2px));
   }
 
   .andes-upload__select--drag.andes-upload__select--invalid,
@@ -1309,7 +1368,7 @@
   .andes-upload__field--invalid,
   .andes-upload__field[data-status='error'],
   .andes-upload__item[data-status='error'] .andes-upload__row--boxed {
-    border-width: 2px;
+    border-width: var(--andes-px-2, 2px);
   }
 }
 

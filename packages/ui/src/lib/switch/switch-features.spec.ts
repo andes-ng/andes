@@ -419,10 +419,10 @@ describe('AndesSwitch features', () => {
     it('lets status win over the checked and hover borders', () => {
       const sheet = css();
       const invalid = sheet.indexOf(
-        '.andes-switch-field--card.andes-switch-field--invalid,',
+        '.andes-switch-field--card.andes-switch-field--invalid {',
       );
       const warning = sheet.indexOf(
-        '.andes-switch-field--card.andes-switch-field--warning,',
+        '.andes-switch-field--card.andes-switch-field--warning {',
       );
       const checked = sheet.indexOf(
         '.andes-switch-field--card.andes-switch-field--checked {',
@@ -1253,8 +1253,12 @@ describe('AndesSwitch features', () => {
       expect(
         sheet.lastIndexOf('@media (forced-colors: none) {', lift),
       ).toBeGreaterThan(sheet.lastIndexOf('}', lift - 1) - 400);
-      expect(sheet.lastIndexOf('@media', lift)).toBe(
-        sheet.lastIndexOf('@media (forced-colors: none) {', lift),
+      // Nothing but the hover query sits between it and the lift.
+      const outer = sheet.lastIndexOf('@media (forced-colors: none) {', lift);
+      expect(sheet.slice(outer + 1, lift).match(/@media[^{]*/g) ?? []).toEqual(
+        sheet.slice(outer + 1, lift).includes('@media')
+          ? ['@media (hover: hover) ']
+          : [],
       );
     });
 
@@ -1294,20 +1298,14 @@ describe('AndesSwitch features', () => {
       const track = declaredValue(sheet, '.andes-switch', 'transition');
       const thumb = declaredValue(sheet, '.andes-switch__thumb', 'transition');
 
-      expect(track).toContain(
-        'background-color var(--andes-motion-duration-slow, 0.2s)',
-      );
-      expect(track).toContain(
-        'border-color var(--andes-motion-duration-slow, 0.2s)',
-      );
-      expect(thumb).toContain(
-        'inset-inline-start var(--andes-motion-duration-slow, 0.2s)',
-      );
-      expect(thumb).toContain('width var(--andes-motion-duration-slow, 0.2s)');
-      expect(thumb).toContain('var(--andes-motion-ease-in-out');
+      expect(track).toContain('background-color 0.2s');
+      expect(track).toContain('border-color 0.2s');
+      expect(thumb).toContain('inset-inline-start 0.2s');
+      expect(thumb).toContain('width 0.2s');
+      expect(thumb).toContain('cubic-bezier(0.645, 0.045, 0.355, 1)');
       expect(
         declaredValue(sheet, '.andes-switch__content', 'transition'),
-      ).toContain('inset-inline-start var(--andes-motion-duration-slow, 0.2s)');
+      ).toContain('inset-inline-start 0.2s');
     });
 
     it('rests the track text at an explicit 0 offset, because an auto offset cannot transition', () => {
@@ -1387,11 +1385,11 @@ describe('AndesSwitch features', () => {
       const press = `.andes-switch-field:active${NOT_BUSY_FIELD} > .andes-switch`;
 
       expect(motion).toContain(
-        `${press} .andes-switch__thumb { --_andes-switch-thumb-width: min( calc(var(--andes-switch-resolved-thumb-size) * 1.3),`,
+        `${press} .andes-switch__thumb { --_andes-switch-thumb-width: min(calc(var(--andes-switch-resolved-thumb-size) * 1.3),`,
       );
       // Capped at the room inside the track, so the thumb never leaves it.
       expect(motion).toContain(
-        'calc(100% - 2 * var(--andes-switch-resolved-track-padding) + 2px) );',
+        'calc(100% - 2 * var(--andes-switch-resolved-track-padding) + 2px));',
       );
     });
 
@@ -1417,7 +1415,7 @@ describe('AndesSwitch features', () => {
           'inset-inline-start',
         ),
       ).toBe(
-        'calc( 100% - var(--_andes-switch-thumb-width) - var(--andes-switch-resolved-track-padding) + 1px )',
+        'calc(100% - var(--_andes-switch-thumb-width) - var(--andes-switch-resolved-track-padding) + 1px)',
       );
     });
 

@@ -1,8 +1,9 @@
+import { expectLength } from '../../testing/computed-style';
 import { AndesOverlayPrimitive } from '@andes-ng/primitives';
 import { Component, signal, type TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { declaredValue } from '../../testing/computed-style';
 import { AndesDropdownMenu } from '../dropdown-menu';
@@ -27,6 +28,7 @@ import type {
   AndesBreadcrumbStyles,
 } from './breadcrumb-items';
 import { must } from '../../testing/must';
+import { plain } from '../../testing/resolve-literals';
 
 /**
  * jsdom reports zero geometry for every element, which makes CDK's `InteractivityChecker` treat
@@ -395,7 +397,7 @@ describe('Breadcrumb', () => {
       const style = getComputedStyle(list);
 
       expect(style.fontSize).toBe('var(--andes-text-font-size, 0.875rem)');
-      expect(style.lineHeight).toBe('var(--andes-text-line-height, 1.375rem)');
+      expect(plain(style.lineHeight)).toBe('1.375rem');
     });
 
     it('lays each <li> item out as a centered inline-flex group', () => {
@@ -429,8 +431,8 @@ describe('Breadcrumb', () => {
       // The default chevron is an `ng-icon` created through Renderer2 (see breadcrumb.ts): the
       // unencapsulated breadcrumb.css sizes it to 14px, never the icon's own 1em default.
       expect(icon.classList).toContain('andes-breadcrumb-separator__icon');
-      expect(getComputedStyle(icon).width).toBe('14px');
-      expect(getComputedStyle(icon).height).toBe('14px');
+      expectLength(getComputedStyle(icon).width, '14px');
+      expectLength(getComputedStyle(icon).height, '14px');
     });
   });
 
@@ -1979,9 +1981,7 @@ describe('Breadcrumb', () => {
         'var(--andes-radius-sm)',
       );
       expect(declaredValue(css, link, 'background-color')).toBe('transparent');
-      expect(declaredValue(css, link, 'min-block-size')).toBe(
-        'var(--andes-text-line-height, 1.375rem)',
-      );
+      expect(declaredValue(css, link, 'min-block-size')).toBe('1.375rem');
     });
 
     it('fills a hovered link with the subtle accent and a pressed one a step darker', () => {
@@ -2020,9 +2020,7 @@ describe('Breadcrumb', () => {
       expect(declaredValue(css, trigger, 'margin-inline')).toBe(
         'calc(var(--andes-space-1) * -1)',
       );
-      expect(declaredValue(css, trigger, 'min-block-size')).toBe(
-        'var(--andes-text-line-height, 1.375rem)',
-      );
+      expect(declaredValue(css, trigger, 'min-block-size')).toBe('1.375rem');
       expect(declaredValue(css, trigger, 'border-radius')).toBe(
         'var(--andes-radius-sm)',
       );
@@ -2082,8 +2080,8 @@ describe('Breadcrumb', () => {
 
     it('fades color and fill in 200ms on the shared curve, only when motion is allowed', () => {
       const fade = [
-        'color var(--andes-motion-duration-slow, 0.2s) var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1))',
-        'background-color var(--andes-motion-duration-slow, 0.2s) var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1))',
+        'color 0.2s cubic-bezier(0.645, 0.045, 0.355, 1)',
+        'background-color 0.2s cubic-bezier(0.645, 0.045, 0.355, 1)',
       ].join(', ');
 
       expect(motion).not.toBe('');

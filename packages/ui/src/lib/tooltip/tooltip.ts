@@ -173,11 +173,10 @@ function closeSourceOf(
     : 'imperative';
 }
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof matchMedia === 'function' &&
-    matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
+function prefersReducedMotion(document: Document): boolean {
+  return !!document.defaultView?.matchMedia?.(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
 }
 
 /**
@@ -895,7 +894,7 @@ export class AndesTooltip {
       !root ||
       !pane ||
       typeof root.animate !== 'function' ||
-      prefersReducedMotion()
+      prefersReducedMotion(root.ownerDocument)
     ) {
       return;
     }
@@ -918,9 +917,13 @@ export class AndesTooltip {
         easing: 'cubic-bezier(0.645, 0.045, 0.355, 1)',
       },
     );
-    const done = () => root.removeAttribute('data-handoff');
-    glide.addEventListener('finish', done);
-    glide.addEventListener('cancel', done);
+    const ended = new AbortController();
+    const done = () => {
+      ended.abort();
+      root.removeAttribute('data-handoff');
+    };
+    glide.addEventListener('finish', done, { signal: ended.signal });
+    glide.addEventListener('cancel', done, { signal: ended.signal });
   }
 
   /**

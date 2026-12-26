@@ -518,6 +518,7 @@ export class AndesSelect
   private readonly _panelDirection = signal<'ltr' | 'rtl' | null>(null);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
+  private blurTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly directionality = inject(Directionality, { optional: true });
   private hasFocus = false;
   private destroyed = false;
@@ -876,7 +877,10 @@ export class AndesSelect
 
   constructor() {
     super();
-    inject(DestroyRef).onDestroy(() => (this.destroyed = true));
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      clearTimeout(this.blurTimer);
+    });
 
     this.overlay.configure({
       // `menu` is the closest preset: anchored to the trigger, click-opened, dismissed
@@ -1387,11 +1391,11 @@ export class AndesSelect
     if (!this.hasFocus || this.ownsElement(event.relatedTarget)) {
       return;
     }
-    setTimeout(() => {
+    this.blurTimer = setTimeout(() => {
       if (
         this.destroyed ||
         !this.hasFocus ||
-        this.ownsElement(document.activeElement)
+        this.ownsElement(this.document.activeElement)
       ) {
         return;
       }

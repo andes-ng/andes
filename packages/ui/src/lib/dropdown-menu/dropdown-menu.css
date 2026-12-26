@@ -17,9 +17,12 @@
  */
 .andes-dropdown-menu__content,
 .andes-dropdown-menu__popup {
-  --andes-dropdown-menu-shadow:
-    0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 9px 28px 8px rgb(0 0 0 / 5%);
+  --andes-dropdown-menu-shadow: var(
+    --andes-shadow-popup,
+    0 6px 16px 0 rgb(0 0 0 / 8%),
+    0 3px 6px -4px rgb(0 0 0 / 12%),
+    0 9px 28px 8px rgb(0 0 0 / 5%)
+  );
   --andes-dropdown-menu-hover: color-mix(
     in srgb,
     var(--andes-color-foreground) 4%,
@@ -34,9 +37,12 @@
 
 [data-andes-theme='dark'] .andes-dropdown-menu__content,
 [data-andes-theme='dark'] .andes-dropdown-menu__popup {
-  --andes-dropdown-menu-shadow:
-    0 6px 16px 0 rgb(0 0 0 / 40%), 0 3px 6px -4px rgb(0 0 0 / 48%),
-    0 9px 28px 8px rgb(0 0 0 / 20%);
+  --andes-dropdown-menu-shadow: var(
+    --andes-shadow-popup-strong,
+    0 6px 16px 0 rgb(0 0 0 / 40%),
+    0 3px 6px -4px rgb(0 0 0 / 48%),
+    0 9px 28px 8px rgb(0 0 0 / 20%)
+  );
   --andes-dropdown-menu-hover: color-mix(
     in srgb,
     var(--andes-color-foreground) 8%,
@@ -66,9 +72,9 @@
    */
   min-width: var(--andes-dropdown-menu-min-width, 0);
   /* Never wider or taller than the viewport, so a phone-width screen scrolls inside. */
-  max-width: min(20rem, 100vw - 2 * var(--andes-space-4));
+  max-width: min(var(--andes-size-80, 20rem), 100vw - 2 * var(--andes-space-4));
   max-height: min(
-    var(--andes-dropdown-menu-max-height, 24rem),
+    var(--andes-dropdown-menu-max-height, var(--andes-size-96, 24rem)),
     100dvh - 2 * var(--andes-space-4)
   );
   overflow-y: auto;
@@ -105,28 +111,31 @@
  */
 .andes-dropdown-menu__content[data-side='bottom'],
 .andes-dropdown-menu__popup[data-side='bottom'] {
-  --andes-dropdown-menu-enter-from: 0 -4px;
+  --andes-dropdown-menu-enter-from: 0 calc(-1 * var(--andes-px-4, 4px));
 }
 
 .andes-dropdown-menu__content[data-side='top'],
 .andes-dropdown-menu__popup[data-side='top'] {
-  --andes-dropdown-menu-enter-from: 0 4px;
+  --andes-dropdown-menu-enter-from: 0 var(--andes-px-4, 4px);
 }
 
 .andes-dropdown-menu__content[data-side='left'],
 .andes-dropdown-menu__popup[data-side='left'] {
-  --andes-dropdown-menu-enter-from: 4px 0;
+  --andes-dropdown-menu-enter-from: var(--andes-px-4, 4px) 0;
 }
 
 .andes-dropdown-menu__content[data-side='right'],
 .andes-dropdown-menu__popup[data-side='right'] {
-  --andes-dropdown-menu-enter-from: -4px 0;
+  --andes-dropdown-menu-enter-from: calc(-1 * var(--andes-px-4, 4px)) 0;
 }
 
 @keyframes andes-dropdown-menu-enter {
   from {
     opacity: 0;
-    translate: var(--andes-dropdown-menu-enter-from, 0 -4px);
+    translate: var(
+      --andes-dropdown-menu-enter-from,
+      0 calc(-1 * var(--andes-px-4, 4px))
+    );
   }
 
   to {
@@ -143,14 +152,18 @@
 
   to {
     opacity: 0;
-    translate: var(--andes-dropdown-menu-enter-from, 0 -4px);
+    translate: var(
+      --andes-dropdown-menu-enter-from,
+      0 calc(-1 * var(--andes-px-4, 4px))
+    );
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .andes-dropdown-menu__content[data-state='open'],
   .andes-dropdown-menu__popup {
-    animation: andes-dropdown-menu-enter 150ms cubic-bezier(0.2, 0, 0, 1);
+    animation: andes-dropdown-menu-enter var(--andes-motion-duration-mid, 150ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
   }
 
   /*
@@ -181,14 +194,14 @@
   align-items: center;
   gap: var(--andes-space-2);
   box-sizing: border-box;
-  min-height: 2rem;
+  min-height: var(--andes-size-8, 2rem);
   padding: var(--andes-space-1) var(--andes-space-3);
   border-radius: var(--andes-radius-sm);
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-text-font-size, 0.875rem);
   line-height: var(--andes-text-line-height, 1.375rem);
-  transition: background-color var(--andes-motion-duration-fast, 0.1s)
-    var(--andes-motion-ease-out, cubic-bezier(0.215, 0.61, 0.355, 1));
+  transition: background-color var(--andes-motion-duration-fast, 120ms)
+    var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
   color: inherit;
   cursor: pointer;
   user-select: none;
@@ -203,9 +216,14 @@
 }
 
 /* Hover and keyboard focus only tint the row; the text keeps its color. */
-.andes-dropdown-menu__item:hover:not([data-disabled]),
 .andes-dropdown-menu__item[data-active]:not([data-disabled]) {
   background-color: var(--andes-dropdown-menu-hover);
+}
+
+@media (hover: hover) {
+  .andes-dropdown-menu__item:hover:not([data-disabled]) {
+    background-color: var(--andes-dropdown-menu-hover);
+  }
 }
 
 /* A disabled row is dimmed to a fraction of the text color. */
@@ -230,19 +248,25 @@
  * exactly this "red text on a dark surface" case and reaches 7.7:1. Once the token
  * exists both rules resolve to it.
  */
-[data-andes-theme='dark']
-  .andes-dropdown-menu__item[data-variant='destructive'] {
+/* prettier-ignore */
+[data-andes-theme='dark'] .andes-dropdown-menu__item[data-variant='destructive'] {
   color: var(--andes-color-danger-text, var(--andes-color-danger-ghost));
 }
 
-.andes-dropdown-menu__item[data-variant='destructive']:hover:not(
-    [data-disabled]
-  ),
 .andes-dropdown-menu__item[data-variant='destructive'][data-active]:not(
     [data-disabled]
   ) {
   background-color: var(--andes-color-danger);
   color: var(--andes-color-danger-foreground);
+}
+
+@media (hover: hover) {
+  .andes-dropdown-menu__item[data-variant='destructive']:hover:not(
+      [data-disabled]
+    ) {
+    background-color: var(--andes-color-danger);
+    color: var(--andes-color-danger-foreground);
+  }
 }
 
 /*
@@ -258,8 +282,8 @@
 }
 
 .andes-dropdown-menu__item svg {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
   flex-shrink: 0;
 }
 
@@ -275,8 +299,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
   flex-shrink: 0;
 }
 
@@ -288,8 +312,8 @@
  * stay the same size as each other regardless of the item's font-size.
  */
 .andes-dropdown-menu__indicator svg {
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 /* The check and dot are lucide glyphs: the item's own colour (not the muted tone a projected
@@ -301,8 +325,8 @@
 }
 
 .andes-dropdown-menu__indicator ng-icon {
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 /* Lucide's small circle, filled: the selected radio item's 8px dot. */
@@ -313,7 +337,7 @@
 
 .andes-dropdown-menu__separator {
   flex-shrink: 0;
-  height: 1px;
+  height: var(--andes-px-1, 1px);
   /* 4px above and below, inside the panel's own padding: 9px of rhythm in all. */
   margin: var(--andes-space-1) 0;
   background-color: var(--andes-dropdown-menu-divider);
@@ -326,7 +350,7 @@
  */
 .andes-dropdown-menu__label {
   display: block;
-  padding: 0.3125rem var(--andes-space-3);
+  padding: var(--andes-size-1-25, 0.3125rem) var(--andes-space-3);
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-text-font-size, 0.875rem);
   line-height: var(--andes-text-line-height, 1.375rem);
@@ -345,7 +369,7 @@
 .andes-dropdown-menu__content:has(.andes-dropdown-menu__indicator)
   .andes-dropdown-menu__label {
   padding-inline-start: calc(
-    var(--andes-space-2) + 1rem + var(--andes-space-2)
+    var(--andes-space-2) + var(--andes-space-4, 1rem) + var(--andes-space-2)
   );
 }
 
@@ -354,8 +378,9 @@
   white-space: nowrap;
   margin-inline-start: auto;
   padding-inline-start: var(--andes-space-4);
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  --_value-dropdown-menu-letter-spacing: 0.05em;
+  letter-spacing: var(--_value-dropdown-menu-letter-spacing);
   color: var(--andes-color-muted-foreground);
 }
 
@@ -396,13 +421,22 @@
  * themes (4.17:1 light, 4.07:1 dark), so a selected row that is also hovered/focused
  * pulls its blue a step towards the foreground - still visibly "the selected one".
  */
-.andes-dropdown-menu__item[data-selected]:hover:not([data-disabled]),
 .andes-dropdown-menu__item[data-selected][data-active]:not([data-disabled]) {
   color: color-mix(
     in srgb,
     var(--andes-color-primary-text) 75%,
     var(--andes-color-foreground)
   );
+}
+
+@media (hover: hover) {
+  .andes-dropdown-menu__item[data-selected]:hover:not([data-disabled]) {
+    color: color-mix(
+      in srgb,
+      var(--andes-color-primary-text) 75%,
+      var(--andes-color-foreground)
+    );
+  }
 }
 
 .andes-dropdown-menu__group {
@@ -417,7 +451,7 @@
 .andes-dropdown-menu__separator[data-dashed] {
   height: 0;
   background-color: transparent;
-  border-top-width: 1px;
+  border-top-width: var(--andes-px-1, 1px);
   border-top-style: dashed;
   border-top-color: var(--andes-color-border);
 }
@@ -428,8 +462,8 @@
   white-space: nowrap;
   margin-inline-start: auto;
   padding-inline-start: var(--andes-space-4);
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
   color: var(--andes-color-muted-foreground);
 }
 
@@ -444,12 +478,8 @@
  * on the red hover fill they would be unreadable. On the plain hover tint they keep their
  * muted color.
  */
-.andes-dropdown-menu__item[data-variant='destructive']
-  :is(
-    .andes-dropdown-menu__item-icon,
-    .andes-dropdown-menu__shortcut,
-    .andes-dropdown-menu__extra
-  ) {
+/* prettier-ignore */
+.andes-dropdown-menu__item[data-variant='destructive'] :is(.andes-dropdown-menu__item-icon, .andes-dropdown-menu__shortcut, .andes-dropdown-menu__extra) {
   color: inherit;
 }
 
@@ -473,13 +503,13 @@
   margin-inline-start: auto;
   margin-inline-end: calc(var(--andes-space-1) * -1);
   padding-inline-start: var(--andes-space-2);
-  font-size: 0.75rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
 }
 
 .andes-dropdown-menu__expand-icon svg,
 .andes-dropdown-menu__expand-icon ng-icon.andes-dropdown-menu__chevron {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
 }
 
 /* The default chevron points at the inline end, so a right-to-left menu mirrors it. */
@@ -499,8 +529,8 @@
  */
 .andes-dropdown-menu__arrow {
   position: absolute;
-  width: 16px;
-  height: 9px;
+  width: var(--andes-px-16, 16px);
+  height: var(--andes-px-9, 9px);
   background-color: var(--andes-color-popover);
   clip-path: path(
     'M 0 9 A 4 4 0 0 0 2.83 7.83 L 6.59 4.07 A 2 2 0 0 1 9.41 4.07 L 13.17 7.83 A 4 4 0 0 0 16 9 Z'
@@ -509,26 +539,38 @@
 }
 
 .andes-dropdown-menu__arrow[data-side='bottom'] {
-  top: -8px;
-  left: calc(var(--andes-dropdown-menu-arrow-offset, 20px) - 8px);
+  top: calc(-1 * var(--andes-px-8, 8px));
+  left: calc(
+    var(--andes-dropdown-menu-arrow-offset, var(--andes-px-20, 20px)) -
+      var(--andes-px-8, 8px)
+  );
 }
 
 .andes-dropdown-menu__arrow[data-side='top'] {
-  bottom: -8px;
-  left: calc(var(--andes-dropdown-menu-arrow-offset, 20px) - 8px);
+  bottom: calc(-1 * var(--andes-px-8, 8px));
+  left: calc(
+    var(--andes-dropdown-menu-arrow-offset, var(--andes-px-20, 20px)) -
+      var(--andes-px-8, 8px)
+  );
   transform: rotate(180deg);
 }
 
 /* Turned a quarter, the 16 x 9 box covers 9 x 16 around its own center. */
 .andes-dropdown-menu__arrow[data-side='right'] {
-  left: -11.5px;
-  top: calc(var(--andes-dropdown-menu-arrow-offset, 20px) - 4.5px);
+  left: calc(-1 * var(--andes-px-11-5, 11.5px));
+  top: calc(
+    var(--andes-dropdown-menu-arrow-offset, var(--andes-px-20, 20px)) -
+      var(--andes-px-4-5, 4.5px)
+  );
   transform: rotate(-90deg);
 }
 
 .andes-dropdown-menu__arrow[data-side='left'] {
-  right: -11.5px;
-  top: calc(var(--andes-dropdown-menu-arrow-offset, 20px) - 4.5px);
+  right: calc(-1 * var(--andes-px-11-5, 11.5px));
+  top: calc(
+    var(--andes-dropdown-menu-arrow-offset, var(--andes-px-20, 20px)) -
+      var(--andes-px-4-5, 4.5px)
+  );
   transform: rotate(90deg);
 }
 
@@ -565,8 +607,8 @@
   color: var(--andes-color-popover-foreground);
   box-shadow: var(--andes-dropdown-menu-shadow);
   font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
 }
 
 .andes-dropdown-menu__popup .andes-dropdown-menu__content {

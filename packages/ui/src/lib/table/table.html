@@ -2,6 +2,7 @@
 <div class="andes-table__wrapper">
   <div
     #container
+    andesScrollTabStop
     class="andes-table__container"
     [class.andes-table__container--scroll-y]="scrollYLength() || fill()"
     [class.andes-table__container--sticky]="stickyOffsetLength()"
@@ -11,7 +12,7 @@
     [class.andes-table__container--bordered]="bordered()"
     [class]="partClass('container')"
     [style]="partStyle('container')"
-    [style.max-height]="scrollYLength()"
+    [style.--_andes-table-scroll-height]="scrollYLength()"
     (scroll)="onContainerScroll($event)"
   >
     <table

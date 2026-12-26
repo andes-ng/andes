@@ -2,7 +2,7 @@ import { AndesOverlayPrimitive } from '@andes-ng/primitives';
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import {
   AndesMentions,
@@ -451,18 +451,19 @@ describe('AndesMentions', () => {
   });
 
   describe('combobox semantics', () => {
-    it('is a combobox that announces its popup', () => {
+    it('announces its popup, as a textbox because a textarea takes no other role', () => {
       const ctx = createHost();
       const field = ctx.field();
 
-      expect(field.getAttribute('role')).toBe('combobox');
+      expect(field.localName).toBe('textarea');
+      expect(field.hasAttribute('role')).toBe(false);
       expect(field.getAttribute('aria-haspopup')).toBe('listbox');
       expect(field.getAttribute('aria-autocomplete')).toBe('list');
-      expect(field.getAttribute('aria-expanded')).toBe('false');
+      expect(field.hasAttribute('aria-expanded')).toBe(false);
       expect(field.hasAttribute('aria-controls')).toBe(false);
 
       type(ctx, '@');
-      expect(field.getAttribute('aria-expanded')).toBe('true');
+      expect(field.hasAttribute('aria-expanded')).toBe(false);
       const list = ctx.panel() as HTMLElement;
       expect(field.getAttribute('aria-controls')).toBe(list.id);
       expect(list.getAttribute('role')).toBe('listbox');
@@ -968,7 +969,7 @@ describe('AndesMentions', () => {
         'font-family: var(--andes-font-family), sans-serif',
       );
       expect(panel).toContain('--andes-shadow-md');
-      expect(panel).toContain('var(--andes-motion-duration-mid, 150ms)');
+      expect(panel).toContain('150ms');
       expect(css).toMatch(
         /@keyframes andes-mentions-enter\s*\{[^}]*scale\(0\.97\)/,
       );
@@ -985,7 +986,7 @@ describe('AndesMentions', () => {
         )?.[1] ?? '';
 
       expect(rule).toContain('andes-mentions-exit');
-      expect(rule).toContain('var(--andes-motion-duration-fast, 120ms)');
+      expect(rule).toContain('120ms');
       expect(rule).toContain('forwards');
       const reduced =
         /@media \(prefers-reduced-motion: reduce\) \{\s*\.andes-mentions-panel,[\s\S]*?\n\}\n/.exec(

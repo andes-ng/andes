@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';

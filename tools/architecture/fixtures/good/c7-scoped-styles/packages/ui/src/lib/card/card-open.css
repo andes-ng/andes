@@ -1,0 +1,9 @@
+.andes-card p,
+andes-card {
+  color: inherit;
+}
+@keyframes andes-card-in {
+  from {
+    opacity: 0;
+  }
+}

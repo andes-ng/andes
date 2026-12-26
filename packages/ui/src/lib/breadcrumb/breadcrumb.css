@@ -54,9 +54,11 @@
   text-decoration: none;
 }
 
-.andes-breadcrumb-link:hover:where(:not([aria-current='page'])) {
-  background-color: var(--andes-color-accent);
-  color: var(--andes-color-foreground);
+@media (hover: hover) {
+  .andes-breadcrumb-link:hover:where(:not([aria-current='page'])) {
+    background-color: var(--andes-color-accent);
+    color: var(--andes-color-foreground);
+  }
 }
 
 .andes-breadcrumb-link:active:where(:not([aria-current='page'])) {
@@ -65,8 +67,8 @@
 }
 
 .andes-breadcrumb-link:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 .andes-breadcrumb-page {
@@ -84,8 +86,8 @@
 .andes-breadcrumb-icon {
   display: inline-flex;
   flex-shrink: 0;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: var(--andes-size-3-5, 0.875rem);
+  height: var(--andes-size-3-5, 0.875rem);
 }
 
 .andes-breadcrumb-icon svg {
@@ -109,8 +111,8 @@ ng-icon.andes-breadcrumb-menu-trigger__icon {
 }
 
 ng-icon.andes-breadcrumb-separator__icon {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: var(--andes-size-3-5, 0.875rem);
+  height: var(--andes-size-3-5, 0.875rem);
 }
 
 /* The default chevron points toward the next crumb, which in right-to-left text is the left. */
@@ -125,14 +127,14 @@ ng-icon.andes-breadcrumb-separator__icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
+  width: var(--andes-size-6, 1.5rem);
   height: var(--andes-text-line-height, 1.375rem);
   color: var(--andes-color-muted-foreground);
 }
 
 ng-icon.andes-breadcrumb-ellipsis__icon {
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 /* The interactive (dropdown) mode of AndesBreadcrumbEllipsis. The host keeps its own box
@@ -153,10 +155,16 @@ ng-icon.andes-breadcrumb-ellipsis__icon {
   cursor: pointer;
 }
 
-.andes-breadcrumb-ellipsis__trigger:hover,
 .andes-breadcrumb-ellipsis__trigger[aria-expanded='true'] {
   background-color: var(--andes-color-accent);
   color: var(--andes-color-foreground);
+}
+
+@media (hover: hover) {
+  .andes-breadcrumb-ellipsis__trigger:hover {
+    background-color: var(--andes-color-accent);
+    color: var(--andes-color-foreground);
+  }
 }
 
 .andes-breadcrumb-ellipsis__trigger:active {
@@ -164,8 +172,8 @@ ng-icon.andes-breadcrumb-ellipsis__icon {
 }
 
 .andes-breadcrumb-ellipsis__trigger:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* The internal dropdown wrapper (ellipsis and crumb menus) adds no box of its own, so the
@@ -201,7 +209,6 @@ ng-icon.andes-breadcrumb-ellipsis__icon {
    row - not just the text - is a click target, and drops `.andes-breadcrumb-link`'s own hover
    underline/color, which would fight the menu item's own hover/active highlight. */
 .andes-breadcrumb-menu-entry,
-.andes-breadcrumb-menu-entry:hover,
 .andes-breadcrumb-menu-entry:active {
   display: inline-flex;
   flex: 1;
@@ -216,11 +223,27 @@ ng-icon.andes-breadcrumb-ellipsis__icon {
   text-decoration: none;
 }
 
+@media (hover: hover) {
+  .andes-breadcrumb-menu-entry:hover {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--andes-space-2);
+    min-block-size: 0;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
 .andes-breadcrumb-menu-entry__icon {
   display: inline-flex;
   flex-shrink: 0;
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 .andes-breadcrumb-menu-entry__icon svg {
@@ -256,10 +279,16 @@ ng-icon.andes-breadcrumb-ellipsis__icon {
   cursor: pointer;
 }
 
-.andes-breadcrumb-menu-trigger:hover:not(:disabled),
 .andes-breadcrumb-menu-trigger[aria-expanded='true']:not(:disabled) {
   background-color: var(--andes-color-accent);
   color: var(--andes-color-foreground);
+}
+
+@media (hover: hover) {
+  .andes-breadcrumb-menu-trigger:hover:not(:disabled) {
+    background-color: var(--andes-color-accent);
+    color: var(--andes-color-foreground);
+  }
 }
 
 .andes-breadcrumb-menu-trigger:active:not(:disabled) {
@@ -267,8 +296,8 @@ ng-icon.andes-breadcrumb-ellipsis__icon {
 }
 
 .andes-breadcrumb-menu-trigger:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* A last crumb that has a menu is still the current page. It is a control, so it keeps the
@@ -286,8 +315,8 @@ ng-icon.andes-breadcrumb-ellipsis__icon {
 
 ng-icon.andes-breadcrumb-menu-trigger__icon {
   flex-shrink: 0;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: var(--andes-size-3-5, 0.875rem);
+  height: var(--andes-size-3-5, 0.875rem);
 }
 
 /* An `[items]` crumb with a `menu` AND its own link: the link navigates, and a caret-only
@@ -338,16 +367,22 @@ ng-icon.andes-breadcrumb-menu-trigger__icon {
 /* Forced colors replaces the tokens with the system palette: the hover fill and the focus ring
    are drawn from it so they stay visible. */
 @media (forced-colors: active) {
-  .andes-breadcrumb-link:hover:where(:not([aria-current='page'])),
   .andes-breadcrumb-link:active:where(:not([aria-current='page'])),
-  .andes-breadcrumb-menu-trigger:hover:not(:disabled),
   .andes-breadcrumb-menu-trigger[aria-expanded='true']:not(:disabled),
   .andes-breadcrumb-menu-trigger:active:not(:disabled),
-  .andes-breadcrumb-ellipsis__trigger:hover,
   .andes-breadcrumb-ellipsis__trigger[aria-expanded='true'],
   .andes-breadcrumb-ellipsis__trigger:active {
     background-color: Highlight;
     color: HighlightText;
+  }
+
+  @media (hover: hover) {
+    .andes-breadcrumb-link:hover:where(:not([aria-current='page'])),
+    .andes-breadcrumb-menu-trigger:hover:not(:disabled),
+    .andes-breadcrumb-ellipsis__trigger:hover {
+      background-color: Highlight;
+      color: HighlightText;
+    }
   }
 
   .andes-breadcrumb-link:focus-visible,
@@ -363,20 +398,26 @@ ng-icon.andes-breadcrumb-menu-trigger__icon {
   }
 
   .andes-breadcrumb-menu-entry,
-  .andes-breadcrumb-menu-entry:hover,
   .andes-breadcrumb-menu-entry:active {
     background-color: transparent;
     color: inherit;
+  }
+
+  @media (hover: hover) {
+    .andes-breadcrumb-menu-entry:hover {
+      background-color: transparent;
+      color: inherit;
+    }
   }
 }
 
 .andes-breadcrumb-ellipsis__sr-only,
 .andes-breadcrumb-sr-only {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
   padding: 0;
-  margin: -1px;
+  margin: calc(-1 * var(--andes-px-1, 1px));
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;

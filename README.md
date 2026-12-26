@@ -21,6 +21,7 @@ Storybook is configured on `packages/ui`; there is intentionally no `apps/docs` 
 
 - Node.js 22.12 or newer
 - pnpm 11.1 or newer
+- [APM](https://github.com/microsoft/apm) 1.0.0, only to work with a coding agent
 
 ## Get started
 
@@ -29,6 +30,9 @@ corepack enable
 pnpm install
 pnpm storybook
 ```
+
+With a coding agent, run `apm install` once to get the repository's skills; the git hooks keep them current after that
+([ADR 0013](docs/adr/0013-apm-installs-the-agent-skills-and-hooks-from-one-source.md)).
 
 Useful commands:
 

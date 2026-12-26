@@ -14,14 +14,14 @@ describe('AndesCalendar styles', () => {
         'transition',
       );
       expect(chip).toBe(
-        'background-color var(--andes-motion-duration-fast, 120ms) var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)), color var(--andes-motion-duration-fast, 120ms) var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))',
+        'background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1)',
       );
       for (const selector of [
         '.andes-calendar__nav',
         '.andes-calendar__caption--button',
       ]) {
         expect(declaredValue(source, selector, 'transition')).toBe(
-          'color var(--andes-motion-duration-fast, 120ms) var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))',
+          'color 120ms cubic-bezier(0.2, 0, 0, 1)',
         );
       }
     });

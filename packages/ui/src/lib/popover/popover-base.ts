@@ -399,6 +399,9 @@ export abstract class AndesPopoverBase {
   /** Body rendered by the shared panel shell, below the header. */
   readonly panelBody: Signal<AndesPopoverRenderable | null | undefined> =
     signal(null);
+  /** `id` of the trigger: the name a panel with no title of its own takes. */
+  protected readonly triggerId = signal<string | null>(null);
+
   /** `aria-labelledby` of the panel. */
   readonly panelLabelledBy: Signal<string | null> = signal(null);
   /** `aria-describedby` of the panel. */
@@ -550,6 +553,7 @@ export abstract class AndesPopoverBase {
   /** @internal */
   registerTriggerHost(element: HTMLElement): void {
     this.triggerHost = element;
+    this.labelFrom(element);
   }
 
   /**
@@ -586,6 +590,15 @@ export abstract class AndesPopoverBase {
   /** @internal The focusable element inside a wrapper trigger, where focus returns on close. */
   registerFocusTarget(element: HTMLElement | null): void {
     this.focusTarget = element;
+    if (element) {
+      this.labelFrom(element);
+    }
+  }
+
+  /** Keeps the id of the element that opens the panel, giving it one if it has none. */
+  private labelFrom(element: HTMLElement): void {
+    element.id ||= `${this.overlay.contentId}-trigger`;
+    this.triggerId.set(element.id);
   }
 
   /** @internal */
@@ -802,7 +815,9 @@ export abstract class AndesPopoverBase {
     const anchor = this.overlay.anchor();
     const token = anchor
       ? Number.parseFloat(
-          getComputedStyle(anchor).getPropertyValue('--andes-popover-gap'),
+          this.document.defaultView
+            ?.getComputedStyle?.(anchor)
+            .getPropertyValue('--andes-popover-gap') ?? '',
         )
       : Number.NaN;
     const gap = Number.isFinite(token)
@@ -1187,7 +1202,10 @@ export abstract class AndesPopoverBase {
     const align = this.resolvedAlign();
     // The arrow's footprint must clear the corner radius, whatever the radius is set to.
     const radius =
-      parseFloat(getComputedStyle(panelElement).borderTopLeftRadius) || 0;
+      parseFloat(
+        this.document.defaultView?.getComputedStyle(panelElement)
+          .borderTopLeftRadius ?? '',
+      ) || 0;
     const edgeInset = Math.max(
       ARROW_EDGE_INSET,
       radius + ARROW_HALF_WIDTH + ARROW_CORNER_GAP,

@@ -274,7 +274,9 @@ export class AndesTableColumnSettings implements OnInit {
 
   protected captureDirection(): void {
     this.dir.set(
-      getComputedStyle(this.host.nativeElement).direction === 'rtl'
+      this.host.nativeElement.ownerDocument.defaultView?.getComputedStyle(
+        this.host.nativeElement,
+      ).direction === 'rtl'
         ? 'rtl'
         : 'ltr',
     );

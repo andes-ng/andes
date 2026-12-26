@@ -36,6 +36,7 @@ import {
 } from '../button';
 import { AndesInput } from '../input';
 import { AndesSelect } from '../select';
+import { andesNameWithVisibleText, AndesVisibleText } from '../visible-text';
 import { getAndesPaginationRange } from './pagination-range';
 
 export type { AndesPaginationItem } from './pagination-range';
@@ -269,7 +270,14 @@ const RESPONSIVE_QUERY = '(max-width: 575.98px)';
       lucideLoaderCircle,
     }),
   ],
-  imports: [AndesButton, AndesInput, AndesSelect, NgIcon, NgTemplateOutlet],
+  imports: [
+    AndesButton,
+    AndesInput,
+    AndesSelect,
+    NgIcon,
+    NgTemplateOutlet,
+    AndesVisibleText,
+  ],
   templateUrl: './pagination.html',
   styleUrl: './pagination.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -1085,6 +1093,9 @@ export class AndesPagination {
   );
 
   /** The native tooltip of a control: the page number, or the control's name. */
+  /** Custom words and `itemRender` can show what the label lacks; the name has to say it. */
+  protected readonly controlName = andesNameWithVisibleText;
+
   protected titleFor(entry: PaginationEntry): string | null {
     if (!this.showTitle()) {
       return null;

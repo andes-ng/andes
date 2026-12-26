@@ -1,0 +1,9 @@
+.a:hover {
+  color: inherit;
+}
+@media (min-width: 40rem) {
+  .b,
+  .c:hover {
+    color: inherit;
+  }
+}

@@ -966,7 +966,11 @@ export class AndesMentions implements ControlValueAccessor {
     }
 
     const bounds = autoSize === true ? {} : autoSize;
-    const style = getComputedStyle(field);
+    const view = field.ownerDocument.defaultView;
+    if (!view) {
+      return;
+    }
+    const style = view.getComputedStyle(field);
     const lineHeight = parseFloat(style.lineHeight) || 20;
     const boxExtra =
       (parseFloat(style.paddingTop) || 0) +

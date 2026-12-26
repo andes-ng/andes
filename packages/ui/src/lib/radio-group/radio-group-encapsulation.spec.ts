@@ -1,6 +1,7 @@
 import { encapsulateStyle } from '@angular/compiler';
 import { must } from '../../testing/must';
 import { readLibFile } from '../../testing/source-file';
+import { asAuthored } from '../../testing/resolve-literals';
 
 /**
  * Stylesheet contract tests for the radio family. They read the real `.css` sources as text
@@ -143,7 +144,7 @@ describe('radio stylesheet contract', () => {
     });
 
     it('grows the dot with a transition on transform and opacity, never on the first render', () => {
-      const css = withoutComments(radioCss());
+      const css = withoutComments(radioCss()).replace(/\s+/g, ' ');
       const start = css.indexOf('.andes-radio__dot {');
       const dotRule = css.slice(start, css.indexOf('}', start));
 
@@ -190,9 +191,7 @@ describe('radio stylesheet contract', () => {
         'color',
         'box-shadow',
       ]) {
-        expect(rule).toContain(
-          `${property} var(--andes-motion-duration-slow, 0.2s)`,
-        );
+        expect(rule).toContain(`${property} 0.2s`);
       }
     });
 
@@ -300,15 +299,15 @@ describe('radio stylesheet contract', () => {
     });
 
     it('declares the status borders after the checked one, so status wins', () => {
-      const css = radioCss();
+      const css = asAuthored(radioCss());
       const checked = css.indexOf(
         ':host(.andes-radio--card.andes-radio--checked) .andes-radio__label {',
       );
       const warning = css.indexOf(
-        ':host(.andes-radio--card.andes-radio--warning) .andes-radio__label,',
+        ':host(.andes-radio--card.andes-radio--warning) .andes-radio__label {',
       );
       const invalid = css.indexOf(
-        ':host(.andes-radio--card.andes-radio--invalid) .andes-radio__label,',
+        ':host(.andes-radio--card.andes-radio--invalid) .andes-radio__label {',
       );
 
       expect(checked).toBeGreaterThan(0);

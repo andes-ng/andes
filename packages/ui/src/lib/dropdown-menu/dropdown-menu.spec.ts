@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { AndesDropdownMenu } from './dropdown-menu';
 import { AndesDropdownMenuCheckboxItem } from './dropdown-menu-checkbox-item';
@@ -14,6 +14,8 @@ import { AndesDropdownMenuShortcut } from './dropdown-menu-shortcut';
 import { AndesDropdownMenuTrigger } from './dropdown-menu-trigger';
 import { declaredValue, expectLength } from '../../testing/computed-style';
 import { must } from '../../testing/must';
+import { asAuthored } from '../../testing/resolve-literals';
+import { plain } from '../../testing/resolve-literals';
 
 /**
  * jsdom reports zero geometry for every element, which makes CDK's
@@ -185,6 +187,10 @@ class RadioGroupHostComponent {
   readonly sort = signal<unknown>('date');
   readonly changes: unknown[] = [];
 }
+
+/** A sheet on one line, however the formatter wrapped its declarations. */
+const oneLine = (css: string): string =>
+  css.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')');
 
 describe('AndesDropdownMenu', () => {
   withElementGeometry();
@@ -574,7 +580,7 @@ describe('AndesDropdownMenu', () => {
 
       const panel = getComputedStyle(must(menu(), 'menu'));
       expect(panel.fontSize).toBe('var(--andes-text-font-size, 0.875rem)');
-      expect(panel.lineHeight).toBe('var(--andes-text-line-height, 1.375rem)');
+      expect(plain(panel.lineHeight)).toBe('1.375rem');
       const label = getComputedStyle(
         must(menu(), 'menu').querySelector(
           'andes-dropdown-menu-label',
@@ -582,24 +588,26 @@ describe('AndesDropdownMenu', () => {
       );
       // The label is a 32px row like any other: the same 14/22 text, in the muted foreground.
       expect(label.fontSize).toBe('var(--andes-text-font-size, 0.875rem)');
-      expect(label.lineHeight).toBe('var(--andes-text-line-height, 1.375rem)');
+      expect(plain(label.lineHeight)).toBe('1.375rem');
     });
 
     it('enters with the shared 150ms soft fade and a drift of at most 4px', () => {
       // Read from the stylesheet source: jsdom runs no animations, and the rule sits
       // behind a `prefers-reduced-motion` media query jsdom does not evaluate.
-      const css = readFileSync(
-        'packages/ui/src/lib/dropdown-menu/dropdown-menu.css',
-        'utf8',
+      const css = asAuthored(
+        readFileSync(
+          'packages/ui/src/lib/dropdown-menu/dropdown-menu.css',
+          'utf8',
+        ),
       );
-      expect(css).toContain(
+      expect(oneLine(css)).toContain(
         'animation: andes-dropdown-menu-enter 150ms cubic-bezier(0.2, 0, 0, 1);',
       );
       const keyframes =
         /@keyframes andes-dropdown-menu-enter\s*\{([\s\S]*?)\n\}/.exec(
           css,
         )?.[1] ?? '';
-      expect(keyframes).toContain(
+      expect(oneLine(keyframes)).toContain(
         'translate: var(--andes-dropdown-menu-enter-from, 0 -4px);',
       );
       const offsets = [
@@ -612,9 +620,11 @@ describe('AndesDropdownMenu', () => {
     });
 
     it('leaves with a quicker, accelerating mirror of its entry', () => {
-      const css = readFileSync(
-        'packages/ui/src/lib/dropdown-menu/dropdown-menu.css',
-        'utf8',
+      const css = asAuthored(
+        readFileSync(
+          'packages/ui/src/lib/dropdown-menu/dropdown-menu.css',
+          'utf8',
+        ),
       );
       const rule =
         /\.andes-dropdown-menu__content\[data-andes-closing\],\s*\.andes-dropdown-menu__popup\[data-andes-closing\] \{([^}]*)\}/.exec(
@@ -628,7 +638,7 @@ describe('AndesDropdownMenu', () => {
         /@keyframes andes-dropdown-menu-exit\s*\{([\s\S]*?)\n\}/.exec(
           css,
         )?.[1] ?? '';
-      expect(keyframes).toMatch(
+      expect(oneLine(keyframes)).toMatch(
         /to \{\s*opacity: 0;\s*translate: var\(--andes-dropdown-menu-enter-from, 0 -4px\);/,
       );
       // Inside the no-preference query, so reduced motion has no exit at all.
@@ -647,7 +657,7 @@ describe('AndesDropdownMenu', () => {
       ) as HTMLElement;
       const style = getComputedStyle(separator);
 
-      expect(style.height).toBe('1px');
+      expect(plain(style.height)).toBe('1px');
       expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
       expect(style.backgroundColor).not.toBe('');
     });

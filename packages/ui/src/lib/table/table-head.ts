@@ -1,5 +1,6 @@
 import { CdkDrag } from '@angular/cdk/drag-drop';
 import {
+  afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -11,6 +12,7 @@ import {
   input,
   Renderer2,
   signal,
+  untracked,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -215,6 +217,7 @@ export class AndesTableHead {
   protected readonly table = inject(AndesTable);
   private readonly host = inject<ElementRef<HTMLTableCellElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
+  private clickTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly renderer = inject(Renderer2);
   private readonly drag = inject(CdkDrag, { self: true });
 
@@ -407,6 +410,12 @@ export class AndesTableHead {
   );
 
   constructor() {
+    // `aria-valuenow` is required of a focusable separator before anyone has focused it.
+    afterRenderEffect(() => {
+      if (this.isResizable()) {
+        untracked(() => this.measure());
+      }
+    });
     const drag = this.drag;
     drag.lockAxis = 'x';
     // The preview stays inside the row, so the table's cell styles still reach it.
@@ -431,9 +440,12 @@ export class AndesTableHead {
     });
     const ended = drag.ended.subscribe(() => {
       this.suppressClick = true;
-      setTimeout(() => (this.suppressClick = false));
+      this.clickTimer = setTimeout(() => (this.suppressClick = false));
     });
-    this.destroyRef.onDestroy(() => ended.unsubscribe());
+    this.destroyRef.onDestroy(() => {
+      ended.unsubscribe();
+      clearTimeout(this.clickTimer);
+    });
   }
 
   /** Advances this column through the sort cycle. No-op without a `sortKey`. */
@@ -519,6 +531,7 @@ export class AndesTableHead {
     const startX = event.clientX;
     const startWidth = this.measure();
     const sign = this.isRtl() ? -1 : 1;
+    const document = this.host.nativeElement.ownerDocument;
     const body = document.body.style;
     const previous = { cursor: body.cursor, userSelect: body.userSelect };
     body.cursor = 'col-resize';
@@ -607,7 +620,11 @@ export class AndesTableHead {
     const th = this.host.nativeElement;
     const table = th.closest('table');
     const headerRow = th.parentElement as HTMLTableRowElement | null;
-    if (!table || !headerRow || typeof document.createRange !== 'function') {
+    if (
+      !table ||
+      !headerRow ||
+      typeof th.ownerDocument.createRange !== 'function'
+    ) {
       return;
     }
 
@@ -652,7 +669,11 @@ export class AndesTableHead {
 
   /** A cell's content width plus its own inline padding and borders. */
   private contentWidth(cell: HTMLElement, content: number): number {
-    const style = getComputedStyle(cell);
+    const view = cell.ownerDocument.defaultView;
+    if (!view) {
+      return content;
+    }
+    const style = view.getComputedStyle(cell);
     const extra = [
       style.paddingInlineStart,
       style.paddingInlineEnd,
@@ -664,7 +685,7 @@ export class AndesTableHead {
 
   /** Width of `element`'s contents laid out on a single line. */
   private naturalWidth(element: HTMLElement): number {
-    const range = document.createRange();
+    const range = element.ownerDocument.createRange();
     range.selectNodeContents(element);
     const previous = element.style.whiteSpace;
     element.style.whiteSpace = 'nowrap';
@@ -682,7 +703,9 @@ export class AndesTableHead {
       return this.naturalWidth(this.host.nativeElement);
     }
     const parts = Array.from(content.children) as HTMLElement[];
-    const gap = parseFloat(getComputedStyle(content).columnGap) || 0;
+    const view = content.ownerDocument.defaultView;
+    const gap =
+      parseFloat(view?.getComputedStyle(content).columnGap ?? '') || 0;
     return parts.reduce(
       (sum, part, i) =>
         sum +
@@ -695,6 +718,10 @@ export class AndesTableHead {
   }
 
   private isRtl(): boolean {
-    return getComputedStyle(this.host.nativeElement).direction === 'rtl';
+    return (
+      this.host.nativeElement.ownerDocument.defaultView?.getComputedStyle(
+        this.host.nativeElement,
+      ).direction === 'rtl'
+    );
   }
 }

@@ -1,0 +1,7 @@
+:host {
+  --andes-card-bg: #fff;
+  background: var(--andes-card-bg);
+}
+.andes-card__icon {
+  margin-inline-end: var(--andes-space-1);
+}

@@ -28,6 +28,10 @@ import {
   AndesTagOverflowHost,
   type AndesTagOverflowContext,
 } from '../tag-overflow';
+import {
+  andesInjectVisibleText,
+  andesNameWithVisibleText,
+} from '../visible-text';
 
 /** Delay, in ms, between the pointer arriving on the `+ N` tag and its popover opening. */
 export const ANDES_SELECT_OVERFLOW_OPEN_DELAY = 150;
@@ -92,7 +96,7 @@ function isFocusVisible(element: Element): boolean {
   host: {
     '[attr.role]': 'enabled() ? "button" : null',
     '[attr.tabindex]': 'focusable() ? 0 : null',
-    '[attr.aria-label]': 'enabled() ? label() : null',
+    '[attr.aria-label]': 'enabled() ? tagName() : null',
     '[attr.aria-haspopup]': 'enabled() ? "dialog" : null',
     '[attr.aria-expanded]': 'enabled() ? overlay.isOpen() : null',
     '[attr.aria-controls]':
@@ -129,9 +133,14 @@ export class AndesSelectOverflow<T = unknown> {
   protected readonly focusable = computed(
     () => this.enabled() && !this.field.isDisabled(),
   );
-  /** Accessible name of the tag and of the popover. */
+  /** Accessible name of the popover. */
   readonly label = computed(() =>
     this.field.maxTagPopoverLabelFor(this.field.omittedTags().length),
+  );
+  /** A custom `maxTagPlaceholder` shows its own words; the tag's name has to say them. */
+  private readonly visibleText = andesInjectVisibleText();
+  protected readonly tagName = computed(() =>
+    andesNameWithVisibleText(this.label(), this.visibleText()),
   );
   /** Text direction of the field, mirrored onto the portalled popover. */
   readonly direction = signal<'ltr' | 'rtl' | null>(null);

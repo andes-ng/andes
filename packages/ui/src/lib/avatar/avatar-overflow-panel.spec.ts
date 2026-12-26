@@ -1,3 +1,4 @@
+import { plain } from '../../testing/resolve-literals';
 import { Component, signal, type TemplateRef, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -777,6 +778,10 @@ class SizedHost {
 
 describe('overflow panel stylesheet', () => {
   function stylesheet(): string {
+    return plain(attachedStyles());
+  }
+
+  function attachedStyles(): string {
     // The grid's styles are attached when its component first renders.
     const h = create();
     h.hover();

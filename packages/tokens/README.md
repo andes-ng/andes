@@ -107,11 +107,41 @@ themselves, so one can still keep an opacity-only fade.
 | `--andes-motion-duration-fast`              | `120ms`                                | Hover and press color, exits               |
 | `--andes-motion-duration-mid`               | `150ms`                                | Overlay entries and small movements        |
 | `--andes-motion-duration-slow`              | `200ms`                                | Larger travel: dialogs, drawers, collapses |
+| `--andes-motion-duration-slower`            | `300ms`                                | The largest travel: ripples, big entries   |
+| `--andes-motion-duration-cycle`             | `1s`                                   | One turn of a looping indicator            |
+| `--andes-motion-duration-cycle-reduced`     | `2.4s`                                 | The same turn under reduced motion         |
 | `--andes-motion-ease-out`                   | `cubic-bezier(0.2, 0, 0, 1)`           | Entries: decelerates into place            |
 | `--andes-motion-ease-in`                    | `cubic-bezier(0.4, 0, 1, 1)`           | Exits: accelerates away                    |
 | `--andes-motion-ease-in-out`                | `cubic-bezier(0.645, 0.045, 0.355, 1)` | Moves that ease at both ends               |
 | `--andes-duration-fast` / `-base` / `-slow` | alias                                  | The `-motion-duration-` fast / mid / slow  |
 | `--andes-ease-out` / `--andes-ease-in`      | alias                                  | The `-motion-ease-` out / in               |
+
+## Stacking
+
+| Token                         | Value | Use it for                                |
+| ----------------------------- | ----- | ----------------------------------------- |
+| `--andes-z-index-raised`      | `2`   | Over its neighbours, inside one component |
+| `--andes-z-index-raised-high` | `3`   | Over a raised part, inside one component  |
+| `--andes-z-index-raised-top`  | `4`   | Over everything else inside one component |
+| `--andes-z-index-lifted`      | `1`   | Just above the content it sits on         |
+| `--andes-z-index-behind`      | `-1`  | Behind the content of its own component   |
+| `--andes-z-index-stack-front` | `100` | The front of a stack of cards             |
+
+## Scale tokens
+
+A value the components write more than once, and every duration, is a token named by the value itself. They are the
+steps the styles are built from, not roles: override a role token, or a component's own custom property, to restyle;
+override a scale token only to move every part that uses that step.
+
+| Family                                | Example                         | Value                                                |
+| ------------------------------------- | ------------------------------- | ---------------------------------------------------- |
+| `--andes-size-*`                      | `--andes-size-1-5`              | `rem`, the number is quarters of a rem (`0.375rem`)  |
+| `--andes-px-*`                        | `--andes-px-2`                  | `2px`                                                |
+| `--andes-em-*`                        | `--andes-em-0-75`               | `0.75em`                                             |
+| `--andes-motion-duration-*ms`         | `--andes-motion-duration-280ms` | `280ms`                                              |
+| `--andes-motion-ease-*`               | `--andes-motion-ease-out-expo`  | `cubic-bezier(0.16, 1, 0.3, 1)`                      |
+| `--andes-swatch-*`                    | `--andes-swatch-white`          | A fixed ink that does not change with the theme      |
+| `--andes-shadow-{popup,raised,chip}*` | `--andes-shadow-popup`          | The layered shadows of popups and small raised parts |
 
 ## Controls, component text and focus
 

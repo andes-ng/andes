@@ -376,8 +376,8 @@ describe('AndesOrgChart styles', () => {
   it('turns every transition off under reduced motion', () => {
     const block = mediaBlock('prefers-reduced-motion: reduce');
     expect(block).toContain('.andes-org-chart__node');
-    expect(block).toContain('transition: none !important');
-    expect(block).toContain('animation: none !important');
+    expect(block).toContain('transition: none');
+    expect(block).toContain('animation: none');
   });
 
   it('keeps cards, lines, selection and the toggle visible in forced colors', () => {

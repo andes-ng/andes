@@ -2681,7 +2681,7 @@ describe('AndesTree', () => {
 
     it('keeps the checkbox edge above 3:1 by mixing the input colour towards the foreground', () => {
       expect(declaredValue(css, '.andes-tree__checkbox', 'border')).toBe(
-        '1px solid color-mix( in srgb, var(--andes-color-input, #cbd5e1), var(--andes-color-foreground, #0f172a) 35% )',
+        '1px solid color-mix(in srgb, var(--andes-color-input, #cbd5e1), var(--andes-color-foreground, #0f172a) 35%)',
       );
     });
 
@@ -2696,9 +2696,7 @@ describe('AndesTree', () => {
       expect(css).not.toContain('background-clip: content-box');
       const fill = '.andes-tree[data-directory] .andes-tree__row::before';
       expect(declaredValue(css, fill, 'inset')).toBe('0 0 var(--_gap)');
-      expect(declaredValue(css, fill, 'border-radius')).toBe(
-        'var(--andes-radius-md, 0.375rem)',
-      );
+      expect(declaredValue(css, fill, 'border-radius')).toBe('0.375rem');
       expect(
         declaredValue(
           css,
@@ -2725,12 +2723,8 @@ describe('AndesTree', () => {
 
     it('animates a branch open and shut between 150ms and 200ms, without bounce', () => {
       expect(css).toContain('grid-template-rows: 0fr');
-      expect(css).toMatch(
-        /andes-tree-expand var\(--andes-motion-duration-slow, 200ms\)/,
-      );
-      expect(css).toMatch(
-        /andes-tree-collapse var\(--andes-motion-duration-mid, 150ms\)/,
-      );
+      expect(css).toMatch(/andes-tree-expand 200ms/);
+      expect(css).toMatch(/andes-tree-collapse 150ms/);
       expect(css).not.toMatch(/cubic-bezier\([^)]*-\d/);
     });
 

@@ -1,6 +1,6 @@
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 import { By } from '@angular/platform-browser';
 import { AndesOverlayPrimitive } from '@andes-ng/primitives';
 
@@ -22,6 +22,8 @@ import { AndesPopoverTrigger } from './popover-trigger';
 import { AndesPopover } from './popover';
 import type { AndesOverlayAlign, AndesOverlaySide } from '@andes-ng/primitives';
 import { expectLength } from '../../testing/computed-style';
+import { asAuthored } from '../../testing/resolve-literals';
+import { plain } from '../../testing/resolve-literals';
 
 /**
  * jsdom reports zero geometry for every element, which makes CDK's
@@ -544,7 +546,7 @@ describe('AndesPopover - extended features', () => {
       );
       expectLength(title.fontSize, '0.875rem');
       expectLength(title.lineHeight, '1.25rem');
-      expect(title.fontWeight).toBe('500');
+      expect(plain(title.fontWeight)).toBe('500');
       const body = getComputedStyle(
         panel()?.querySelector('.andes-popover-body') as Element,
       );
@@ -718,9 +720,8 @@ describe('AndesPopover - extended features', () => {
     });
 
     it('draws the arrow as two stacked path layers on whole pixels, based on the panel border', () => {
-      const css = readFileSync(
-        'packages/ui/src/lib/popover/popover-content.css',
-        'utf8',
+      const css = asAuthored(
+        readFileSync('packages/ui/src/lib/popover/popover-content.css', 'utf8'),
       );
       // 24px by 9px: 8px of arrow and the 1px of the panel border it overlaps.
       expect(css).toMatch(
@@ -753,13 +754,13 @@ describe('AndesPopover - extended features', () => {
       const rule = (color: string) =>
         ruleBody(css, `.andes-popover-content[data-color='${color}']`);
       expect(rule('success')).toContain(
-        '--andes-popover-background: color-mix( in srgb, var(--andes-color-success) 80%, #000 );',
+        '--andes-popover-background: color-mix(in srgb, var(--andes-color-success) 80%, #000);',
       );
       expect(rule('info')).toContain(
-        '--andes-popover-background: color-mix( in srgb, var(--andes-color-info) 85%, #000 );',
+        '--andes-popover-background: color-mix(in srgb, var(--andes-color-info) 85%, #000);',
       );
       expect(rule('warning')).toContain(
-        '--andes-popover-foreground: color-mix( in srgb, var(--andes-color-warning-foreground) 70%, #000 );',
+        '--andes-popover-foreground: color-mix(in srgb, var(--andes-color-warning-foreground) 70%, #000);',
       );
     });
 

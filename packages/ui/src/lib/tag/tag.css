@@ -1,6 +1,6 @@
 :host {
   /* Default colors, used when no theme token supplies them; override per instance or per page. */
-  --andes-tag-fg: #fff;
+  --andes-tag-fg: var(--andes-swatch-white, #fff);
 }
 
 .andes-tag {
@@ -8,26 +8,26 @@
   display: inline-flex;
   align-items: center;
   border-radius: var(--andes-radius-sm);
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   /* A 20px line inside the 1px border makes the tag a whole 22px tall - the same height as
      AndesBadgeRibbon - with 7px inline padding (8px less the border), so the label sits
      centred without extra block padding. */
   padding-block: 0;
-  padding-inline: 0.4375rem;
+  padding-inline: var(--andes-size-1-75, 0.4375rem);
   font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.75rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
   font-weight: var(--andes-font-weight-medium);
-  line-height: 1.25rem;
+  line-height: var(--andes-line-height-sm, 1.25rem);
   white-space: nowrap;
   text-decoration: none;
   transition:
-    background-color var(--andes-motion-duration-fast, 0.1s)
+    background-color var(--andes-motion-duration-fast, 120ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)),
-    border-color var(--andes-motion-duration-fast, 0.1s)
+    border-color var(--andes-motion-duration-fast, 120ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)),
-    color var(--andes-motion-duration-fast, 0.1s)
+    color var(--andes-motion-duration-fast, 120ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)),
-    filter var(--andes-motion-duration-fast, 0.1s)
+    filter var(--andes-motion-duration-fast, 120ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
 }
 
@@ -36,46 +36,12 @@
    that brings its own width or height (a third-party icon sized in px) keeps it: the flex
    row centres it either way, so it neither rides above the label nor stretches the tag. */
 .andes-tag ::ng-deep svg:not([width]):not([height]) {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
 }
 
 .andes-tag ::ng-deep svg {
   flex-shrink: 0;
-}
-
-/* A disabled tag drops its color for the same quiet grey surface in every color and variant,
-   so `!important` is deliberate: it has to beat every color x variant rule
-   (and the dark-theme custom-color one) without a selector longer than they are. */
-.andes-tag--disabled {
-  cursor: not-allowed;
-  border-color: color-mix(
-    in srgb,
-    var(--andes-color-foreground) 15%,
-    var(--andes-color-background)
-  ) !important;
-  background-color: color-mix(
-    in srgb,
-    var(--andes-color-foreground) 4%,
-    var(--andes-color-background)
-  ) !important;
-  color: color-mix(
-    in srgb,
-    var(--andes-color-foreground) 38%,
-    var(--andes-color-background)
-  ) !important;
-}
-
-/* The same grey, minus the border, for the variants that have none; and a bare checkable tag
-   stays bare - only a checked one keeps the grey surface. */
-.andes-tag--disabled.andes-tag--filled,
-.andes-tag--disabled.andes-tag--borderless,
-.andes-tag--checkable.andes-tag--disabled:not(.andes-tag--checked) {
-  border-color: transparent !important;
-}
-
-.andes-tag--checkable.andes-tag--disabled:not(.andes-tag--checked) {
-  background-color: transparent !important;
 }
 
 /* Interactive (checkable/clickable) tags render as a native <button>, and link tags as a
@@ -101,12 +67,14 @@ button.andes-tag:disabled {
 
 button.andes-tag:focus-visible,
 a.andes-tag:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
-.andes-tag--interactive:hover:not(:disabled) {
-  filter: brightness(var(--_andes-tag-hover-brightness, 0.96));
+@media (hover: hover) {
+  .andes-tag--interactive:hover:not(:disabled) {
+    filter: brightness(var(--_andes-tag-hover-brightness, 0.96));
+  }
 }
 
 /* Dimming a near-black surface by 4% is invisible, so on the dark theme the same hover lifts
@@ -127,10 +95,12 @@ a.andes-tag:focus-visible {
 
 /* An explicit surface step rather than the generic brightness filter above: a bare tag has
    nothing for a filter to dim. */
-.andes-tag--checkable:not(.andes-tag--checked):hover:not(:disabled) {
-  background-color: var(--andes-color-accent);
-  color: var(--andes-color-primary-text);
-  filter: none;
+@media (hover: hover) {
+  .andes-tag--checkable:not(.andes-tag--checked):hover:not(:disabled) {
+    background-color: var(--andes-color-accent);
+    color: var(--andes-color-primary-text);
+    filter: none;
+  }
 }
 
 .andes-tag--checked {
@@ -139,9 +109,11 @@ a.andes-tag:focus-visible {
   color: var(--andes-color-primary-foreground);
 }
 
-.andes-tag--checked:hover:not(:disabled) {
-  background-color: var(--andes-color-primary-hover);
-  filter: none;
+@media (hover: hover) {
+  .andes-tag--checked:hover:not(:disabled) {
+    background-color: var(--andes-color-primary-hover);
+    filter: none;
+  }
 }
 
 .andes-tag--checkable:active:not(:disabled) {
@@ -157,7 +129,7 @@ a.andes-tag:focus-visible {
   display: inline-flex;
   align-items: center;
   /* 7px from the icon to the label (an 8px gap less the 1px border). */
-  margin-inline-end: 0.4375rem;
+  margin-inline-end: var(--andes-size-1-75, 0.4375rem);
 }
 
 .andes-tag__icon:empty {
@@ -171,9 +143,10 @@ a.andes-tag:focus-visible {
 /* A leading picture (the `avatar` input): a 16px circle that sits flush with the tag's edge. */
 .andes-tag__avatar {
   flex-shrink: 0;
-  inline-size: 1rem;
-  block-size: 1rem;
-  margin-inline: -0.1875rem 0.4375rem;
+  inline-size: var(--andes-size-4, 1rem);
+  block-size: var(--andes-size-4, 1rem);
+  margin-inline: calc(-1 * var(--andes-size-0-75, 0.1875rem))
+    var(--andes-size-1-75, 0.4375rem);
   border-radius: 50%;
   object-fit: cover;
 }
@@ -187,8 +160,8 @@ a.andes-tag:focus-visible {
 
 .andes-tag__content ::ng-deep a:only-child {
   display: inline-block;
-  margin-inline: -0.5rem;
-  padding-inline: 0.5rem;
+  margin-inline: calc(-1 * var(--andes-space-2, 0.5rem));
+  padding-inline: var(--andes-space-2, 0.5rem);
 }
 
 /*
@@ -206,12 +179,14 @@ a.andes-tag:focus-visible {
 /* Mostly a fade, with only a hint of scale, so tags appearing or closing in a row of them
    never look like they are popping. */
 :host(.andes-tag-enter) {
-  animation: andes-tag-in 0.15s cubic-bezier(0.2, 0, 0, 1);
+  animation: andes-tag-in var(--andes-motion-duration-mid, 0.15s)
+    var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 }
 
 :host(.andes-tag-leave),
 .andes-tag.andes-tag-leave {
-  animation: andes-tag-out 0.12s ease-in forwards;
+  animation: andes-tag-out var(--andes-motion-duration-fast, 0.12s) ease-in
+    forwards;
 }
 
 @keyframes andes-tag-in {
@@ -230,7 +205,8 @@ a.andes-tag:focus-visible {
 
 /* A `processing` tag spins whatever icon it holds (the icon is the consumer's, so `::ng-deep`). */
 .andes-tag--processing .andes-tag__icon ::ng-deep > * {
-  animation: andes-tag-spin 1s linear infinite;
+  animation: andes-tag-spin var(--andes-motion-duration-cycle, 1s) linear
+    infinite;
 }
 
 @keyframes andes-tag-spin {
@@ -262,7 +238,7 @@ a.andes-tag:focus-visible {
   align-items: center;
   justify-content: center;
   /* 3px after the label, 7px after an icon - the two distances the close icon sits at. */
-  margin-inline-start: 0.1875rem;
+  margin-inline-start: var(--andes-size-0-75, 0.1875rem);
   padding: 0;
   border: none;
   background: none;
@@ -270,9 +246,9 @@ a.andes-tag:focus-visible {
   opacity: 0.5;
   cursor: pointer;
   /* A custom close icon (an ng-icon is 1em) comes out at the same 10px as the default glyph. */
-  font-size: 0.625rem;
+  font-size: var(--andes-size-2-5, 0.625rem);
   line-height: 1;
-  transition: opacity 0.15s ease;
+  transition: opacity var(--andes-motion-duration-mid, 0.15s) ease;
 }
 
 /* The default close glyph is lucide's "x" in an `ng-icon`, 1em (10px) square; as a flex box
@@ -282,16 +258,18 @@ a.andes-tag:focus-visible {
 }
 
 .andes-tag__icon:not(:empty) ~ .andes-tag__close {
-  margin-inline-start: 0.4375rem;
+  margin-inline-start: var(--andes-size-1-75, 0.4375rem);
 }
 
-.andes-tag__close:hover:not(:disabled) {
-  opacity: 1;
+@media (hover: hover) {
+  .andes-tag__close:hover:not(:disabled) {
+    opacity: 1;
+  }
 }
 
 .andes-tag__close:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
   border-radius: var(--andes-radius-sm);
 }
 
@@ -304,7 +282,8 @@ a.andes-tag:focus-visible {
 .andes-tag__close::before {
   content: '';
   position: absolute;
-  inset: -0.375rem -0.25rem;
+  inset: calc(-1 * var(--andes-size-1-5, 0.375rem))
+    calc(-1 * var(--andes-size-1, 0.25rem));
 }
 
 /*
@@ -651,4 +630,38 @@ a.andes-tag:focus-visible {
    the file, so it wins over every one of them. */
 .andes-tag.andes-tag--borderless {
   border-color: transparent;
+}
+
+/* A disabled tag drops its color for the same quiet grey surface in every color and variant. It
+   is last and repeats the class on purpose: that outweighs every color x variant rule, the
+   dark-theme custom-color one included, and still lets an application override it. */
+.andes-tag.andes-tag.andes-tag--disabled {
+  cursor: not-allowed;
+  border-color: color-mix(
+    in srgb,
+    var(--andes-color-foreground) 15%,
+    var(--andes-color-background)
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--andes-color-foreground) 4%,
+    var(--andes-color-background)
+  );
+  color: color-mix(
+    in srgb,
+    var(--andes-color-foreground) 38%,
+    var(--andes-color-background)
+  );
+}
+
+/* The same grey, minus the border, for the variants that have none; and a bare checkable tag
+   stays bare - only a checked one keeps the grey surface. */
+.andes-tag.andes-tag--disabled.andes-tag--filled,
+.andes-tag.andes-tag--disabled.andes-tag--borderless,
+.andes-tag--checkable.andes-tag--disabled:not(.andes-tag--checked) {
+  border-color: transparent;
+}
+
+.andes-tag--checkable.andes-tag--disabled:not(.andes-tag--checked) {
+  background-color: transparent;
 }

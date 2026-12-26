@@ -30,16 +30,16 @@
   margin: 0;
   padding: 0;
   border-radius: var(--andes-control-radius-md, 0.375rem);
-  border: 1px solid var(--_andes-input-border);
+  border: var(--andes-px-1, 1px) solid var(--_andes-input-border);
   background-color: var(--_andes-input-bg);
   box-shadow: none;
   color: inherit;
   font: inherit;
   text-align: center;
   transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease;
+    border-color var(--andes-motion-duration-mid, 150ms) ease,
+    box-shadow var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -48,9 +48,11 @@
   }
 }
 
-.andes-input-otp__cell:hover {
-  border-color: var(--_andes-input-border-hover);
-  background-color: var(--_andes-input-bg-hover);
+@media (hover: hover) {
+  .andes-input-otp__cell:hover {
+    border-color: var(--_andes-input-border-hover);
+    background-color: var(--_andes-input-bg-hover);
+  }
 }
 
 /* Each cell is its own bordered box, so it carries the field focus treatment itself: border in
@@ -59,14 +61,14 @@
 .andes-input-otp__cell:focus {
   border-color: var(--_andes-input-border-focus);
   background-color: var(--_andes-input-bg-focus);
-  box-shadow: 0 0 0 2px var(--_andes-input-ring);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px) var(--_andes-input-ring);
   outline: none;
 }
 
 /* Forced-colors mode drops `box-shadow`; a real outline is the one indicator there. */
 @media (forced-colors: active) {
   .andes-input-otp__cell:focus {
-    outline: 2px solid Highlight;
+    outline: var(--andes-px-2, 2px) solid Highlight;
   }
 }
 
@@ -102,7 +104,7 @@
 
 .andes-input-otp--lg {
   font-size: var(--andes-control-font-size-lg, 1rem);
-  line-height: 1.5rem;
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
 .andes-input-otp--lg .andes-input-otp__cell {
@@ -134,7 +136,7 @@
 
 .andes-input-otp--underlined .andes-input-otp__cell {
   --_andes-input-bg: transparent;
-  border-width: 0 0 1px;
+  border-width: 0 0 var(--andes-px-1, 1px);
   border-radius: 0;
 }
 

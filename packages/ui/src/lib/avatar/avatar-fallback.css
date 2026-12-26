@@ -51,10 +51,12 @@
    that fills its viewBox edge to edge. */
 :host ::ng-deep svg {
   width: calc(
-    var(--andes-avatar-box, 2rem) * var(--andes-avatar-icon-scale, 0.66)
+    var(--andes-avatar-box, var(--andes-size-8, 2rem)) *
+      var(--andes-avatar-icon-scale, 0.66)
   );
   height: calc(
-    var(--andes-avatar-box, 2rem) * var(--andes-avatar-icon-scale, 0.66)
+    var(--andes-avatar-box, var(--andes-size-8, 2rem)) *
+      var(--andes-avatar-icon-scale, 0.66)
   );
 }
 
@@ -64,6 +66,7 @@
 :host ::ng-deep ng-icon {
   display: contents;
   --ng-icon__size: calc(
-    var(--andes-avatar-box, 2rem) * var(--andes-avatar-icon-scale, 0.66)
+    var(--andes-avatar-box, var(--andes-size-8, 2rem)) *
+      var(--andes-avatar-icon-scale, 0.66)
   );
 }

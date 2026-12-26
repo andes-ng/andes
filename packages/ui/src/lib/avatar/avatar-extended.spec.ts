@@ -20,6 +20,7 @@ import {
   resolveAvatarSize,
 } from './avatar-size';
 import { must } from '../../testing/must';
+import { plain } from '../../testing/resolve-literals';
 
 /**
  * Coverage for the extended avatar and avatar-group features:
@@ -553,7 +554,7 @@ describe('AndesAvatarGroupCount click trigger', () => {
     const style = getComputedStyle(panel() as HTMLElement);
 
     // Angular scopes the keyframes name to the component, so match its tail.
-    expect(style.animation).toContain(
+    expect(plain(style.animation)).toContain(
       'andes-avatar-panel-in 280ms cubic-bezier(0.16, 1, 0.3, 1)',
     );
     // 14px text on a 22px line.

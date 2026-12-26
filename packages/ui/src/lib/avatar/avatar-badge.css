@@ -1,6 +1,6 @@
 :host {
   position: absolute;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
   display: block;
   box-sizing: border-box;
   /* `em`, not a fixed px/rem step: the badge is a child of AndesAvatar, which
@@ -8,13 +8,13 @@
      1.25rem at `xl`), so an `em`-sized dot tracks the avatar's size scale
      without this component having to duplicate that scale - or take a `size`
      input that could drift out of sync with its parent's. */
-  width: 0.75em;
-  height: 0.75em;
+  width: var(--andes-em-0-75, 0.75em);
+  height: var(--andes-em-0-75, 0.75em);
   border-radius: var(--andes-radius-full);
   /* Ring in the page background, mirroring the separator AndesAvatarGroup
      draws between overlapping avatars - it keeps the dot readable against a
      photo of any colour. */
-  box-shadow: 0 0 0 0.125em
+  box-shadow: 0 0 0 var(--andes-em-0-125, 0.125em)
     var(--andes-avatar-ring-color, var(--andes-color-background));
 }
 

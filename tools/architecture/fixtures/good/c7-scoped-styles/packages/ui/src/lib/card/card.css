@@ -1,0 +1,12 @@
+:host ::ng-deep p {
+  color: inherit;
+}
+.andes-card ::ng-deep .anything {
+  color: inherit;
+}
+::ng-deep .andes-card__panel p {
+  color: inherit;
+}
+[andesCardTrigger] ::ng-deep p {
+  color: inherit;
+}

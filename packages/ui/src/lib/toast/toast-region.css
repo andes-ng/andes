@@ -16,14 +16,20 @@
  * while fading. --andes-toast-duration overrides the 200ms.
  */
 :host {
-  --_toast-offset-default: 1.5rem;
-  --_toast-duration: var(--andes-toast-duration, 200ms);
-  --_toast-ease: cubic-bezier(0.645, 0.045, 0.355, 1);
-  --_toast-slide: 4rem;
+  --_toast-offset-default: var(--andes-size-6, 1.5rem);
+  --_toast-duration: var(
+    --andes-toast-duration,
+    var(--andes-motion-duration-slow, 200ms)
+  );
+  --_toast-ease: var(
+    --andes-motion-ease-in-out,
+    cubic-bezier(0.645, 0.045, 0.355, 1)
+  );
+  --_toast-slide: var(--andes-size-16, 4rem);
   position: fixed;
   z-index: var(--andes-z-index-toast);
   box-sizing: border-box;
-  width: var(--andes-toast-width, 22.5rem);
+  width: var(--andes-toast-width, var(--andes-size-90, 22.5rem));
   max-width: calc(
     100vw - 2 * var(--_toast-offset-x, var(--_toast-offset-default))
   );
@@ -67,7 +73,7 @@
     (
         100% -
           min(
-            var(--andes-toast-width, 22.5rem),
+            var(--andes-toast-width, var(--andes-size-90, 22.5rem)),
             100vw - 2 * var(--_toast-offset-x, var(--_toast-offset-default))
           )
       ) /
@@ -87,7 +93,8 @@ andes-toast-item {
   --_toast-y: calc(var(--_toast-lift) * var(--_toast-offset, 0px));
   --_toast-scale: 1;
   position: absolute;
-  z-index: calc(100 - var(--_toast-depth, 0));
+  /* The newest toast is in front; each older one sits a layer behind it. */
+  z-index: calc(var(--andes-z-index-stack-front, 100) - var(--_toast-depth, 0));
   height: var(--_toast-height, auto);
   transform: translate(
       var(--_toast-swipe-x, 0px),
@@ -99,7 +106,7 @@ andes-toast-item {
     transform var(--_toast-duration) var(--_toast-ease),
     opacity var(--_toast-duration) var(--_toast-ease),
     height var(--_toast-duration) var(--_toast-ease),
-    box-shadow 200ms ease;
+    box-shadow var(--andes-motion-duration-slow, 200ms) ease;
   /* Slides in from beyond the side edge. The individual translate property composes with the
      transform above, so a card entering mid-layout doesn't jump. */
   animation: andes-toast-enter var(--_toast-duration) var(--_toast-ease);
@@ -136,7 +143,7 @@ andes-toast-item {
   content: '';
   position: absolute;
   inset-inline: 0;
-  height: calc(var(--_toast-gap) + 1px);
+  height: calc(var(--_toast-gap) + var(--andes-px-1, 1px));
 }
 
 :host([data-placement^='top']) andes-toast-item::after {
@@ -266,12 +273,13 @@ andes-toast-item.andes-toast--leaving[data-swipe-out='bottom'] {
    motion - layout changes land in place. */
 @media (prefers-reduced-motion: reduce) {
   andes-toast-item {
-    transition: opacity 150ms ease;
-    animation: andes-toast-fade 150ms ease;
+    transition: opacity var(--andes-motion-duration-mid, 150ms) ease;
+    animation: andes-toast-fade var(--andes-motion-duration-mid, 150ms) ease;
   }
 
   andes-toast-item.andes-toast--leaving,
   andes-toast-item.andes-toast--leaving[data-swipe-out] {
-    animation: andes-toast-fade-out 150ms ease forwards;
+    animation: andes-toast-fade-out var(--andes-motion-duration-mid, 150ms) ease
+      forwards;
   }
 }

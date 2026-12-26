@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { declaredValue } from '../../testing/computed-style';
 import { AndesButton } from '../button';

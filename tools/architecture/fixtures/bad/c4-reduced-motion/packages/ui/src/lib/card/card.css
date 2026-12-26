@@ -1,0 +1,11 @@
+.a {
+  animation: spin var(--andes-motion-duration-spin) linear infinite;
+}
+.b {
+  transition: transform var(--andes-motion-duration-fast);
+}
+@media (prefers-reduced-motion: reduce) {
+  .a {
+    color: inherit;
+  }
+}

@@ -17,7 +17,10 @@ describe('AndesCombobox styles', () => {
     it('shows on hover or focus-within, and always on devices without hover', () => {
       expect(rule).toContain('visibility: hidden;');
       expect(css).toContain(
-        '.andes-combobox-field:hover .andes-combobox-clear, .andes-combobox-field:focus-within .andes-combobox-clear { visibility: visible; }',
+        '.andes-combobox-field:focus-within .andes-combobox-clear { visibility: visible; }',
+      );
+      expect(css).toContain(
+        '@media (hover: hover) { .andes-combobox-field:hover .andes-combobox-clear { visibility: visible; } }',
       );
       expect(css).toContain(
         '@media (hover: none) { .andes-combobox-clear { visibility: visible; } }',
@@ -65,7 +68,7 @@ describe('AndesCombobox styles', () => {
 
     it('exits over 200ms, easing both ends, while the overlay marks the popup closing', () => {
       expect(css).toContain(
-        '.andes-combobox-content[data-andes-closing] { animation: andes-combobox-exit var(--andes-duration-slow, 200ms) var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)) forwards; }',
+        '.andes-combobox-content[data-andes-closing] { animation: andes-combobox-exit var(--andes-duration-slow, 200ms) cubic-bezier(0.645, 0.045, 0.355, 1) forwards; }',
       );
     });
 

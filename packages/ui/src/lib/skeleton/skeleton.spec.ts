@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { atRule, collapsed } from '../../testing/at-rule';
 import { declaredValue, expectLength } from '../../testing/computed-style';
@@ -17,6 +17,7 @@ import {
 } from './skeleton';
 import { AndesSkeletonAnimation } from './skeleton-utils';
 import { must } from '../../testing/must';
+import { plain } from '../../testing/resolve-literals';
 
 const cssFile = (name: string) =>
   readFileSync(`packages/ui/src/lib/skeleton/${name}`, 'utf8');
@@ -383,7 +384,7 @@ describe('AndesSkeleton (composite)', () => {
     fixture.detectChanges();
     const title = q('skeleton-title') as HTMLElement;
 
-    expect(getComputedStyle(title).animation).toContain(
+    expect(plain(getComputedStyle(title).animation)).toContain(
       'andes-skeleton-shimmer 1.4s ease infinite',
     );
   });

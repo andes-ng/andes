@@ -28,11 +28,14 @@
 
 :host ::ng-deep andes-avatar,
 :host ::ng-deep andes-avatar-group-count {
-  box-shadow: 0 0 0 2px
+  box-shadow: 0 0 0 var(--andes-px-2, 2px)
     var(--andes-avatar-ring-color, var(--andes-color-background));
 }
 
 :host ::ng-deep andes-avatar:not(:first-child),
 :host ::ng-deep andes-avatar-group-count {
-  margin-inline-start: var(--andes-avatar-group-overlap, -0.5rem);
+  margin-inline-start: var(
+    --andes-avatar-group-overlap,
+    calc(-1 * var(--andes-space-2, 0.5rem))
+  );
 }

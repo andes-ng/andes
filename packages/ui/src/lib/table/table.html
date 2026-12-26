@@ -12,7 +12,7 @@
     [class.andes-table__container--bordered]="bordered()"
     [class]="partClass('container')"
     [style]="partStyle('container')"
-    [style.max-height]="scrollYLength()"
+    [style.--_andes-table-scroll-height]="scrollYLength()"
     (scroll)="onContainerScroll($event)"
   >
     <table

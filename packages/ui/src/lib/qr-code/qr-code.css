@@ -1,20 +1,21 @@
 :host {
   /* Default colors, used when no theme token supplies them; override per instance or per page. */
-  --andes-qr-code-danger-hover-fallback: #b91c1c;
-  --andes-qr-code-success-hover-fallback: #15803d;
-  --andes-qr-code-success-fallback: #16a34a;
-  --andes-qr-code-primary-fallback: #2563eb;
+  --andes-qr-code-danger-hover-fallback: var(--andes-swatch-b91c1c, #b91c1c);
+  --andes-qr-code-success-hover-fallback: var(--andes-swatch-15803d, #15803d);
+  --andes-qr-code-success-fallback: var(--andes-swatch-16a34a, #16a34a);
+  --andes-qr-code-primary-fallback: var(--andes-swatch-2563eb, #2563eb);
 
   /* The frame around the code: edge-to-edge when borderless, else a 1px border and padding. */
   --_andes-qr-code-chrome: calc(
-    2px + 2 * var(--andes-qr-code-padding, var(--andes-space-3, 0.75rem))
+    var(--andes-px-2, 2px) + 2 *
+      var(--andes-qr-code-padding, var(--andes-space-3, 0.75rem))
   );
 
   display: inline-block;
   vertical-align: top;
   font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
 }
 
 :host(:not([data-bordered])) {
@@ -36,8 +37,14 @@
  * `var(--andes-color-foreground)` and `var(--andes-color-background)`.
  */
 .andes-qr-code {
-  --_andes-qr-code-color: var(--andes-qr-code-color, #0f172a);
-  --_andes-qr-code-bg: var(--andes-qr-code-bg, #ffffff);
+  --_andes-qr-code-color: var(
+    --andes-qr-code-color,
+    var(--andes-swatch-0f172a, #0f172a)
+  );
+  --_andes-qr-code-bg: var(
+    --andes-qr-code-bg,
+    var(--andes-swatch-white, #ffffff)
+  );
   --_andes-qr-code-finder: var(
     --andes-qr-code-finder,
     var(--_andes-qr-code-color)
@@ -59,8 +66,8 @@
   display: inline-flex;
   box-sizing: border-box;
   overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: var(--andes-qr-code-radius, 0.5rem);
+  border: var(--andes-px-1, 1px) solid transparent;
+  border-radius: var(--andes-qr-code-radius, var(--andes-radius-lg, 0.5rem));
   background-color: var(--_andes-qr-code-bg);
   color: var(--_andes-qr-code-ink);
   /* Print the dark modules and the light ground even when "background graphics" is off. */
@@ -69,7 +76,7 @@
 }
 
 :host-context([data-andes-theme='dark']) .andes-qr-code {
-  --_andes-qr-code-border: var(--andes-color-border, #374151);
+  --_andes-qr-code-border: var(--andes-color-border, #d1d5db);
 }
 
 /* A transparent code lets the page show through, so its overlay and text follow the theme. */
@@ -160,22 +167,22 @@
   width: 100%;
   height: 100%;
   padding: var(--andes-space-3, 0.75rem);
-  border: 1px dashed
+  border: var(--andes-px-1, 1px) dashed
     color-mix(in srgb, var(--_andes-qr-code-ink) 30%, transparent);
-  border-radius: 0.25rem;
+  border-radius: var(--andes-radius-sm, 0.25rem);
   background-color: color-mix(
     in srgb,
     var(--_andes-qr-code-ink) 4%,
     transparent
   );
   color: color-mix(in srgb, var(--_andes-qr-code-ink) 62%, transparent);
-  line-height: 1.375rem;
+  line-height: var(--andes-text-line-height, 1.375rem);
   text-align: center;
 }
 
 .andes-qr-code__glyph--placeholder {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--andes-size-6, 1.5rem);
+  height: var(--andes-size-6, 1.5rem);
 }
 
 .andes-qr-code__placeholder[data-reason='error'] {
@@ -190,7 +197,7 @@
 .andes-qr-code__cover {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -221,8 +228,8 @@
    text baseline, so it fills its box exactly. */
 .andes-qr-code__glyph {
   display: flex;
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
   flex: none;
 }
 
@@ -231,16 +238,17 @@
 }
 
 .andes-qr-code__glyph--success {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: var(--andes-size-5, 1.25rem);
+  height: var(--andes-size-5, 1.25rem);
   color: var(--andes-color-success, var(--andes-qr-code-success-fallback));
 }
 
 .andes-qr-code__spinner {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: var(--andes-size-5, 1.25rem);
+  height: var(--andes-size-5, 1.25rem);
   color: var(--andes-color-primary, var(--andes-qr-code-primary-fallback));
-  animation: andes-qr-code-spin 1s linear infinite;
+  animation: andes-qr-code-spin var(--andes-motion-duration-cycle, 1s) linear
+    infinite;
 }
 
 /* On a small code only the text and the button stay. */
@@ -253,9 +261,9 @@
 /* Announced by assistive technology, never painted. */
 .andes-qr-code__live {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);

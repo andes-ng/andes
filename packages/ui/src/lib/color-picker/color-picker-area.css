@@ -6,19 +6,21 @@
   /*
   Default colors, used when no theme token supplies them; override per instance or per page.
 */
-  --andes-color-picker-area-tint: #fff;
-  --andes-color-picker-area-shade: #000;
-  --andes-color-picker-foreground-fallback: #0f172a;
-  --andes-color-picker-thumb-border: #fff;
+  --andes-color-picker-area-tint: var(--andes-swatch-white, #fff);
+  --andes-color-picker-area-shade: var(--andes-swatch-black, #000);
+  --andes-color-picker-foreground-fallback: var(--andes-swatch-0f172a, #0f172a);
+  --andes-color-picker-thumb-border: var(--andes-swatch-white, #fff);
   --andes-color-picker-thumb-shadow:
-    0 0 0 1px color-mix(in srgb, #000 28%, transparent),
-    0 1px 3px color-mix(in srgb, #000 28%, transparent);
-  --andes-color-picker-focus-ring-fallback: #2563eb;
+    0 0 0 var(--andes-px-1, 1px)
+      color-mix(in srgb, var(--andes-swatch-black, #000) 28%, transparent),
+    0 var(--andes-px-1, 1px) var(--andes-px-3, 3px)
+      color-mix(in srgb, var(--andes-swatch-black, #000) 28%, transparent);
+  --andes-color-picker-focus-ring-fallback: var(--andes-swatch-2563eb, #2563eb);
 
   position: relative;
   display: block;
   box-sizing: border-box;
-  height: 10rem;
+  height: var(--andes-size-40, 10rem);
   /* The area is a picture of the colour space, left to right in every page direction. */
   direction: ltr;
   border-radius: var(--andes-radius-sm, 0.25rem);
@@ -48,7 +50,7 @@
     linear-gradient(to top, var(--andes-color-picker-area-shade), transparent),
     linear-gradient(to right, var(--andes-color-picker-area-tint), transparent);
   background-color: hsl(var(--andes-color-area-hue, 0) 100% 50%);
-  box-shadow: inset 0 0 1px 0
+  box-shadow: inset 0 0 var(--andes-px-1, 1px) 0
     color-mix(
       in srgb,
       var(
@@ -65,11 +67,11 @@
   inset-inline-start: calc(var(--andes-color-area-x, 0) * 100%);
   top: calc(var(--andes-color-area-y, 0) * 100%);
   box-sizing: border-box;
-  width: 1rem;
-  height: 1rem;
-  margin-block-start: -0.5rem;
-  margin-inline-start: -0.5rem;
-  border: 2px solid var(--andes-color-picker-thumb-border);
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+  margin-block-start: calc(-1 * var(--andes-space-2, 0.5rem));
+  margin-inline-start: calc(-1 * var(--andes-space-2, 0.5rem));
+  border: var(--andes-px-2, 2px) solid var(--andes-color-picker-thumb-border);
   border-radius: var(--andes-radius-full, 9999px);
   background-color: var(--andes-color-area-color, transparent);
   box-shadow: var(--andes-color-picker-thumb-shadow);
@@ -77,7 +79,7 @@
 }
 
 :host(:focus-visible) .andes-color-area__handle {
-  outline: 2px solid
+  outline: var(--andes-px-2, 2px) solid
     var(--andes-color-focus-ring, var(--andes-color-picker-focus-ring-fallback));
-  outline-offset: 2px;
+  outline-offset: var(--andes-px-2, 2px);
 }

@@ -13,6 +13,6 @@
  * padding from the edge.
  */
 [andesDropdownMenuTrigger] ng-icon[slot='icon-end'][name*='hevron' i] {
-  font-size: 1.25rem;
-  margin-inline: -0.3125rem;
+  font-size: var(--andes-font-size-xl, 1.25rem);
+  margin-inline: calc(-1 * var(--andes-size-1-25, 0.3125rem));
 }

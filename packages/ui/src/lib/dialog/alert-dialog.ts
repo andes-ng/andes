@@ -285,12 +285,14 @@ export class AndesAlertDialogContent extends AndesDialogSurfaceBase {
     live.setAttribute('role', 'status');
     live.setAttribute('aria-live', 'polite');
     live.setAttribute('aria-atomic', 'true');
-    live.dataset['slot'] = 'alert-dialog-live';
+    live.setAttribute('data-slot', 'alert-dialog-live');
     const requirements = document.createElement('span');
     requirements.className = 'andes-alert-dialog__sr';
     requirements.id = this.state.requirementsId;
-    requirements.dataset['slot'] = 'alert-dialog-requirements';
-    host.append(live, requirements);
+    requirements.setAttribute('data-slot', 'alert-dialog-requirements');
+    // `appendChild`, not `append`: the server's DOM has only the former.
+    host.appendChild(live);
+    host.appendChild(requirements);
 
     effect(() => {
       live.textContent = this.state.announcement().text;

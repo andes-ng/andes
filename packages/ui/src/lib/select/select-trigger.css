@@ -27,7 +27,8 @@
   gap: var(--andes-space-1);
   box-sizing: border-box;
   padding-inline: var(--_select-padding-x);
-  border: 1px solid var(--_select-status-border, var(--andes-color-input));
+  border: var(--andes-px-1, 1px) solid
+    var(--_select-status-border, var(--andes-color-input));
   border-radius: var(--andes-control-radius-md, 0.375rem);
   background-color: var(--andes-color-background);
   color: var(--andes-color-foreground);
@@ -37,9 +38,9 @@
   cursor: pointer;
   outline: none;
   transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease;
+    border-color var(--andes-motion-duration-mid, 150ms) ease,
+    box-shadow var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -50,18 +51,20 @@
 
 /* Hover never overrides the focused or open look. */
 /* prettier-ignore */
-.andes-select__trigger:hover:not([data-disabled], :focus-within, [data-state='open']) {
+@media (hover: hover) {
+  .andes-select__trigger:hover:not([data-disabled], :focus-within, [data-state='open']) {
   border-color: var(
     --_select-status-border,
     color-mix(in srgb, var(--andes-color-primary) 65%, var(--andes-color-input))
   );
+}
 }
 
 .andes-select__trigger:focus-within,
 .andes-select__trigger[data-state='open'] {
   border-color: var(--_select-status-border, var(--andes-color-primary));
   /* Open counts as focused: without search, focus moves into the panel's options. */
-  box-shadow: 0 0 0 2px var(--_select-ring);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px) var(--_select-ring);
 }
 
 /* Forced-colors mode drops box-shadow and paints outlines in a system colour, so the
@@ -69,8 +72,8 @@
 @media (forced-colors: active) {
   .andes-select__trigger:focus-within,
   .andes-select__trigger[data-state='open'] {
-    outline: 2px solid transparent;
-    outline-offset: 2px;
+    outline: var(--andes-px-2, 2px) solid transparent;
+    outline-offset: var(--andes-px-2, 2px);
   }
 }
 
@@ -125,9 +128,11 @@
 }
 
 /* prettier-ignore */
-.andes-select__trigger[data-variant='filled']:hover:not([data-disabled], :focus-within, [data-state='open']) {
+@media (hover: hover) {
+  .andes-select__trigger[data-variant='filled']:hover:not([data-disabled], :focus-within, [data-state='open']) {
   border-color: var(--_select-status-border, transparent);
   background-color: color-mix(in srgb, var(--andes-color-muted) 92%, var(--andes-color-foreground));
+}
 }
 
 .andes-select__trigger[data-variant='filled']:focus-within,
@@ -138,10 +143,15 @@
 
 /* No border at all: focus shows only the soft ring. */
 .andes-select__trigger[data-variant='borderless'],
-.andes-select__trigger[data-variant='borderless']:hover:not([data-disabled]),
 .andes-select__trigger[data-variant='borderless']:focus-within,
 .andes-select__trigger[data-variant='borderless'][data-state='open'] {
   border-color: transparent;
+}
+
+@media (hover: hover) {
+  .andes-select__trigger[data-variant='borderless']:hover:not([data-disabled]) {
+    border-color: transparent;
+  }
 }
 
 .andes-select__trigger[data-variant='borderless'] {
@@ -156,9 +166,11 @@
 }
 
 /* prettier-ignore */
-.andes-select__trigger[data-variant='underlined']:hover:not([data-disabled], :focus-within, [data-state='open']) {
+@media (hover: hover) {
+  .andes-select__trigger[data-variant='underlined']:hover:not([data-disabled], :focus-within, [data-state='open']) {
   border-color: transparent;
   border-bottom-color: var(--_select-status-border, color-mix(in srgb, var(--andes-color-primary) 65%, var(--andes-color-input)));
+}
 }
 
 /* Underlined focus is the bottom border alone, without the ring. */
@@ -193,7 +205,7 @@
   min-height: var(--andes-control-height-lg, 2.5rem);
   border-radius: var(--andes-control-radius-lg, 0.5rem);
   font-size: var(--andes-control-font-size-lg, 1rem);
-  line-height: 1.5rem;
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
 /*
@@ -206,15 +218,15 @@
 */
 .andes-select__trigger[data-mode='multiple'],
 .andes-select__trigger[data-mode='tags'] {
-  padding-block: 0.25rem;
-  padding-inline-start: 0.25rem;
+  padding-block: var(--andes-space-1, 0.25rem);
+  padding-inline-start: var(--andes-space-1, 0.25rem);
 }
 
 /* The small box is only 24px tall: its 16px tags keep the tighter 3px inset. */
 .andes-select__trigger--sm[data-mode='multiple'],
 .andes-select__trigger--sm[data-mode='tags'] {
-  padding-block: 0.1875rem;
-  padding-inline-start: 0.1875rem;
+  padding-block: var(--andes-size-0-75, 0.1875rem);
+  padding-inline-start: var(--andes-size-0-75, 0.1875rem);
 }
 
 /* Selection area: the value, or the tags and the combobox. */
@@ -231,7 +243,7 @@
 /* Wrapped rows stay 4px apart, but neighbouring tags get 6px of air. */
 .andes-select__trigger[data-mode='multiple'] .andes-select__selection,
 .andes-select__trigger[data-mode='tags'] .andes-select__selection {
-  column-gap: 0.375rem;
+  column-gap: var(--andes-size-1-5, 0.375rem);
 }
 
 .andes-select__trigger[data-mode='multiple'] .andes-select__selection,
@@ -242,7 +254,7 @@
 /* With no tags the placeholder (or the empty input) starts at the size's padding. */
 /* prettier-ignore */
 .andes-select__trigger:is([data-mode='multiple'], [data-mode='tags'])[data-placeholder] .andes-select__selection {
-  padding-inline-start: calc(var(--_select-padding-x) - 0.25rem);
+  padding-inline-start: calc(var(--_select-padding-x) - var(--andes-space-1, 0.25rem));
 }
 
 .andes-select__trigger--sm:is(
@@ -250,7 +262,9 @@
     [data-mode='tags']
   )[data-placeholder]
   .andes-select__selection {
-  padding-inline-start: calc(var(--_select-padding-x) - 0.1875rem);
+  padding-inline-start: calc(
+    var(--_select-padding-x) - var(--andes-size-0-75, 0.1875rem)
+  );
 }
 
 /* The combobox, button or input, carries no chrome of its own: the box draws it. */
@@ -280,7 +294,7 @@
 
 .andes-select__trigger[data-mode='multiple'] .andes-select__combobox,
 .andes-select__trigger[data-mode='tags'] .andes-select__combobox {
-  min-width: 1rem;
+  min-width: var(--andes-size-4, 1rem);
 }
 
 /*
@@ -311,7 +325,7 @@
 .andes-select__trigger[data-mode='multiple']:not([data-placeholder]) .andes-select__search,
 .andes-select__trigger[data-mode='tags']:not([data-placeholder]) .andes-select__search {
   flex: 0 1 auto;
-  min-width: 0.75rem;
+  min-width: var(--andes-size-3, 0.75rem);
   max-width: 100%;
 }
 
@@ -382,16 +396,20 @@
   display: inline-flex;
   max-width: 100%;
   box-sizing: border-box;
-  height: calc(var(--andes-control-height-md, 2rem) - 0.625rem);
+  height: calc(
+    var(--andes-control-height-md, 2rem) - var(--andes-size-2-5, 0.625rem)
+  );
   align-items: center;
   gap: var(--andes-space-1);
   padding-inline: var(--andes-space-2) var(--andes-space-1);
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   border-radius: var(--andes-control-radius-sm, 0.25rem);
   background-color: var(--andes-color-muted);
   color: var(--andes-color-foreground);
   font-size: inherit;
-  line-height: calc(var(--andes-control-height-md, 2rem) - 0.75rem);
+  line-height: calc(
+    var(--andes-control-height-md, 2rem) - var(--andes-size-3, 0.75rem)
+  );
   cursor: default;
 }
 
@@ -402,19 +420,27 @@
 
 .andes-select__trigger--sm .andes-select__tag,
 .andes-select__overflow[data-size='sm'] .andes-select__tag {
-  height: calc(var(--andes-control-height-sm, 1.5rem) - 0.5rem);
+  height: calc(
+    var(--andes-control-height-sm, 1.5rem) - var(--andes-size-2, 0.5rem)
+  );
   padding-inline: var(--andes-space-1);
-  border-radius: 0.125rem;
+  border-radius: var(--andes-size-0-5, 0.125rem);
   /* The 16px tags of the small box take the caption size. */
-  font-size: 0.75rem;
-  line-height: calc(var(--andes-control-height-sm, 1.5rem) - 0.625rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: calc(
+    var(--andes-control-height-sm, 1.5rem) - var(--andes-size-2-5, 0.625rem)
+  );
 }
 
 .andes-select__trigger--lg .andes-select__tag,
 .andes-select__overflow[data-size='lg'] .andes-select__tag {
-  height: calc(var(--andes-control-height-lg, 2.5rem) - 0.625rem);
+  height: calc(
+    var(--andes-control-height-lg, 2.5rem) - var(--andes-size-2-5, 0.625rem)
+  );
   border-radius: var(--andes-control-radius-md, 0.375rem);
-  line-height: calc(var(--andes-control-height-lg, 2.5rem) - 0.75rem);
+  line-height: calc(
+    var(--andes-control-height-lg, 2.5rem) - var(--andes-size-3, 0.75rem)
+  );
 }
 
 /* The filled box is tinted with the tag's own colour, so its tags take the plain
@@ -441,7 +467,6 @@
     color var(--andes-duration-base, 150ms) ease;
 }
 
-.andes-select__tag--rest[role='button']:hover,
 .andes-select__tag--rest[role='button'][data-state='open'] {
   background-color: color-mix(
     in srgb,
@@ -451,9 +476,20 @@
   color: var(--andes-color-foreground);
 }
 
+@media (hover: hover) {
+  .andes-select__tag--rest[role='button']:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-muted) 88%,
+      var(--andes-color-foreground)
+    );
+    color: var(--andes-color-foreground);
+  }
+}
+
 .andes-select__tag--rest[role='button']:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
 }
 
 .andes-select__tag--rest[aria-disabled='true'] {
@@ -485,15 +521,17 @@
   cursor: pointer;
 }
 
-.andes-select__tag-remove:hover {
-  color: var(--andes-color-foreground);
+@media (hover: hover) {
+  .andes-select__tag-remove:hover {
+    color: var(--andes-color-foreground);
+  }
 }
 
 /* Only a Tab stop inside the "+ N" popover; in the trigger, Backspace removes tags. */
 .andes-select__tag-remove:focus-visible {
   color: var(--andes-color-foreground);
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
 }
 
 /* Every icon is a lucide glyph in an `ng-icon`; as a flex box its svg never sits on a text
@@ -504,8 +542,8 @@ ng-icon {
 }
 
 .andes-select__tag-remove ng-icon {
-  width: 0.75em;
-  height: 0.75em;
+  width: var(--andes-em-0-75, 0.75em);
+  height: var(--andes-em-0-75, 0.75em);
 }
 
 /* Prefix and suffix icons. */
@@ -528,7 +566,7 @@ ng-icon {
 .andes-select__chevron {
   display: inline-flex;
   flex: 0 0 auto;
-  transition: transform var(--andes-motion-duration-mid, 0.2s)
+  transition: transform var(--andes-motion-duration-mid, 150ms)
     var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
 }
 
@@ -539,8 +577,8 @@ ng-icon {
 }
 
 .andes-select__chevron ng-icon {
-  width: 0.875em;
-  height: 0.875em;
+  width: var(--andes-em-0-875, 0.875em);
+  height: var(--andes-em-0-875, 0.875em);
 }
 
 .andes-select__trigger[data-state='open'] .andes-select__chevron {
@@ -560,8 +598,8 @@ ng-icon {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  padding: calc((1.5rem - 1em) / 2);
-  margin: calc((1em - 1.5rem) / 2);
+  padding: calc((var(--andes-size-6, 1.5rem) - var(--andes-em-1, 1em)) / 2);
+  margin: calc((var(--andes-em-1, 1em) - var(--andes-size-6, 1.5rem)) / 2);
   border: 0;
   border-radius: var(--andes-radius-full);
   background: none;
@@ -577,19 +615,24 @@ ng-icon {
   transition: color var(--andes-duration-base, 150ms) ease;
 }
 
-.andes-select__clear:hover {
-  color: var(--andes-color-muted-foreground);
+@media (hover: hover) {
+  .andes-select__clear:hover {
+    color: var(--andes-color-muted-foreground);
+  }
 }
 
 /* Hugs the 1em disc with a 2px gap, inside the 24px hit area. */
 .andes-select__clear:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: calc((1em - 1.5rem) / 2 + 2px);
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(
+    (var(--andes-em-1, 1em) - var(--andes-size-6, 1.5rem)) / 2 +
+      var(--andes-px-2, 2px)
+  );
 }
 
 .andes-select__clear ng-icon {
-  width: 0.875em;
-  height: 0.875em;
+  width: var(--andes-em-0-875, 0.875em);
+  height: var(--andes-em-0-875, 0.875em);
 }
 
 /* Lucide's circle-x as a filled disc: a radius of 12 takes the disc to the edge of the
@@ -605,14 +648,24 @@ ng-icon {
   stroke: var(--andes-color-background);
 }
 
-.andes-select__trigger[data-clearable]:hover .andes-select__clear,
 .andes-select__trigger[data-clearable]:focus-within .andes-select__clear {
   display: inline-flex;
 }
 
-.andes-select__trigger[data-clearable]:hover .andes-select__chevron,
+@media (hover: hover) {
+  .andes-select__trigger[data-clearable]:hover .andes-select__clear {
+    display: inline-flex;
+  }
+}
+
 .andes-select__trigger[data-clearable]:focus-within .andes-select__chevron {
   display: none;
+}
+
+@media (hover: hover) {
+  .andes-select__trigger[data-clearable]:hover .andes-select__chevron {
+    display: none;
+  }
 }
 
 @media (hover: none) {
@@ -623,13 +676,14 @@ ng-icon {
 
 .andes-select__spinner {
   display: inline-block;
-  width: 0.875em;
-  height: 0.875em;
+  width: var(--andes-em-0-875, 0.875em);
+  height: var(--andes-em-0-875, 0.875em);
   box-sizing: border-box;
-  border: 2px solid currentColor;
+  border: var(--andes-px-2, 2px) solid currentColor;
   border-right-color: transparent;
   border-radius: var(--andes-radius-full);
-  animation: andes-select-spin 0.8s linear infinite;
+  animation: andes-select-spin var(--andes-motion-duration-800ms, 0.8s) linear
+    infinite;
 }
 
 .andes-select__loading-icon {
@@ -640,7 +694,7 @@ ng-icon {
 
 @media (prefers-reduced-motion: reduce) {
   .andes-select__spinner {
-    animation-duration: 2.4s;
+    animation-duration: var(--andes-motion-duration-cycle-reduced, 2.4s);
   }
 }
 

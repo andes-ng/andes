@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { declaredValue } from '../../testing/computed-style';
 import { must } from '../../testing/must';
@@ -281,9 +281,7 @@ describe('toggle motion stylesheet contract', () => {
     expect(transition).toContain(`background-color 200ms ${CURVE}`);
     expect(transition).toContain(`border-color 200ms ${CURVE}`);
     expect(transition).toContain(`color 200ms ${CURVE}`);
-    expect(transition).toContain(
-      'transform var(--andes-motion-duration-fast, 120ms)',
-    );
+    expect(transition).toContain('transform 120ms');
   });
 
   it('drops every transition under reduced motion', () => {

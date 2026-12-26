@@ -1,0 +1,8 @@
+@media (hover: hover) {
+  .a:hover {
+    color: inherit;
+  }
+}
+.b:not(:hover) {
+  color: inherit;
+}

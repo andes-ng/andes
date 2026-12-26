@@ -31,7 +31,7 @@
 /* Avatar */
 
 .andes-skeleton-avatar {
-  --andes-skeleton-size: 2rem;
+  --andes-skeleton-size: var(--andes-size-8, 2rem);
   width: var(--andes-skeleton-size);
   height: var(--andes-skeleton-size);
 }
@@ -48,7 +48,7 @@
 /* Button */
 
 .andes-skeleton-button {
-  --andes-skeleton-size: 2rem;
+  --andes-skeleton-size: var(--andes-size-8, 2rem);
   width: calc(var(--andes-skeleton-size) * 2);
   min-width: calc(var(--andes-skeleton-size) * 2);
   height: var(--andes-skeleton-size);
@@ -72,7 +72,7 @@
 /* Input */
 
 .andes-skeleton-input {
-  --andes-skeleton-size: 2rem;
+  --andes-skeleton-size: var(--andes-size-8, 2rem);
   width: calc(var(--andes-skeleton-size) * 5);
   min-width: calc(var(--andes-skeleton-size) * 5);
   height: var(--andes-skeleton-size);
@@ -107,8 +107,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 6rem;
-  height: 6rem;
+  width: var(--andes-size-24, 6rem);
+  height: var(--andes-size-24, 6rem);
   line-height: normal;
   color: color-mix(in srgb, var(--andes-color-foreground) 22%, transparent);
 }
@@ -122,8 +122,8 @@
   display: flex;
   width: 50%;
   height: 50%;
-  max-width: 3rem;
-  max-height: 3rem;
+  max-width: var(--andes-size-12, 3rem);
+  max-height: var(--andes-size-12, 3rem);
 }
 
 /* The svg inside the `ng-icon` would inherit the 50% and halve the glyph again. */

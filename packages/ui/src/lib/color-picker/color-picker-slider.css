@@ -6,14 +6,16 @@
   /*
   Default colors, used when no theme token supplies them; override per instance or per page.
 */
-  --andes-color-picker-foreground-fallback: #0f172a;
-  --andes-color-picker-thumb-border: #fff;
+  --andes-color-picker-foreground-fallback: var(--andes-swatch-0f172a, #0f172a);
+  --andes-color-picker-thumb-border: var(--andes-swatch-white, #fff);
   --andes-color-picker-thumb-shadow:
-    0 0 0 1px color-mix(in srgb, #000 28%, transparent),
-    0 1px 3px color-mix(in srgb, #000 28%, transparent);
-  --andes-color-picker-focus-ring-fallback: #2563eb;
+    0 0 0 var(--andes-px-1, 1px)
+      color-mix(in srgb, var(--andes-swatch-black, #000) 28%, transparent),
+    0 var(--andes-px-1, 1px) var(--andes-px-3, 3px)
+      color-mix(in srgb, var(--andes-swatch-black, #000) 28%, transparent);
+  --andes-color-picker-focus-ring-fallback: var(--andes-swatch-2563eb, #2563eb);
 
-  --_handle: 1rem;
+  --_handle: var(--andes-size-4, 1rem);
   --_checker: conic-gradient(
     color-mix(in srgb, var(--andes-color-foreground, #0f172a) 14%, transparent)
       25%,
@@ -26,7 +28,7 @@
   position: relative;
   display: block;
   box-sizing: border-box;
-  height: 1rem;
+  height: var(--andes-size-4, 1rem);
   /* The rail is a picture of the channel, left to right in every page direction. */
   direction: ltr;
   cursor: pointer;
@@ -47,11 +49,11 @@
 
 .andes-color-slider__rail {
   position: absolute;
-  inset-block: 0.25rem;
+  inset-block: var(--andes-size-1, 0.25rem);
   inset-inline: 0;
   border-radius: var(--andes-radius-full, 9999px);
   background-color: transparent;
-  box-shadow: inset 0 0 1px 0
+  box-shadow: inset 0 0 var(--andes-px-1, 1px) 0
     color-mix(
       in srgb,
       var(
@@ -67,7 +69,7 @@
 :host([data-type='alpha']) .andes-color-slider__rail {
   background-size:
     auto,
-    0.5rem 0.5rem;
+    var(--andes-size-2, 0.5rem) var(--andes-size-2, 0.5rem);
 }
 
 .andes-color-slider__handle {
@@ -79,7 +81,7 @@
   box-sizing: border-box;
   width: var(--_handle);
   height: var(--_handle);
-  border: 2px solid var(--andes-color-picker-thumb-border);
+  border: var(--andes-px-2, 2px) solid var(--andes-color-picker-thumb-border);
   border-radius: var(--andes-radius-full, 9999px);
   background-image:
     linear-gradient(
@@ -89,20 +91,23 @@
     var(--_checker);
   background-size:
     auto,
-    0.5rem 0.5rem;
+    var(--andes-size-2, 0.5rem) var(--andes-size-2, 0.5rem);
   box-shadow: var(--andes-color-picker-thumb-shadow);
-  transition: transform 120ms var(--andes-motion-ease-out, ease-out);
+  transition: transform var(--andes-motion-duration-fast, 120ms)
+    var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
   pointer-events: none;
 }
 
-:host(:hover:not([data-disabled])) .andes-color-slider__handle {
-  transform: scale(1.08);
+@media (hover: hover) {
+  :host(:hover:not([data-disabled])) .andes-color-slider__handle {
+    transform: scale(1.08);
+  }
 }
 
 :host(:focus-visible) .andes-color-slider__handle {
-  outline: 2px solid
+  outline: var(--andes-px-2, 2px) solid
     var(--andes-color-focus-ring, var(--andes-color-picker-focus-ring-fallback));
-  outline-offset: 2px;
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -110,7 +115,9 @@
     transition: none;
   }
 
-  :host(:hover:not([data-disabled])) .andes-color-slider__handle {
-    transform: none;
+  @media (hover: hover) {
+    :host(:hover:not([data-disabled])) .andes-color-slider__handle {
+      transform: none;
+    }
   }
 }

@@ -30,9 +30,14 @@ import { ANDES_STEPS } from './steps-types';
       display: block;
     }
 
-    /* Wins over a display set by the page, so a hidden panel is never drawn. */
-    :host([hidden]) {
-      display: none !important;
+    /* A hidden panel is never drawn. The id in :not() outweighs any display a page sets with a
+       selector. An inline display beats every selector, so the rest makes the box it would bring
+       back invisible, empty, out of the flow and out of reach. */
+    :host([hidden]):not(#andes-hidden) {
+      position: absolute;
+      display: none;
+      visibility: hidden;
+      content-visibility: hidden;
     }
   `,
 })

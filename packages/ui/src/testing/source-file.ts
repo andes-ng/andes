@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { plain } from './resolve-literals';
 
 /**
  * Finds a source file from the workspace root, never from the spec's own URL.
@@ -15,7 +16,13 @@ const LIB = 'packages/ui/src/lib';
 const TOKENS = 'packages/tokens/src';
 
 function read(path: string): string {
-  return readFileSync(join(process.cwd(), path), 'utf-8');
+  return readSource(join(process.cwd(), path));
+}
+
+/** A source file as a spec reads it: a stylesheet with its scale tokens resolved (see `plain`). */
+export function readSource(path: string, _encoding?: 'utf8' | 'utf-8'): string {
+  const text = readFileSync(path, 'utf-8');
+  return path.endsWith('.css') ? plain(text) : text;
 }
 
 /** The text of `file` inside the component folder `lib/<folder>`. */

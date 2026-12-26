@@ -7,19 +7,31 @@
   /*
   Default colors, used when no theme token supplies them; override per instance or per page.
 */
-  --andes-color-picker-border-fallback: #e2e8f0;
-  --andes-color-picker-card-fallback: #fff;
-  --andes-color-picker-card-foreground-fallback: #0f172a;
-  --andes-color-picker-focus-ring-fallback: #2563eb;
-  --andes-color-picker-foreground-fallback: #0f172a;
-  --andes-color-picker-danger-fallback: #dc2626;
-  --andes-color-picker-background-fallback: #fff;
-  --andes-color-picker-primary-fallback: #2563eb;
-  --andes-color-picker-muted-foreground-fallback: #64748b;
-  --andes-color-picker-popover-fallback: #fff;
-  --andes-color-picker-danger-text-fallback: #b91c1c;
-  --andes-color-picker-success-fallback: #16a34a;
-  --andes-color-picker-success-text-fallback: #15803d;
+  --andes-color-picker-border-fallback: var(--andes-swatch-e2e8f0, #e2e8f0);
+  --andes-color-picker-card-fallback: var(--andes-swatch-white, #fff);
+  --andes-color-picker-card-foreground-fallback: var(
+    --andes-swatch-0f172a,
+    #0f172a
+  );
+  --andes-color-picker-focus-ring-fallback: var(--andes-swatch-2563eb, #2563eb);
+  --andes-color-picker-foreground-fallback: var(--andes-swatch-0f172a, #0f172a);
+  --andes-color-picker-danger-fallback: var(--andes-swatch-dc2626, #dc2626);
+  --andes-color-picker-background-fallback: var(--andes-swatch-white, #fff);
+  --andes-color-picker-primary-fallback: var(--andes-swatch-2563eb, #2563eb);
+  --andes-color-picker-muted-foreground-fallback: var(
+    --andes-swatch-64748b,
+    #64748b
+  );
+  --andes-color-picker-popover-fallback: var(--andes-swatch-white, #fff);
+  --andes-color-picker-danger-text-fallback: var(
+    --andes-swatch-b91c1c,
+    #b91c1c
+  );
+  --andes-color-picker-success-fallback: var(--andes-swatch-16a34a, #16a34a);
+  --andes-color-picker-success-text-fallback: var(
+    --andes-swatch-15803d,
+    #15803d
+  );
 
   /* The checkerboard behind translucent colours. */
   --_checker: conic-gradient(
@@ -32,24 +44,24 @@
   );
 
   /* The compact number boxes (angle, stop position, opacity): three digits and a sign. */
-  --_number-width: 3.75rem;
+  --_number-width: var(--andes-size-15, 3.75rem);
 
   display: flex;
   box-sizing: content-box;
   flex-direction: column;
-  gap: 0.75rem;
-  width: 16rem;
-  max-width: calc(100vw - 4rem);
-  padding: 0.75rem;
+  gap: var(--andes-space-3, 0.75rem);
+  width: var(--andes-size-64, 16rem);
+  max-width: calc(100vw - var(--andes-size-16, 4rem));
+  padding: var(--andes-space-3, 0.75rem);
   font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
 }
 
 /* Inline: its own surface, sized by `size`. */
 :host(:not([data-embedded])) {
-  max-width: calc(100% - 1.5rem - 2px);
-  border: 1px solid
+  max-width: calc(100% - var(--andes-size-6, 1.5rem) - var(--andes-px-2, 2px));
+  border: var(--andes-px-1, 1px) solid
     var(--andes-color-border, var(--andes-color-picker-border-fallback));
   border-radius: var(--andes-control-radius-lg, 0.5rem);
   background-color: var(
@@ -67,11 +79,11 @@
 }
 
 :host([data-size='sm']) {
-  width: 14rem;
+  width: var(--andes-size-56, 14rem);
 }
 
 :host([data-size='lg']) {
-  width: 20rem;
+  width: var(--andes-size-80, 20rem);
 }
 
 /* Inside the popup the panel is the part that scrolls when the window is short: the popup
@@ -95,9 +107,9 @@
 
 .andes-color-picker__sr {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -108,13 +120,13 @@
 .andes-color-picker__gradient {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--andes-space-2, 0.5rem);
 }
 
 .andes-color-picker__gradient-tools {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: var(--andes-size-1-5, 0.375rem);
 }
 
 .andes-color-picker__spacer {
@@ -126,7 +138,7 @@
 .andes-color-picker__controls {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--andes-space-3, 0.75rem);
 }
 
 .andes-color-picker__sliders {
@@ -144,9 +156,9 @@
 .andes-color-picker__clear:focus-visible,
 .andes-color-picker__group-toggle:focus-visible,
 .andes-color-picker__preset:focus-visible {
-  outline: 2px solid
+  outline: var(--andes-px-2, 2px) solid
     var(--andes-color-focus-ring, var(--andes-color-picker-focus-ring-fallback));
-  outline-offset: 2px;
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 .andes-color-picker__clear:disabled {
@@ -159,21 +171,21 @@
   position: relative;
   flex: none;
   box-sizing: border-box;
-  width: 2rem;
-  height: 2rem;
+  width: var(--andes-size-8, 2rem);
+  height: var(--andes-size-8, 2rem);
   overflow: hidden;
   border-radius: var(--andes-radius-sm, 0.25rem);
 }
 
 .andes-color-picker__preview {
   background-image: var(--_checker);
-  background-size: 0.5rem 0.5rem;
+  background-size: var(--andes-size-2, 0.5rem) var(--andes-size-2, 0.5rem);
 }
 
 .andes-color-picker__preview-fill {
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 0 0 1px
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px)
     color-mix(
       in srgb,
       var(
@@ -192,31 +204,33 @@
   inset: 0;
   background: linear-gradient(
     to top right,
-    transparent calc(50% - 1px),
+    transparent calc(50% - var(--andes-px-1, 1px)),
     var(--andes-color-danger, var(--andes-color-picker-danger-fallback))
-      calc(50% - 1px) calc(50% + 1px),
-    transparent calc(50% + 1px)
+      calc(50% - var(--andes-px-1, 1px)) calc(50% + var(--andes-px-1, 1px)),
+    transparent calc(50% + var(--andes-px-1, 1px))
   );
 }
 
 .andes-color-picker__clear {
   padding: 0;
-  border: 1px solid
+  border: var(--andes-px-1, 1px) solid
     var(--andes-color-border, var(--andes-color-picker-border-fallback));
   background-color: var(
     --andes-color-background,
     var(--andes-color-picker-background-fallback)
   );
   cursor: pointer;
-  transition: border-color 150ms ease;
+  transition: border-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
-.andes-color-picker__clear:hover:not(:disabled) {
-  border-color: color-mix(
-    in srgb,
-    var(--andes-color-primary, var(--andes-color-picker-primary-fallback)) 65%,
-    var(--andes-color-border, var(--andes-color-picker-border-fallback))
-  );
+@media (hover: hover) {
+  .andes-color-picker__clear:hover:not(:disabled) {
+    border-color: color-mix(
+      in srgb,
+      var(--andes-color-primary, var(--andes-color-picker-primary-fallback)) 65%,
+      var(--andes-color-border, var(--andes-color-picker-border-fallback))
+    );
+  }
 }
 
 .andes-color-picker__clear-glyph {
@@ -230,7 +244,7 @@
 .andes-color-picker__fields {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: var(--andes-size-1-5, 0.375rem);
 }
 
 .andes-color-picker__fields-head {
@@ -238,7 +252,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.375rem 0.25rem;
+  gap: var(--andes-size-1-5, 0.375rem) var(--andes-space-1, 0.25rem);
 }
 
 .andes-color-picker__fields-head:empty {
@@ -263,7 +277,7 @@
 .andes-color-picker__values {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.25rem;
+  gap: var(--andes-space-1, 0.25rem);
 }
 
 .andes-color-picker__values[data-alpha] {
@@ -277,13 +291,20 @@
    other two (L: 62.8, H: 138), and the panel's narrowest size still shows every digit. */
 .andes-color-picker__values[data-format='oklch'] {
   grid-template-columns:
-    minmax(3rem, 1fr) minmax(3.5rem, 1.2fr)
-    minmax(2.75rem, 1fr);
+    minmax(var(--andes-size-12, 3rem), 1fr) minmax(
+      var(--andes-size-14, 3.5rem),
+      1.2fr
+    )
+    minmax(var(--andes-size-11, 2.75rem), 1fr);
 }
 
 .andes-color-picker__values[data-format='oklch'][data-alpha] {
   grid-template-columns:
-    minmax(3rem, 1fr) minmax(3.5rem, 1.2fr) minmax(2.75rem, 1fr)
+    minmax(var(--andes-size-12, 3rem), 1fr) minmax(
+      var(--andes-size-14, 3.5rem),
+      1.2fr
+    )
+    minmax(var(--andes-size-11, 2.75rem), 1fr)
     minmax(var(--_number-width), 1fr);
 }
 
@@ -321,7 +342,7 @@
 }
 
 .andes-color-picker__hex .andes-color-picker__affix {
-  margin-inline-end: 0.125rem;
+  margin-inline-end: var(--andes-size-0-5, 0.125rem);
 }
 
 /* ----- Presets -------------------------------------------------------------------------- */
@@ -329,9 +350,9 @@
 .andes-color-picker__presets {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
+  gap: var(--andes-space-1, 0.25rem);
+  padding-block-start: var(--andes-space-3, 0.75rem);
+  border-block-start: var(--andes-px-1, 1px) solid
     var(--andes-color-border, var(--andes-color-picker-border-fallback));
 }
 
@@ -339,7 +360,7 @@
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  gap: 0.25rem;
+  gap: var(--andes-space-1, 0.25rem);
   margin: 0;
   padding: 0;
   border: 0;
@@ -350,16 +371,18 @@
     var(--andes-color-picker-muted-foreground-fallback)
   );
   font: inherit;
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
   cursor: pointer;
 }
 
-.andes-color-picker__group-toggle:hover {
-  color: var(
-    --andes-color-foreground,
-    var(--andes-color-picker-foreground-fallback)
-  );
+@media (hover: hover) {
+  .andes-color-picker__group-toggle:hover {
+    color: var(
+      --andes-color-foreground,
+      var(--andes-color-picker-foreground-fallback)
+    );
+  }
 }
 
 .andes-color-picker__group-label {
@@ -367,8 +390,8 @@
     --andes-color-muted-foreground,
     var(--andes-color-picker-muted-foreground-fallback)
   );
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
 /* Every icon is a lucide glyph in an `ng-icon`; as a flex box its svg never sits on a text
@@ -379,9 +402,9 @@ ng-icon {
 }
 
 .andes-color-picker__group-chevron {
-  width: 0.75rem;
-  height: 0.75rem;
-  transition: transform 150ms ease;
+  width: var(--andes-size-3, 0.75rem);
+  height: var(--andes-size-3, 0.75rem);
+  transition: transform var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 /* One line each: a compound selector wrapped after an attribute is mis-scoped by the
@@ -397,16 +420,16 @@ ng-icon {
 .andes-color-picker__swatches {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  padding-block: 0.5rem 0.25rem;
+  gap: var(--andes-space-2, 0.5rem);
+  padding-block: var(--andes-space-2, 0.5rem) var(--andes-space-1, 0.25rem);
 }
 
 .andes-color-picker__preset {
   --_p: var(--andes-color-picker-preset, transparent);
 
   box-sizing: border-box;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--andes-size-6, 1.5rem);
+  height: var(--andes-size-6, 1.5rem);
   margin: 0;
   padding: 0;
   border: 0;
@@ -414,8 +437,8 @@ ng-icon {
   background-image: linear-gradient(var(--_p), var(--_p)), var(--_checker);
   background-size:
     auto,
-    0.5rem 0.5rem;
-  box-shadow: inset 0 0 0 1px
+    var(--andes-size-2, 0.5rem) var(--andes-size-2, 0.5rem);
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px)
     color-mix(
       in srgb,
       var(
@@ -426,16 +449,18 @@ ng-icon {
       transparent
     );
   cursor: pointer;
-  transition: transform 150ms ease;
+  transition: transform var(--andes-motion-duration-mid, 150ms) ease;
 }
 
-.andes-color-picker__preset:hover:not(:disabled, [aria-disabled='true']) {
-  transform: scale(1.08);
+@media (hover: hover) {
+  .andes-color-picker__preset:hover:not(:disabled, [aria-disabled='true']) {
+    transform: scale(1.08);
+  }
 }
 
 /* A gradient preset is a wider swatch painted with the gradient itself. */
 .andes-color-picker__preset--gradient {
-  width: 3rem;
+  width: var(--andes-size-12, 3rem);
   background-image:
     var(--andes-color-picker-preset-gradient, none), var(--_checker);
 }
@@ -453,9 +478,9 @@ ng-icon {
    one: legible on any swatch, light or dark. */
 .andes-color-picker__preset[data-selected] {
   box-shadow:
-    0 0 0 2px
+    0 0 0 var(--andes-px-2, 2px)
       var(--andes-color-popover, var(--andes-color-picker-popover-fallback)),
-    0 0 0 4px
+    0 0 0 var(--andes-px-4, 4px)
       var(--andes-color-primary, var(--andes-color-picker-primary-fallback));
 }
 
@@ -466,8 +491,10 @@ ng-icon {
     transition: none;
   }
 
-  .andes-color-picker__preset:hover:not(:disabled, [aria-disabled='true']) {
-    transform: none;
+  @media (hover: hover) {
+    .andes-color-picker__preset:hover:not(:disabled, [aria-disabled='true']) {
+      transform: none;
+    }
   }
 }
 
@@ -476,18 +503,18 @@ ng-icon {
 .andes-color-picker__contrast {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid
+  gap: var(--andes-size-1-5, 0.375rem);
+  padding-block-start: var(--andes-space-3, 0.75rem);
+  border-block-start: var(--andes-px-1, 1px) solid
     var(--andes-color-border, var(--andes-color-picker-border-fallback));
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
 .andes-color-picker__contrast-head {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--andes-space-2, 0.5rem);
 }
 
 /* "Aa" in the colour on the contrast colour: the check, made visible. */
@@ -496,11 +523,11 @@ ng-icon {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 1.5rem;
+  width: var(--andes-size-7, 1.75rem);
+  height: var(--andes-size-6, 1.5rem);
   border-radius: var(--andes-radius-sm, 0.25rem);
   background-color: var(--andes-color-picker-contrast-background, transparent);
-  box-shadow: inset 0 0 0 1px
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px)
     color-mix(
       in srgb,
       var(
@@ -511,7 +538,7 @@ ng-icon {
       transparent
     );
   color: var(--andes-color-picker-contrast-foreground, currentColor);
-  font-size: 0.8125rem;
+  font-size: var(--andes-size-3-25, 0.8125rem);
   font-weight: var(--andes-font-weight-semibold, 600);
 }
 
@@ -529,7 +556,7 @@ ng-icon {
 
 .andes-color-picker__contrast-ratio {
   flex: none;
-  font-size: 0.875rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
   font-variant-numeric: tabular-nums;
   font-weight: var(--andes-font-weight-semibold, 600);
 }
@@ -537,7 +564,7 @@ ng-icon {
 .andes-color-picker__contrast-levels {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--andes-space-1, 0.25rem);
   margin: 0;
 }
 
@@ -545,7 +572,7 @@ ng-icon {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--andes-space-2, 0.5rem);
 }
 
 .andes-color-picker__contrast-row dt {
@@ -557,16 +584,16 @@ ng-icon {
 
 .andes-color-picker__contrast-row dd {
   display: flex;
-  gap: 0.25rem;
+  gap: var(--andes-space-1, 0.25rem);
   margin: 0;
 }
 
 /* A failed level is struck through as well as tinted, so it does not rest on colour alone. */
 .andes-color-picker__badge {
   display: inline-flex;
-  min-width: 2.25rem;
+  min-width: var(--andes-size-9, 2.25rem);
   justify-content: center;
-  padding-inline: 0.375rem;
+  padding-inline: var(--andes-size-1-5, 0.375rem);
   border-radius: var(--andes-radius-sm, 0.25rem);
   background-color: color-mix(
     in srgb,
@@ -600,11 +627,11 @@ ng-icon {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--andes-space-2, 0.5rem);
 }
 
 .andes-color-picker__actions {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--andes-space-2, 0.5rem);
   margin-inline-start: auto;
 }

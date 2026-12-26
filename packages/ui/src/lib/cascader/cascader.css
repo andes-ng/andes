@@ -1,8 +1,11 @@
 :host {
   /* Default colors, used when no theme token supplies them; override per instance or per page. */
-  --andes-cascader-shadow-popover-fallback:
-    0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 9px 28px 8px rgb(0 0 0 / 5%);
+  --andes-cascader-shadow-popover-fallback: var(
+    --andes-shadow-popup,
+    0 6px 16px 0 rgb(0 0 0 / 8%),
+    0 3px 6px -4px rgb(0 0 0 / 12%),
+    0 9px 28px 8px rgb(0 0 0 / 5%)
+  );
 
   display: block;
 }
@@ -21,7 +24,7 @@
 */
 .andes-cascader__trigger {
   --_padding-x: var(--andes-control-padding-x-md, 0.6875rem);
-  --_tag-inset: 0.25rem;
+  --_tag-inset: var(--andes-size-1, 0.25rem);
   --_ring: color-mix(in srgb, var(--andes-color-primary) 20%, transparent);
 
   position: relative;
@@ -31,7 +34,8 @@
   gap: var(--andes-space-1);
   box-sizing: border-box;
   padding-inline: var(--_padding-x);
-  border: 1px solid var(--_status-border, var(--andes-color-input));
+  border: var(--andes-px-1, 1px) solid
+    var(--_status-border, var(--andes-color-input));
   border-radius: var(--andes-control-radius-md, 0.375rem);
   background-color: var(--andes-color-background);
   color: var(--andes-color-foreground);
@@ -41,9 +45,9 @@
   cursor: pointer;
   outline: none;
   transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease;
+    border-color var(--andes-motion-duration-mid, 150ms) ease,
+    box-shadow var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -54,17 +58,19 @@
 
 /* Hover never overrides the focused or open look. */
 /* prettier-ignore */
-.andes-cascader__trigger:hover:not([data-disabled], :focus-within, [data-state='open']) {
+@media (hover: hover) {
+  .andes-cascader__trigger:hover:not([data-disabled], :focus-within, [data-state='open']) {
   border-color: var(
     --_status-border,
     color-mix(in srgb, var(--andes-color-primary) 65%, var(--andes-color-input))
   );
 }
+}
 
 .andes-cascader__trigger:focus-within,
 .andes-cascader__trigger[data-state='open'] {
   border-color: var(--_status-border, var(--andes-color-primary));
-  box-shadow: 0 0 0 2px var(--_ring);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px) var(--_ring);
 }
 
 /* Forced-colors mode drops box-shadow and paints outlines in a system colour, so the
@@ -72,8 +78,8 @@
 @media (forced-colors: active) {
   .andes-cascader__trigger:focus-within,
   .andes-cascader__trigger[data-state='open'] {
-    outline: 2px solid transparent;
-    outline-offset: 2px;
+    outline: var(--andes-px-2, 2px) solid transparent;
+    outline-offset: var(--andes-px-2, 2px);
   }
 }
 
@@ -120,9 +126,11 @@
 }
 
 /* prettier-ignore */
-.andes-cascader__trigger[data-variant='filled']:hover:not([data-disabled], :focus-within, [data-state='open']) {
+@media (hover: hover) {
+  .andes-cascader__trigger[data-variant='filled']:hover:not([data-disabled], :focus-within, [data-state='open']) {
   border-color: var(--_status-border, transparent);
   background-color: color-mix(in srgb, var(--andes-color-muted) 92%, var(--andes-color-foreground));
+}
 }
 
 .andes-cascader__trigger[data-variant='filled']:focus-within,
@@ -133,10 +141,17 @@
 
 /* No border at all: focus shows only the soft ring. */
 .andes-cascader__trigger[data-variant='borderless'],
-.andes-cascader__trigger[data-variant='borderless']:hover:not([data-disabled]),
 .andes-cascader__trigger[data-variant='borderless']:focus-within,
 .andes-cascader__trigger[data-variant='borderless'][data-state='open'] {
   border-color: transparent;
+}
+
+@media (hover: hover) {
+  .andes-cascader__trigger[data-variant='borderless']:hover:not(
+      [data-disabled]
+    ) {
+    border-color: transparent;
+  }
 }
 
 .andes-cascader__trigger[data-variant='borderless'] {
@@ -151,9 +166,11 @@
 }
 
 /* prettier-ignore */
-.andes-cascader__trigger[data-variant='underlined']:hover:not([data-disabled], :focus-within, [data-state='open']) {
+@media (hover: hover) {
+  .andes-cascader__trigger[data-variant='underlined']:hover:not([data-disabled], :focus-within, [data-state='open']) {
   border-color: transparent;
   border-bottom-color: var(--_status-border, color-mix(in srgb, var(--andes-color-primary) 65%, var(--andes-color-input)));
+}
 }
 
 /* Underlined focus is the bottom border alone, without the ring. */
@@ -168,7 +185,7 @@
    can wrap onto more rows. */
 .andes-cascader__trigger[data-size='sm'] {
   --_padding-x: var(--andes-control-padding-x-sm, 0.4375rem);
-  --_tag-inset: 0.1875rem;
+  --_tag-inset: var(--andes-size-0-75, 0.1875rem);
 
   min-height: var(--andes-control-height-sm, 1.5rem);
   border-radius: var(--andes-control-radius-sm, 0.25rem);
@@ -186,7 +203,7 @@
   min-height: var(--andes-control-height-lg, 2.5rem);
   border-radius: var(--andes-control-radius-lg, 0.5rem);
   font-size: var(--andes-control-font-size-lg, 1rem);
-  line-height: 1.5rem;
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
 /* Multiple: the select's tag geometry, so a multiple cascader lines up beside a multiple
@@ -223,12 +240,12 @@
 
 .andes-cascader__trigger[data-multiple] .andes-cascader__selection {
   flex-wrap: wrap;
-  column-gap: 0.375rem;
+  column-gap: var(--andes-size-1-5, 0.375rem);
 }
 
 /* With no tags the placeholder (or the empty input) starts at the size's padding. */
-.andes-cascader__trigger[data-multiple][data-placeholder]
-  .andes-cascader__selection {
+/* prettier-ignore */
+.andes-cascader__trigger[data-multiple][data-placeholder] .andes-cascader__selection {
   padding-inline-start: calc(var(--_padding-x) - var(--_tag-inset));
 }
 
@@ -258,7 +275,7 @@
 }
 
 .andes-cascader__trigger[data-multiple] .andes-cascader__combobox {
-  min-width: 1rem;
+  min-width: var(--andes-size-4, 1rem);
 }
 
 /* The button shows the value on one line, cut with an ellipsis. */
@@ -295,7 +312,7 @@ button.andes-cascader__combobox {
 .andes-cascader__trigger[data-multiple]:not([data-placeholder])
   .andes-cascader__search {
   flex: 0 1 auto;
-  min-width: 0.75rem;
+  min-width: var(--andes-size-3, 0.75rem);
   max-width: 100%;
 }
 
@@ -325,16 +342,20 @@ button.andes-cascader__combobox {
   display: inline-flex;
   max-width: 100%;
   box-sizing: border-box;
-  height: calc(var(--andes-control-height-md, 2rem) - 0.625rem);
+  height: calc(
+    var(--andes-control-height-md, 2rem) - var(--andes-size-2-5, 0.625rem)
+  );
   align-items: center;
   gap: var(--andes-space-1);
   padding-inline: var(--andes-space-2) var(--andes-space-1);
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   border-radius: var(--andes-control-radius-sm, 0.25rem);
   background-color: var(--andes-color-muted);
   color: var(--andes-color-foreground);
   font-size: inherit;
-  line-height: calc(var(--andes-control-height-md, 2rem) - 0.75rem);
+  line-height: calc(
+    var(--andes-control-height-md, 2rem) - var(--andes-size-3, 0.75rem)
+  );
   cursor: default;
 }
 
@@ -356,7 +377,9 @@ button.andes-cascader__combobox {
 @keyframes andes-cascader-column-enter {
   from {
     opacity: 0;
-    transform: translateX(calc(-4px * var(--_column-dir, 1)));
+    transform: translateX(
+      calc(-1 * var(--andes-px-4, 4px) * var(--_column-dir, 1))
+    );
   }
 
   to {
@@ -392,18 +415,26 @@ button.andes-cascader__combobox {
 }
 
 .andes-cascader__trigger[data-size='sm'] .andes-cascader__tag {
-  height: calc(var(--andes-control-height-sm, 1.5rem) - 0.5rem);
+  height: calc(
+    var(--andes-control-height-sm, 1.5rem) - var(--andes-size-2, 0.5rem)
+  );
   padding-inline: var(--andes-space-1);
-  border-radius: 0.125rem;
+  border-radius: var(--andes-size-0-5, 0.125rem);
   /* The 16px tags of the small box take the caption size. */
-  font-size: 0.75rem;
-  line-height: calc(var(--andes-control-height-sm, 1.5rem) - 0.625rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: calc(
+    var(--andes-control-height-sm, 1.5rem) - var(--andes-size-2-5, 0.625rem)
+  );
 }
 
 .andes-cascader__trigger[data-size='lg'] .andes-cascader__tag {
-  height: calc(var(--andes-control-height-lg, 2.5rem) - 0.625rem);
+  height: calc(
+    var(--andes-control-height-lg, 2.5rem) - var(--andes-size-2-5, 0.625rem)
+  );
   border-radius: var(--andes-control-radius-md, 0.375rem);
-  line-height: calc(var(--andes-control-height-lg, 2.5rem) - 0.75rem);
+  line-height: calc(
+    var(--andes-control-height-lg, 2.5rem) - var(--andes-size-3, 0.75rem)
+  );
 }
 
 /* The filled box is tinted with the tag's own colour, so its tags take the plain background
@@ -422,7 +453,6 @@ button.andes-cascader__combobox {
     color var(--andes-duration-base, 150ms) ease;
 }
 
-.andes-cascader__tag--rest[role='button']:hover,
 .andes-cascader__tag--rest[role='button'][data-state='open'] {
   background-color: color-mix(
     in srgb,
@@ -432,9 +462,20 @@ button.andes-cascader__combobox {
   color: var(--andes-color-foreground);
 }
 
+@media (hover: hover) {
+  .andes-cascader__tag--rest[role='button']:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-muted) 88%,
+      var(--andes-color-foreground)
+    );
+    color: var(--andes-color-foreground);
+  }
+}
+
 .andes-cascader__tag--rest[role='button']:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: -2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
 }
 
 .andes-cascader__tag--rest[aria-disabled='true'] {
@@ -486,17 +527,25 @@ button.andes-cascader__combobox {
   tags take their size from the popover's own `data-size`.
 */
 .andes-select__overflow[data-size='sm'] .andes-cascader__tag {
-  height: calc(var(--andes-control-height-sm, 1.5rem) - 0.5rem);
+  height: calc(
+    var(--andes-control-height-sm, 1.5rem) - var(--andes-size-2, 0.5rem)
+  );
   padding-inline: var(--andes-space-1);
-  border-radius: 0.125rem;
-  font-size: 0.75rem;
-  line-height: calc(var(--andes-control-height-sm, 1.5rem) - 0.625rem);
+  border-radius: var(--andes-size-0-5, 0.125rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: calc(
+    var(--andes-control-height-sm, 1.5rem) - var(--andes-size-2-5, 0.625rem)
+  );
 }
 
 .andes-select__overflow[data-size='lg'] .andes-cascader__tag {
-  height: calc(var(--andes-control-height-lg, 2.5rem) - 0.625rem);
+  height: calc(
+    var(--andes-control-height-lg, 2.5rem) - var(--andes-size-2-5, 0.625rem)
+  );
   border-radius: var(--andes-control-radius-md, 0.375rem);
-  line-height: calc(var(--andes-control-height-lg, 2.5rem) - 0.75rem);
+  line-height: calc(
+    var(--andes-control-height-lg, 2.5rem) - var(--andes-size-3, 0.75rem)
+  );
 }
 
 .andes-cascader__tag-label {
@@ -518,8 +567,10 @@ button.andes-cascader__combobox {
   cursor: pointer;
 }
 
-.andes-cascader__tag-remove:hover:not(:disabled) {
-  color: var(--andes-color-foreground);
+@media (hover: hover) {
+  .andes-cascader__tag-remove:hover:not(:disabled) {
+    color: var(--andes-color-foreground);
+  }
 }
 
 .andes-cascader__tag-remove:disabled {
@@ -529,8 +580,8 @@ button.andes-cascader__combobox {
 /* Only a Tab stop inside the "+ N" popover; in the field, Backspace removes tags. */
 .andes-cascader__tag-remove:focus-visible {
   color: var(--andes-color-foreground);
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
 }
 
 /* Every icon is a lucide glyph in an `ng-icon`; as a flex box its svg never sits on a text
@@ -541,8 +592,8 @@ ng-icon {
 }
 
 .andes-cascader__tag-remove ng-icon {
-  width: 0.75em;
-  height: 0.75em;
+  width: var(--andes-em-0-75, 0.75em);
+  height: var(--andes-em-0-75, 0.75em);
 }
 
 .andes-cascader__suffix {
@@ -557,14 +608,14 @@ ng-icon {
   display: inline-flex;
   flex: 0 0 auto;
   transition:
-    transform var(--andes-motion-duration-mid, 0.2s)
+    transform var(--andes-motion-duration-mid, 150ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)),
     opacity var(--andes-duration-base, 150ms) ease;
 }
 
 .andes-cascader__chevron ng-icon {
-  width: 0.875em;
-  height: 0.875em;
+  width: var(--andes-em-0-875, 0.875em);
+  height: var(--andes-em-0-875, 0.875em);
 }
 
 .andes-cascader__trigger[data-state='open'] .andes-cascader__chevron {
@@ -607,8 +658,8 @@ ng-icon {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  padding: calc((1.5rem - 1em) / 2);
-  margin: calc((1em - 1.5rem) / 2);
+  padding: calc((var(--andes-size-6, 1.5rem) - var(--andes-em-1, 1em)) / 2);
+  margin: calc((var(--andes-em-1, 1em) - var(--andes-size-6, 1.5rem)) / 2);
   border: 0;
   border-radius: var(--andes-radius-full);
   background: none;
@@ -629,19 +680,24 @@ ng-icon {
     color var(--andes-duration-base, 150ms) ease;
 }
 
-.andes-cascader__clear:hover {
-  color: var(--andes-color-muted-foreground);
+@media (hover: hover) {
+  .andes-cascader__clear:hover {
+    color: var(--andes-color-muted-foreground);
+  }
 }
 
 /* Hugs the 1em disc with a 2px gap, inside the 24px hit area. */
 .andes-cascader__clear:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: calc((1em - 1.5rem) / 2 + 2px);
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(
+    (var(--andes-em-1, 1em) - var(--andes-size-6, 1.5rem)) / 2 +
+      var(--andes-px-2, 2px)
+  );
 }
 
 .andes-cascader__clear ng-icon {
-  width: 0.875em;
-  height: 0.875em;
+  width: var(--andes-em-0-875, 0.875em);
+  height: var(--andes-em-0-875, 0.875em);
 }
 
 /* Lucide's circle-x as a filled disc: a radius of 12 takes the disc to the edge of the
@@ -657,7 +713,6 @@ ng-icon {
   stroke: var(--andes-color-background);
 }
 
-.andes-cascader__trigger[data-clearable]:hover .andes-cascader__clear,
 .andes-cascader__trigger[data-clearable]:focus-within .andes-cascader__clear {
   opacity: 1;
   visibility: visible;
@@ -667,11 +722,27 @@ ng-icon {
     color var(--andes-duration-base, 150ms) ease;
 }
 
+@media (hover: hover) {
+  .andes-cascader__trigger[data-clearable]:hover .andes-cascader__clear {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity var(--andes-duration-base, 150ms) ease,
+      visibility 0s,
+      color var(--andes-duration-base, 150ms) ease;
+  }
+}
+
 /* While the clear button shows, the indicator under it fades away. */
-.andes-cascader__trigger[data-clearable]:hover .andes-cascader__indicator,
-/* prettier-ignore */
-.andes-cascader__trigger[data-clearable]:focus-within .andes-cascader__indicator {
+.andes-cascader__trigger[data-clearable]:focus-within
+  .andes-cascader__indicator {
   opacity: 0;
+}
+
+@media (hover: hover) {
+  .andes-cascader__trigger[data-clearable]:hover .andes-cascader__indicator {
+    opacity: 0;
+  }
 }
 
 /* With no indicator (suffixIcon null) there is nothing to cover: the clear button takes no
@@ -681,8 +752,15 @@ ng-icon {
 }
 
 /* prettier-ignore */
-.andes-cascader__trigger[data-clearable]:is(:hover, :focus-within) .andes-cascader__swap[data-alone] .andes-cascader__clear {
+.andes-cascader__trigger[data-clearable]:focus-within .andes-cascader__swap[data-alone] .andes-cascader__clear {
   display: inline-flex;
+}
+
+@media (hover: hover) {
+  /* prettier-ignore */
+  .andes-cascader__trigger[data-clearable]:hover .andes-cascader__swap[data-alone] .andes-cascader__clear {
+    display: inline-flex;
+  }
 }
 
 @media (hover: none) {
@@ -714,18 +792,19 @@ ng-icon {
 .andes-cascader__spinner {
   display: inline-block;
   flex: 0 0 auto;
-  width: 0.875em;
-  height: 0.875em;
+  width: var(--andes-em-0-875, 0.875em);
+  height: var(--andes-em-0-875, 0.875em);
   box-sizing: border-box;
-  border: 2px solid currentColor;
+  border: var(--andes-px-2, 2px) solid currentColor;
   border-right-color: transparent;
   border-radius: var(--andes-radius-full);
-  animation: andes-cascader-spin 1.4s linear infinite;
+  animation: andes-cascader-spin var(--andes-motion-duration-1400ms, 1.4s)
+    linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .andes-cascader__spinner {
-    animation-duration: 2.4s;
+    animation-duration: var(--andes-motion-duration-cycle-reduced, 2.4s);
   }
 }
 
@@ -737,9 +816,9 @@ ng-icon {
 
 .andes-cascader__sr {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -754,7 +833,7 @@ ng-icon {
   overflow: hidden;
   /* Transparent, so the edge only shows in forced-colors mode (which paints borders in a
      system colour but drops the shadow); the shadow draws it everywhere else. */
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   border-radius: var(--andes-control-radius-lg, 0.5rem);
   background-color: var(--andes-color-popover);
   color: var(--andes-color-popover-foreground);
@@ -815,7 +894,7 @@ ng-icon {
     transform-origin: top center;
     animation: andes-cascader-panel-exit
       var(--andes-motion-duration-fast, 120ms)
-      var(--andes-motion-ease-in, ease-in) forwards;
+      var(--andes-motion-ease-in, cubic-bezier(0.4, 0, 1, 1)) forwards;
   }
 
   .andes-cascader__panel[data-state='open'][data-side='top'],
@@ -861,16 +940,19 @@ ng-icon {
 
 .andes-cascader__column {
   flex: 0 0 auto;
-  width: var(--andes-cascader-column-width, 9rem);
-  height: var(--andes-cascader-column-height, 11.25rem);
+  width: var(--andes-cascader-column-width, var(--andes-size-36, 9rem));
+  height: var(--andes-cascader-column-height, var(--andes-size-45, 11.25rem));
 }
 
 .andes-cascader__column + .andes-cascader__column {
-  border-inline-start: 1px solid var(--andes-color-border);
+  border-inline-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 .andes-cascader__results {
-  max-height: var(--andes-cascader-column-height, 11.25rem);
+  max-height: var(
+    --andes-cascader-column-height,
+    var(--andes-size-45, 11.25rem)
+  );
 }
 
 /* `panelHeader` / `panelFooter` content, separated from the options by a rule. */
@@ -880,11 +962,11 @@ ng-icon {
 }
 
 .andes-cascader__panel-extra--header {
-  border-block-end: 1px solid var(--andes-color-border);
+  border-block-end: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 .andes-cascader__panel-extra--footer {
-  border-block-start: 1px solid var(--andes-color-border);
+  border-block-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 .andes-cascader__option {
@@ -900,19 +982,19 @@ ng-icon {
   box-sizing: border-box;
   align-items: center;
   gap: var(--andes-space-2);
-  min-height: 2rem;
-  padding: 0.3125rem 0.75rem;
+  min-height: var(--andes-size-8, 2rem);
+  padding: var(--andes-size-1-25, 0.3125rem) var(--andes-space-3, 0.75rem);
   border-radius: var(--andes-radius-sm);
   cursor: pointer;
   user-select: none;
   /* The weight eases too, as a path turns semibold when it is picked. */
   transition:
-    background-color 150ms ease,
-    font-weight 150ms ease;
+    background-color var(--andes-motion-duration-mid, 150ms) ease,
+    font-weight var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 .andes-cascader__option + .andes-cascader__option {
-  margin-block-start: 2px;
+  margin-block-start: var(--andes-px-2, 2px);
 }
 
 .andes-cascader__label {
@@ -941,7 +1023,7 @@ ng-icon {
 
 .andes-cascader__option[data-in-path],
 .andes-cascader__option[data-selected] {
-  font-weight: 600;
+  font-weight: var(--andes-font-weight-semibold, 600);
 }
 
 /* `maxCount` reached: an option that is not checked can no longer be, though a branch still
@@ -968,13 +1050,13 @@ ng-icon {
 @media (forced-colors: active) {
   .andes-cascader__option[data-active],
   .andes-cascader__option[data-highlighted]:not([data-disabled]) {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
+    outline: var(--andes-px-2, 2px) solid Highlight;
+    outline-offset: calc(-1 * var(--andes-px-2, 2px));
   }
 
   .andes-cascader__option[data-expanded] {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
+    outline: var(--andes-px-1, 1px) solid CanvasText;
+    outline-offset: calc(-1 * var(--andes-px-1, 1px));
   }
 
   .andes-cascader__option[data-selected] {
@@ -992,15 +1074,15 @@ ng-icon {
      edge, so the path still reads once the system palette drops its tint. */
   /* prettier-ignore */
   .andes-cascader__option[data-in-path]:not([data-expanded], [data-selected], [data-active], [data-highlighted]) {
-    outline: 1px dashed CanvasText;
-    outline-offset: -1px;
+    outline: var(--andes-px-1, 1px) dashed CanvasText;
+    outline-offset: calc(-1 * var(--andes-px-1, 1px));
   }
 }
 
 .andes-cascader__expand {
   flex: 0 0 auto;
-  width: 0.75rem;
-  height: 0.75rem;
+  width: var(--andes-size-3, 0.75rem);
+  height: var(--andes-size-3, 0.75rem);
   color: var(--andes-color-muted-foreground);
 }
 
@@ -1019,15 +1101,15 @@ ng-icon {
 }
 
 .andes-cascader__option .andes-cascader__spinner {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: var(--andes-size-3, 0.75rem);
+  height: var(--andes-size-3, 0.75rem);
   color: var(--andes-color-muted-foreground);
 }
 
 .andes-cascader__match {
   background: none;
   color: var(--andes-color-primary);
-  font-weight: 600;
+  font-weight: var(--andes-font-weight-semibold, 600);
 }
 
 .andes-cascader__separator {
@@ -1048,12 +1130,12 @@ ng-icon {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
   /* The input colour alone is about 1.5:1 against the surface; mixed 35% towards the
      foreground it clears the 3:1 minimum for a control's edge, light and dark, as the
      checkbox's own box does. */
-  border: 1px solid
+  border: var(--andes-px-1, 1px) solid
     color-mix(
       in srgb,
       var(--andes-color-input),
@@ -1063,13 +1145,13 @@ ng-icon {
   background-color: var(--andes-color-background);
   color: var(--andes-color-primary-foreground);
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
+    background-color var(--andes-motion-duration-mid, 150ms) ease,
+    border-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 .andes-cascader__check > ng-icon {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: var(--andes-size-3, 0.75rem);
+  height: var(--andes-size-3, 0.75rem);
 }
 
 /* prettier-ignore */
@@ -1102,15 +1184,15 @@ ng-icon {
 
 .andes-cascader__status {
   box-sizing: border-box;
-  min-width: 9rem;
-  padding: 0.3125rem 0.75rem;
+  min-width: var(--andes-size-36, 9rem);
+  padding: var(--andes-size-1-25, 0.3125rem) var(--andes-space-3, 0.75rem);
   color: var(--andes-color-muted-foreground);
   text-align: center;
 }
 
 /* The empty state sits in the list's 4px inset. */
 .andes-cascader__status--empty {
-  margin: 0.25rem;
+  margin: var(--andes-space-1, 0.25rem);
 }
 
 @media (prefers-reduced-motion: reduce) {

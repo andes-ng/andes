@@ -83,7 +83,24 @@
         }
       }
     },
+    "stylelint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/stylelint.config.mjs",
+        "{workspaceRoot}/tools/stylelint-rules/**/*",
+        {
+          "externalDependencies": ["stylelint"]
+        }
+      ],
+      "options": {
+        "command": "stylelint \"packages/{ui,tokens,primitives}/src/**/*.{css,ts}\""
+      }
+    },
     "lint": {
+      "dependsOn": ["stylelint"],
       "inputs": [
         "default",
         "^default",

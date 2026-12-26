@@ -1,23 +1,34 @@
+// @vitest-environment node
 /*
-  Every component renders where there is no browser window (R1). A server render has a document to write into
-  and nothing else: no `window`, no `document` global, no layout, and no after-render hooks. This takes those
-  away and renders each component with what it needs around it; a component that reads one of them while it
-  renders throws here.
+  Every component renders on a server (R1): a real server platform draws each tree into a document of
+  its own, in a process without a browser. There is no `window` or `document` global, no layout and no
+  after-render hook; a component that reads one of them while it renders reports an error here.
 */
 import '@angular/compiler';
 import { ɵgetDOM } from '@angular/common';
-import { Component, DOCUMENT, PLATFORM_ID, Type } from '@angular/core';
-import { TestBed, TestComponentRenderer } from '@angular/core/testing';
+import {
+  Component,
+  ErrorHandler,
+  Type,
+  provideZonelessChangeDetection,
+} from '@angular/core';
+import { getTestBed } from '@angular/core/testing';
 import {
   FormControl,
   FormGroup,
   FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms';
+import { bootstrapApplication } from '@angular/platform-browser';
+import {
+  provideServerRendering,
+  renderApplication,
+  ɵDominoAdapter as DominoAdapter,
+} from '@angular/platform-server';
 
 import * as ui from './index';
 
-/** The browser globals a server process does not have. */
+/** Globals a browser has and this runtime may define too; a server must not rely on them. */
 const BROWSER_ONLY = [
   'window',
   'document',
@@ -133,8 +144,8 @@ const TEMPLATES: Record<string, string> = {
   upload: `<andes-upload><andes-button>u</andes-button></andes-upload><andes-upload-dragger />`,
 };
 
-/** Runs `render` the way a server runs it: no browser globals and no after-render hooks. */
-function onServer(render: () => void): void {
+/** Runs `render` without the globals a server process should not be relied on to have. */
+async function withoutBrowserGlobals<T>(render: () => Promise<T>): Promise<T> {
   const globals = globalThis as unknown as Record<string, unknown>;
   const removed = BROWSER_ONLY.map(
     (name) =>
@@ -143,13 +154,56 @@ function onServer(render: () => void): void {
   try {
     for (const [name] of removed) delete globals[name];
     globals['ngServerMode'] = true;
-    render();
+    return await render();
   } finally {
     delete globals['ngServerMode'];
     for (const [name, descriptor] of removed) {
       if (descriptor) Object.defineProperty(globalThis, name, descriptor);
     }
   }
+}
+
+/** Draws one tree on the server platform and returns the page and whatever Angular reported. */
+async function renderOnServer(
+  template: string,
+): Promise<{ html: string; errors: unknown[] }> {
+  const errors: unknown[] = [];
+  // Compiled when the test runs: the trees are data, and the build only compiles literal templates.
+  const ServerHost = Component({
+    selector: 'andes-server-host',
+    imports: [...declarables, FormsModule, ReactiveFormsModule],
+    template,
+  })(
+    class {
+      readonly form = new FormGroup({ name: new FormControl('') });
+    },
+  );
+  const html = await withoutBrowserGlobals(() =>
+    renderApplication(
+      (context) =>
+        bootstrapApplication(
+          ServerHost,
+          {
+            providers: [
+              provideServerRendering(),
+              provideZonelessChangeDetection(),
+              {
+                provide: ErrorHandler,
+                useValue: {
+                  handleError: (error: unknown) => errors.push(error),
+                },
+              },
+            ],
+          },
+          context,
+        ),
+      {
+        document:
+          '<html><head></head><body><andes-server-host></andes-server-host></body></html>',
+      },
+    ),
+  );
+  return { html, errors };
 }
 
 const rendered = new Set<Type<unknown>>();
@@ -169,59 +223,27 @@ function recordInstances(component: Type<unknown>): void {
 
 describe('server render', () => {
   beforeAll(() => {
+    // The runner starts a browser testing platform; only one platform can exist at a time.
+    getTestBed().resetTestEnvironment();
+    // The first DOM adapter registered wins for the life of the process, and the runner's browser
+    // platform got there first. A server process only ever has the server's, so hand it that one.
+    DominoAdapter.makeCurrent();
+    Object.setPrototypeOf(ɵgetDOM(), DominoAdapter.prototype);
     components.forEach(recordInstances);
-    // The runner installs the browser's DOM adapter, which answers this from the global document. A server
-    // platform brings an adapter of its own, so answer it the same way here.
-    vi.spyOn(ɵgetDOM(), 'getBaseHref').mockReturnValue('/');
+  });
+
+  it('runs without a browser', () => {
+    expect(typeof window).toBe('undefined');
+    expect(typeof document).toBe('undefined');
   });
 
   it.each(Object.entries(TEMPLATES))(
-    'renders the %s tree without a browser window',
-    (_name, template) => {
-      // Compiled when the test runs: the trees are data, and the build only compiles literal templates.
-      const ServerHost = Component({
-        imports: [...declarables, FormsModule, ReactiveFormsModule],
-        template,
-      })(
-        class {
-          readonly form = new FormGroup({ name: new FormControl('') });
-        },
-      );
-      // A server's document has a `defaultView` that only takes listeners (`(window:resize)` works there):
-      // nothing to measure with, no media queries, no frames.
-      const serverDocument = document.implementation.createHTMLDocument();
-      Object.defineProperty(serverDocument, 'defaultView', {
-        value: new EventTarget(),
-      });
-      TestBed.configureTestingModule({
-        providers: [
-          { provide: PLATFORM_ID, useValue: 'server' },
-          { provide: DOCUMENT, useValue: serverDocument },
-          {
-            // The test runner's own renderer writes into the global document.
-            provide: TestComponentRenderer,
-            useValue: {
-              insertRootElement: (id: string) => {
-                const root = serverDocument.createElement('div');
-                root.id = id;
-                serverDocument.body.append(root);
-              },
-              removeAllRootElements: () =>
-                serverDocument.body.replaceChildren(),
-            },
-          },
-        ],
-      });
-      TestBed.inject(DOCUMENT);
+    'renders the %s tree on a server',
+    async (_name, template) => {
+      const { html, errors } = await renderOnServer(template);
 
-      onServer(() => {
-        const fixture = TestBed.createComponent(ServerHost);
-        fixture.detectChanges();
-        expect(
-          (fixture.nativeElement as HTMLElement).childElementCount,
-        ).toBeGreaterThan(0);
-        fixture.destroy();
-      });
+      expect(errors).toEqual([]);
+      expect(html).toMatch(/<andes-server-host[^>]*>\s*</);
     },
   );
 

@@ -12,9 +12,9 @@
    with a description), 36px when small. Fills are opaque mixes over `--andes-steps-surface`
    (the page background unless a card says otherwise). */
 :host([data-type='panel']) {
-  --_tip: 1.25rem;
-  --_tip-v: 0.875rem;
-  --_line: 2px;
+  --_tip: var(--andes-size-5, 1.25rem);
+  --_tip-v: var(--andes-size-3-5, 0.875rem);
+  --_line: var(--andes-px-2, 2px);
   --_radius: var(--andes-radius-lg, 0.5rem);
   --_surface: var(
     --andes-steps-surface,
@@ -41,8 +41,8 @@
 }
 
 :host([data-type='panel'][data-size='small']) {
-  --_tip: 1rem;
-  --_tip-v: 0.75rem;
+  --_tip: var(--andes-size-4, 1rem);
+  --_tip-v: var(--andes-size-3, 0.75rem);
 }
 
 :host(:dir(rtl)[data-type='panel']) {
@@ -61,7 +61,7 @@
 /* soft: tinted finished steps, a solid current step, a grey wash for the ones to come. */
 :host([data-type='panel'][data-variant='soft']),
 :host([data-type='panel'][data-variant='solid']) {
-  --_line: 2px;
+  --_line: var(--andes-px-2, 2px);
   --_seg-b: 0px;
 }
 
@@ -115,7 +115,7 @@
 :host([data-type='panel'][data-variant='outline']),
 :host([data-type='panel'][data-variant='plain']) {
   --_line: 0px;
-  --_seg-b: 1px;
+  --_seg-b: var(--andes-px-1, 1px);
   --_seg-fill: var(--_surface);
   --_seg-edge: var(--_track);
   --_seg-hover: color-mix(in srgb, var(--_muted) 100%, var(--_surface));
@@ -210,9 +210,10 @@
   align-content: center;
   box-sizing: border-box;
   min-inline-size: 0;
-  min-block-size: 2.5rem;
-  padding-block: 0.75rem;
-  padding-inline: calc(1rem + var(--_tip)) calc(0.5rem + var(--_tip));
+  min-block-size: var(--andes-size-10, 2.5rem);
+  padding-block: var(--andes-space-3, 0.75rem);
+  padding-inline: calc(var(--andes-space-4, 1rem) + var(--_tip))
+    calc(var(--andes-space-2, 0.5rem) + var(--_tip));
   border-radius: 0;
   background: var(--_seg-edge);
   isolation: isolate;
@@ -220,14 +221,14 @@
 }
 
 :host([data-type='panel'][data-size='small']) .andes-step__trigger {
-  min-block-size: 2rem;
-  padding-block: 0.5rem;
+  min-block-size: var(--andes-size-8, 2rem);
+  padding-block: var(--andes-space-2, 0.5rem);
 }
 
 :host([data-type='panel']) .andes-step__trigger::before {
   content: '';
   position: absolute;
-  z-index: -1;
+  z-index: var(--andes-z-index-behind, -1);
   inset-block: var(--_seg-b);
   inset-inline: 0;
   background-color: var(--_seg-fill);
@@ -241,7 +242,7 @@
 
 /* The first and the last segment are rounded on their free end, and keep the outline there. */
 :host([data-type='panel'][data-first]) .andes-step__trigger {
-  padding-inline-start: 1rem;
+  padding-inline-start: var(--andes-space-4, 1rem);
   border-start-start-radius: var(--_radius);
   border-end-start-radius: var(--_radius);
 }
@@ -253,7 +254,7 @@
 }
 
 :host([data-type='panel'][data-last]) .andes-step__trigger {
-  padding-inline-end: 1rem;
+  padding-inline-end: var(--andes-space-4, 1rem);
   border-start-end-radius: var(--_radius);
   border-end-end-radius: var(--_radius);
 }
@@ -287,19 +288,20 @@
 :host([data-type='panel'][data-orientation='vertical']) .andes-step__trigger {
   display: grid;
   inline-size: 100%;
-  padding-inline: 1rem;
-  padding-block: calc(0.75rem + var(--_tip-v) / 2) calc(0.5rem + var(--_tip-v));
+  padding-inline: var(--andes-space-4, 1rem);
+  padding-block: calc(var(--andes-space-3, 0.75rem) + var(--_tip-v) / 2)
+    calc(var(--andes-space-2, 0.5rem) + var(--_tip-v));
 }
 
 :host([data-type='panel'][data-orientation='vertical'][data-first])
   .andes-step__trigger {
-  padding-block-start: 0.75rem;
+  padding-block-start: var(--andes-space-3, 0.75rem);
   border-radius: var(--_radius) var(--_radius) 0 0;
 }
 
 :host([data-type='panel'][data-orientation='vertical'][data-last])
   .andes-step__trigger {
-  padding-block-end: 0.75rem;
+  padding-block-end: var(--andes-space-3, 0.75rem);
   border-radius: 0 0 var(--_radius) var(--_radius);
 }
 
@@ -342,7 +344,7 @@
   inline-size: auto;
   block-size: auto;
   margin-block-start: 0;
-  margin-inline-end: 0.5rem;
+  margin-inline-end: var(--andes-space-2, 0.5rem);
   align-self: start;
   border: 0;
   background: none;
@@ -351,9 +353,9 @@
 }
 
 :host([data-type='panel']) .andes-step__marker .andes-step__glyph {
-  inline-size: 1rem;
-  block-size: 1rem;
-  min-block-size: 1.25rem;
+  inline-size: var(--andes-size-4, 1rem);
+  block-size: var(--andes-size-4, 1rem);
+  min-block-size: var(--andes-size-5, 1.25rem);
 }
 
 :host([data-type='panel']) .andes-step__ring {
@@ -368,7 +370,7 @@
 }
 
 :host([data-type='panel']) .andes-step__main {
-  min-block-size: 1.25rem;
+  min-block-size: var(--andes-size-5, 1.25rem);
   align-content: flex-start;
   align-self: start;
 }
@@ -385,20 +387,22 @@
 }
 
 :host([data-type='panel']) .andes-step__description {
-  margin-block-start: 0.125rem;
+  margin-block-start: var(--andes-size-0-5, 0.125rem);
 }
 
 /* ------------------------------------------------------ Interaction */
 
-:host([data-type='panel'][data-clickable]:not([data-disabled]))
-  button.andes-step__trigger:hover {
-  --_seg-fill: var(--_seg-hover);
-}
+@media (hover: hover) {
+  :host([data-type='panel'][data-clickable]:not([data-disabled]))
+    button.andes-step__trigger:hover {
+    --_seg-fill: var(--_seg-hover);
+  }
 
-:host([data-type='panel'][data-clickable]:not([data-disabled]))
-  button.andes-step__trigger:hover
-  .andes-step__title {
-  color: var(--_title-color);
+  :host([data-type='panel'][data-clickable]:not([data-disabled]))
+    button.andes-step__trigger:hover
+    .andes-step__title {
+    color: var(--_title-color);
+  }
 }
 
 :host([data-type='panel'][data-clickable]:not([data-disabled]))
@@ -409,7 +413,7 @@
 /* A focus ring that follows the shape: the same two layers, with a wider line. */
 :host([data-type='panel']) button.andes-step__trigger:focus-visible {
   --_seg-edge: var(--_ink);
-  --_seg-b: 2px;
+  --_seg-b: var(--andes-px-2, 2px);
 
   outline: none;
 }
@@ -425,7 +429,7 @@
 }
 
 :host([data-type='panel'][data-slot='steps-more']) .andes-step__trigger {
-  padding-inline: calc(var(--_tip) + 0.5rem);
+  padding-inline: calc(var(--_tip) + var(--andes-space-2, 0.5rem));
   justify-content: center;
 }
 
@@ -434,11 +438,10 @@
   color: var(--_title-color);
 }
 
-:host([data-type='panel'][data-slot='steps-more'])
-  .andes-step__marker
-  .andes-step__glyph {
-  inline-size: 1rem;
-  block-size: 1rem;
+/* prettier-ignore */
+:host([data-type='panel'][data-slot='steps-more']) .andes-step__marker .andes-step__glyph {
+  inline-size: var(--andes-size-4, 1rem);
+  block-size: var(--andes-size-4, 1rem);
 }
 
 /* ------------------------------------------------------ Forced colours */

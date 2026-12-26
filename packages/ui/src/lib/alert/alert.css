@@ -17,7 +17,8 @@
   /*
  Default colors, used when no theme token supplies them; override per instance or per page.
  */
-  --andes-alert-shadow: 0 1px 2px 0 rgb(15 23 42 / 5%);
+  --andes-alert-shadow: 0 var(--andes-px-1, 1px) var(--andes-px-2, 2px) 0
+    rgb(15 23 42 / 5%);
 
   display: block;
 }
@@ -25,27 +26,27 @@
 .andes-alert {
   /* Compact metrics for a one-line notice. The title + description layout and the `sm` size
      further down override these, so the rules below only ever read them. */
-  --andes-alert-border-width: 1px;
-  --andes-alert-padding-block: 0.625rem;
-  --andes-alert-padding-inline: 0.75rem;
-  --andes-alert-icon-size: 1rem;
+  --andes-alert-border-width: var(--andes-px-1, 1px);
+  --andes-alert-padding-block: var(--andes-size-2-5, 0.625rem);
+  --andes-alert-padding-inline: var(--andes-size-3, 0.75rem);
+  --andes-alert-icon-size: var(--andes-size-4, 1rem);
   /* Space after the icon. */
   --andes-alert-icon-gap: var(--andes-space-2);
   /* Space before the action and before the close button. */
   --andes-alert-trailing-gap: var(--andes-space-2);
   /* The title and description are separate blocks only when both exist; then this is the
      space between them. */
-  --andes-alert-row-gap: 0.125rem;
-  --andes-alert-font-size: 0.875rem;
-  --andes-alert-leading: 1.25rem;
-  --andes-alert-title-size: 0.875rem;
-  --andes-alert-title-leading: 1.25rem;
+  --andes-alert-row-gap: var(--andes-size-0-5, 0.125rem);
+  --andes-alert-font-size: var(--andes-size-3-5, 0.875rem);
+  --andes-alert-leading: var(--andes-size-5, 1.25rem);
+  --andes-alert-title-size: var(--andes-size-3-5, 0.875rem);
+  --andes-alert-title-leading: var(--andes-size-5, 1.25rem);
   --andes-alert-title-weight: var(--andes-font-weight-regular);
-  --andes-alert-description-size: 0.875rem;
+  --andes-alert-description-size: var(--andes-size-3-5, 0.875rem);
   /* The box of the close button, the glyph in it, and the target around it. */
-  --andes-alert-close-box: 1.25rem;
-  --andes-alert-close-glyph: 0.875rem;
-  --andes-alert-control-size: 1.5rem;
+  --andes-alert-close-box: var(--andes-size-5, 1.25rem);
+  --andes-alert-close-glyph: var(--andes-size-3-5, 0.875rem);
+  --andes-alert-control-size: var(--andes-size-6, 1.5rem);
   /* What the mark of a severity glyph is cut out in: the color behind the icon. */
   --andes-alert-surface: var(--andes-color-card);
   /* The text colors: the main ink, and the softer one under a title. */
@@ -118,7 +119,7 @@
    elsewhere it keeps lucide's own 10 + 2 units. The mark keeps lucide's open paths and lines,
    stroked a little heavier so it stays legible when the disc is only 16px across. */
 .andes-alert__glyph ::ng-deep circle {
-  r: 11px;
+  r: var(--andes-px-11, 11px);
   fill: currentcolor;
 }
 
@@ -221,9 +222,15 @@
   );
 }
 
-.andes-alert__close:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--andes-alert-ink) 7%, transparent);
-  color: var(--andes-alert-ink);
+@media (hover: hover) {
+  .andes-alert__close:hover:not(:disabled) {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-alert-ink) 7%,
+      transparent
+    );
+    color: var(--andes-alert-ink);
+  }
 }
 
 .andes-alert__close:disabled {
@@ -237,7 +244,7 @@
   width: auto;
   min-width: var(--andes-alert-control-size);
   height: var(--andes-alert-control-size);
-  margin-block: -2px;
+  margin-block: calc(-1 * var(--andes-px-2, 2px));
   margin-inline-end: calc(-1 * var(--andes-space-2));
   padding-inline: var(--andes-space-2);
   color: var(--andes-alert-ink);
@@ -251,8 +258,8 @@
 }
 
 .andes-alert__close:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 .andes-alert__close ::ng-deep svg {
@@ -307,9 +314,9 @@
 .andes-alert:has(
   .andes-alert__title:not(:empty) + .andes-alert__description:not(:empty)
 ) {
-  --andes-alert-padding-block: 0.75rem;
-  --andes-alert-padding-inline: 1rem;
-  --andes-alert-icon-size: 1.25rem;
+  --andes-alert-padding-block: var(--andes-size-3, 0.75rem);
+  --andes-alert-padding-inline: var(--andes-size-4, 1rem);
+  --andes-alert-icon-size: var(--andes-size-5, 1.25rem);
   --andes-alert-icon-gap: var(--andes-space-3);
   --andes-alert-title-weight: var(--andes-font-weight-medium);
 
@@ -320,7 +327,7 @@
     .andes-alert__title:not(:empty) + .andes-alert__description:not(:empty)
   )
   .andes-alert__description {
-  --andes-alert-description-size: 0.8125rem;
+  --andes-alert-description-size: var(--andes-size-3-25, 0.8125rem);
 }
 
 /*
@@ -328,25 +335,25 @@
  * steps down to 13px/18px, the icon to 14px and the close button to 18px.
  */
 .andes-alert--sm {
-  --andes-alert-padding-block: 0.375rem;
-  --andes-alert-padding-inline: 0.625rem;
-  --andes-alert-icon-size: 0.875rem;
-  --andes-alert-icon-gap: 0.375rem;
-  --andes-alert-font-size: 0.8125rem;
-  --andes-alert-leading: 1.125rem;
-  --andes-alert-title-size: 0.8125rem;
-  --andes-alert-title-leading: 1.125rem;
-  --andes-alert-description-size: 0.8125rem;
-  --andes-alert-close-box: 1.125rem;
-  --andes-alert-close-glyph: 0.75rem;
+  --andes-alert-padding-block: var(--andes-size-1-5, 0.375rem);
+  --andes-alert-padding-inline: var(--andes-size-2-5, 0.625rem);
+  --andes-alert-icon-size: var(--andes-size-3-5, 0.875rem);
+  --andes-alert-icon-gap: var(--andes-size-1-5, 0.375rem);
+  --andes-alert-font-size: var(--andes-size-3-25, 0.8125rem);
+  --andes-alert-leading: var(--andes-size-4-5, 1.125rem);
+  --andes-alert-title-size: var(--andes-size-3-25, 0.8125rem);
+  --andes-alert-title-leading: var(--andes-size-4-5, 1.125rem);
+  --andes-alert-description-size: var(--andes-size-3-25, 0.8125rem);
+  --andes-alert-close-box: var(--andes-size-4-5, 1.125rem);
+  --andes-alert-close-glyph: var(--andes-size-3, 0.75rem);
 }
 
 .andes-alert--sm:has(
   .andes-alert__title:not(:empty) + .andes-alert__description:not(:empty)
 ) {
-  --andes-alert-padding-block: 0.5rem;
-  --andes-alert-padding-inline: 0.75rem;
-  --andes-alert-icon-size: 1rem;
+  --andes-alert-padding-block: var(--andes-size-2, 0.5rem);
+  --andes-alert-padding-inline: var(--andes-size-3, 0.75rem);
+  --andes-alert-icon-size: var(--andes-size-4, 1rem);
   --andes-alert-icon-gap: var(--andes-space-2);
 }
 
@@ -354,7 +361,7 @@
     .andes-alert__title:not(:empty) + .andes-alert__description:not(:empty)
   )
   .andes-alert__description {
-  --andes-alert-description-size: 0.75rem;
+  --andes-alert-description-size: var(--andes-size-3, 0.75rem);
 }
 
 /*
@@ -376,7 +383,8 @@
   /* Off the baseline, or the inline-block's descender gap adds a few pixels under the line. */
   vertical-align: top;
   padding-inline-start: 100%;
-  animation: andes-alert-marquee 15s linear infinite;
+  animation: andes-alert-marquee var(--andes-motion-duration-15000ms, 15s)
+    linear infinite;
 }
 
 /* Right to left, the text enters from the left edge and travels to the right. */
@@ -384,9 +392,14 @@
   animation-name: andes-alert-marquee-rtl;
 }
 
-.andes-alert--marquee:hover .andes-alert__marquee,
 .andes-alert--marquee:focus-within .andes-alert__marquee {
   animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .andes-alert--marquee:hover .andes-alert__marquee {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes andes-alert-marquee {
@@ -609,12 +622,14 @@
   background-color: var(--andes-alert-solid);
 }
 
-.andes-alert--solid .andes-alert__close:hover:not(:disabled) {
-  background-color: color-mix(
-    in srgb,
-    var(--andes-alert-solid-ink) 18%,
-    transparent
-  );
+@media (hover: hover) {
+  .andes-alert--solid .andes-alert__close:hover:not(:disabled) {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-alert-solid-ink) 18%,
+      transparent
+    );
+  }
 }
 
 /* Forced colors drop every authored color: the tint, a transparent border and the cut-out of
@@ -628,7 +643,7 @@
   .andes-alert--banner.andes-alert--tinted,
   .andes-alert--banner.andes-alert--filled,
   .andes-alert--banner.andes-alert--solid {
-    border-width: 1px 0;
+    border-width: var(--andes-px-1, 1px) 0;
   }
 
   .andes-alert__glyph ::ng-deep path,

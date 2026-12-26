@@ -88,17 +88,28 @@
   /* The slide that leaves stays fully opaque under the one arriving on top of it and
      only then disappears: fading both at once would let the page show through the
      middle of the change. */
+  --_value-carousel-speed: var(
+    --andes-carousel-speed,
+    var(--andes-motion-duration-550ms, 550ms)
+  );
   transition:
-    opacity 0s linear var(--andes-carousel-speed, 550ms),
-    visibility 0s linear var(--andes-carousel-speed, 550ms);
+    opacity 0s linear var(--_value-carousel-speed),
+    visibility 0s linear var(--_value-carousel-speed);
 }
 
 :host([data-effect='fade'][data-state='active']) {
   opacity: 1;
   visibility: visible;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
+  --_value-carousel-speed: var(
+    --andes-carousel-speed,
+    var(--andes-motion-duration-550ms, 550ms)
+  );
   transition:
-    opacity var(--andes-carousel-speed, 550ms)
-      var(--andes-carousel-easing, cubic-bezier(0.4, 0, 0.2, 1)),
+    opacity var(--_value-carousel-speed)
+      var(
+        --andes-carousel-easing,
+        var(--andes-motion-ease-standard, cubic-bezier(0.4, 0, 0.2, 1))
+      ),
     visibility 0s;
 }

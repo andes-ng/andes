@@ -2,7 +2,7 @@ import { Directionality } from '@angular/cdk/bidi';
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { AndesSegmented } from './segmented';
 import { AndesSegmentedOption } from './segmented-option';
@@ -517,8 +517,8 @@ describe('segmented stylesheet contract', () => {
 
   it('is built from tokens', () => {
     expect(group).toContain('--andes-color-muted');
-    expect(group).toContain('--andes-radius-md');
-    expect(group).toContain('--andes-radius-full');
+    expect(group).toContain('--_radius: 0.375rem');
+    expect(group).toContain('--_radius: 9999px');
     expect(group).toContain('--andes-color-background');
   });
 });

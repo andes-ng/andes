@@ -53,7 +53,8 @@
     var(--_fill) 63%
   );
   background-size: 400% 100%;
-  animation: andes-skeleton-shimmer 1.4s ease infinite;
+  animation: andes-skeleton-shimmer var(--andes-motion-duration-1400ms, 1.4s)
+    ease infinite;
 }
 
 /* The band sweeps in reading direction - left to right by default, so under RTL it runs the
@@ -95,7 +96,8 @@
 
 /* Pulse: the bar fades in and out instead of sweeping. */
 .andes-skeleton-fill--pulse {
-  animation: andes-skeleton-fade 2s ease-in-out infinite;
+  animation: andes-skeleton-fade var(--andes-motion-duration-2000ms, 2s)
+    ease-in-out infinite;
 }
 
 /* Stagger: a bar with an index starts that many steps after the first, so a group of bars ripples
@@ -105,8 +107,12 @@
    shorthands so it is not reset by them. */
 .andes-skeleton-fill--active,
 .andes-skeleton-fill--pulse {
+  --_value-skeleton-stagger: var(
+    --andes-skeleton-stagger,
+    var(--andes-motion-duration-100ms, 100ms)
+  );
   animation-delay: calc(
-    var(--andes-skeleton-delay, 0ms) + var(--andes-skeleton-stagger, 100ms) *
+    var(--andes-skeleton-delay, 0ms) + var(--_value-skeleton-stagger) *
       var(--andes-skeleton-index, 0)
   );
 }

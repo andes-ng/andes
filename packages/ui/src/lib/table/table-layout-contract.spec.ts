@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 /*
  * The CSS contract of the small things that were off by a pixel or two: icon buttons and icons
@@ -77,19 +77,21 @@ describe('table layout contract', () => {
 
   it('spaces the toolbar 12px from the table and 8px between controls', () => {
     expect(rule(table, ':host ::ng-deep .andes-table__toolbar')).toContain(
-      'gap: var(--andes-space-3, 0.75rem)',
+      'gap: 0.75rem',
     );
     expect(
       rule(table, ':host ::ng-deep [andesTableTop].andes-table__toolbar'),
-    ).toContain('margin-block-end: var(--andes-space-3, 0.75rem)');
+    ).toContain('margin-block-end: 0.75rem');
     expect(
       rule(table, ':host ::ng-deep .andes-table__toolbar-group'),
-    ).toContain('gap: var(--andes-space-2, 0.5rem)');
+    ).toContain('gap: 0.5rem');
   });
 
   it('draws the loading state below the header and dims only the body', () => {
-    expect(rule(table, '.andes-table__container--loading')).toContain(
-      'min-height: calc(var(--andes-table-head-height, 0px) + 8.25rem)',
+    const loading = rule(table, '.andes-table__container--loading');
+    expect(loading).toContain('--_value-table-min-height: 8.25rem');
+    expect(loading).toContain(
+      'min-height: calc( var(--andes-table-head-height, 0px) + var(--_value-table-min-height) )',
     );
     expect(
       rule(

@@ -1,14 +1,17 @@
 :host {
   /* Default colors, used when no theme token supplies them; override per instance or per page. */
-  --andes-image-muted-fallback: #f1f5f9;
-  --andes-image-foreground-fallback: #0f172a;
-  --andes-image-background-fallback: #fff;
-  --andes-image-wash-lilac-fallback: #d68cf0;
-  --andes-image-wash-blue-fallback: #4aa3ff;
+  --andes-image-muted-fallback: var(--andes-swatch-f1f5f9, #f1f5f9);
+  --andes-image-foreground-fallback: var(--andes-swatch-0f172a, #0f172a);
+  --andes-image-background-fallback: var(--andes-swatch-white, #fff);
+  --andes-image-wash-lilac-fallback: var(--andes-swatch-d68cf0, #d68cf0);
+  --andes-image-wash-blue-fallback: var(--andes-swatch-4aa3ff, #4aa3ff);
   --andes-image-muted-foreground-fallback: #5f6f86;
-  --andes-image-primary-foreground-fallback: #fff;
-  --andes-image-overlay-fallback: rgb(15 23 42 / 45%);
-  --andes-image-focus-ring-fallback: #2563eb;
+  --andes-image-primary-foreground-fallback: var(--andes-swatch-white, #fff);
+  --andes-image-overlay-fallback: var(
+    --andes-swatch-15-23-42-45,
+    rgb(15 23 42 / 45%)
+  );
+  --andes-image-focus-ring-fallback: var(--andes-swatch-2563eb, #2563eb);
 
   /* Radius of the picture; override per instance or per page. */
   --andes-image-radius: var(--andes-radius-md, 0.375rem);
@@ -28,8 +31,8 @@
 /* An image with no size of its own has nothing to show a placeholder or error in. */
 :host([data-state='loading']),
 :host([data-state='error']) {
-  min-width: 3rem;
-  min-height: 3rem;
+  min-width: var(--andes-size-12, 3rem);
+  min-height: var(--andes-size-12, 3rem);
 }
 
 .andes-image__img {
@@ -73,7 +76,8 @@
     transparent
   );
   transform: translateX(-100%);
-  animation: andes-image-shimmer 1.8s ease-in-out infinite;
+  animation: andes-image-shimmer var(--andes-motion-duration-1800ms, 1.8s)
+    ease-in-out infinite;
 }
 
 .andes-image__placeholder--progress {
@@ -86,12 +90,12 @@
   );
   --_wash-blue: color-mix(
     in srgb,
-    var(--andes-image-wash-blue, #4aa3ff) 30%,
+    var(--andes-image-wash-blue, var(--andes-swatch-4aa3ff, #4aa3ff)) 30%,
     var(--andes-color-background, #fff)
   );
   --_wash-lilac: color-mix(
     in srgb,
-    var(--andes-image-wash-lilac, #d68cf0) 26%,
+    var(--andes-image-wash-lilac, var(--andes-swatch-d68cf0, #d68cf0)) 26%,
     var(--andes-color-background, #fff)
   );
   --_wash-cyan: color-mix(
@@ -123,7 +127,8 @@
       var(--_wash-cyan),
       transparent 70%
     );
-  animation: andes-image-wash 4s ease-in-out infinite alternate;
+  animation: andes-image-wash var(--andes-motion-duration-4000ms, 4s)
+    ease-in-out infinite alternate;
 }
 
 /* `{ progress: { percent } }`: the bar and the percent are one pair around the middle of the box,
@@ -132,15 +137,15 @@
 .andes-image__progress {
   position: absolute;
   inset-inline: 12%;
-  inset-block-end: calc(50% + 0.75rem);
-  height: 0.375rem;
+  inset-block-end: calc(50% + var(--andes-size-3, 0.75rem));
+  height: var(--andes-size-1-5, 0.375rem);
   border-radius: var(--andes-radius-full, 9999px);
   background: color-mix(
     in srgb,
     var(--andes-color-background, var(--andes-image-background-fallback)) 75%,
     transparent
   );
-  box-shadow: inset 0 0 0 1px
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px)
     color-mix(
       in srgb,
       var(--andes-color-foreground, var(--andes-image-foreground-fallback)) 5%,
@@ -173,7 +178,7 @@
 .andes-image__progress-text {
   position: absolute;
   inset-inline: 0;
-  inset-block-start: calc(50% + 0.1875rem);
+  inset-block-start: calc(50% + var(--andes-size-0-75, 0.1875rem));
   color: var(
     --andes-color-muted-foreground,
     var(--andes-image-muted-foreground-fallback)
@@ -188,7 +193,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  filter: blur(14px);
+  filter: blur(var(--andes-px-14, 14px));
   transform: scale(1.12);
 }
 
@@ -216,7 +221,7 @@
     --andes-color-muted-foreground,
     var(--andes-image-muted-foreground-fallback)
   );
-  font-size: 1.5rem;
+  font-size: var(--andes-font-size-2xl, 1.5rem);
 }
 
 /* A button over the whole picture, so the thumbnail is a real control: it takes Tab,
@@ -243,44 +248,66 @@
   line-height: var(--andes-text-line-height, 1.375rem);
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--andes-motion-duration-slower, 0.3s) ease;
 }
 
-.andes-image__mask:hover,
 .andes-image__mask:focus-visible {
   opacity: 1;
   background: var(--andes-color-overlay, var(--andes-image-overlay-fallback));
 }
 
+@media (hover: hover) {
+  .andes-image__mask:hover {
+    opacity: 1;
+    background: var(--andes-color-overlay, var(--andes-image-overlay-fallback));
+  }
+}
+
 /* `maskVariant="blur"`: the picture softens behind a lighter tint. */
-.andes-image__mask--blur:hover,
 .andes-image__mask--blur:focus-visible {
   background: color-mix(
     in srgb,
     var(--andes-color-overlay, var(--andes-image-overlay-fallback)) 55%,
     transparent
   );
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--andes-px-4, 4px));
+}
+
+@media (hover: hover) {
+  .andes-image__mask--blur:hover {
+    background: color-mix(
+      in srgb,
+      var(--andes-color-overlay, var(--andes-image-overlay-fallback)) 55%,
+      transparent
+    );
+    backdrop-filter: blur(var(--andes-px-4, 4px));
+  }
 }
 
 /* `maskVariant="none"`: only the label, kept legible by a soft shadow. */
-.andes-image__mask--clear:hover,
 .andes-image__mask--clear:focus-visible,
-.andes-image__mask--bare:hover,
 .andes-image__mask--bare:focus-visible {
   background: transparent;
   backdrop-filter: none;
 }
 
+@media (hover: hover) {
+  .andes-image__mask--clear:hover,
+  .andes-image__mask--bare:hover {
+    background: transparent;
+    backdrop-filter: none;
+  }
+}
+
 .andes-image__mask--clear {
-  text-shadow: 0 1px 3px
+  text-shadow: 0 var(--andes-px-1, 1px) var(--andes-px-3, 3px)
     var(--andes-color-overlay, var(--andes-image-overlay-fallback));
 }
 
 .andes-image__mask:focus-visible {
-  outline: 2px solid
+  outline: var(--andes-px-2, 2px) solid
     var(--andes-color-focus-ring, var(--andes-image-focus-ring-fallback));
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
 }
 
 /* The lucide icons, 1em square; as a flex box the `ng-icon` lays its svg out edge to edge,
@@ -291,7 +318,7 @@
 }
 
 .andes-image__mask-icon {
-  font-size: 1rem;
+  font-size: var(--andes-font-size-md, 1rem);
 }
 
 @keyframes andes-image-wash {
@@ -328,10 +355,16 @@
 
 @media (forced-colors: active) {
   /* A system-coloured chip carries the label; the picture itself stays visible. */
-  .andes-image__mask:hover,
   .andes-image__mask:focus-visible {
     background: transparent;
     backdrop-filter: none;
+  }
+
+  @media (hover: hover) {
+    .andes-image__mask:hover {
+      background: transparent;
+      backdrop-filter: none;
+    }
   }
 
   .andes-image__mask-text {

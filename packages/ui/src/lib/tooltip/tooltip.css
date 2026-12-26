@@ -2,11 +2,20 @@
   /*
  Default colors, used when no theme token supplies them; override per instance or per page.
  */
-  --andes-tooltip-shadow: drop-shadow(0 6px 16px rgb(0 0 0 / 8%))
-    drop-shadow(0 3px 6px rgb(0 0 0 / 12%))
-    drop-shadow(0 9px 28px rgb(0 0 0 / 5%));
+  --_value-tooltip-shadow: 28px;
+  --andes-tooltip-shadow: drop-shadow(
+      0 var(--andes-px-6, 6px) var(--andes-px-16, 16px)
+        var(--andes-swatch-black-8, rgb(0 0 0 / 8%))
+    )
+    drop-shadow(
+      0 var(--andes-px-3, 3px) var(--andes-px-6, 6px) rgb(0 0 0 / 12%)
+    )
+    drop-shadow(
+      0 var(--andes-px-9, 9px) var(--_value-tooltip-shadow)
+        var(--andes-swatch-black-5, rgb(0 0 0 / 5%))
+    );
   --andes-tooltip-light-shadow-ink: rgb(0 0 0 / 0.15);
-  --andes-tooltip-container-fg: #fff;
+  --andes-tooltip-container-fg: var(--andes-swatch-white, #fff);
 }
 /*
  * Disabled-trigger wrapper: browsers do not reliably send pointer events to
@@ -43,13 +52,17 @@
   box-sizing: border-box;
   /* Never wider than the viewport minus the overlay's 8px margins, whatever
      maxWidth asks for. */
-  max-width: min(var(--andes-tooltip-max-width, 15.625rem), calc(100vw - 1rem));
+  --_value-tooltip-max-width: 15.625rem;
+  max-width: min(
+    var(--andes-tooltip-max-width, var(--_value-tooltip-max-width)),
+    calc(100vw - var(--andes-size-4, 1rem))
+  );
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-font-size-sm, 0.875rem);
   line-height: var(--andes-text-line-height, 1.375rem);
   /* `light-dark()` follows the page's `color-scheme`, which the theme tokens set. */
   --_andes-tooltip-surface: light-dark(rgb(0 0 0 / 85%), #424242);
-  --_andes-tooltip-ink: #fff;
+  --_andes-tooltip-ink: var(--andes-swatch-white, #fff);
   /* Drop-shadows rather than box-shadow so the arrow is lifted with the container. */
   filter: var(--andes-tooltip-shadow);
   /* With `disableHoverablePopup` the tooltip lets the pointer pass straight through
@@ -62,9 +75,9 @@
 
 .andes-tooltip__container {
   box-sizing: border-box;
-  min-inline-size: 1.75rem;
-  min-block-size: 2rem;
-  padding-block: 0.375rem;
+  min-inline-size: var(--andes-size-7, 1.75rem);
+  min-block-size: var(--andes-size-8, 2rem);
+  padding-block: var(--andes-size-1-5, 0.375rem);
   padding-inline: var(--andes-space-2);
   border-radius: var(--andes-radius-md);
   background-color: var(
@@ -90,19 +103,23 @@
  * offset along it.
  */
 .andes-tooltip[data-side='top'] {
-  transform-origin: var(--andes-tooltip-arrow-offset, 50%) calc(100% + 6px);
+  transform-origin: var(--andes-tooltip-arrow-offset, 50%)
+    calc(100% + var(--andes-px-6, 6px));
 }
 
 .andes-tooltip[data-side='bottom'] {
-  transform-origin: var(--andes-tooltip-arrow-offset, 50%) -6px;
+  transform-origin: var(--andes-tooltip-arrow-offset, 50%)
+    calc(-1 * var(--andes-px-6, 6px));
 }
 
 .andes-tooltip[data-side='left'] {
-  transform-origin: calc(100% + 6px) var(--andes-tooltip-arrow-offset, 50%);
+  transform-origin: calc(100% + var(--andes-px-6, 6px))
+    var(--andes-tooltip-arrow-offset, 50%);
 }
 
 .andes-tooltip[data-side='right'] {
-  transform-origin: -6px var(--andes-tooltip-arrow-offset, 50%);
+  transform-origin: calc(-1 * var(--andes-px-6, 6px))
+    var(--andes-tooltip-arrow-offset, 50%);
 }
 
 /*
@@ -118,11 +135,18 @@
     --andes-tooltip-border-color,
     var(--andes-color-border)
   );
-  filter: drop-shadow(1px 0 0 var(--_andes-tooltip-edge))
-    drop-shadow(-1px 0 0 var(--_andes-tooltip-edge))
-    drop-shadow(0 1px 0 var(--_andes-tooltip-edge))
-    drop-shadow(0 -1px 0 var(--_andes-tooltip-edge))
-    drop-shadow(0 4px 6px var(--andes-tooltip-light-shadow-ink));
+  filter: drop-shadow(var(--andes-px-1, 1px) 0 0 var(--_andes-tooltip-edge))
+    drop-shadow(
+      calc(-1 * var(--andes-px-1, 1px)) 0 0 var(--_andes-tooltip-edge)
+    )
+    drop-shadow(0 var(--andes-px-1, 1px) 0 var(--_andes-tooltip-edge))
+    drop-shadow(
+      0 calc(-1 * var(--andes-px-1, 1px)) 0 var(--_andes-tooltip-edge)
+    )
+    drop-shadow(
+      0 var(--andes-px-4, 4px) var(--andes-px-6, 6px)
+        var(--andes-tooltip-light-shadow-ink)
+    );
 }
 
 /*
@@ -181,7 +205,7 @@
   --andes-tooltip-background: color-mix(
     in srgb,
     var(--andes-color-success) 80%,
-    #000
+    var(--andes-swatch-black, #000)
   );
   --andes-tooltip-foreground: var(--andes-color-success-foreground);
 }
@@ -191,7 +215,7 @@
   --andes-tooltip-foreground: color-mix(
     in srgb,
     var(--andes-color-warning-foreground) 70%,
-    #000
+    var(--andes-swatch-black, #000)
   );
 }
 
@@ -204,7 +228,7 @@
   --andes-tooltip-background: color-mix(
     in srgb,
     var(--andes-color-info) 85%,
-    #000
+    var(--andes-swatch-black, #000)
   );
   --andes-tooltip-foreground: var(--andes-color-info-foreground);
 }
@@ -215,7 +239,7 @@
  * picked like a custom colour's, below.
  */
 .andes-tooltip--pink {
-  --andes-tooltip-background: #eb2f96;
+  --andes-tooltip-background: var(--andes-swatch-eb2f96, #eb2f96);
 }
 
 .andes-tooltip--red {
@@ -247,19 +271,19 @@
 }
 
 .andes-tooltip--geekblue {
-  --andes-tooltip-background: #2f54eb;
+  --andes-tooltip-background: var(--andes-swatch-2f54eb, #2f54eb);
 }
 
 .andes-tooltip--magenta {
-  --andes-tooltip-background: #eb2f96;
+  --andes-tooltip-background: var(--andes-swatch-eb2f96, #eb2f96);
 }
 
 .andes-tooltip--volcano {
-  --andes-tooltip-background: #fa541c;
+  --andes-tooltip-background: var(--andes-swatch-fa541c, #fa541c);
 }
 
 .andes-tooltip--gold {
-  --andes-tooltip-background: #faad14;
+  --andes-tooltip-background: var(--andes-swatch-faad14, #faad14);
 }
 
 .andes-tooltip--lime {
@@ -299,8 +323,8 @@
 .andes-tooltip[data-side='top'] > .andes-tooltip__arrow {
   top: 100%;
   left: var(--andes-tooltip-arrow-offset, 50%);
-  width: 16px;
-  height: 8px;
+  width: var(--andes-px-16, 16px);
+  height: var(--andes-px-8, 8px);
   translate: -50% 0;
   clip-path: path(
     'M 16 0 A 4 4 0 0 0 13.172 1.172 L 9.414 4.929 A 2 2 0 0 1 6.586 4.929 L 2.828 1.172 A 4 4 0 0 0 0 0 Z'
@@ -310,8 +334,8 @@
 .andes-tooltip[data-side='bottom'] > .andes-tooltip__arrow {
   bottom: 100%;
   left: var(--andes-tooltip-arrow-offset, 50%);
-  width: 16px;
-  height: 8px;
+  width: var(--andes-px-16, 16px);
+  height: var(--andes-px-8, 8px);
   translate: -50% 0;
   clip-path: path(
     'M 0 8 A 4 4 0 0 0 2.828 6.828 L 6.586 3.071 A 2 2 0 0 1 9.414 3.071 L 13.172 6.828 A 4 4 0 0 0 16 8 Z'
@@ -321,8 +345,8 @@
 .andes-tooltip[data-side='left'] > .andes-tooltip__arrow {
   left: 100%;
   top: var(--andes-tooltip-arrow-offset, 50%);
-  width: 8px;
-  height: 16px;
+  width: var(--andes-px-8, 8px);
+  height: var(--andes-px-16, 16px);
   translate: 0 -50%;
   clip-path: path(
     'M 0 0 A 4 4 0 0 0 1.172 2.828 L 4.929 6.586 A 2 2 0 0 1 4.929 9.414 L 1.172 13.172 A 4 4 0 0 0 0 16 Z'
@@ -332,8 +356,8 @@
 .andes-tooltip[data-side='right'] > .andes-tooltip__arrow {
   right: 100%;
   top: var(--andes-tooltip-arrow-offset, 50%);
-  width: 8px;
-  height: 16px;
+  width: var(--andes-px-8, 8px);
+  height: var(--andes-px-16, 16px);
   translate: 0 -50%;
   clip-path: path(
     'M 8 16 A 4 4 0 0 0 6.828 13.172 L 3.071 9.414 A 2 2 0 0 1 3.071 6.586 L 6.828 2.828 A 4 4 0 0 0 8 0 Z'

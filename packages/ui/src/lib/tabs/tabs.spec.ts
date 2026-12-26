@@ -1,7 +1,7 @@
 import { CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 import { By } from '@angular/platform-browser';
 
 import { AndesTabs } from './tabs';
@@ -24,6 +24,7 @@ import {
 } from './tabs-types';
 import { expectLength } from '../../testing/computed-style';
 import { must } from '../../testing/must';
+import { plain } from '../../testing/resolve-literals';
 
 /**
  * `ListKeyManager` (used internally by `AndesListNavigation`) reads the deprecated-but-
@@ -1476,7 +1477,7 @@ describe('AndesTabs (extended features)', () => {
       expect(focused.outlineStyle).toBe('none');
       expect(focused.getPropertyValue('outline')).not.toMatch(/2px/);
       expect(document.activeElement).toBe(input);
-      expect(focused.boxShadow).toBe(
+      expect(plain(focused.boxShadow)).toBe(
         '0 0 0 2px color-mix(in srgb, var(--andes-color-primary) 20%, transparent)',
       );
     });
@@ -1658,7 +1659,7 @@ describe('tabs motion', () => {
   });
 
   it('opens the more menu with the shared soft entry and none under reduced motion', () => {
-    const css = read('tabs-more-menu.css');
+    const css = read('tabs-more-menu.css').replace(/\s+/g, ' ');
     expect(css).toContain(
       'animation: andes-tabs-more-in 0.15s cubic-bezier(0.2, 0, 0, 1);',
     );
@@ -1676,7 +1677,7 @@ describe('tabs motion', () => {
       const css = read(file);
       const rule = css.slice(css.indexOf(`${selector} {`));
       expect(rule).toMatch(
-        /animation: andes-tabs-more(-panel)?-out var\(--andes-duration-fast, 120ms\)\s+var\(--andes-ease-in, ease-in\) forwards;/,
+        /animation: andes-tabs-more(-panel)?-out var\(--andes-duration-fast, 120ms\)\s+var\(--andes-ease-in, cubic-bezier\(0\.4, 0, 1, 1\)\) forwards;/,
       );
       const reduced = css.slice(
         css.indexOf('@media (prefers-reduced-motion: reduce)'),

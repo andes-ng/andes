@@ -6,7 +6,7 @@
 :host {
   display: block;
   padding: var(--andes-space-1);
-  border: 1px solid var(--_andes-org-chart-hairline);
+  border: var(--andes-px-1, 1px) solid var(--_andes-org-chart-hairline);
   border-radius: var(--andes-radius-lg);
   background: var(
     --andes-org-chart-minimap-background,
@@ -31,12 +31,12 @@
 .andes-org-chart-minimap__frame {
   position: absolute;
   box-sizing: border-box;
-  border: 1.5px solid
+  border: var(--andes-px-1-5, 1.5px) solid
     var(
       --andes-org-chart-minimap-frame-color,
       var(--_andes-org-chart-accent, var(--andes-color-primary))
     );
-  border-radius: 2px;
+  border-radius: var(--andes-px-2, 2px);
   background: color-mix(
     in srgb,
     var(--andes-org-chart-minimap-frame-color, var(--andes-color-primary)) 10%,

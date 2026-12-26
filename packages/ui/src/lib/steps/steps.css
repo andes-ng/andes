@@ -1,12 +1,12 @@
 :host {
   /* Default colors, used when no theme token supplies them; override per instance or per page. */
-  --andes-steps-muted-foreground-fallback: #64748b;
+  --andes-steps-muted-foreground-fallback: var(--andes-swatch-64748b, #64748b);
 
   position: relative;
   display: block;
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-text-font-size, 0.875rem);
-  line-height: 1.25rem;
+  line-height: var(--andes-line-height-sm, 1.25rem);
   color: var(--andes-color-foreground);
 }
 
@@ -51,15 +51,15 @@
 
 /* The bars of the `segments` type are separate: a small gap keeps them apart. */
 :host([data-type='segments'][data-orientation='horizontal']) .andes-steps {
-  column-gap: var(--andes-steps-segment-gap, 0.25rem);
+  column-gap: var(--andes-steps-segment-gap, var(--andes-space-1, 0.25rem));
 }
 
 /* A horizontal trail that does not fit scrolls. The padding and the negative margin give the
    progress ring, the halo and the focus ring room that the scroll container would clip. */
 :host([data-orientation='horizontal'][data-type='default']) .andes-steps,
 :host([data-orientation='horizontal'][data-type='dot']) .andes-steps {
-  margin: -0.5rem;
-  padding: 0.5rem;
+  margin: calc(-1 * var(--andes-space-2, 0.5rem));
+  padding: var(--andes-space-2, 0.5rem);
   overflow-x: auto;
   scrollbar-width: thin;
 }
@@ -78,9 +78,9 @@
 /* Announcements only: kept in the accessibility tree, never painted. */
 .andes-steps__live {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
@@ -97,8 +97,8 @@
 .andes-steps__summary {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-block-start: 0.75rem;
+  gap: var(--andes-space-2, 0.5rem);
+  margin-block-start: var(--andes-space-3, 0.75rem);
 }
 
 .andes-steps__summary-text {
@@ -108,15 +108,15 @@
   min-inline-size: 0;
 }
 
-.andes-steps__summary[data-layout='summary-controls']
-  .andes-steps__summary-text {
+/* prettier-ignore */
+.andes-steps__summary[data-layout='summary-controls'] .andes-steps__summary-text {
   align-items: center;
   text-align: center;
 }
 
 .andes-steps__summary-title {
   overflow: hidden;
-  font-weight: 600;
+  font-weight: var(--andes-font-weight-semibold, 600);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -127,7 +127,7 @@
     --andes-color-muted-foreground,
     var(--andes-steps-muted-foreground-fallback)
   );
-  font-size: 0.8125rem;
+  font-size: var(--andes-size-3-25, 0.8125rem);
 }
 
 .andes-steps__summary-description {

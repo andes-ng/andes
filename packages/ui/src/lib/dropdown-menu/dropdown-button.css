@@ -41,49 +41,44 @@
  * variants, with nothing to join, keep a 1px gap.
  */
 .andes-dropdown-button__caret {
-  margin-inline-start: 1px;
+  margin-inline-start: var(--andes-px-1, 1px);
 }
 
 .andes-dropdown-button[data-variant='primary'] .andes-dropdown-button__caret,
 .andes-dropdown-button[data-variant='danger'] .andes-dropdown-button__caret,
 .andes-dropdown-button[data-variant='secondary'] .andes-dropdown-button__caret,
 .andes-dropdown-button[data-variant='filled'] .andes-dropdown-button__caret {
-  margin-inline-start: -1px;
+  margin-inline-start: calc(-1 * var(--andes-px-1, 1px));
 }
 
-.andes-dropdown-button[data-variant='primary']
-  .andes-dropdown-button__caret
-  .andes-button,
-.andes-dropdown-button[data-variant='danger']
-  .andes-dropdown-button__caret
-  .andes-button {
-  box-shadow: inset 1px 0 0 color-mix(in srgb, currentcolor 25%, transparent);
+/* prettier-ignore */
+.andes-dropdown-button[data-variant='primary'] .andes-dropdown-button__caret .andes-button,
+.andes-dropdown-button[data-variant='danger'] .andes-dropdown-button__caret .andes-button {
+  box-shadow: inset var(--andes-px-1, 1px) 0 0
+    color-mix(in srgb, currentcolor 25%, transparent);
 }
 
-.andes-dropdown-button[data-variant='secondary']
-  .andes-dropdown-button__caret
-  .andes-button,
-.andes-dropdown-button[data-variant='filled']
-  .andes-dropdown-button__caret
-  .andes-button {
-  box-shadow: inset 1px 0 0 color-mix(in srgb, currentcolor 10%, transparent);
+/* prettier-ignore */
+.andes-dropdown-button[data-variant='secondary'] .andes-dropdown-button__caret .andes-button,
+.andes-dropdown-button[data-variant='filled'] .andes-dropdown-button__caret .andes-button {
+  box-shadow: inset var(--andes-px-1, 1px) 0 0
+    color-mix(in srgb, currentcolor 10%, transparent);
 }
 
 /* While either half is loading there is no seam: the dimmed half and the solid one already
    tell each other apart, and a pale line between them reads as a glitch. */
-.andes-dropdown-button:has(.andes-button--loading)
-  .andes-dropdown-button__caret
-  .andes-button {
+/* prettier-ignore */
+.andes-dropdown-button:has(.andes-button--loading) .andes-dropdown-button__caret .andes-button {
   box-shadow: none;
 }
 
 .andes-dropdown-button[data-variant='outline'] .andes-dropdown-button__caret,
 .andes-dropdown-button[data-variant='dashed'] .andes-dropdown-button__caret {
-  margin-inline-start: -1px;
+  margin-inline-start: calc(-1 * var(--andes-px-1, 1px));
 }
 
 /* Keep the focus ring of whichever half is focused above its neighbour's border. */
 .andes-dropdown-button .andes-button:focus-visible {
   position: relative;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
 }

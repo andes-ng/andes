@@ -15,7 +15,7 @@
     --andes-pagination-item-size,
     var(--andes-control-height-md, 2rem)
   );
-  --_gap: var(--andes-pagination-gap, 0.375rem);
+  --_gap: var(--andes-pagination-gap, var(--andes-size-1-5, 0.375rem));
   --_radius: var(--andes-pagination-radius, var(--andes-radius-lg, 0.5rem));
 
   position: relative;
@@ -23,7 +23,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
-  column-gap: var(--andes-pagination-section-gap, 1.5rem);
+  column-gap: var(--andes-pagination-section-gap, var(--andes-size-6, 1.5rem));
   row-gap: var(--andes-space-3, 0.75rem);
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-text-font-size, 0.875rem);
@@ -36,7 +36,7 @@
     --andes-pagination-item-size,
     var(--andes-control-height-sm, 1.5rem)
   );
-  --_gap: var(--andes-pagination-gap, 0.25rem);
+  --_gap: var(--andes-pagination-gap, var(--andes-size-1, 0.25rem));
 }
 
 .andes-pagination--large {
@@ -44,20 +44,20 @@
     --andes-pagination-item-size,
     var(--andes-control-height-lg, 2.5rem)
   );
-  --_gap: var(--andes-pagination-gap, 0.5rem);
+  --_gap: var(--andes-pagination-gap, var(--andes-size-2, 0.5rem));
 }
 
 /* Bordered items need a little more air than borderless ones. */
 .andes-pagination[data-variant='outline'] {
-  --_gap: var(--andes-pagination-gap, 0.5rem);
+  --_gap: var(--andes-pagination-gap, var(--andes-size-2, 0.5rem));
 }
 
 .andes-pagination--small[data-variant='outline'] {
-  --_gap: var(--andes-pagination-gap, 0.375rem);
+  --_gap: var(--andes-pagination-gap, var(--andes-size-1-5, 0.375rem));
 }
 
 .andes-pagination[data-shape='pill'] {
-  --_radius: var(--andes-pagination-radius, 9999px);
+  --_radius: var(--andes-pagination-radius, var(--andes-radius-full, 9999px));
 }
 
 .andes-pagination[data-align='center'] {
@@ -123,9 +123,9 @@
 /* Said to a screen reader after each change, never drawn. */
 .andes-pagination__announcer {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
@@ -167,7 +167,7 @@
 .andes-pagination__item ::ng-deep .andes-button {
   height: var(--_item-size);
   min-width: var(--_item-size);
-  padding-inline: 0.5rem;
+  padding-inline: var(--andes-space-2, 0.5rem);
   border-radius: var(--_radius);
   font-weight: normal;
   font-size: var(--andes-control-font-size-md, 0.875rem);
@@ -183,17 +183,19 @@
   transition: none;
 }
 
-.andes-pagination__item:not(.andes-pagination__page--active)
-  ::ng-deep
-  .andes-button:hover:not(:disabled):not([data-disabled]) {
-  transition:
-    background-color 80ms ease,
-    color 80ms ease,
-    border-color 80ms ease;
+@media (hover: hover) {
+  .andes-pagination__item:not(.andes-pagination__page--active)
+    ::ng-deep
+    .andes-button:hover:not(:disabled):not([data-disabled]) {
+    transition:
+      background-color var(--andes-motion-duration-80ms, 80ms) ease,
+      color var(--andes-motion-duration-80ms, 80ms) ease,
+      border-color var(--andes-motion-duration-80ms, 80ms) ease;
+  }
 }
 
 .andes-pagination--small .andes-pagination__item ::ng-deep .andes-button {
-  padding-inline: 0.375rem;
+  padding-inline: var(--andes-size-1-5, 0.375rem);
 }
 
 /* A control that shows an icon alone - the arrows, first, last and the jump links - is square. */
@@ -202,11 +204,11 @@
 }
 
 .andes-pagination__item--text ::ng-deep .andes-button {
-  padding-inline: 0.75rem;
+  padding-inline: var(--andes-space-3, 0.75rem);
 }
 
 .andes-pagination--small .andes-pagination__item--text ::ng-deep .andes-button {
-  padding-inline: 0.5rem;
+  padding-inline: var(--andes-space-2, 0.5rem);
 }
 
 .andes-pagination__page--active ::ng-deep .andes-button {
@@ -215,23 +217,19 @@
 
 /* The library button tints a coloured outline 10% on hover and 18% pressed, which leaves the
    accent text a hair under 4.5:1 on the light theme; the current page uses a lighter tint. */
-.andes-pagination__page--active
-  ::ng-deep
-  .andes-button.andes-button--outline.andes-button--colored:hover:not(
-    :disabled
-  ):not([data-disabled]) {
-  background-color: color-mix(
-    in srgb,
-    var(--andes-button-color) 5%,
-    transparent
-  );
+@media (hover: hover) {
+  /* prettier-ignore */
+  .andes-pagination__page--active ::ng-deep .andes-button.andes-button--outline.andes-button--colored:hover:not(:disabled):not([data-disabled]) {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-button-color) 5%,
+      transparent
+    );
+  }
 }
 
-.andes-pagination__page--active
-  ::ng-deep
-  .andes-button.andes-button--outline.andes-button--colored:active:not(
-    :disabled
-  ):not([data-disabled]) {
+/* prettier-ignore */
+.andes-pagination__page--active ::ng-deep .andes-button.andes-button--outline.andes-button--colored:active:not(:disabled):not([data-disabled]) {
   background-color: color-mix(
     in srgb,
     var(--andes-button-color) 8%,
@@ -245,14 +243,14 @@
 .andes-pagination__jumper-icon {
   display: flex;
   flex: none;
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 .andes-pagination--large .andes-pagination__arrow,
 .andes-pagination--large .andes-pagination__jumper-icon {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: var(--andes-size-4-5, 1.125rem);
+  height: var(--andes-size-4-5, 1.125rem);
 }
 
 /* The button sizes a projected svg to its own font (14px); the items draw their icons at the
@@ -267,8 +265,8 @@
 .andes-pagination__dots {
   display: flex;
   flex: none;
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 .andes-pagination__arrow:dir(rtl),
@@ -277,11 +275,9 @@
 }
 
 /* The control is square or wider, never clipped by the radius of a pill. */
-.andes-pagination[data-shape='pill']
-  .andes-pagination__item--text
-  ::ng-deep
-  .andes-button {
-  padding-inline: 1rem;
+/* prettier-ignore */
+.andes-pagination[data-shape='pill'] .andes-pagination__item--text ::ng-deep .andes-button {
+  padding-inline: var(--andes-space-4, 1rem);
 }
 
 /* Jumpers read as a plain ellipsis until hovered or focused; the ellipsis and the double
@@ -292,59 +288,73 @@
 
 .andes-pagination__jumper-glyph {
   display: grid;
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 .andes-pagination--large .andes-pagination__jumper-glyph {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: var(--andes-size-4-5, 1.125rem);
+  height: var(--andes-size-4-5, 1.125rem);
 }
 
 .andes-pagination__jumper-glyph > * {
   grid-area: 1 / 1;
   width: 100%;
   height: 100%;
-  transition: opacity 150ms ease;
+  transition: opacity var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 .andes-pagination__jumper-glyph .andes-pagination__jumper-icon {
   opacity: 0;
 }
 
-.andes-pagination__jumper:hover:not(.andes-pagination__item--disabled)
-  .andes-pagination__dots,
 .andes-pagination__jumper:has(:focus-visible) .andes-pagination__dots {
   opacity: 0;
 }
 
-.andes-pagination__jumper:hover:not(.andes-pagination__item--disabled)
-  .andes-pagination__jumper-icon,
+@media (hover: hover) {
+  .andes-pagination__jumper:hover:not(.andes-pagination__item--disabled)
+    .andes-pagination__dots {
+    opacity: 0;
+  }
+}
+
 .andes-pagination__jumper:has(:focus-visible) .andes-pagination__jumper-icon {
   opacity: 1;
 }
 
-.andes-pagination__jumper:hover:not(.andes-pagination__item--disabled)
-  ::ng-deep
-  .andes-button,
+@media (hover: hover) {
+  .andes-pagination__jumper:hover:not(.andes-pagination__item--disabled)
+    .andes-pagination__jumper-icon {
+    opacity: 1;
+  }
+}
+
 .andes-pagination__jumper:has(:focus-visible) ::ng-deep .andes-button {
   color: var(--andes-color-primary-text);
 }
 
+@media (hover: hover) {
+  .andes-pagination__jumper:hover:not(.andes-pagination__item--disabled)
+    ::ng-deep
+    .andes-button {
+    color: var(--andes-color-primary-text);
+  }
+}
+
 /* Loading: the current page shows a spinner and the rest waits. */
-.andes-pagination--loading
-  .andes-pagination__item:not(.andes-pagination__page--active)
-  ::ng-deep
-  .andes-button {
+/* prettier-ignore */
+.andes-pagination--loading .andes-pagination__item:not(.andes-pagination__page--active) ::ng-deep .andes-button {
   cursor: progress;
 }
 
 .andes-pagination__spinner {
   display: flex;
   flex: none;
-  width: 1rem;
-  height: 1rem;
-  animation: andes-pagination-spin 0.9s linear infinite;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+  animation: andes-pagination-spin var(--andes-motion-duration-900ms, 0.9s)
+    linear infinite;
 }
 
 @keyframes andes-pagination-spin {
@@ -354,11 +364,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .andes-pagination__item ::ng-deep .andes-button,
-  .andes-pagination__item:not(.andes-pagination__page--active)
-    ::ng-deep
-    .andes-button:hover:not(:disabled):not([data-disabled]) {
+  .andes-pagination__item ::ng-deep .andes-button {
     transition: none;
+  }
+
+  @media (hover: hover) {
+    .andes-pagination__item:not(.andes-pagination__page--active)
+      ::ng-deep
+      .andes-button:hover:not(:disabled):not([data-disabled]) {
+      transition: none;
+    }
   }
 
   .andes-pagination__spinner {
@@ -393,7 +408,7 @@
 .andes-pagination__simple-input,
 .andes-pagination__jump-input {
   display: block;
-  width: 3.5rem;
+  width: var(--andes-size-14, 3.5rem);
 }
 
 .andes-pagination__simple-input ::ng-deep .andes-input__control {
@@ -432,8 +447,8 @@
 
 .andes-pagination__go-icon {
   display: flex;
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 .andes-pagination__go-icon:dir(rtl) {
@@ -442,9 +457,9 @@
 
 /* The pill shape reaches the fields and the select beside the items. */
 .andes-pagination[data-shape='pill'] ::ng-deep .andes-input-group {
-  --_andes-input-radius: 9999px;
+  --_andes-input-radius: var(--andes-radius-full, 9999px);
 }
 
 .andes-pagination[data-shape='pill'] ::ng-deep .andes-select__trigger {
-  border-radius: 9999px;
+  border-radius: var(--andes-radius-full, 9999px);
 }

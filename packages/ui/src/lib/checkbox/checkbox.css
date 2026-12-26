@@ -7,12 +7,12 @@
 .andes-checkbox {
   /* Size-driven geometry (see the size modifiers below): the box edge, the glyph inside it,
      the label's line height the box centers on, and the minimum pointer target. */
-  --_andes-checkbox-box: 1rem;
-  --_andes-checkbox-glyph: 0.75rem;
-  --_andes-checkbox-line: 1.375rem;
-  --_andes-checkbox-hit: 1.5rem;
+  --_andes-checkbox-box: var(--andes-size-4, 1rem);
+  --_andes-checkbox-glyph: var(--andes-size-3, 0.75rem);
+  --_andes-checkbox-line: var(--andes-size-5-5, 1.375rem);
+  --_andes-checkbox-hit: var(--andes-size-6, 1.5rem);
   /* How far the click ring reaches past the box: it grows with the box (4 / 6 / 8px). */
-  --_andes-checkbox-ring: 0.375rem;
+  --_andes-checkbox-ring: var(--andes-size-1-5, 0.375rem);
   /* The fill of a checked, enabled box under the pointer: the primary lightened toward white,
      so hovering reads as "lit", not "pressed". The same formula as the radio disc and the
      switch track; white (not a theme token) so it lightens the same way in the dark theme. */
@@ -48,7 +48,7 @@
 /* Touch screens get the 44px target: a fingertip is far less precise than a pointer. */
 @media (pointer: coarse) {
   .andes-checkbox {
-    --_andes-checkbox-hit: 2.75rem;
+    --_andes-checkbox-hit: var(--andes-size-11, 2.75rem);
   }
 }
 
@@ -56,20 +56,20 @@
    md, 16px on 24px for lg (the same text steps as AndesInput). */
 
 .andes-checkbox--sm {
-  --_andes-checkbox-box: 0.875rem;
-  --_andes-checkbox-glyph: 0.625rem;
-  --_andes-checkbox-ring: 0.25rem;
+  --_andes-checkbox-box: var(--andes-size-3-5, 0.875rem);
+  --_andes-checkbox-glyph: var(--andes-size-2-5, 0.625rem);
+  --_andes-checkbox-ring: var(--andes-size-1, 0.25rem);
   font-size: var(--andes-control-font-size-sm, 0.875rem);
   line-height: var(--andes-control-line-height, 1.375rem);
 }
 
 .andes-checkbox--lg {
-  --_andes-checkbox-box: 1.25rem;
-  --_andes-checkbox-glyph: 1rem;
-  --_andes-checkbox-line: 1.5rem;
-  --_andes-checkbox-ring: 0.5rem;
+  --_andes-checkbox-box: var(--andes-size-5, 1.25rem);
+  --_andes-checkbox-glyph: var(--andes-size-4, 1rem);
+  --_andes-checkbox-line: var(--andes-size-6, 1.5rem);
+  --_andes-checkbox-ring: var(--andes-size-2, 0.5rem);
   font-size: var(--andes-control-font-size-lg, 1rem);
-  line-height: 1.5rem;
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
 /* `row-reverse` rather than reordering the DOM: the input stays first in source order (so the
@@ -134,7 +134,7 @@
      themes, and an unchecked box has nothing else to show it is there - mixed toward the
      foreground it clears the 3:1 non-text contrast minimum in light and dark alike.
      `--andes-checkbox-border-width` is the styling hook for a heavier (or hairline) box. */
-  border: var(--andes-checkbox-border-width, 1px) solid
+  border: var(--andes-checkbox-border-width, var(--andes-px-1, 1px)) solid
     color-mix(
       in srgb,
       var(--andes-color-input),
@@ -143,25 +143,29 @@
   border-radius: var(--andes-radius-sm);
   background-color: var(--andes-color-background);
   transition:
-    background-color var(--andes-motion-duration-fast, 0.1s)
+    background-color var(--andes-motion-duration-fast, 120ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)),
-    border-color var(--andes-motion-duration-fast, 0.1s)
+    border-color var(--andes-motion-duration-fast, 120ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
 }
 
-.andes-checkbox__input:hover:not(:disabled) ~ .andes-checkbox__box {
-  border-color: var(--andes-color-primary);
+@media (hover: hover) {
+  .andes-checkbox__input:hover:not(:disabled) ~ .andes-checkbox__box {
+    border-color: var(--andes-color-primary);
+  }
 }
 
 /* A read-only box will not toggle, so an empty one does not light up on hover either. */
 /* prettier-ignore */
-.andes-checkbox--readonly .andes-checkbox__input:hover:not(:checked):not(:indeterminate) ~ .andes-checkbox__box {
+@media (hover: hover) {
+  .andes-checkbox--readonly .andes-checkbox__input:hover:not(:checked):not(:indeterminate) ~ .andes-checkbox__box {
   border-color: color-mix(in srgb, var(--andes-color-input), var(--andes-color-foreground) 35%);
+}
 }
 
 .andes-checkbox__input:focus-visible ~ .andes-checkbox__box {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* `:checked` and `:indeterminate` are live CSS pseudo-classes driven directly by the native
@@ -180,15 +184,19 @@
    line like the icon rules below. */
 @media (forced-colors: none) {
   /* prettier-ignore */
-  .andes-checkbox:not(.andes-checkbox--readonly) .andes-checkbox__input:checked:hover:not(:disabled) ~ .andes-checkbox__box {
+  @media (hover: hover) {
+    .andes-checkbox:not(.andes-checkbox--readonly) .andes-checkbox__input:checked:hover:not(:disabled) ~ .andes-checkbox__box {
     background-color: var(--_andes-checkbox-lift);
     border-color: var(--_andes-checkbox-lift);
   }
+  }
 
   /* prettier-ignore */
-  .andes-checkbox:not(.andes-checkbox--readonly) .andes-checkbox__input:indeterminate:hover:not(:disabled) ~ .andes-checkbox__box {
+  @media (hover: hover) {
+    .andes-checkbox:not(.andes-checkbox--readonly) .andes-checkbox__input:indeterminate:hover:not(:disabled) ~ .andes-checkbox__box {
     background-color: var(--_andes-checkbox-lift);
     border-color: var(--_andes-checkbox-lift);
+  }
   }
 }
 
@@ -206,13 +214,17 @@
 
 /* An empty invalid box keeps its danger border on hover instead of turning primary. */
 /* prettier-ignore */
-.andes-checkbox--invalid .andes-checkbox__input:hover:not(:checked):not(:indeterminate) ~ .andes-checkbox__box {
+@media (hover: hover) {
+  .andes-checkbox--invalid .andes-checkbox__input:hover:not(:checked):not(:indeterminate) ~ .andes-checkbox__box {
   border-color: var(--andes-color-danger);
+}
 }
 
 /* prettier-ignore */
-.andes-checkbox--warning .andes-checkbox__input:hover:not(:checked):not(:indeterminate) ~ .andes-checkbox__box {
+@media (hover: hover) {
+  .andes-checkbox--warning .andes-checkbox__input:hover:not(:checked):not(:indeterminate) ~ .andes-checkbox__box {
   border-color: var(--andes-color-warning-hover);
+}
 }
 
 /* Kept on a SINGLE line on purpose - see the note above the `:checked` icon rule below.
@@ -242,10 +254,10 @@
   pointer-events: none;
   /* Fades in just behind the box fill rather than snapping on ahead of it. */
   transition:
-    opacity var(--andes-motion-duration-mid, 0.2s)
-      var(--andes-motion-ease-out, cubic-bezier(0.215, 0.61, 0.355, 1)),
-    transform var(--andes-motion-duration-mid, 0.2s)
-      var(--andes-motion-ease-out, cubic-bezier(0.215, 0.61, 0.355, 1));
+    opacity var(--andes-motion-duration-mid, 150ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
+    transform var(--andes-motion-duration-mid, 150ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 }
 
 /* The default tick and dash are lucide glyphs; as a flex box the `ng-icon` lays its svg out
@@ -392,14 +404,14 @@ ng-icon.andes-checkbox__icon {
   box-sizing: border-box;
   padding-block: var(--_andes-checkbox-card-padding-block);
   padding-inline: var(--_andes-checkbox-card-padding-inline);
-  border: 1px solid var(--andes-color-border);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--andes-radius-md);
   background-color: var(--andes-color-card, var(--andes-color-background));
   color: var(--andes-color-card-foreground, var(--andes-color-foreground));
   transition:
-    background-color var(--andes-motion-duration-fast, 0.1s)
+    background-color var(--andes-motion-duration-fast, 120ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)),
-    border-color var(--andes-motion-duration-fast, 0.1s)
+    border-color var(--andes-motion-duration-fast, 120ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
 }
 
@@ -416,14 +428,16 @@ ng-icon.andes-checkbox__icon {
 }
 
 /* prettier-ignore */
-.andes-checkbox--card:hover:not(.andes-checkbox--disabled):not(.andes-checkbox--readonly) {
+@media (hover: hover) {
+  .andes-checkbox--card:hover:not(.andes-checkbox--disabled):not(.andes-checkbox--readonly) {
   border-color: var(--andes-color-primary);
+}
 }
 
 /* The card carries the focus ring; a second ring on the box inside it would be noise. */
 .andes-checkbox--card:has(.andes-checkbox__input:focus-visible) {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* prettier-ignore */
@@ -439,14 +453,24 @@ ng-icon.andes-checkbox__icon {
 
 /* Status wins over the checked border (declared after it), like the box's own status rules. */
 /* The extra `.andes-checkbox` lifts these over the `:has(:checked)` rule's specificity. */
-.andes-checkbox.andes-checkbox--card.andes-checkbox--invalid,
-.andes-checkbox.andes-checkbox--card.andes-checkbox--invalid:hover {
+.andes-checkbox.andes-checkbox--card.andes-checkbox--invalid {
   border-color: var(--andes-color-danger);
 }
 
-.andes-checkbox.andes-checkbox--card.andes-checkbox--warning,
-.andes-checkbox.andes-checkbox--card.andes-checkbox--warning:hover {
+@media (hover: hover) {
+  .andes-checkbox.andes-checkbox--card.andes-checkbox--invalid:hover {
+    border-color: var(--andes-color-danger);
+  }
+}
+
+.andes-checkbox.andes-checkbox--card.andes-checkbox--warning {
   border-color: var(--andes-color-warning-hover);
+}
+
+@media (hover: hover) {
+  .andes-checkbox.andes-checkbox--card.andes-checkbox--warning:hover {
+    border-color: var(--andes-color-warning-hover);
+  }
 }
 
 /* prettier-ignore */
@@ -461,7 +485,7 @@ ng-icon.andes-checkbox__icon {
 
 /* The label text of a card reads as its title. */
 .andes-checkbox--card .andes-checkbox__label {
-  font-weight: 500;
+  font-weight: var(--andes-font-weight-medium, 500);
 }
 
 /* Without an indicator (`[indicator]="false"`, or a button's default) the box is not drawn,
@@ -502,27 +526,27 @@ ng-icon.andes-checkbox__icon {
   align-items: center;
   justify-content: center;
   height: var(--andes-control-height-md, 2rem);
-  padding-inline: 0.9375rem;
+  padding-inline: var(--andes-size-3-75, 0.9375rem);
   white-space: nowrap;
-  border: 1px solid var(--andes-color-border);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--_andes-checkbox-button-radius);
   background-color: var(--andes-color-background);
   color: var(--andes-color-foreground);
   font-size: var(--andes-control-font-size-md, 0.875rem);
   line-height: var(--andes-control-line-height, 1.375rem);
   transition:
-    background-color var(--andes-motion-duration-fast, 0.1s)
+    background-color var(--andes-motion-duration-fast, 120ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)),
-    border-color var(--andes-motion-duration-fast, 0.1s)
+    border-color var(--andes-motion-duration-fast, 120ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)),
-    color var(--andes-motion-duration-fast, 0.1s)
+    color var(--andes-motion-duration-fast, 120ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
 }
 
 .andes-checkbox--button.andes-checkbox--sm {
   --_andes-checkbox-button-radius: var(--andes-control-radius-sm, 0.25rem);
   height: var(--andes-control-height-sm, 1.5rem);
-  padding-inline: 0.4375rem;
+  padding-inline: var(--andes-size-1-75, 0.4375rem);
   font-size: var(--andes-control-font-size-sm, 0.875rem);
 }
 
@@ -530,18 +554,20 @@ ng-icon.andes-checkbox__icon {
   --_andes-checkbox-button-radius: var(--andes-control-radius-lg, 0.5rem);
   height: var(--andes-control-height-lg, 2.5rem);
   font-size: var(--andes-control-font-size-lg, 1rem);
-  line-height: 1.5rem;
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
 /* Hover (unchecked, enabled): tint the text, as outline buttons do. */
 /* prettier-ignore */
-.andes-checkbox--button:hover:not(.andes-checkbox--disabled):not(.andes-checkbox--readonly) {
+@media (hover: hover) {
+  .andes-checkbox--button:hover:not(.andes-checkbox--disabled):not(.andes-checkbox--readonly) {
   color: var(--andes-color-primary-text);
+}
 }
 
 /* prettier-ignore */
 .andes-checkbox--button:has(.andes-checkbox__input:checked), .andes-checkbox--button:has(.andes-checkbox__input:indeterminate) {
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
   border-color: var(--andes-color-primary);
   background-color: var(--andes-color-primary-subtle);
   color: var(--andes-color-primary-text);
@@ -551,10 +577,10 @@ ng-icon.andes-checkbox__icon {
    parallel to the neighbour's border as a doubled line; the inset hairline in the page color
    keeps it apart from the checked fill. */
 .andes-checkbox--button:has(.andes-checkbox__input:focus-visible) {
-  z-index: 2;
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: -1px;
-  box-shadow: inset 0 0 0 1px var(--andes-color-background);
+  z-index: var(--andes-z-index-raised, 2);
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(-1 * var(--andes-px-1, 1px));
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px) var(--andes-color-background);
 }
 
 /* prettier-ignore */
@@ -585,12 +611,12 @@ ng-icon.andes-checkbox__icon {
    RTL. */
 
 .andes-checkbox--segment {
-  margin-inline-start: -1px;
+  margin-inline-start: calc(-1 * var(--andes-px-1, 1px));
   border-radius: 0;
 }
 
 .andes-checkbox--segment-vertical {
-  margin-block-start: -1px;
+  margin-block-start: calc(-1 * var(--andes-px-1, 1px));
   border-radius: 0;
 }
 

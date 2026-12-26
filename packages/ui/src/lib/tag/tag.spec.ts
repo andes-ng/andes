@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 import { join } from 'node:path';
 
 import { Component, signal } from '@angular/core';
@@ -1433,13 +1433,17 @@ describe('AndesTag disabled and checkable surfaces', () => {
     );
 
   it('greys a disabled tag out in every color instead of fading it', () => {
-    const rule = css().match(/\.andes-tag--disabled\s*{([^}]*)}/)?.[1] ?? '';
+    const rule =
+      css().match(
+        /\.andes-tag\.andes-tag\.andes-tag--disabled\s*{([^}]*)}/,
+      )?.[1] ?? '';
 
     expect(rule).toContain('cursor: not-allowed');
     expect(rule).toMatch(/border-color:\s*color-mix\(/);
     expect(rule).toMatch(/background-color:\s*color-mix\(/);
     expect(rule).toMatch(/color:\s*color-mix\(/);
-    expect(rule.match(/!important/g)).toHaveLength(3);
+    // It wins on specificity, so an application can still override it.
+    expect(rule).not.toContain('!important');
     expect(rule).not.toContain('opacity');
   });
 
@@ -1449,17 +1453,17 @@ describe('AndesTag disabled and checkable surfaces', () => {
     expect(
       declaredValue(
         css_,
-        '.andes-tag--disabled.andes-tag--borderless',
+        '.andes-tag.andes-tag--disabled.andes-tag--borderless',
         'border-color',
       ),
-    ).toBe('transparent !important');
+    ).toBe('transparent');
     expect(
       declaredValue(
         css_,
         '.andes-tag--checkable.andes-tag--disabled:not(.andes-tag--checked)',
         'background-color',
       ),
-    ).toBe('transparent !important');
+    ).toBe('transparent');
   });
 
   it('leaves an unchecked checkable tag bare until it is hovered or checked', () => {

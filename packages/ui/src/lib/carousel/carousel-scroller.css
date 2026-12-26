@@ -19,11 +19,14 @@
 
 :host {
   /* Default colors, used when no theme token supplies them; override per instance or per page. */
-  --andes-carousel-foreground-fallback: #0f172a;
-  --andes-carousel-focus-ring-fallback: #2563eb;
-  --andes-carousel-mask-opaque: #000;
-  --andes-carousel-overlay-fallback: rgb(15 23 42 / 45%);
-  --andes-carousel-primary-foreground-fallback: #fff;
+  --andes-carousel-foreground-fallback: var(--andes-swatch-0f172a, #0f172a);
+  --andes-carousel-focus-ring-fallback: var(--andes-swatch-2563eb, #2563eb);
+  --andes-carousel-mask-opaque: var(--andes-swatch-black, #000);
+  --andes-carousel-overlay-fallback: var(
+    --andes-swatch-15-23-42-45,
+    rgb(15 23 42 / 45%)
+  );
+  --andes-carousel-primary-foreground-fallback: var(--andes-swatch-white, #fff);
 
   position: relative;
   display: block;
@@ -39,11 +42,11 @@
 
 /* The scroll container: items in a row, the browser does the scrolling. */
 .andes-carousel-scroller__viewport {
-  --_fade: var(--andes-carousel-fade-size, 2rem);
+  --_fade: var(--andes-carousel-fade-size, var(--andes-size-8, 2rem));
 
   display: flex;
   box-sizing: border-box;
-  gap: var(--andes-carousel-gap, 1rem);
+  gap: var(--andes-carousel-gap, var(--andes-space-4, 1rem));
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -75,9 +78,9 @@
 }
 
 .andes-carousel-scroller__viewport:focus-visible {
-  outline: 2px solid
+  outline: var(--andes-px-2, 2px) solid
     var(--andes-color-focus-ring, var(--andes-carousel-focus-ring-fallback));
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
 }
 
 /* --- Fading edges ---------------------------------------------------------------------- */
@@ -123,10 +126,10 @@
 
 .andes-carousel-scroller__arrow {
   --_arrow: var(--andes-control-height-md, 2rem);
-  --_arrow-icon: 1.125rem;
+  --_arrow-icon: var(--andes-size-4-5, 1.125rem);
 
   position: absolute;
-  z-index: 2;
+  z-index: var(--andes-z-index-raised, 2);
   inset-block-start: 50%;
   display: inline-flex;
   align-items: center;
@@ -154,12 +157,12 @@
 
 :host([data-arrow-size='sm']) .andes-carousel-scroller__arrow {
   --_arrow: var(--andes-control-height-sm, 1.5rem);
-  --_arrow-icon: 0.875rem;
+  --_arrow-icon: var(--andes-size-3-5, 0.875rem);
 }
 
 :host([data-arrow-size='lg']) .andes-carousel-scroller__arrow {
   --_arrow: var(--andes-control-height-lg, 2.5rem);
-  --_arrow-icon: 1.375rem;
+  --_arrow-icon: var(--andes-size-5-5, 1.375rem);
 }
 
 .andes-carousel-scroller__arrow--previous {
@@ -170,21 +173,23 @@
   inset-inline-end: var(--andes-space-2, 0.5rem);
 }
 
-.andes-carousel-scroller__arrow:hover {
-  filter: brightness(1.3);
+@media (hover: hover) {
+  .andes-carousel-scroller__arrow:hover {
+    filter: brightness(1.3);
+  }
 }
 
 .andes-carousel-scroller__arrow:focus-visible {
-  outline: 2px solid
+  outline: var(--andes-px-2, 2px) solid
     var(--andes-color-focus-ring, var(--andes-carousel-focus-ring-fallback));
-  outline-offset: 2px;
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* The chevrons are lucide glyphs in an `ng-icon`, 1em square. */
 .andes-carousel-scroller__chevron {
   display: flex;
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
 }
 
 .andes-carousel-scroller__chevron:dir(rtl) {
@@ -201,7 +206,7 @@
 @media (forced-colors: active) {
   .andes-carousel-scroller__arrow {
     forced-color-adjust: none;
-    border: 1px solid ButtonText;
+    border: var(--andes-px-1, 1px) solid ButtonText;
     background: ButtonFace;
     color: ButtonText;
   }

@@ -1,4 +1,6 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { toPx } from '../../testing/computed-style';
+import { readdirSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -22,6 +24,7 @@ import { AndesAccordionItem } from './accordion-item';
 import { AndesAccordionLazy } from './accordion-lazy';
 import { AndesAccordionTrigger } from './accordion-trigger';
 import { must } from '../../testing/must';
+import { plain } from '../../testing/resolve-literals';
 
 @Component({
   imports: [
@@ -772,7 +775,12 @@ describe('AndesAccordion - extended features', () => {
         expect(
           must(headers()[0], 'headers()[0]').getAttribute('data-size'),
         ).toBe(size);
-        expectLength(style.getPropertyValue('min-block-size'), minHeight);
+        // The default height is named in a private property, which jsdom reports unsubstituted.
+        const height = style.getPropertyValue('min-block-size');
+        const authored = height.startsWith('var(--_')
+          ? style.getPropertyValue(height.slice(4, -1))
+          : height;
+        expectLength(`${toPx(authored)}px`, minHeight);
         expectLength(style.fontSize, fontSize);
       },
     );
@@ -1074,7 +1082,7 @@ describe('AndesAccordion - extended features', () => {
       ) as HTMLElement;
 
       expect(getComputedStyle(slot).position).toBe('relative');
-      expect(getComputedStyle(slot).zIndex).toBe('1');
+      expect(plain(getComputedStyle(slot).zIndex)).toBe('1');
     });
 
     it('renders the trigger extra input', () => {

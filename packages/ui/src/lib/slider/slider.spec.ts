@@ -18,6 +18,7 @@ import {
   AndesSliderTooltipTemplate,
 } from './slider-templates';
 import { must } from '../../testing/must';
+import { plain } from '../../testing/resolve-literals';
 
 @Component({
   imports: [AndesSlider],
@@ -1462,7 +1463,7 @@ describe('AndesSlider', () => {
       ) as HTMLElement;
 
       expect(getComputedStyle(tooltip).opacity).toBe('1');
-      expect(getComputedStyle(tooltip).transition).toBe(
+      expect(plain(getComputedStyle(tooltip).transition)).toBe(
         'opacity 0.15s cubic-bezier(0.2, 0, 0, 1)',
       );
       expectLength(getComputedStyle(bubble).fontSize, '0.75rem');
@@ -1478,8 +1479,8 @@ describe('AndesSlider', () => {
 
       expect(getComputedStyle(tooltip).opacity).toBe('0');
       const transition = getComputedStyle(tooltip).transition;
-      expect(transition).toContain('--andes-motion-duration-fast, 0.12s');
-      expect(transition).toContain('--andes-motion-ease-in, ease-in');
+      expect(transition).toContain('0.12s');
+      expect(transition).toContain('cubic-bezier(0.4, 0, 1, 1)');
     });
 
     it('formats tooltip text separately from aria-valuetext', () => {

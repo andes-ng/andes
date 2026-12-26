@@ -153,4 +153,19 @@ describe('computed-style test helpers', () => {
       expect(declaredValue(css, '.missing', 'display')).toBeUndefined();
     });
   });
+
+  describe('declaredValue, for a pointer that hovers', () => {
+    const css = `
+      @media (hover: hover) {
+        .a:hover {
+          --_value-a-gap: 2px;
+          gap: var(--_value-a-gap);
+        }
+      }
+    `;
+
+    it('reads a rule under the hover query, with its private names resolved', () => {
+      expect(declaredValue(css, '.a:hover', 'gap')).toBe('2px');
+    });
+  });
 });

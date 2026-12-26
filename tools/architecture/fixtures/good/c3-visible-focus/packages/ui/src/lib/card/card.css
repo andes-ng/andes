@@ -1,0 +1,9 @@
+.a {
+  outline: none;
+}
+.a:focus-visible {
+  box-shadow: var(--andes-focus-halo);
+}
+.b[tabindex='-1'] {
+  outline: 0;
+}

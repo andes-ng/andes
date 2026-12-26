@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { Directionality } from '@angular/cdk/bidi';
 import { Component, signal, type TemplateRef, viewChild } from '@angular/core';
@@ -2643,9 +2643,15 @@ describe('AndesCarousel stylesheet contract', () => {
     }
   });
 
+  it('keeps hover arrows in sight where nothing can hover', () => {
+    expect(flat).toContain(
+      "@media (hover: none) { :host([data-arrows='hover']) .andes-carousel__arrow { opacity: 1; }",
+    );
+  });
+
   it('hides arrows on touch screens only when asked', () => {
     expect(flat).toMatch(
-      /@media \(hover: none\) \{ :host\(\[data-arrows-touch='hide'\]\)/,
+      /@media \(hover: none\) \{[^@]*:host\(\[data-arrows-touch='hide'\]\)/,
     );
   });
 
@@ -2664,7 +2670,10 @@ describe('AndesCarousel stylesheet contract', () => {
       /@property --andes-carousel-position \{ syntax: '<number>'/,
     );
     expect(rule(':host')).toContain(
-      'transition: --andes-carousel-position var(--andes-carousel-speed',
+      'transition: --andes-carousel-position var(--_value-carousel-speed)',
+    );
+    expect(rule(':host')).toContain(
+      '--_value-carousel-speed: var(--andes-carousel-speed, 550ms)',
     );
   });
 

@@ -10,16 +10,21 @@
 
 /* Hovered or focused buttons rise above their neighbours so the overlapped border and the
    focus ring are drawn whole. */
-.andes-button-group .andes-button:hover,
 .andes-button-group .andes-button:active,
 .andes-button-group .andes-button:focus-visible {
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
+}
+
+@media (hover: hover) {
+  .andes-button-group .andes-button:hover {
+    z-index: var(--andes-z-index-lifted, 1);
+  }
 }
 
 /* Horizontal: square the inner corners and overlap the shared 1px border. */
 
 .andes-button-group--horizontal > :not(:first-child) .andes-button {
-  margin-inline-start: -1px;
+  margin-inline-start: calc(-1 * var(--andes-px-1, 1px));
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
@@ -37,7 +42,7 @@
 }
 
 .andes-button-group--vertical > :not(:first-child) .andes-button {
-  margin-block-start: -1px;
+  margin-block-start: calc(-1 * var(--andes-px-1, 1px));
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }

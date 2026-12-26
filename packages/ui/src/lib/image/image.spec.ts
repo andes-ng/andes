@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import {
   Component,
@@ -27,7 +27,7 @@ import type {
   AndesImagePreviewConfig,
   AndesImageStyles,
 } from './image-types';
-import { resolveLiteralVars } from '../../testing/resolve-literals';
+import { asAuthored, resolveLiteralVars } from '../../testing/resolve-literals';
 
 /**
  * jsdom reports zero geometry for every element, which makes CDK treat everything as
@@ -622,11 +622,15 @@ describe('AndesImage', () => {
   });
 
   describe('stylesheets', () => {
-    const css = resolveLiteralVars(
-      readFileSync('packages/ui/src/lib/image/image.css', 'utf8'),
+    const css = asAuthored(
+      resolveLiteralVars(
+        readFileSync('packages/ui/src/lib/image/image.css', 'utf8'),
+      ),
     );
-    const previewCss = resolveLiteralVars(
-      readFileSync('packages/ui/src/lib/image/image-preview.css', 'utf8'),
+    const previewCss = asAuthored(
+      resolveLiteralVars(
+        readFileSync('packages/ui/src/lib/image/image-preview.css', 'utf8'),
+      ),
     );
 
     it('fits a phone: smaller controls, no zoom ratio and a toolbar that stays one pill', () => {
@@ -646,15 +650,16 @@ describe('AndesImage', () => {
 
     it('reveals the thumbnail label on hover and keyboard focus with the focus ring', () => {
       expect(css).toMatch(
-        /\.andes-image__mask:hover,\s*\.andes-image__mask:focus-visible\s*\{[^}]*opacity: 1/,
+        /\.andes-image__mask:focus-visible\s*\{[^}]*opacity: 1/,
       );
+      expect(css).toMatch(/\.andes-image__mask:hover\s*\{[^}]*opacity: 1/);
       expect(css).toMatch(
         /\.andes-image__mask:focus-visible\s*\{[^}]*outline: 2px solid\s+var\(--andes-color-focus-ring/,
       );
     });
 
     it('runs the placeholder shimmer slowly and stops it for reduced motion', () => {
-      expect(css).toMatch(/animation: andes-image-shimmer 1\.8s/);
+      expect(css).toMatch(/animation: andes-image-shimmer\s+1\.8s/);
       expect(css).toMatch(
         /@media \(prefers-reduced-motion: reduce\)[\s\S]*andes-image__placeholder--skeleton::after,\s*\.andes-image__wash\s*\{\s*animation: none/,
       );
@@ -692,7 +697,10 @@ describe('AndesImage', () => {
         /\.andes-image__mask\s*\{[^}]*transition: opacity 0\.3s ease/,
       );
       expect(css).toMatch(
-        /\.andes-image__mask--blur:hover,\s*\.andes-image__mask--blur:focus-visible\s*\{[^}]*backdrop-filter: blur\(4px\)/,
+        /\.andes-image__mask--blur:focus-visible\s*\{[^}]*backdrop-filter: blur\(4px\)/,
+      );
+      expect(css).toMatch(
+        /\.andes-image__mask--blur:hover\s*\{[^}]*backdrop-filter: blur\(4px\)/,
       );
     });
 
@@ -717,7 +725,7 @@ describe('AndesImage', () => {
         /\.andes-image-preview__nav\s*\{[^}]*inset-block-start: 50%/,
       );
       expect(previewCss).toMatch(
-        /\.andes-image-preview__close,\s*\.andes-image-preview__nav\s*\{[^}]*border-radius: var\(--andes-radius-full/,
+        /\.andes-image-preview__close,\s*\.andes-image-preview__nav\s*\{[^}]*border-radius: 9999px/,
       );
     });
 

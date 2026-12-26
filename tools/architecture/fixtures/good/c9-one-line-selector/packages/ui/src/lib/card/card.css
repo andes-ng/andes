@@ -1,0 +1,15 @@
+/* prettier-ignore */
+.andes-card[data-size='large'] .andes-card__title:not(.andes-card__title--plain) {
+  font-weight: inherit;
+}
+
+/* A list may break after its commas, and a list in parentheses anywhere. */
+.andes-card__title,
+.andes-card__body:is(.andes-card__body--open, .andes-card__body--busy) {
+  display: block;
+}
+
+/* A break the scoping reads right: after the host. */
+:host .andes-card__body {
+  display: block;
+}

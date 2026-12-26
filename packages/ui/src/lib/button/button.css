@@ -12,19 +12,19 @@
   /* Fixed-height control: a wrapped label would be clipped by overflow above. */
   white-space: nowrap;
   border-radius: var(--andes-radius-md);
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   font-family: var(--andes-font-family), sans-serif;
   font-weight: var(--andes-font-weight-medium);
   line-height: var(--andes-control-line-height, 1.375rem);
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color var(--andes-motion-duration-fast, 0.1s)
-      var(--andes-motion-ease-out, cubic-bezier(0.215, 0.61, 0.355, 1)),
-    color var(--andes-motion-duration-fast, 0.1s)
-      var(--andes-motion-ease-out, cubic-bezier(0.215, 0.61, 0.355, 1)),
-    border-color var(--andes-motion-duration-fast, 0.1s)
-      var(--andes-motion-ease-out, cubic-bezier(0.215, 0.61, 0.355, 1));
+    background-color var(--andes-motion-duration-fast, 120ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
+    color var(--andes-motion-duration-fast, 120ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
+    border-color var(--andes-motion-duration-fast, 120ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 }
 
 /* Press feedback: while pressed the button scales a little and settles back with a short ease,
@@ -35,12 +35,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .andes-button {
     transition:
-      background-color var(--andes-motion-duration-fast, 0.1s)
-        var(--andes-motion-ease-out, cubic-bezier(0.215, 0.61, 0.355, 1)),
-      color var(--andes-motion-duration-fast, 0.1s)
-        var(--andes-motion-ease-out, cubic-bezier(0.215, 0.61, 0.355, 1)),
-      border-color var(--andes-motion-duration-fast, 0.1s)
-        var(--andes-motion-ease-out, cubic-bezier(0.215, 0.61, 0.355, 1)),
+      background-color var(--andes-motion-duration-fast, 120ms)
+        var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
+      color var(--andes-motion-duration-fast, 120ms)
+        var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
+      border-color var(--andes-motion-duration-fast, 120ms)
+        var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
       transform
         var(
           --andes-button-press-duration,
@@ -72,8 +72,8 @@
 /* The announcement of the busy state for a screen reader: present in the page, never seen. */
 .andes-button__status {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -84,14 +84,14 @@
    way to size content Angular doesn't otherwise let this component's styles touch. Sizes
    in em so it scales with each size class's own font-size, not a single fixed value. */
 .andes-button ::ng-deep svg {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
   flex-shrink: 0;
 }
 
 .andes-button:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 .andes-button:disabled,
@@ -122,11 +122,11 @@
    the box. */
 
 .andes-button--xs {
-  height: 1.25rem;
+  height: var(--andes-size-5, 1.25rem);
   padding-inline: var(--andes-space-2);
   border-radius: var(--andes-control-radius-sm, 0.25rem);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-xs, 1rem);
 }
 
 .andes-button--sm {
@@ -134,34 +134,34 @@
   padding-inline: var(--andes-control-padding-x-sm, 0.4375rem);
   border-radius: var(--andes-control-radius-sm, 0.25rem);
   font-size: var(--andes-control-font-size-sm, 0.875rem);
-  line-height: 1.375rem;
+  line-height: var(--andes-text-line-height, 1.375rem);
 }
 
 .andes-button--md {
   height: var(--andes-control-height-md, 2rem);
-  padding-inline: 0.9375rem;
+  padding-inline: var(--andes-size-3-75, 0.9375rem);
   border-radius: var(--andes-control-radius-md, 0.375rem);
   font-size: var(--andes-control-font-size-md, 0.875rem);
-  line-height: 1.375rem;
+  line-height: var(--andes-text-line-height, 1.375rem);
 }
 
 .andes-button--lg {
   height: var(--andes-control-height-lg, 2.5rem);
-  padding-inline: 0.9375rem;
+  padding-inline: var(--andes-size-3-75, 0.9375rem);
   border-radius: var(--andes-control-radius-lg, 0.5rem);
   font-size: var(--andes-control-font-size-lg, 1rem);
-  line-height: 1.5rem;
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
 /* Icon-only buttons are squares of the same heights. Their font-size sizes the projected
    (1em) icon: 16px from md up, the size line icons are drawn for, 14px/12px below that. */
 
 .andes-button--icon-xs {
-  height: 1.25rem;
-  width: 1.25rem;
+  height: var(--andes-size-5, 1.25rem);
+  width: var(--andes-size-5, 1.25rem);
   padding: 0;
   border-radius: var(--andes-control-radius-sm, 0.25rem);
-  font-size: 0.75rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
 }
 
 .andes-button--icon-sm {
@@ -169,7 +169,7 @@
   width: var(--andes-control-height-sm, 1.5rem);
   padding: 0;
   border-radius: var(--andes-control-radius-sm, 0.25rem);
-  font-size: 0.875rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
 }
 
 .andes-button--icon {
@@ -177,7 +177,7 @@
   width: var(--andes-control-height-md, 2rem);
   padding: 0;
   border-radius: var(--andes-control-radius-md, 0.375rem);
-  font-size: 1rem;
+  font-size: var(--andes-font-size-md, 1rem);
 }
 
 .andes-button--icon-lg {
@@ -185,7 +185,7 @@
   width: var(--andes-control-height-lg, 2.5rem);
   padding: 0;
   border-radius: var(--andes-control-radius-lg, 0.5rem);
-  font-size: 1rem;
+  font-size: var(--andes-font-size-md, 1rem);
 }
 
 /* After the sizes, which each set their own radius, so the pill shape wins at every size. */
@@ -201,22 +201,22 @@
 }
 
 .andes-button--circle.andes-button--xs {
-  min-width: 1.25rem;
+  min-width: var(--andes-size-5, 1.25rem);
   padding-inline: var(--andes-space-1);
 }
 
 .andes-button--circle.andes-button--sm {
-  min-width: 1.5rem;
+  min-width: var(--andes-size-6, 1.5rem);
   padding-inline: var(--andes-space-1);
 }
 
 .andes-button--circle.andes-button--md {
-  min-width: 2rem;
+  min-width: var(--andes-size-8, 2rem);
   padding-inline: var(--andes-space-2);
 }
 
 .andes-button--circle.andes-button--lg {
-  min-width: 2.5rem;
+  min-width: var(--andes-size-10, 2.5rem);
   padding-inline: var(--andes-space-2);
 }
 
@@ -227,8 +227,10 @@
   color: var(--andes-color-primary-foreground);
 }
 
-.andes-button--primary:hover:not(:disabled):not([data-disabled]) {
-  background-color: var(--andes-color-primary-hover);
+@media (hover: hover) {
+  .andes-button--primary:hover:not(:disabled):not([data-disabled]) {
+    background-color: var(--andes-color-primary-hover);
+  }
 }
 
 .andes-button--primary:active:not(:disabled):not([data-disabled]) {
@@ -240,8 +242,10 @@
   color: var(--andes-color-secondary-foreground);
 }
 
-.andes-button--secondary:hover:not(:disabled):not([data-disabled]) {
-  background-color: var(--andes-color-secondary-hover);
+@media (hover: hover) {
+  .andes-button--secondary:hover:not(:disabled):not([data-disabled]) {
+    background-color: var(--andes-color-secondary-hover);
+  }
 }
 
 .andes-button--secondary:active:not(:disabled):not([data-disabled]) {
@@ -253,8 +257,10 @@
   color: var(--andes-color-danger-foreground);
 }
 
-.andes-button--danger:hover:not(:disabled):not([data-disabled]) {
-  background-color: var(--andes-color-danger-hover);
+@media (hover: hover) {
+  .andes-button--danger:hover:not(:disabled):not([data-disabled]) {
+    background-color: var(--andes-color-danger-hover);
+  }
 }
 
 .andes-button--danger:active:not(:disabled):not([data-disabled]) {
@@ -267,8 +273,10 @@
   color: var(--andes-color-accent-foreground);
 }
 
-.andes-button--outline:hover:not(:disabled):not([data-disabled]) {
-  background-color: var(--andes-color-accent);
+@media (hover: hover) {
+  .andes-button--outline:hover:not(:disabled):not([data-disabled]) {
+    background-color: var(--andes-color-accent);
+  }
 }
 
 .andes-button--outline:active:not(:disabled):not([data-disabled]) {
@@ -282,8 +290,10 @@
   color: var(--andes-color-accent-foreground);
 }
 
-.andes-button--dashed:hover:not(:disabled):not([data-disabled]) {
-  background-color: var(--andes-color-accent);
+@media (hover: hover) {
+  .andes-button--dashed:hover:not(:disabled):not([data-disabled]) {
+    background-color: var(--andes-color-accent);
+  }
 }
 
 .andes-button--dashed:active:not(:disabled):not([data-disabled]) {
@@ -295,8 +305,10 @@
   color: var(--andes-color-accent-foreground);
 }
 
-.andes-button--ghost:hover:not(:disabled):not([data-disabled]) {
-  background-color: var(--andes-color-accent);
+@media (hover: hover) {
+  .andes-button--ghost:hover:not(:disabled):not([data-disabled]) {
+    background-color: var(--andes-color-accent);
+  }
 }
 
 .andes-button--ghost:active:not(:disabled):not([data-disabled]) {
@@ -311,9 +323,12 @@
   overflow: visible;
 }
 
-.andes-button--link:hover:not(:disabled):not([data-disabled]) {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+@media (hover: hover) {
+  .andes-button--link:hover:not(:disabled):not([data-disabled]) {
+    text-decoration: underline;
+    --_value-button-text-underline-offset: 0.2em;
+    text-underline-offset: var(--_value-button-text-underline-offset);
+  }
 }
 
 /* Filled: a soft tint with no border - quieter than solid, louder than ghost. Neutral unless
@@ -328,12 +343,14 @@
   color: var(--andes-color-foreground);
 }
 
-.andes-button--filled:hover:not(:disabled):not([data-disabled]) {
-  background-color: color-mix(
-    in srgb,
-    var(--andes-color-foreground) 10%,
-    transparent
-  );
+@media (hover: hover) {
+  .andes-button--filled:hover:not(:disabled):not([data-disabled]) {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-foreground) 10%,
+      transparent
+    );
+  }
 }
 
 .andes-button--filled:active:not(:disabled):not([data-disabled]) {
@@ -375,7 +392,7 @@
   --andes-button-color-ghost: color-mix(
     in srgb,
     var(--andes-color-success) 55%,
-    #ffffff
+    var(--andes-swatch-white, #ffffff)
   );
   --andes-button-color-text: var(--andes-color-success-hover);
 }
@@ -397,7 +414,7 @@
   --andes-button-color-ghost: color-mix(
     in srgb,
     var(--andes-color-info) 55%,
-    #ffffff
+    var(--andes-swatch-white, #ffffff)
   );
   --andes-button-color-text: var(--andes-color-info-hover);
 }
@@ -407,10 +424,12 @@
   color: var(--andes-button-color-foreground);
 }
 
-.andes-button--colored.andes-button--primary:hover:not(:disabled):not(
-    [data-disabled]
-  ) {
-  background-color: var(--andes-button-color-hover);
+@media (hover: hover) {
+  .andes-button--colored.andes-button--primary:hover:not(:disabled):not(
+      [data-disabled]
+    ) {
+    background-color: var(--andes-button-color-hover);
+  }
 }
 
 .andes-button--colored.andes-button--primary:active:not(:disabled):not(
@@ -425,20 +444,22 @@
   color: var(--andes-button-color-text);
 }
 
-.andes-button--colored.andes-button--outline:hover:not(:disabled):not(
-    [data-disabled]
-  ),
-.andes-button--colored.andes-button--dashed:hover:not(:disabled):not(
-    [data-disabled]
-  ),
-.andes-button--colored.andes-button--ghost:hover:not(:disabled):not(
-    [data-disabled]
-  ) {
-  background-color: color-mix(
-    in srgb,
-    var(--andes-button-color) 10%,
-    transparent
-  );
+@media (hover: hover) {
+  .andes-button--colored.andes-button--outline:hover:not(:disabled):not(
+      [data-disabled]
+    ),
+  .andes-button--colored.andes-button--dashed:hover:not(:disabled):not(
+      [data-disabled]
+    ),
+  .andes-button--colored.andes-button--ghost:hover:not(:disabled):not(
+      [data-disabled]
+    ) {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-button-color) 10%,
+      transparent
+    );
+  }
 }
 
 .andes-button--colored.andes-button--outline:active:not(:disabled):not(
@@ -472,14 +493,16 @@
   );
 }
 
-.andes-button--colored.andes-button--filled:hover:not(:disabled):not(
-    [data-disabled]
-  ) {
-  background-color: color-mix(
-    in srgb,
-    var(--andes-button-color) 20%,
-    transparent
-  );
+@media (hover: hover) {
+  .andes-button--colored.andes-button--filled:hover:not(:disabled):not(
+      [data-disabled]
+    ) {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-button-color) 20%,
+      transparent
+    );
+  }
 }
 
 .andes-button--colored.andes-button--filled:active:not(:disabled):not(
@@ -506,11 +529,13 @@
   color: var(--andes-color-primary-ghost);
 }
 
-.andes-button--ghost-mode.andes-button--primary:hover:not(:disabled):not(
-    [data-disabled]
-  ) {
-  background-color: var(--andes-color-primary);
-  color: var(--andes-color-primary-foreground);
+@media (hover: hover) {
+  .andes-button--ghost-mode.andes-button--primary:hover:not(:disabled):not(
+      [data-disabled]
+    ) {
+    background-color: var(--andes-color-primary);
+    color: var(--andes-color-primary-foreground);
+  }
 }
 
 .andes-button--ghost-mode.andes-button--secondary {
@@ -519,19 +544,23 @@
   color: var(--andes-color-ghost);
 }
 
-.andes-button--ghost-mode.andes-button--secondary:hover:not(:disabled):not(
-    [data-disabled]
-  ) {
-  background-color: var(--andes-color-ghost);
-  color: var(--andes-color-ghost-foreground);
+@media (hover: hover) {
+  .andes-button--ghost-mode.andes-button--secondary:hover:not(:disabled):not(
+      [data-disabled]
+    ) {
+    background-color: var(--andes-color-ghost);
+    color: var(--andes-color-ghost-foreground);
+  }
 }
 
 /* The white hover fill is theme-fixed, but secondary-foreground turns near-white in the dark
    theme - which left the label invisible on hover there. The page background is the dark
    ink in that theme. */
 /* prettier-ignore */
-:host-context([data-andes-theme='dark']) .andes-button--ghost-mode.andes-button--secondary:hover:not(:disabled):not([data-disabled]) {
+@media (hover: hover) {
+  :host-context([data-andes-theme='dark']) .andes-button--ghost-mode.andes-button--secondary:hover:not(:disabled):not([data-disabled]) {
   color: var(--andes-color-background);
+}
 }
 
 .andes-button--ghost-mode.andes-button--danger {
@@ -540,11 +569,13 @@
   color: var(--andes-color-danger-ghost);
 }
 
-.andes-button--ghost-mode.andes-button--danger:hover:not(:disabled):not(
-    [data-disabled]
-  ) {
-  background-color: var(--andes-color-danger);
-  color: var(--andes-color-danger-foreground);
+@media (hover: hover) {
+  .andes-button--ghost-mode.andes-button--danger:hover:not(:disabled):not(
+      [data-disabled]
+    ) {
+    background-color: var(--andes-color-danger);
+    color: var(--andes-color-danger-foreground);
+  }
 }
 
 /* Ghost mode with a color: outline and label in the color, filled on hover. */
@@ -555,11 +586,13 @@
   color: var(--andes-button-color-ghost);
 }
 
-.andes-button--ghost-mode.andes-button--colored.andes-button--primary:hover:not(
-    :disabled
-  ):not([data-disabled]) {
-  background-color: var(--andes-button-color);
-  color: var(--andes-button-color-foreground);
+@media (hover: hover) {
+  .andes-button--ghost-mode.andes-button--colored.andes-button--primary:hover:not(
+      :disabled
+    ):not([data-disabled]) {
+    background-color: var(--andes-button-color);
+    color: var(--andes-button-color-foreground);
+  }
 }
 
 /* Loading */
@@ -578,18 +611,20 @@
   box-sizing: border-box;
   display: inline-block;
   flex-shrink: 0;
-  width: 1em;
-  height: 1em;
-  border: max(1.5px, 0.12em) solid currentcolor;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
+  border: max(var(--andes-px-1-5, 1.5px), var(--andes-em-0-12, 0.12em)) solid
+    currentcolor;
   border-right-color: transparent;
   border-radius: var(--andes-radius-full);
   /* One turn a second reads as "working" without looking frantic. */
-  animation: andes-button-spin 1s linear infinite;
+  animation: andes-button-spin var(--andes-motion-duration-cycle, 1s) linear
+    infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .andes-button__spinner {
-    animation-duration: 2.4s;
+    animation-duration: var(--andes-motion-duration-cycle-reduced, 2.4s);
   }
 }
 
@@ -610,7 +645,7 @@
   opacity: 0.1;
   transform: scale(0);
   /* Kept at or under RIPPLE_DURATION_MS in button.ts, which removes the element. */
-  animation: andes-button-ripple var(--andes-motion-duration-slow, 0.3s)
+  animation: andes-button-ripple var(--andes-motion-duration-slow, 200ms)
     var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
   pointer-events: none;
 }

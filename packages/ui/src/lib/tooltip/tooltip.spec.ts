@@ -1,7 +1,7 @@
 import { AndesOverlayPrimitive } from '@andes-ng/primitives';
 import { Component, signal, type TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 import { By } from '@angular/platform-browser';
 
 import { AndesButton } from '../button';
@@ -46,7 +46,7 @@ import { AndesTooltipTrigger } from './tooltip-trigger';
 import { declaredValue, toPx } from '../../testing/computed-style';
 import { atRule } from '../../testing/at-rule';
 import { must } from '../../testing/must';
-import { resolveLiteralVars } from '../../testing/resolve-literals';
+import { asAuthored, resolveLiteralVars } from '../../testing/resolve-literals';
 
 const TOOLTIP_CSS = 'packages/ui/src/lib/tooltip/tooltip.css';
 
@@ -240,12 +240,16 @@ describe('AndesTooltip', () => {
       expect(toPx(container('min-block-size') ?? '')).toBe(32);
       expect(toPx(container('min-inline-size') ?? '')).toBe(28);
       // The cap is `min(<--andes-tooltip-max-width, 15.625rem>, viewport - 1rem)`.
-      expect(getComputedStyle(root).maxWidth).toContain('15.625rem');
+      expect(
+        getComputedStyle(root).getPropertyValue('--_value-tooltip-max-width'),
+      ).toBe('15.625rem');
       expect(toPx('15.625rem')).toBe(250);
     });
 
     it('lifts the tooltip with three soft drop shadows', () => {
-      const css = resolveLiteralVars(readFileSync(TOOLTIP_CSS, 'utf8'));
+      const css = resolveLiteralVars(
+        asAuthored(readFileSync(TOOLTIP_CSS, 'utf8')),
+      );
 
       expect(declaredValue(css, '.andes-tooltip', 'filter')).toBe(
         'drop-shadow(0 6px 16px rgb(0 0 0 / 8%)) drop-shadow(0 3px 6px rgb(0 0 0 / 12%)) drop-shadow(0 9px 28px rgb(0 0 0 / 5%))',

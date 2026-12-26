@@ -5,6 +5,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { expectInherited } from '../../testing/computed-style';
 import { AndesInputOtp, AndesInputOtpFormatter } from './input-otp';
 import { must } from '../../testing/must';
+import { plain } from '../../testing/resolve-literals';
 
 describe('AndesInputOtp', () => {
   @Component({
@@ -318,9 +319,9 @@ describe('AndesInputOtp', () => {
     must(cells()[0], 'cells()[0]').focus();
 
     // Border colour plus a soft 2px ring; no outline (an offset outline reads as a second frame).
-    expect(getComputedStyle(must(cells()[0], 'cells()[0]')).boxShadow).toBe(
-      '0 0 0 2px var(--_andes-input-ring)',
-    );
+    expect(
+      plain(getComputedStyle(must(cells()[0], 'cells()[0]')).boxShadow),
+    ).toBe('0 0 0 2px var(--_andes-input-ring)');
     expect(getComputedStyle(must(cells()[0], 'cells()[0]')).outline).toBe(
       'none',
     );

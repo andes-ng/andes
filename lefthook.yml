@@ -16,6 +16,9 @@ pre-commit:
       glob: '**/*.{ts,html}'
       run: 'pnpm exec eslint --fix {staged_files}'
       stage_fixed: true
+    styles:
+      glob: 'packages/*/src/**/*.{css,ts}'
+      run: 'pnpm exec stylelint --allow-empty-input {staged_files}'
     format:
       glob: '**/*.{ts,html,css,scss,json,md,yml,mjs,cjs,mts}'
       run: 'pnpm exec prettier --write {staged_files}'

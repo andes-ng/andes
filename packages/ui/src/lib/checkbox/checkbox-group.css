@@ -29,7 +29,7 @@
    are large targets already. */
 @media (pointer: coarse) {
   :host(:not(.andes-checkbox-group--card):not(.andes-checkbox-group--button)) {
-    gap: calc(2.75rem - 1.375rem);
+    gap: calc(var(--andes-size-11, 2.75rem) - var(--andes-size-5-5, 1.375rem));
   }
 }
 

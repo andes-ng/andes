@@ -10,8 +10,8 @@
 
 .andes-calendar {
   position: relative;
-  --andes-calendar-cell: 2.25rem;
-  --andes-calendar-chip: 1.5rem;
+  --andes-calendar-cell: var(--andes-size-9, 2.25rem);
+  --andes-calendar-chip: var(--andes-size-6, 1.5rem);
   --andes-calendar-band: color-mix(
     in srgb,
     var(--andes-color-primary) 15%,
@@ -30,7 +30,7 @@
 
 .andes-calendar__custom-header {
   padding: var(--andes-space-2) var(--andes-space-3);
-  border-bottom: 1px solid var(--andes-color-border);
+  border-bottom: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 /* Header */
@@ -40,9 +40,9 @@
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  height: 2.5rem;
+  height: var(--andes-size-10, 2.5rem);
   padding-inline: var(--andes-space-2);
-  border-bottom: 1px solid var(--andes-color-border);
+  border-bottom: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 .andes-calendar__caption-wrap {
@@ -75,13 +75,15 @@
     var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 }
 
-.andes-calendar__caption--button:hover {
-  color: var(--andes-color-primary-text, var(--andes-color-primary));
+@media (hover: hover) {
+  .andes-calendar__caption--button:hover {
+    color: var(--andes-color-primary-text, var(--andes-color-primary));
+  }
 }
 
 .andes-calendar__caption--button:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
 }
 
 /*
@@ -102,11 +104,12 @@
 }
 
 .andes-calendar__select--month {
-  width: 6rem;
+  width: var(--andes-size-24, 6rem);
 }
 
 .andes-calendar__select--year {
-  width: 6.5rem;
+  --_value-calendar-width: 6.5rem;
+  width: var(--_value-calendar-width);
 }
 
 /* Bare icon buttons in the muted color: a bordered box per arrow made the header read
@@ -116,8 +119,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--andes-size-6, 1.5rem);
+  height: var(--andes-size-6, 1.5rem);
   padding: 0;
   border: 0;
   border-radius: var(--andes-radius-sm);
@@ -133,8 +136,8 @@
    to edge, never on a text baseline. */
 .andes-calendar__nav ng-icon {
   display: inline-flex;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: var(--andes-size-3-5, 0.875rem);
+  height: var(--andes-size-3-5, 0.875rem);
 }
 
 /* The default chevrons point left for "previous" and right for "next", which is backwards in a
@@ -149,8 +152,8 @@
 /* The calendar's one live region: read out, never seen. */
 .andes-calendar__announcer {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
   overflow: hidden;
   white-space: nowrap;
   clip-path: inset(50%);
@@ -160,21 +163,23 @@
    does not render, so every panel's caption stays centered over its grid. */
 .andes-calendar__nav-spacer {
   flex-shrink: 0;
-  width: 3rem;
+  width: var(--andes-size-12, 3rem);
 }
 
 /* With a year select the year arrows give way, so a spacer holds one arrow's place. */
 .andes-calendar__nav-spacer--single {
-  width: 1.5rem;
+  width: var(--andes-size-6, 1.5rem);
 }
 
-.andes-calendar__nav:hover:not(:disabled) {
-  color: var(--andes-color-foreground);
+@media (hover: hover) {
+  .andes-calendar__nav:hover:not(:disabled) {
+    color: var(--andes-color-foreground);
+  }
 }
 
 .andes-calendar__nav:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
 }
 
 .andes-calendar__nav:disabled {
@@ -200,7 +205,7 @@
 .andes-calendar__grid {
   display: flex;
   flex-direction: column;
-  padding: var(--andes-space-2) 1.125rem;
+  padding: var(--andes-space-2) var(--andes-size-4-5, 1.125rem);
 }
 
 /* A seven-column track rather than a table: the row/cell ARIA roles carry the
@@ -226,7 +231,10 @@
 /* Week numbers: a leading column of row headers. */
 
 .andes-calendar--with-week .andes-calendar__row {
-  grid-template-columns: 2rem repeat(7, var(--andes-calendar-cell));
+  grid-template-columns: var(--andes-size-8, 2rem) repeat(
+      7,
+      var(--andes-calendar-cell)
+    );
 }
 
 .andes-calendar__week-number {
@@ -242,8 +250,8 @@
 /* The header of the week-number column is named for assistive technology only. */
 .andes-calendar__visually-hidden {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -293,7 +301,8 @@
 }
 
 .andes-calendar__period {
-  height: 4.125rem;
+  --_value-calendar-height: 4.125rem;
+  height: var(--_value-calendar-height);
 }
 
 /* The band behind the chip: drawn only for range / preview / week states. Absolutely placed in
@@ -322,7 +331,7 @@
   box-sizing: border-box;
   min-width: var(--andes-calendar-chip);
   height: var(--andes-calendar-chip);
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   border-radius: var(--andes-radius-sm);
   line-height: 1;
   transition:
@@ -334,7 +343,7 @@
 
 /* prettier-ignore */
 .andes-calendar__period > :is(.andes-calendar__cell-text, .andes-calendar__cell-content) {
-  min-width: 3.75rem;
+  min-width: var(--andes-size-15, 3.75rem);
   padding-inline: var(--andes-space-2);
 }
 
@@ -375,8 +384,10 @@
 /* `accent-hover`, not `accent`: in the dark theme accent is the popover color itself, so
    a hover fill from it would be invisible. */
 /* prettier-ignore */
-:is(.andes-calendar__day, .andes-calendar__period):hover:not([aria-disabled='true']) > * {
+@media (hover: hover) {
+  :is(.andes-calendar__day, .andes-calendar__period):hover:not([aria-disabled='true']) > * {
   background-color: var(--andes-color-accent-hover, var(--andes-color-accent));
+}
 }
 
 /* The focus ring hugs the chip, not the 36px hit area around it. */
@@ -387,8 +398,8 @@
 
 .andes-calendar__day:focus-visible > *,
 .andes-calendar__period:focus-visible > * {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
 }
 
 .andes-calendar__day--outside {
@@ -445,9 +456,17 @@
    of stopping at the middle of the cell, so the band sits behind the whole chip: no half-shaded
    chip, and no second layer of the translucent band where two of them would overlap. */
 /* prettier-ignore */
-:is(.andes-calendar__day--preview-start, .andes-calendar__day--preview-end):not(.andes-calendar__day--selected):is(:hover, :focus-visible):not([aria-disabled='true']) > * {
+:is(.andes-calendar__day--preview-start, .andes-calendar__day--preview-end):not(.andes-calendar__day--selected):focus-visible:not([aria-disabled='true']) > * {
   border-color: var(--andes-color-primary-text, var(--andes-color-primary));
   background-color: transparent;
+}
+
+@media (hover: hover) {
+  /* prettier-ignore */
+  :is(.andes-calendar__day--preview-start, .andes-calendar__day--preview-end):not(.andes-calendar__day--selected):hover:not([aria-disabled='true']) > * {
+    border-color: var(--andes-color-primary-text, var(--andes-color-primary));
+    background-color: transparent;
+  }
 }
 
 /* prettier-ignore */
@@ -472,7 +491,7 @@
    a period's (month, quarter, year) is at least 3.75rem, and a cell the template fills whole has
    no gap around its chip. */
 .andes-calendar__period {
-  --_andes-calendar-chip-width: 3.75rem;
+  --_andes-calendar-chip-width: var(--andes-size-15, 3.75rem);
 }
 
 /* prettier-ignore */
@@ -498,19 +517,28 @@
   border-end-start-radius: var(--andes-radius-sm);
 }
 
-.andes-calendar__day--in-range:hover:not([aria-disabled='true']) > * {
-  background-color: color-mix(
-    in srgb,
-    var(--andes-color-primary) 25%,
-    transparent
-  );
+@media (hover: hover) {
+  .andes-calendar__day--in-range:hover:not([aria-disabled='true']) > * {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-primary) 25%,
+      transparent
+    );
+  }
 }
 
-.andes-calendar__day--selected > *,
-.andes-calendar__day--selected:hover:not([aria-disabled='true']) > * {
+.andes-calendar__day--selected > * {
   border-color: var(--andes-color-primary);
   background-color: var(--andes-color-primary);
   color: var(--andes-color-primary-foreground);
+}
+
+@media (hover: hover) {
+  .andes-calendar__day--selected:hover:not([aria-disabled='true']) > * {
+    border-color: var(--andes-color-primary);
+    background-color: var(--andes-color-primary);
+    color: var(--andes-color-primary-foreground);
+  }
 }
 
 /* A week picker selects whole rows, so the row reads as one bar: the band carries
@@ -518,21 +546,36 @@
    keeps its selection fill, so its white text never lands on the hover fill. */
 
 /* prettier-ignore */
-.andes-calendar--week-picker .andes-calendar__row:hover .andes-calendar__day:not([aria-disabled='true'], .andes-calendar__day--selected)::before {
+@media (hover: hover) {
+  .andes-calendar--week-picker .andes-calendar__row:hover .andes-calendar__day:not([aria-disabled='true'], .andes-calendar__day--selected)::before {
   background-color: var(--andes-color-accent-hover, var(--andes-color-accent));
+}
 }
 
 /* prettier-ignore */
-.andes-calendar--week-picker .andes-calendar__day:hover:not([aria-disabled='true']) > *,
 .andes-calendar--week-picker .andes-calendar__day--selected > * {
   border-color: transparent;
   background-color: transparent;
 }
 
+@media (hover: hover) {
+  /* prettier-ignore */
+  .andes-calendar--week-picker .andes-calendar__day:hover:not([aria-disabled='true']) > * {
+    border-color: transparent;
+    background-color: transparent;
+  }
+}
+
 /* prettier-ignore */
-.andes-calendar--week-picker .andes-calendar__day--selected::before,
-.andes-calendar--week-picker .andes-calendar__row:hover .andes-calendar__day--selected::before {
+.andes-calendar--week-picker .andes-calendar__day--selected::before {
   background-color: var(--andes-color-primary);
+}
+
+@media (hover: hover) {
+  /* prettier-ignore */
+  .andes-calendar--week-picker .andes-calendar__row:hover .andes-calendar__day--selected::before {
+    background-color: var(--andes-color-primary);
+  }
 }
 
 /* The week number is the first cell of the bar: its own band, behind the number, carries the
@@ -542,7 +585,7 @@
   position: absolute;
   inset-inline: 0;
   top: 50%;
-  z-index: -1;
+  z-index: var(--andes-z-index-behind, -1);
   height: var(--andes-calendar-chip);
   transform: translateY(-50%);
   border-start-start-radius: var(--andes-radius-sm);
@@ -553,8 +596,10 @@
 }
 
 /* prettier-ignore */
-.andes-calendar--week-picker .andes-calendar__row:hover:not(:has(.andes-calendar__day--selected)):has(.andes-calendar__day:not([aria-disabled='true'])) .andes-calendar__week-number::before {
+@media (hover: hover) {
+  .andes-calendar--week-picker .andes-calendar__row:hover:not(:has(.andes-calendar__day--selected)):has(.andes-calendar__day:not([aria-disabled='true'])) .andes-calendar__week-number::before {
   background-color: var(--andes-color-accent-hover, var(--andes-color-accent));
+}
 }
 
 /* prettier-ignore */
@@ -567,8 +612,8 @@
   color: var(--andes-color-primary-foreground);
 }
 
-.andes-calendar--week-picker.andes-calendar--with-week
-  .andes-calendar__day:first-of-type::before {
+/* prettier-ignore */
+.andes-calendar--week-picker.andes-calendar--with-week .andes-calendar__day:first-of-type::before {
   border-radius: 0;
 }
 
@@ -630,7 +675,7 @@
 }
 
 .andes-calendar--fullscreen.andes-calendar--with-week .andes-calendar__row {
-  grid-template-columns: 2.5rem repeat(7, minmax(0, 1fr));
+  grid-template-columns: var(--andes-size-10, 2.5rem) repeat(7, minmax(0, 1fr));
 }
 
 .andes-calendar--fullscreen .andes-calendar__weekday {
@@ -647,9 +692,10 @@
   gap: var(--andes-space-1);
   width: auto;
   height: auto;
-  min-height: 5.5rem;
+  --_value-calendar-min-height: 5.5rem;
+  min-height: var(--_value-calendar-min-height);
   padding: var(--andes-space-1) var(--andes-space-2);
-  border-width: 2px 0 0;
+  border-width: var(--andes-px-2, 2px) 0 0;
   border-style: solid;
   border-color: var(--andes-color-border);
   border-radius: 0;
@@ -657,7 +703,7 @@
 }
 
 .andes-calendar--fullscreen .andes-calendar__period {
-  min-height: 4rem;
+  min-height: var(--andes-size-16, 4rem);
 }
 
 .andes-calendar--fullscreen .andes-calendar__cell-text {
@@ -667,15 +713,23 @@
 .andes-calendar--fullscreen .andes-calendar__cell-content {
   display: block;
   overflow: hidden;
-  font-size: 0.75rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
 }
 
 /* prettier-ignore */
-.andes-calendar--fullscreen .andes-calendar__day--selected,
-.andes-calendar--fullscreen .andes-calendar__day--selected:hover:not([aria-disabled='true']) {
+.andes-calendar--fullscreen .andes-calendar__day--selected {
   border-color: var(--andes-color-primary);
   background-color: var(--andes-calendar-band);
   color: var(--andes-color-foreground);
+}
+
+@media (hover: hover) {
+  /* prettier-ignore */
+  .andes-calendar--fullscreen .andes-calendar__day--selected:hover:not([aria-disabled='true']) {
+    border-color: var(--andes-color-primary);
+    background-color: var(--andes-calendar-band);
+    color: var(--andes-color-foreground);
+  }
 }
 
 /* prettier-ignore */
@@ -699,7 +753,6 @@
 
 /* prettier-ignore */
 .andes-calendar--fullscreen :is(.andes-calendar__day, .andes-calendar__period) > *,
-.andes-calendar--fullscreen :is(.andes-calendar__day, .andes-calendar__period):hover:not([aria-disabled='true']) > *,
 .andes-calendar--fullscreen .andes-calendar__day--selected > * {
   min-width: 0;
   min-height: 0;
@@ -712,9 +765,26 @@
   line-height: inherit;
 }
 
+@media (hover: hover) {
+  /* prettier-ignore */
+  .andes-calendar--fullscreen :is(.andes-calendar__day, .andes-calendar__period):hover:not([aria-disabled='true']) > * {
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    line-height: inherit;
+  }
+}
+
 /* prettier-ignore */
-.andes-calendar--fullscreen :is(.andes-calendar__day, .andes-calendar__period):hover:not([aria-disabled='true']) {
+@media (hover: hover) {
+  .andes-calendar--fullscreen :is(.andes-calendar__day, .andes-calendar__period):hover:not([aria-disabled='true']) {
   background-color: var(--andes-color-accent-hover, var(--andes-color-accent));
+}
 }
 
 .andes-calendar--fullscreen .andes-calendar__day--in-range {
@@ -723,13 +793,12 @@
 
 /* prettier-ignore */
 .andes-calendar--fullscreen :is(.andes-calendar__day, .andes-calendar__period):focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
 }
 
-.andes-calendar--fullscreen
-  :is(.andes-calendar__day, .andes-calendar__period):focus-visible
-  > * {
+/* prettier-ignore */
+.andes-calendar--fullscreen :is(.andes-calendar__day, .andes-calendar__period):focus-visible > * {
   outline: none;
 }
 
@@ -759,8 +828,10 @@
   }
 
   /* prettier-ignore */
-  :is(.andes-calendar__day, .andes-calendar__period):hover:not([aria-disabled='true']) > * {
+  @media (hover: hover) {
+    :is(.andes-calendar__day, .andes-calendar__period):hover:not([aria-disabled='true']) > * {
     border-color: Highlight;
+  }
   }
 
   /* Today: a dashed edge, which the solid fill of a selected day is not. */
@@ -770,8 +841,7 @@
     border-color: CanvasText;
   }
 
-  .andes-calendar__day--selected > *,
-  .andes-calendar__day--selected:hover:not([aria-disabled='true']) > * {
+  .andes-calendar__day--selected > * {
     border-style: solid;
     border-color: SelectedItem;
     background-color: SelectedItem;
@@ -779,18 +849,28 @@
     forced-color-adjust: none;
   }
 
+  @media (hover: hover) {
+    .andes-calendar__day--selected:hover:not([aria-disabled='true']) > * {
+      border-style: solid;
+      border-color: SelectedItem;
+      background-color: SelectedItem;
+      color: SelectedItemText;
+      forced-color-adjust: none;
+    }
+  }
+
   /* The range band: a solid line above and below, from chip to chip. */
   /* prettier-ignore */
   .andes-calendar:has(.andes-calendar__day--in-range, .andes-calendar__day--range-end:not(.andes-calendar__day--range-start)) .andes-calendar__day--range-start:not(.andes-calendar__day--range-end)::before,
   .andes-calendar__day--range-end:not(.andes-calendar__day--range-start)::before,
   .andes-calendar__day--in-range::before {
-    border-block: 1px solid Highlight;
+    border-block: var(--andes-px-1, 1px) solid Highlight;
   }
 
   .andes-calendar__day--in-preview::before,
   .andes-calendar__day--preview-start::before,
   .andes-calendar__day--preview-end::before {
-    border-block: 1px dashed CanvasText;
+    border-block: var(--andes-px-1, 1px) dashed CanvasText;
   }
 
   .andes-calendar--week-picker .andes-calendar__day--selected {
@@ -799,16 +879,22 @@
   }
 
   /* prettier-ignore */
-  .andes-calendar--week-picker .andes-calendar__day--selected::before,
-  .andes-calendar--week-picker .andes-calendar__row:hover .andes-calendar__day--selected::before {
+  .andes-calendar--week-picker .andes-calendar__day--selected::before {
     background-color: SelectedItem;
     forced-color-adjust: none;
   }
 
-  .andes-calendar--week-picker
-    .andes-calendar__row:hover
-    .andes-calendar__day::before {
-    border-block: 1px solid Highlight;
+  @media (hover: hover) {
+    /* prettier-ignore */
+    .andes-calendar--week-picker .andes-calendar__row:hover .andes-calendar__day--selected::before {
+      background-color: SelectedItem;
+      forced-color-adjust: none;
+    }
+
+    /* prettier-ignore */
+    .andes-calendar--week-picker .andes-calendar__row:hover .andes-calendar__day::before {
+      border-block: var(--andes-px-1, 1px) solid Highlight;
+    }
   }
 
   /* prettier-ignore */
@@ -828,12 +914,12 @@
   }
 
   .andes-calendar--fullscreen .andes-calendar__day--in-range {
-    outline: 1px solid Highlight;
-    outline-offset: -1px;
+    outline: var(--andes-px-1, 1px) solid Highlight;
+    outline-offset: calc(-1 * var(--andes-px-1, 1px));
   }
 
-  .andes-calendar--fullscreen
-    .andes-calendar__day--today:not(.andes-calendar__day--selected) {
+  /* prettier-ignore */
+  .andes-calendar--fullscreen .andes-calendar__day--today:not(.andes-calendar__day--selected) {
     border-color: CanvasText;
     border-style: dashed;
   }

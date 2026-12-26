@@ -11,15 +11,15 @@
   gap: var(--andes-space-2);
   /* 32px rows: 5px + a 22px line + 5px, 12px from the panel's inner edge. */
   min-height: var(--andes-control-height-md, 2rem);
-  padding: 0.3125rem 0.75rem;
+  padding: var(--andes-size-1-25, 0.3125rem) var(--andes-space-3, 0.75rem);
   border: none;
   border-radius: var(--andes-radius-sm, 0.25rem);
   background: none;
   color: inherit;
   font: inherit;
   text-align: start;
-  transition: background-color var(--andes-motion-duration-fast, 0.1s)
-    var(--andes-motion-ease-out, cubic-bezier(0.215, 0.61, 0.355, 1));
+  transition: background-color var(--andes-motion-duration-fast, 120ms)
+    var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
   cursor: pointer;
   user-select: none;
   outline: none;
@@ -66,8 +66,8 @@
    a second border. Kept transparent for forced-colors mode, which paints it in a system
    colour. */
 .andes-select__option:focus-visible {
-  outline: 2px solid transparent;
-  outline-offset: -2px;
+  outline: var(--andes-px-2, 2px) solid transparent;
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
 }
 
 .andes-select__option[data-selected] {
@@ -119,8 +119,8 @@
    the system's own selected-item colours. */
 @media (forced-colors: active) {
   .andes-select__option[data-highlighted] {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
+    outline: var(--andes-px-2, 2px) solid Highlight;
+    outline-offset: calc(-1 * var(--andes-px-2, 2px));
   }
 
   .andes-select__option[data-selected] {
@@ -147,8 +147,8 @@
 .andes-select__option-indicator {
   display: inline-flex;
   flex: 0 0 auto;
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
   /* The text tone, not the fill: the fill only reaches 2.8:1 on the dark popover. */
   color: var(--andes-color-primary-text);
 }
@@ -157,8 +157,8 @@
    never on a text baseline. */
 .andes-select__option-indicator ng-icon {
   display: inline-flex;
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
 }
 
 /* `display: flex` above would otherwise beat the user-agent `[hidden]` rule. */

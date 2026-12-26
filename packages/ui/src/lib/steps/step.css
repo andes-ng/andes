@@ -5,27 +5,27 @@
    between the marker and the title and around the connector. */
 :host {
   /* Default colors, used when no theme token supplies them; override per instance or per page. */
-  --andes-steps-focus-ring-fallback: #2563eb;
-  --andes-steps-muted-foreground-fallback: #64748b;
-  --andes-steps-tail-mask-opaque: #000;
-  --andes-steps-border-fallback: #d1d5db;
-  --andes-steps-muted-fallback: #f1f5f9;
-  --andes-steps-primary-fallback: #2563eb;
-  --andes-steps-danger-fallback: #dc2626;
+  --andes-steps-focus-ring-fallback: var(--andes-swatch-2563eb, #2563eb);
+  --andes-steps-muted-foreground-fallback: var(--andes-swatch-64748b, #64748b);
+  --andes-steps-tail-mask-opaque: var(--andes-swatch-black, #000);
+  --andes-steps-border-fallback: var(--andes-swatch-d1d5db, #d1d5db);
+  --andes-steps-muted-fallback: var(--andes-swatch-f1f5f9, #f1f5f9);
+  --andes-steps-primary-fallback: var(--andes-swatch-2563eb, #2563eb);
+  --andes-steps-danger-fallback: var(--andes-swatch-dc2626, #dc2626);
 
-  --_icon: 1.5rem;
-  --_gap: 0.75rem;
-  --_space: 0.75rem;
-  --_row: max(var(--_icon), 1.25rem);
+  --_icon: var(--andes-size-6, 1.5rem);
+  --_gap: var(--andes-size-3, 0.75rem);
+  --_space: var(--andes-size-3, 0.75rem);
+  --_row: max(var(--_icon), var(--andes-size-5, 1.25rem));
   --_marker-offset: calc((var(--_row) - var(--_icon)) / 2);
   --_track: var(--andes-color-border, #d1d5db);
   --_fill: var(--andes-color-primary, #2563eb);
   --_bg: transparent;
-  --_fg: var(--andes-color-muted-foreground, #64748b);
+  --_fg: var(--andes-color-muted-foreground, #5f6f86);
   --_bd: var(--andes-color-border, #d1d5db);
   --_halo: transparent;
-  --_title-color: var(--andes-color-muted-foreground, #64748b);
-  --_title-weight: 500;
+  --_title-color: var(--andes-color-muted-foreground, #5f6f86);
+  --_title-weight: var(--andes-font-weight-medium, 500);
   --_primary: var(--andes-color-primary, #2563eb);
   --_on-primary: var(--andes-color-primary-foreground, #ffffff);
   --_primary-text: var(
@@ -42,10 +42,10 @@
   --_on-warning: var(--andes-color-warning-foreground, #451a03);
   --_warning-text: var(
     --andes-color-warning-text,
-    var(--andes-color-warning, #b45309)
+    var(--andes-color-warning, #f59e0b)
   );
   --_muted: var(--andes-color-muted, #f1f5f9);
-  --_muted-fg: var(--andes-color-muted-foreground, #64748b);
+  --_muted-fg: var(--andes-color-muted-foreground, #5f6f86);
 
   position: relative;
   display: block;
@@ -53,7 +53,7 @@
   min-width: 0;
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-text-font-size, 0.875rem);
-  line-height: 1.25rem;
+  line-height: var(--andes-line-height-sm, 1.25rem);
   color: var(--andes-color-foreground);
 }
 
@@ -69,12 +69,12 @@
 }
 
 :host([data-size='small']) {
-  --_icon: 1.25rem;
-  --_gap: 0.625rem;
+  --_icon: var(--andes-size-5, 1.25rem);
+  --_gap: var(--andes-size-2-5, 0.625rem);
 }
 
 :host([data-type='dot']) {
-  --_icon: 0.5rem;
+  --_icon: var(--andes-size-2, 0.5rem);
 }
 
 :host([data-last]) {
@@ -194,7 +194,7 @@
 :host([data-status='process']),
 :host([data-status='loading']) {
   --_title-color: var(--andes-color-foreground);
-  --_title-weight: 600;
+  --_title-weight: var(--andes-font-weight-semibold, 600);
 }
 
 :host([data-status='error']) {
@@ -240,9 +240,9 @@ button.andes-step__trigger {
 }
 
 button.andes-step__trigger:focus-visible {
-  outline: 2px solid
+  outline: var(--andes-px-2, 2px) solid
     var(--andes-color-focus-ring, var(--andes-steps-focus-ring-fallback));
-  outline-offset: 2px;
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 button.andes-step__trigger:disabled {
@@ -264,13 +264,13 @@ button.andes-step__trigger:disabled {
   inline-size: var(--_icon);
   block-size: var(--_icon);
   margin-block-start: var(--_marker-offset);
-  border: 1px solid var(--_bd);
+  border: var(--andes-px-1, 1px) solid var(--_bd);
   border-radius: var(--andes-radius-full, 9999px);
   background-color: var(--_bg);
-  box-shadow: 0 0 0 3px var(--_halo);
+  box-shadow: 0 0 0 var(--andes-px-3, 3px) var(--_halo);
   color: var(--_fg);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  font-weight: var(--andes-font-weight-medium, 500);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   transition:
@@ -281,7 +281,7 @@ button.andes-step__trigger:disabled {
 }
 
 :host([data-size='small']) .andes-step__marker {
-  font-size: 0.75rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
 }
 
 :host([data-variant='plain']) .andes-step__marker {
@@ -295,7 +295,7 @@ button.andes-step__trigger:disabled {
 
 :host([data-variant='plain'][data-status='process']) .andes-step__number,
 :host([data-variant='plain'][data-status='loading']) .andes-step__number {
-  font-weight: 600;
+  font-weight: var(--andes-font-weight-semibold, 600);
 }
 
 /* The check and the cross are lucide icons in an `ng-icon`. The strokes keep the weight the
@@ -305,23 +305,23 @@ button.andes-step__trigger:disabled {
 
   display: inline-flex;
   flex: none;
-  inline-size: 0.875rem;
-  block-size: 0.875rem;
+  inline-size: var(--andes-size-3-5, 0.875rem);
+  block-size: var(--andes-size-3-5, 0.875rem);
 }
 
 :host([data-size='small']) .andes-step__glyph {
-  inline-size: 0.75rem;
-  block-size: 0.75rem;
+  inline-size: var(--andes-size-3, 0.75rem);
+  block-size: var(--andes-size-3, 0.75rem);
 }
 
 :host([data-variant='plain']) .andes-step__glyph {
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
+  inline-size: var(--andes-size-4-5, 1.125rem);
+  block-size: var(--andes-size-4-5, 1.125rem);
 }
 
 :host([data-variant='plain'][data-size='small']) .andes-step__glyph {
-  inline-size: 1rem;
-  block-size: 1rem;
+  inline-size: var(--andes-size-4, 1rem);
+  block-size: var(--andes-size-4, 1rem);
 }
 
 /* A consumer's icon or template draws at the glyph size; lucide scales with the font size. */
@@ -350,17 +350,20 @@ button.andes-step__trigger:disabled {
 }
 
 :host([data-type='dot'][data-current]) .andes-step__marker {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--_primary) 20%, transparent);
+  box-shadow: 0 0 0 var(--andes-px-4, 4px)
+    color-mix(in srgb, var(--_primary) 20%, transparent);
 }
 
 :host([data-type='dot'][data-current][data-status='error'])
   .andes-step__marker {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--_danger) 20%, transparent);
+  box-shadow: 0 0 0 var(--andes-px-4, 4px)
+    color-mix(in srgb, var(--_danger) 20%, transparent);
 }
 
 :host([data-type='dot'][data-current][data-status='warning'])
   .andes-step__marker {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--_warning) 22%, transparent);
+  box-shadow: 0 0 0 var(--andes-px-4, 4px)
+    color-mix(in srgb, var(--_warning) 22%, transparent);
 }
 
 /* A dot drawn from a template keeps no disc of its own. */
@@ -387,9 +390,9 @@ button.andes-step__trigger:disabled {
 /* Progress ring around the in-progress marker. */
 .andes-step__ring {
   position: absolute;
-  inset: -0.3125rem;
-  inline-size: calc(100% + 0.625rem);
-  block-size: calc(100% + 0.625rem);
+  inset: calc(-1 * var(--andes-size-1-25, 0.3125rem));
+  inline-size: calc(100% + var(--andes-size-2-5, 0.625rem));
+  block-size: calc(100% + var(--andes-size-2-5, 0.625rem));
   transform: rotate(-90deg);
   fill: none;
   stroke-width: 6;
@@ -403,17 +406,18 @@ button.andes-step__trigger:disabled {
 .andes-step__ring-arc {
   stroke: var(--_primary);
   stroke-linecap: round;
-  transition: stroke-dasharray var(--andes-motion-duration-slow, 300ms) ease;
+  transition: stroke-dasharray var(--andes-motion-duration-slow, 200ms) ease;
 }
 
 /* A step that is busy swaps its marker for a ring with one turning arc. */
 .andes-step__marker[data-marker='spinner'] {
-  border-width: 2px;
+  border-width: var(--andes-px-2, 2px);
   border-color: color-mix(in srgb, var(--_primary) 22%, transparent);
   border-block-start-color: var(--_primary);
   background-color: transparent;
   box-shadow: none;
-  animation: andes-step-spin 0.8s linear infinite;
+  animation: andes-step-spin var(--andes-motion-duration-800ms, 0.8s) linear
+    infinite;
 }
 
 @keyframes andes-step-spin {
@@ -431,7 +435,7 @@ button.andes-step__trigger:disabled {
   align-items: baseline;
   align-content: center;
   align-self: start;
-  column-gap: 0.5rem;
+  column-gap: var(--andes-space-2, 0.5rem);
   min-width: 0;
   min-block-size: var(--_row);
 }
@@ -440,7 +444,7 @@ button.andes-step__trigger:disabled {
   min-width: 0;
   color: var(--_title-color);
   font-weight: var(--_title-weight);
-  line-height: 1.25rem;
+  line-height: var(--andes-line-height-sm, 1.25rem);
   overflow-wrap: break-word;
   transition: color var(--andes-motion-duration-mid, 150ms) ease;
 }
@@ -451,9 +455,9 @@ button.andes-step__trigger:disabled {
     --andes-color-muted-foreground,
     var(--andes-steps-muted-foreground-fallback)
   );
-  font-size: 0.8125rem;
-  font-weight: 400;
-  line-height: 1.25rem;
+  font-size: var(--andes-size-3-25, 0.8125rem);
+  font-weight: var(--andes-font-weight-regular, 400);
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
 .andes-step__end {
@@ -463,21 +467,24 @@ button.andes-step__trigger:disabled {
     --andes-color-muted-foreground,
     var(--andes-steps-muted-foreground-fallback)
   );
-  font-size: 0.8125rem;
-  font-weight: 400;
-  line-height: 1.25rem;
+  font-size: var(--andes-size-3-25, 0.8125rem);
+  font-weight: var(--andes-font-weight-regular, 400);
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
 .andes-step__description {
   grid-area: description;
   min-width: 0;
-  max-inline-size: var(--andes-steps-description-max-width, 10rem);
+  max-inline-size: var(
+    --andes-steps-description-max-width,
+    var(--andes-size-40, 10rem)
+  );
   color: var(
     --andes-color-muted-foreground,
     var(--andes-steps-muted-foreground-fallback)
   );
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-size-3-25, 0.8125rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
   overflow-wrap: break-word;
 }
 
@@ -489,7 +496,7 @@ button.andes-step__trigger:disabled {
 .andes-step__extra {
   grid-area: extra;
   min-width: 0;
-  margin-block-start: 0.5rem;
+  margin-block-start: var(--andes-space-2, 0.5rem);
 }
 
 .andes-step__extra:empty {
@@ -499,9 +506,9 @@ button.andes-step__trigger:disabled {
 /* Status words for assistive tech only. */
 .andes-step__sr {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
@@ -513,10 +520,10 @@ button.andes-step__trigger:disabled {
 
 .andes-step__tail {
   position: relative;
-  flex: 1 1 2rem;
-  min-inline-size: 2rem;
-  block-size: 1px;
-  margin-block-start: calc(var(--_row) / 2 - 0.5px);
+  flex: 1 1 var(--andes-size-8, 2rem);
+  min-inline-size: var(--andes-size-8, 2rem);
+  block-size: var(--andes-px-1, 1px);
+  margin-block-start: calc(var(--_row) / 2 - var(--andes-px-0-5, 0.5px));
   margin-inline: var(--_space);
   overflow: hidden;
   background-color: var(--_track);
@@ -530,7 +537,7 @@ button.andes-step__trigger:disabled {
   background-color: var(--_fill);
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform var(--andes-motion-duration-slow, 300ms) ease;
+  transition: transform var(--andes-motion-duration-slow, 200ms) ease;
 }
 
 :host(:dir(rtl)) .andes-step__rail {
@@ -545,26 +552,26 @@ button.andes-step__trigger:disabled {
 :host([data-connector='dashed']) .andes-step__tail {
   -webkit-mask-image: repeating-linear-gradient(
     to right,
-    var(--andes-steps-tail-mask-opaque) 0 6px,
-    transparent 6px 10px
+    var(--andes-steps-tail-mask-opaque) 0 var(--andes-px-6, 6px),
+    transparent var(--andes-px-6, 6px) var(--andes-px-10, 10px)
   );
   mask-image: repeating-linear-gradient(
     to right,
-    var(--andes-steps-tail-mask-opaque) 0 6px,
-    transparent 6px 10px
+    var(--andes-steps-tail-mask-opaque) 0 var(--andes-px-6, 6px),
+    transparent var(--andes-px-6, 6px) var(--andes-px-10, 10px)
   );
 }
 
 :host([data-connector='dotted']) .andes-step__tail {
   -webkit-mask-image: repeating-linear-gradient(
     to right,
-    var(--andes-steps-tail-mask-opaque) 0 2px,
-    transparent 2px 6px
+    var(--andes-steps-tail-mask-opaque) 0 var(--andes-px-2, 2px),
+    transparent var(--andes-px-2, 2px) var(--andes-px-6, 6px)
   );
   mask-image: repeating-linear-gradient(
     to right,
-    var(--andes-steps-tail-mask-opaque) 0 2px,
-    transparent 2px 6px
+    var(--andes-steps-tail-mask-opaque) 0 var(--andes-px-2, 2px),
+    transparent var(--andes-px-2, 2px) var(--andes-px-6, 6px)
   );
 }
 
@@ -588,14 +595,14 @@ button.andes-step__trigger:disabled {
 
 :host([data-orientation='horizontal'][data-title-placement='vertical'])
   .andes-step__marker {
-  margin-block-end: 0.5rem;
+  margin-block-end: var(--andes-space-2, 0.5rem);
 }
 
 :host(
     [data-orientation='horizontal'][data-title-placement='vertical'][data-type='dot']
   )
   .andes-step__marker {
-  margin-block-end: 0.75rem;
+  margin-block-end: var(--andes-space-3, 0.75rem);
 }
 
 :host([data-orientation='horizontal'][data-title-placement='vertical'])
@@ -616,7 +623,7 @@ button.andes-step__trigger:disabled {
 :host([data-orientation='horizontal'][data-title-placement='vertical'])
   .andes-step__tail {
   position: absolute;
-  inset-block-start: calc(var(--_icon) / 2 - 0.5px);
+  inset-block-start: calc(var(--_icon) / 2 - var(--andes-px-0-5, 0.5px));
   inset-inline: calc(var(--_icon) + var(--_space)) var(--_space);
   margin: 0;
   min-inline-size: 0;
@@ -626,11 +633,11 @@ button.andes-step__trigger:disabled {
 
 :host([data-orientation='vertical']) {
   flex: none;
-  padding-block-end: 2rem;
+  padding-block-end: var(--andes-size-8, 2rem);
 }
 
 :host([data-orientation='vertical'][data-size='small']) {
-  padding-block-end: 1.75rem;
+  padding-block-end: var(--andes-size-7, 1.75rem);
 }
 
 :host([data-orientation='vertical'][data-last]) {
@@ -651,16 +658,21 @@ button.andes-step__trigger:disabled {
 
 :host([data-orientation='vertical']) .andes-step__tail {
   position: absolute;
-  inset-inline-start: calc(var(--_icon) / 2 - 0.5px);
-  inset-block: calc(var(--_row) / 2 + var(--_icon) / 2 + 0.5rem) 0.5rem;
-  inline-size: 1px;
+  inset-inline-start: calc(var(--_icon) / 2 - var(--andes-px-0-5, 0.5px));
+  inset-block: calc(
+      var(--_row) / 2 + var(--_icon) / 2 + var(--andes-size-2, 0.5rem)
+    )
+    var(--andes-size-2, 0.5rem);
+  inline-size: var(--andes-px-1, 1px);
   block-size: auto;
   margin: 0;
   min-inline-size: 0;
 }
 
 :host([data-orientation='vertical'][data-type='dot']) .andes-step__tail {
-  inset-block-start: calc(var(--_row) / 2 + var(--_icon) / 2 + 0.75rem);
+  inset-block-start: calc(
+    var(--_row) / 2 + var(--_icon) / 2 + var(--andes-size-3, 0.75rem)
+  );
 }
 
 :host([data-orientation='vertical']) .andes-step__rail {
@@ -676,13 +688,13 @@ button.andes-step__trigger:disabled {
   .andes-step__tail {
   -webkit-mask-image: repeating-linear-gradient(
     to bottom,
-    var(--andes-steps-tail-mask-opaque) 0 6px,
-    transparent 6px 10px
+    var(--andes-steps-tail-mask-opaque) 0 var(--andes-px-6, 6px),
+    transparent var(--andes-px-6, 6px) var(--andes-px-10, 10px)
   );
   mask-image: repeating-linear-gradient(
     to bottom,
-    var(--andes-steps-tail-mask-opaque) 0 6px,
-    transparent 6px 10px
+    var(--andes-steps-tail-mask-opaque) 0 var(--andes-px-6, 6px),
+    transparent var(--andes-px-6, 6px) var(--andes-px-10, 10px)
   );
 }
 
@@ -690,29 +702,31 @@ button.andes-step__trigger:disabled {
   .andes-step__tail {
   -webkit-mask-image: repeating-linear-gradient(
     to bottom,
-    var(--andes-steps-tail-mask-opaque) 0 2px,
-    transparent 2px 6px
+    var(--andes-steps-tail-mask-opaque) 0 var(--andes-px-2, 2px),
+    transparent var(--andes-px-2, 2px) var(--andes-px-6, 6px)
   );
   mask-image: repeating-linear-gradient(
     to bottom,
-    var(--andes-steps-tail-mask-opaque) 0 2px,
-    transparent 2px 6px
+    var(--andes-steps-tail-mask-opaque) 0 var(--andes-px-2, 2px),
+    transparent var(--andes-px-2, 2px) var(--andes-px-6, 6px)
   );
 }
 
 /* ------------------------------------------------------ Interaction */
 
-:host([data-clickable]:not([data-disabled]))
-  .andes-step__trigger:hover
-  .andes-step__title {
-  color: var(--_primary-text);
-}
+@media (hover: hover) {
+  :host([data-clickable]:not([data-disabled]))
+    .andes-step__trigger:hover
+    .andes-step__title {
+    color: var(--_primary-text);
+  }
 
-:host([data-clickable]:not([data-disabled])[data-status='wait'])
-  .andes-step__trigger:hover
-  .andes-step__marker {
-  border-color: var(--_primary);
-  color: var(--_primary-text);
+  :host([data-clickable]:not([data-disabled])[data-status='wait'])
+    .andes-step__trigger:hover
+    .andes-step__marker {
+    border-color: var(--_primary);
+    color: var(--_primary-text);
+  }
 }
 
 /* ------------------------------------------------------ Entrance of a new glyph */
@@ -731,19 +745,19 @@ button.andes-step__trigger:disabled {
 
 :host([data-ready]) .andes-step__glyph,
 :host([data-ready]) .andes-step__number {
-  animation: andes-step-pop var(--andes-motion-duration-mid, 200ms)
+  animation: andes-step-pop var(--andes-motion-duration-mid, 150ms)
     cubic-bezier(0.34, 1.4, 0.64, 1) both;
 }
 
 :host([data-type='navigation']) button.andes-step__trigger:focus-visible,
 :host([data-type='inline']) button.andes-step__trigger:focus-visible {
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
 }
 
 /* ------------------------------------------------------ Navigation type */
 
 :host([data-type='navigation']) {
-  border-block-end: 1px solid
+  border-block-end: var(--andes-px-1, 1px) solid
     var(--andes-color-border, var(--andes-steps-border-fallback));
 }
 
@@ -753,12 +767,12 @@ button.andes-step__trigger:disabled {
   flex-direction: column;
   align-items: flex-start;
   inline-size: 100%;
-  padding: 0.75rem 1rem;
+  padding: var(--andes-space-3, 0.75rem) var(--andes-space-4, 1rem);
   border-radius: 0;
 }
 
 :host([data-type='navigation'][data-size='small']) .andes-step__trigger {
-  padding: 0.5rem 1rem;
+  padding: var(--andes-space-2, 0.5rem) var(--andes-space-4, 1rem);
 }
 
 :host([data-type='navigation']) .andes-step__head {
@@ -784,8 +798,8 @@ button.andes-step__trigger:disabled {
   content: '';
   position: absolute;
   inset-inline: 0;
-  inset-block-end: -1px;
-  block-size: 2px;
+  inset-block-end: calc(-1 * var(--andes-px-1, 1px));
+  block-size: var(--andes-px-2, 2px);
   border-radius: var(--andes-radius-full, 9999px);
   background-color: transparent;
   transition: background-color var(--andes-motion-duration-mid, 150ms) ease;
@@ -811,16 +825,16 @@ button.andes-step__trigger:disabled {
 )::after {
   content: '';
   position: absolute;
-  inset-inline-end: 0.25rem;
+  inset-inline-end: var(--andes-size-1, 0.25rem);
   inset-block-start: 50%;
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  border-block-start: 1px solid
+  inline-size: var(--andes-size-2, 0.5rem);
+  block-size: var(--andes-size-2, 0.5rem);
+  border-block-start: var(--andes-px-1, 1px) solid
     var(
       --andes-steps-nav-arrow-color,
       var(--andes-color-border, var(--andes-steps-border-fallback))
     );
-  border-inline-end: 1px solid
+  border-inline-end: var(--andes-px-1, 1px) solid
     var(
       --andes-steps-nav-arrow-color,
       var(--andes-color-border, var(--andes-steps-border-fallback))
@@ -840,15 +854,15 @@ button.andes-step__trigger:disabled {
 :host([data-type='navigation'][data-orientation='vertical']) {
   padding-block-end: 0;
   border-block-end: 0;
-  border-inline-start: 1px solid
+  border-inline-start: var(--andes-px-1, 1px) solid
     var(--andes-color-border, var(--andes-steps-border-fallback));
 }
 
 :host([data-type='navigation'][data-orientation='vertical'])
   .andes-step__trigger::after {
   inset-block: 0;
-  inset-inline: -1px auto;
-  inline-size: 2px;
+  inset-inline: calc(-1 * var(--andes-px-1, 1px)) auto;
+  inline-size: var(--andes-px-2, 2px);
   block-size: auto;
 }
 
@@ -867,13 +881,13 @@ button.andes-step__trigger:disabled {
   flex-direction: column;
   align-items: flex-start;
   inline-size: 100%;
-  gap: 0.5rem;
+  gap: var(--andes-space-2, 0.5rem);
 }
 
 :host([data-type='inline']) .andes-step__trigger::before {
   content: '';
   align-self: stretch;
-  block-size: 0.25rem;
+  block-size: var(--andes-size-1, 0.25rem);
   border-radius: var(--andes-radius-full, 9999px);
   background-color: var(--_track);
   transition: background-color var(--andes-motion-duration-mid, 150ms) ease;
@@ -903,11 +917,11 @@ button.andes-step__trigger:disabled {
 }
 
 :host([data-type='inline'][data-size='small']) .andes-step__trigger {
-  gap: 0.375rem;
+  gap: var(--andes-size-1-5, 0.375rem);
 }
 
 :host([data-type='inline'][data-size='small']) .andes-step__trigger::before {
-  block-size: 0.1875rem;
+  block-size: var(--andes-size-0-75, 0.1875rem);
 }
 
 :host([data-type='inline'][data-first]) {
@@ -958,9 +972,9 @@ button.andes-step__trigger:disabled {
 }
 
 :host([data-slot='steps-more'][data-type='dot']) .andes-step__marker {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  margin-inline-start: -0.375rem;
+  inline-size: var(--andes-size-5, 1.25rem);
+  block-size: var(--andes-size-5, 1.25rem);
+  margin-inline-start: calc(-1 * var(--andes-size-1-5, 0.375rem));
   margin-block-end: 0;
   background-color: transparent;
 }
@@ -972,7 +986,7 @@ button.andes-step__trigger:disabled {
 
 :host([data-slot='steps-more'][data-type='dot'][data-orientation='horizontal'])
   .andes-step__marker {
-  margin-block-start: -0.375rem;
+  margin-block-start: calc(-1 * var(--andes-size-1-5, 0.375rem));
 }
 
 :host([data-slot='steps-more'][data-type='panel']),
@@ -996,24 +1010,24 @@ button.andes-step__trigger:disabled {
 .andes-step__more-list {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
-  min-inline-size: 11rem;
+  gap: var(--andes-size-0-5, 0.125rem);
+  min-inline-size: var(--andes-size-44, 11rem);
   margin: 0;
   padding: 0;
   list-style: none;
   font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
 .andes-step__more-entry {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--andes-space-2, 0.5rem);
   inline-size: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding: 0.375rem 0.5rem;
+  padding: var(--andes-size-1-5, 0.375rem) var(--andes-space-2, 0.5rem);
   border: 0;
   border-radius: var(--andes-radius-sm, 0.25rem);
   background: none;
@@ -1026,17 +1040,25 @@ button.andes-step__more-entry {
   cursor: pointer;
 }
 
-button.andes-step__more-entry:hover,
 button.andes-step__more-entry:focus-visible {
   background-color: var(--andes-color-muted, var(--andes-steps-muted-fallback));
+}
+
+@media (hover: hover) {
+  button.andes-step__more-entry:hover {
+    background-color: var(
+      --andes-color-muted,
+      var(--andes-steps-muted-fallback)
+    );
+  }
 }
 
 .andes-step__more-entry::before {
   content: '';
   flex: none;
-  inline-size: 0.375rem;
-  block-size: 0.375rem;
-  border-radius: 9999px;
+  inline-size: var(--andes-size-1-5, 0.375rem);
+  block-size: var(--andes-size-1-5, 0.375rem);
+  border-radius: var(--andes-radius-full, 9999px);
   background-color: var(
     --andes-color-border,
     var(--andes-steps-border-fallback)
@@ -1056,7 +1078,7 @@ button.andes-step__more-entry:focus-visible {
     --andes-color-primary,
     var(--andes-steps-primary-fallback)
   );
-  box-shadow: 0 0 0 3px
+  box-shadow: 0 0 0 var(--andes-px-3, 3px)
     color-mix(
       in srgb,
       var(--andes-color-primary, var(--andes-steps-primary-fallback)) 22%,
@@ -1086,7 +1108,7 @@ button.andes-step__more-entry:focus-visible {
   [data-type='default'][data-orientation='vertical'][data-density='compact']
 ),
 :host([data-type='dot'][data-orientation='vertical'][data-density='compact']) {
-  padding-block-end: 1rem;
+  padding-block-end: var(--andes-space-4, 1rem);
 }
 
 :host(
@@ -1095,7 +1117,7 @@ button.andes-step__more-entry:focus-visible {
 :host(
   [data-type='dot'][data-orientation='vertical'][data-density='comfortable']
 ) {
-  padding-block-end: 3rem;
+  padding-block-end: var(--andes-size-12, 3rem);
 }
 
 :host(
@@ -1106,12 +1128,12 @@ button.andes-step__more-entry:focus-visible {
 }
 
 :host([data-type='navigation'][data-density='compact']) .andes-step__trigger {
-  padding-block: 0.5rem;
+  padding-block: var(--andes-space-2, 0.5rem);
 }
 
 :host([data-type='navigation'][data-density='comfortable'])
   .andes-step__trigger {
-  padding-block: 1rem;
+  padding-block: var(--andes-space-4, 1rem);
 }
 
 /* ------------------------------------------------------ Motion and forced colours */
@@ -1134,7 +1156,7 @@ button.andes-step__more-entry:focus-visible {
 
   /* The turning arc is a state, not decoration: it slows down instead of stopping. */
   .andes-step__marker[data-marker='spinner'] {
-    animation-duration: 2.4s;
+    animation-duration: var(--andes-motion-duration-cycle-reduced, 2.4s);
   }
 }
 

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 import { resolve } from 'node:path';
 import { must } from '../../testing/must';
 import { resolveLiteralVars } from '../../testing/resolve-literals';
@@ -69,7 +69,7 @@ describe('table stylesheet contract', () => {
       expect(frame).toContain(
         'border: 1px solid var(--andes-color-border, #d1d5db)',
       );
-      expect(frame).toContain('border-radius: var(--andes-radius-lg, 0.5rem)');
+      expect(frame).toContain('border-radius: 0.5rem');
       expect(frame).toContain('box-sizing: border-box');
     });
 
@@ -85,7 +85,7 @@ describe('table stylesheet contract', () => {
 
     it('rounds the loading overlay with the frame', () => {
       expect(rule('.andes-table__loading--framed')).toContain(
-        'border-end-start-radius: var(--andes-radius-lg, 0.5rem)',
+        'border-end-start-radius: 0.5rem',
       );
     });
 
@@ -113,25 +113,24 @@ describe('table stylesheet contract', () => {
         '--andes-table-row-height-base: 2.25rem',
       );
       expect(padding('compact')).toContain(
-        '--andes-table-cell-padding-inline-base: var(--andes-space-3, 0.75rem)',
+        '--andes-table-cell-padding-inline-base: 0.75rem',
       );
       expect(padding('default')).toContain(
-        '--andes-table-cell-padding-inline-base: var(--andes-space-4, 1rem)',
+        '--andes-table-cell-padding-inline-base: 1rem',
       );
       expect(padding('comfortable')).toContain(
-        '--andes-table-cell-padding-inline-base: var(--andes-space-5, 1.25rem)',
+        '--andes-table-cell-padding-inline-base: 1.25rem',
       );
+      // The one-off height is named in a private property and read by the public one.
       expect(padding('comfortable')).toContain(
-        '--andes-table-row-height-base: 3.25rem',
+        '--_value-table-row-height-base: 3.25rem',
       );
     });
 
     it('sets the header in 500 weight on the foreground colour, with no column borders', () => {
       const head = rule('.andes-table ::ng-deep .andes-table__head');
 
-      expect(head).toContain(
-        'font-weight: var(--andes-font-weight-medium, 500)',
-      );
+      expect(head).toContain('font-weight: 500');
       expect(head).toContain('color: var(--andes-color-foreground, #0f172a)');
       expect(head).not.toMatch(/(^|[ ;])border[a-z-]*:/);
     });
@@ -181,9 +180,7 @@ describe('table stylesheet contract', () => {
       expect(footer).toContain(
         'background-color: var(--andes-table-tint, var(--andes-table-tint-base))',
       );
-      expect(footer).toContain(
-        'font-weight: var(--andes-font-weight-medium, 500)',
-      );
+      expect(footer).toContain('font-weight: 500');
       expect(footer).toContain('border-top: 1px solid');
       expect(
         rule(

@@ -1,0 +1,11 @@
+.a {
+  transition: all var(--andes-motion-duration-fast);
+}
+.b {
+  transition: var(--andes-motion-duration-fast) ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .a {
+    transition: none;
+  }
+}

@@ -1,8 +1,11 @@
 :host {
   /* Default colors, used when no theme token supplies them; override per instance or per page. */
-  --andes-select-shadow-popover-fallback:
-    0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
-    0 9px 28px 8px rgb(0 0 0 / 5%);
+  --andes-select-shadow-popover-fallback: var(
+    --andes-shadow-popup,
+    0 6px 16px 0 rgb(0 0 0 / 8%),
+    0 3px 6px -4px rgb(0 0 0 / 12%),
+    0 9px 28px 8px rgb(0 0 0 / 5%)
+  );
 
   display: none;
 }
@@ -16,7 +19,7 @@
   overflow: hidden;
   /* Transparent, so the edge only shows in forced-colors mode (which paints borders in
      a system colour but drops the shadow); the shadow draws it everywhere else. */
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
   border-radius: var(--andes-control-radius-lg, 0.5rem);
   background-color: var(--andes-color-popover);
   color: var(--andes-color-popover-foreground);
@@ -72,7 +75,7 @@
   .andes-select__panel[data-andes-closing] {
     transform-origin: top center;
     animation: andes-select-panel-exit var(--andes-duration-fast, 120ms)
-      var(--andes-ease-in, ease-in) forwards;
+      var(--andes-ease-in, cubic-bezier(0.4, 0, 1, 1)) forwards;
   }
 
   .andes-select__panel[data-state='open'][data-side='top'],
@@ -88,20 +91,20 @@
 }
 
 .andes-select__panel:not([data-match-trigger-width]) {
-  min-width: 8rem;
+  min-width: var(--andes-size-32, 8rem);
 }
 
 /* `sm` and `md` share the base text size; only `lg` steps up, as its trigger does. */
 .andes-select__panel[data-size='lg'] {
   font-size: var(--andes-control-font-size-lg, 1rem);
-  line-height: 1.5rem;
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
 /* The scrolling part: the options and the loading/empty states, between the optional
    header and footer, which stay put. */
 .andes-select__viewport {
   box-sizing: border-box;
-  max-height: 16rem;
+  max-height: var(--andes-size-64, 16rem);
   min-height: 0;
   flex: 1 1 auto;
   overflow-y: auto;
@@ -115,11 +118,11 @@
 }
 
 .andes-select__panel-extra:first-child {
-  border-bottom: 1px solid var(--andes-color-border);
+  border-bottom: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 .andes-select__panel-extra:last-child {
-  border-top: 1px solid var(--andes-color-border);
+  border-top: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 .andes-select__listbox {
@@ -128,7 +131,7 @@
 
 /* Loading and empty states, rendered next to the listbox rather than inside it. */
 .andes-select__status {
-  padding: 0.3125rem 0.75rem;
+  padding: var(--andes-size-1-25, 0.3125rem) var(--andes-space-3, 0.75rem);
   color: var(--andes-color-muted-foreground);
   text-align: center;
 }

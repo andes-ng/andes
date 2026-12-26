@@ -1,0 +1,13 @@
+:host([hidden]) {
+  display: none;
+}
+@media print {
+  .a:not(#andes-print) {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .a:not(#andes-still) {
+    transition: none;
+  }
+}

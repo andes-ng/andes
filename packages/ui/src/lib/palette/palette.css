@@ -10,28 +10,28 @@
  * picked black or white from the fill's own lightness, so the yellow-ish hues stay readable.
  */
 :host {
-  --_andes-palette-red: #dc2626;
+  --_andes-palette-red: var(--andes-swatch-dc2626, #dc2626);
   --_andes-palette-orange: #ea580c;
-  --_andes-palette-amber: #d97706;
+  --_andes-palette-amber: var(--andes-swatch-d97706, #d97706);
   --_andes-palette-yellow: #ca8a04;
   --_andes-palette-lime: #65a30d;
-  --_andes-palette-green: #16a34a;
+  --_andes-palette-green: var(--andes-swatch-16a34a, #16a34a);
   --_andes-palette-teal: #0d9488;
   --_andes-palette-cyan: #0891b2;
-  --_andes-palette-blue: #2563eb;
+  --_andes-palette-blue: var(--andes-swatch-2563eb, #2563eb);
   --_andes-palette-indigo: #4f46e5;
   --_andes-palette-purple: #9333ea;
   --_andes-palette-magenta: #c026d3;
   --_andes-palette-pink: #db2777;
-  --_andes-palette-volcano: #fa541c;
-  --_andes-palette-gold: #faad14;
-  --_andes-palette-geekblue: #2f54eb;
+  --_andes-palette-volcano: var(--andes-swatch-fa541c, #fa541c);
+  --_andes-palette-gold: var(--andes-swatch-faad14, #faad14);
+  --_andes-palette-geekblue: var(--andes-swatch-2f54eb, #2f54eb);
 }
 
 :host-context([data-andes-theme='dark']) {
   --_andes-palette-red: #ef4444;
   --_andes-palette-orange: #f97316;
-  --_andes-palette-amber: #f59e0b;
+  --_andes-palette-amber: var(--andes-swatch-f59e0b, #f59e0b);
   --_andes-palette-yellow: #eab308;
   --_andes-palette-lime: #84cc16;
   --_andes-palette-green: #22c55e;

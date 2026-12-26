@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 import { join } from 'node:path';
 
 import { Component, signal, TemplateRef, viewChild } from '@angular/core';
@@ -454,9 +454,7 @@ describe('AndesEmpty', () => {
       expect(rule(':host', 'font-size')).toBe(
         'var(--andes-text-font-size, 0.875rem)',
       );
-      expect(rule(':host', 'line-height')).toBe(
-        'var(--andes-text-line-height, 1.375rem)',
-      );
+      expect(rule(':host', 'line-height')).toBe('1.375rem');
       expect(rule('.andes-empty__description', 'color')).toBe(
         'var(--andes-empty-color, var(--andes-color-muted-foreground))',
       );

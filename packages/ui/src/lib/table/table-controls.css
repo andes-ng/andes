@@ -11,9 +11,9 @@
 
 .andes-table-control__sr-only {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
@@ -25,9 +25,9 @@
    heavier than lucide's default stroke. */
 .andes-table-control__chevron {
   display: flex;
-  width: 1rem;
-  height: 1rem;
-  transition: transform 0.15s ease;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+  transition: transform var(--andes-motion-duration-mid, 0.15s) ease;
   --ng-icon__stroke-width: 2.5;
 }
 
@@ -49,9 +49,9 @@
   display: block;
   color: var(--andes-color-muted-foreground);
   font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.875rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
   font-weight: normal;
-  line-height: 1.375rem;
+  line-height: var(--andes-text-line-height, 1.375rem);
   text-align: center;
   white-space: normal;
 }
@@ -70,15 +70,15 @@
 /* Leaf rows of tree data: keeps their content in line with expandable siblings. */
 .andes-table-control__expand-spacer {
   display: inline-block;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--andes-size-6, 1.5rem);
+  height: var(--andes-size-6, 1.5rem);
 }
 
 /* The caret of the selection menu button. */
 .andes-table-control__caret {
   display: flex;
-  width: 0.75rem;
-  height: 0.75rem;
+  width: var(--andes-size-3, 0.75rem);
+  height: var(--andes-size-3, 0.75rem);
   --ng-icon__stroke-width: 2.5;
 }
 
@@ -90,8 +90,10 @@
   color: var(--andes-color-muted-foreground);
 }
 
-.andes-table-control__expand ::ng-deep .andes-button:hover:not(:disabled) {
-  color: var(--andes-color-foreground);
+@media (hover: hover) {
+  .andes-table-control__expand ::ng-deep .andes-button:hover:not(:disabled) {
+    color: var(--andes-color-foreground);
+  }
 }
 
 .andes-table-icon-button {
@@ -108,12 +110,13 @@
   height: 100%;
 }
 
-.andes-table-icon-button
-  ::ng-deep
-  .andes-button--ghost:hover:not(:disabled):not([data-disabled]) {
-  background-color: color-mix(
-    in srgb,
-    var(--andes-color-accent) 55%,
-    transparent
-  );
+@media (hover: hover) {
+  /* prettier-ignore */
+  .andes-table-icon-button ::ng-deep .andes-button--ghost:hover:not(:disabled):not([data-disabled]) {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-accent) 55%,
+      transparent
+    );
+  }
 }

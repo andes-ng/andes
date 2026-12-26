@@ -21,9 +21,12 @@ import { AndesSelectState } from './select-state';
   styles: `
     :host {
       display: block;
-      height: 1px;
-      margin: var(--andes-space-1) 0;
+      box-sizing: content-box;
+      height: var(--andes-px-1, 1px);
+      /* The room around the line is padding the fill stops short of: the host takes no margin. */
+      padding-block: var(--andes-space-1);
       background-color: var(--andes-color-border);
+      background-clip: content-box;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

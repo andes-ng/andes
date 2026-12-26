@@ -4,16 +4,17 @@
   display: grid;
   gap: var(--andes-space-2);
   box-sizing: border-box;
-  width: 15rem;
+  width: var(--andes-size-60, 15rem);
   max-width: 100%;
   padding: var(--andes-space-2);
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
 }
 
 :host(.andes-table-filter-panel--pair) {
   grid-template-columns: 1fr 1fr;
-  width: 18rem;
+  --_value-table-filter-panels-width: 18rem;
+  width: var(--_value-table-filter-panels-width);
 }
 
 .andes-table-filter-panel__label {
@@ -24,6 +25,6 @@
 
 .andes-table-filter-panel__caption {
   color: var(--andes-color-muted-foreground);
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }

@@ -1,12 +1,13 @@
 import type { AndesOverlayCloseReason } from '@andes-ng/primitives';
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFileSync } from 'node:fs';
+import { readSource as readFileSync } from '../../testing/source-file';
 
 import { declaredValue, expectLength } from '../../testing/computed-style';
 import { ANDES_ALERT_DIALOG_IMPORTS, AndesAlertDialog } from './alert-dialog';
 import { ANDES_DIALOG_IMPORTS, AndesDialog } from './dialog';
 import type { AndesDialogSize } from './dialog-base';
+import { plain } from '../../testing/resolve-literals';
 
 /**
  * jsdom reports zero geometry for every element, which makes CDK's
@@ -581,10 +582,10 @@ describe('AndesDialog', () => {
       const title = getComputedStyle(inDialog('title'));
       expectLength(title.fontSize, '1rem');
       expectLength(title.lineHeight, '1.5rem');
-      expect(title.fontWeight).toBe('600');
+      expect(plain(title.fontWeight)).toBe('600');
       const body = getComputedStyle(surface());
       expect(body.fontSize).toBe('var(--andes-text-font-size, 0.875rem)');
-      expect(body.lineHeight).toBe('var(--andes-text-line-height, 1.375rem)');
+      expect(plain(body.lineHeight)).toBe('1.375rem');
     });
 
     it('stacks on the modal z-index layer', async () => {

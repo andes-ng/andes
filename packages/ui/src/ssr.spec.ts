@@ -117,6 +117,7 @@ const TEMPLATES: Record<string, string> = {
   qrCode: `<andes-qr-code value="andes" />`,
   radio: `<andes-radio-group><andes-radio value="a">A</andes-radio></andes-radio-group>`,
   rate: `<andes-rate />`,
+  scrollArea: `<andes-scroll-area>x</andes-scroll-area>`,
   segmented: `<andes-segmented [options]="['a', 'b']" />
     <andes-segmented><andes-segmented-option value="a">A</andes-segmented-option></andes-segmented>`,
   select: `<andes-select><andes-select-trigger><andes-select-value /></andes-select-trigger>

@@ -49,7 +49,7 @@
 
 /* Horizontal: pull each control over the previous one's border, square the inner corners. */
 andes-space-compact.andes-space-compact--horizontal > :not(:first-child) {
-  margin-inline-start: -1px;
+  margin-inline-start: calc(-1 * var(--andes-px-1, 1px));
 }
 
 andes-space-compact.andes-space-compact--horizontal > :not(:first-child),
@@ -66,7 +66,7 @@ andes-space-compact.andes-space-compact--horizontal > :not(:last-child) > * {
 
 /* Vertical: the same along the block axis. */
 andes-space-compact.andes-space-compact--vertical > :not(:first-child) {
-  margin-block-start: -1px;
+  margin-block-start: calc(-1 * var(--andes-px-1, 1px));
 }
 
 andes-space-compact.andes-space-compact--vertical > :not(:first-child),
@@ -82,15 +82,21 @@ andes-space-compact.andes-space-compact--vertical > :not(:last-child) > * {
 }
 
 /* The control being used sits above its neighbours so its border and focus ring are whole. */
-andes-space-compact.andes-space-compact > :is(:hover, :focus-within),
+@media (hover: hover) {
+  andes-space-compact.andes-space-compact > :hover {
+    z-index: var(--andes-z-index-lifted);
+  }
+}
+
+andes-space-compact.andes-space-compact > :focus-within,
 andes-space-compact.andes-space-compact > [aria-expanded='true'],
 andes-space-compact.andes-space-compact > [data-state='open'] {
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted);
 }
 
 /* Kept apart so a browser without :has() still applies the rule above. */
 andes-space-compact.andes-space-compact > :has([aria-expanded='true']) {
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted);
 }
 
 andes-space-compact.andes-space-compact > [disabled],

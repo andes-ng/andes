@@ -310,13 +310,13 @@ describe('AndesSpaceCompact', () => {
 
     it('collapses the shared border with a 1px overlap along the inline axis', () => {
       expect(css).toMatch(
-        /andes-space-compact--horizontal > :not\(:first-child\) \{ margin-inline-start: -1px;/,
+        /andes-space-compact--horizontal > :not\(:first-child\) \{ margin-inline-start: calc\(-1 \* var\(--andes-px-1, 1px\)\);/,
       );
     });
 
     it('collapses it along the block axis when vertical', () => {
       expect(css).toMatch(
-        /andes-space-compact--vertical > :not\(:first-child\) \{ margin-block-start: -1px;/,
+        /andes-space-compact--vertical > :not\(:first-child\) \{ margin-block-start: calc\(-1 \* var\(--andes-px-1, 1px\)\);/,
       );
     });
 
@@ -330,7 +330,12 @@ describe('AndesSpaceCompact', () => {
     });
 
     it('raises the hovered, focused and open control', () => {
-      expect(css).toMatch(/:is\(:hover, :focus-within\)[^{]*\{ z-index: 1;/);
+      expect(css).toMatch(
+        /@media \(hover: hover\) \{ [^{]*> :hover \{ z-index: var\(--andes-z-index-lifted\);/,
+      );
+      expect(css).toMatch(
+        /> :focus-within,[^{]*\{ z-index: var\(--andes-z-index-lifted\);/,
+      );
       expect(css).toContain("[aria-expanded='true']");
     });
 

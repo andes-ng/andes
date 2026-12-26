@@ -1260,7 +1260,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:e8ae28fe6987902a96bb776287d251119c3fedfdc25f531bea16fc6656ab779d
+  content_hash: sha256:e1135b8f6c224fe3dd6afbe6a528c647b150a9e62b586df8e30ac6fa62ad2a1e
 - kind: project-relative
   target: antigravity
   value: .agents/skills/plan-task
@@ -2160,7 +2160,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:e8ae28fe6987902a96bb776287d251119c3fedfdc25f531bea16fc6656ab779d
+  content_hash: sha256:e1135b8f6c224fe3dd6afbe6a528c647b150a9e62b586df8e30ac6fa62ad2a1e
 - kind: project-relative
   target: claude
   value: .claude/skills/plan-task
@@ -2253,7 +2253,7 @@ local_deployed_file_hashes:
   .agents/skills/fix-bug/SKILL.md: sha256:5da2794a04608594be10e632ee090b7feff9cc242a09861fba21f0dda0ece6f2
   .agents/skills/grilling/SKILL.md: sha256:5b518202122aef635453127dc5ff0ff4e40b43010d59f75c5b1b950c74ce113d
   .agents/skills/implement-phase/SKILL.md: sha256:bdc53264cdd9eb14ba4fa1f7be4ed81d3adffac927c85c27723b24f1254015db
-  .agents/skills/new-component/SKILL.md: sha256:e8ae28fe6987902a96bb776287d251119c3fedfdc25f531bea16fc6656ab779d
+  .agents/skills/new-component/SKILL.md: sha256:e1135b8f6c224fe3dd6afbe6a528c647b150a9e62b586df8e30ac6fa62ad2a1e
   .agents/skills/plan-task/SKILL.md: sha256:1e64006b12c2fc8c989361a6c7aab96d6a8993726776c9e364821b788e24f1b0
   .claude/hooks/andes-ng/protect-secrets.py: sha256:dd3376082efdf0e652ab3501e7db7b3a5cfeff4a7e9dc3e03d2d65fbb0bd381c
   .claude/skills/create-rule/SKILL.md: sha256:12e494330aae98e094af4cba540bd50666ee858a41d5849f6c8da34ca2029bd3
@@ -2261,5 +2261,5 @@ local_deployed_file_hashes:
   .claude/skills/fix-bug/SKILL.md: sha256:5da2794a04608594be10e632ee090b7feff9cc242a09861fba21f0dda0ece6f2
   .claude/skills/grilling/SKILL.md: sha256:5b518202122aef635453127dc5ff0ff4e40b43010d59f75c5b1b950c74ce113d
   .claude/skills/implement-phase/SKILL.md: sha256:bdc53264cdd9eb14ba4fa1f7be4ed81d3adffac927c85c27723b24f1254015db
-  .claude/skills/new-component/SKILL.md: sha256:e8ae28fe6987902a96bb776287d251119c3fedfdc25f531bea16fc6656ab779d
+  .claude/skills/new-component/SKILL.md: sha256:e1135b8f6c224fe3dd6afbe6a528c647b150a9e62b586df8e30ac6fa62ad2a1e
   .claude/skills/plan-task/SKILL.md: sha256:1e64006b12c2fc8c989361a6c7aab96d6a8993726776c9e364821b788e24f1b0

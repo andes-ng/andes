@@ -308,7 +308,11 @@ function isBounded(selector, file) {
   );
   if (SCOPE.test(clean.slice(0, clean.search(NG_DEEP)))) return true;
   const block = `andes-${basename(dirname(file))}`;
-  return new RegExp(`\\.${block}(?![a-zA-Z0-9])`).test(clean);
+  // The class of the block, and not a longer class that only starts like it.
+  return clean
+    .split(`.${block}`)
+    .slice(1)
+    .some((after) => !/^[a-zA-Z0-9]/.test(after));
 }
 
 const scopedNgDeep = rule('scoped-ng-deep', (root, report) => {
@@ -328,13 +332,13 @@ function isUnencapsulated(file) {
   if (file.endsWith('.ts')) return uses(readFileSync(file, 'utf8'));
   const folder = dirname(file);
   if (!existsSync(folder)) return false;
-  const reference = new RegExp(
-    `['"]\\./${basename(file).replaceAll('.', '\\.')}['"]`,
-  );
+  const quoted = [`'./${basename(file)}'`, `"./${basename(file)}"`];
   return readdirSync(folder)
     .filter((name) => name.endsWith('.ts'))
     .map((name) => readFileSync(join(folder, name), 'utf8'))
-    .some((source) => reference.test(source) && uses(source));
+    .some(
+      (source) => quoted.some((path) => source.includes(path)) && uses(source),
+    );
 }
 
 const scopedUnencapsulated = rule('scoped-unencapsulated', (root, report) => {

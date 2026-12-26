@@ -308,11 +308,12 @@ export interface AndesSplitterStoredLayout {
 }
 
 export function readStoredLayout(
+  view: Pick<Window, 'localStorage'> | null,
   key: string,
   panelCount: number,
 ): AndesSplitterStoredLayout | null {
   try {
-    const raw = globalThis.localStorage?.getItem(storageName(key));
+    const raw = view?.localStorage.getItem(storageName(key));
     if (!raw) {
       return null;
     }
@@ -337,11 +338,12 @@ export function readStoredLayout(
 }
 
 export function writeStoredLayout(
+  view: Pick<Window, 'localStorage'> | null,
   key: string,
   layout: AndesSplitterStoredLayout,
 ): void {
   try {
-    globalThis.localStorage?.setItem(storageName(key), JSON.stringify(layout));
+    view?.localStorage.setItem(storageName(key), JSON.stringify(layout));
   } catch {
     // Storage can be full, blocked or absent (private windows, SSR): persistence is best effort.
   }

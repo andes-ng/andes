@@ -16,6 +16,7 @@ import {
   signal,
   untracked,
   viewChildren,
+  DOCUMENT,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft } from '@ng-icons/lucide';
@@ -116,6 +117,7 @@ const DEFAULT_HANDLE_LENGTH = 1;
 })
 export class AndesSplitter {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly document = inject(DOCUMENT);
 
   /** `horizontal` lays panes out side by side, `vertical` stacks them. */
   readonly orientation = input<AndesSplitterOrientation>('horizontal');
@@ -319,7 +321,9 @@ export class AndesSplitter {
     const key = this.storageKey();
     if (key) {
       try {
-        globalThis.localStorage?.removeItem(`andes-splitter:${key}`);
+        this.document.defaultView?.localStorage.removeItem(
+          `andes-splitter:${key}`,
+        );
       } catch {
         // Best effort, like every other storage access here.
       }
@@ -436,7 +440,10 @@ export class AndesSplitter {
     // Saved and bound sizes only seed the very first layout; later relayouts follow the panes.
     const seed = !current && !ignoreStored;
     const key = this.storageKey();
-    const stored = key && seed ? readStoredLayout(key, specs.length) : null;
+    const stored =
+      key && seed
+        ? readStoredLayout(this.document.defaultView, key, specs.length)
+        : null;
     const requested = seed ? this.sizes() : undefined;
     let effective = specs;
     if (stored) {
@@ -509,7 +516,7 @@ export class AndesSplitter {
     if (!key || !layout || layout.available <= 0) {
       return;
     }
-    writeStoredLayout(key, {
+    writeStoredLayout(this.document.defaultView, key, {
       v: 1,
       fractions: layout.sizes.map((size) => size / layout.available),
       restore: layout.sizes.map((_, i) => {

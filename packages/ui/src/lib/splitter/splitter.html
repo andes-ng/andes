@@ -32,7 +32,9 @@
   (pointercancel)="onHandlePointerCancel($event)"
   (lostpointercapture)="onHandlePointerCancel($event)"
   (keydown)="onHandleKeydown($event, i)"
->
+></div>
+<!-- Beside the separator, never inside it: a control cannot hold other controls. -->
+<div class="andes-splitter__anchor">
   <span class="andes-splitter__grip" aria-hidden="true">
     @if (h.startCollapsible) {
     <button
@@ -41,7 +43,6 @@
       tabindex="-1"
       data-side="start"
       [attr.title]="h.startCollapsed ? expandLabel() : collapseLabel()"
-      (pointerdown)="$event.stopPropagation()"
       (click)="toggleFromHandle(i, 'start')"
     >
       <ng-icon
@@ -60,7 +61,6 @@
       tabindex="-1"
       data-side="end"
       [attr.title]="h.endCollapsed ? expandLabel() : collapseLabel()"
-      (pointerdown)="$event.stopPropagation()"
       (click)="toggleFromHandle(i, 'end')"
     >
       <ng-icon

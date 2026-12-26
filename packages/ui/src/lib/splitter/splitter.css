@@ -57,7 +57,7 @@
 
 .andes-splitter__handle {
   position: relative;
-  z-index: 1;
+  z-index: var(--andes-z-index-lifted, 1);
   flex: none;
   box-sizing: border-box;
   background: var(--andes-splitter-line, var(--andes-color-border));
@@ -69,12 +69,12 @@
 }
 
 :host([data-orientation='horizontal']) > .andes-splitter__handle {
-  width: 1px;
+  width: var(--andes-px-1, 1px);
   cursor: col-resize;
 }
 
 :host([data-orientation='vertical']) > .andes-splitter__handle {
-  height: 1px;
+  height: var(--andes-px-1, 1px);
   cursor: row-resize;
 }
 
@@ -86,45 +86,83 @@
 }
 
 :host([data-orientation='horizontal']) > .andes-splitter__handle::before {
-  inset-inline: calc((var(--andes-splitter-hit-area, 9px) - 1px) / -2);
+  inset-inline: calc(
+    (
+        var(--andes-splitter-hit-area, var(--andes-px-9, 9px)) -
+          var(--andes-px-1, 1px)
+      ) /
+      -2
+  );
 }
 
 :host([data-orientation='vertical']) > .andes-splitter__handle::before {
-  inset-block: calc((var(--andes-splitter-hit-area, 9px) - 1px) / -2);
+  inset-block: calc(
+    (
+        var(--andes-splitter-hit-area, var(--andes-px-9, 9px)) -
+          var(--andes-px-1, 1px)
+      ) /
+      -2
+  );
 }
 
-.andes-splitter__handle:hover,
 .andes-splitter__handle[data-state='dragging'] {
   background: var(--andes-splitter-line-active, var(--andes-color-primary));
 }
 
+@media (hover: hover) {
+  .andes-splitter__handle:hover,
+  .andes-splitter__handle:has(+ .andes-splitter__anchor:hover) {
+    background: var(--andes-splitter-line-active, var(--andes-color-primary));
+  }
+}
+
 .andes-splitter__handle:focus-visible {
   background: var(--andes-splitter-line-active, var(--andes-color-primary));
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
 }
 
 .andes-splitter__handle[data-state='locked'] {
   cursor: default;
 }
 
-.andes-splitter__handle[data-state='locked']:hover {
-  background: var(--andes-splitter-line, var(--andes-color-border));
+@media (hover: hover) {
+  /* prettier-ignore */
+  .andes-splitter__handle[data-state='locked']:hover,
+  .andes-splitter__handle[data-state='locked']:has(+ .andes-splitter__anchor:hover) {
+    background: var(--andes-splitter-line, var(--andes-color-border));
+  }
 }
 
 /* --- Grip: dots + collapse buttons, centred on the handle --------------------------------- */
 
-.andes-splitter__grip {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  translate: -50% -50%;
+/* A box of no size right after the separator, moved back to the middle of its line. */
+.andes-splitter__anchor {
+  position: relative;
+  z-index: var(--andes-z-index-lifted, 1);
+  inset-inline-start: calc(-0.5 * var(--andes-px-1, 1px));
   display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+}
+
+:host([data-orientation='vertical']) > .andes-splitter__anchor {
+  inset-inline-start: 0;
+  inset-block-start: calc(-0.5 * var(--andes-px-1, 1px));
+  width: auto;
+  height: 0;
+}
+
+.andes-splitter__grip {
+  display: flex;
+  flex: none;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--andes-color-border);
+  gap: var(--andes-px-2, 2px);
+  padding: var(--andes-px-2, 2px);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--andes-radius-sm);
   background: var(--andes-color-background);
   color: var(--andes-color-muted-foreground);
@@ -138,33 +176,56 @@
   flex-direction: row;
 }
 
-.andes-splitter__handle:hover .andes-splitter__grip,
-.andes-splitter__handle:focus-visible .andes-splitter__grip,
-.andes-splitter__handle[data-state='dragging'] .andes-splitter__grip,
-.andes-splitter__handle[data-collapsed] .andes-splitter__grip {
+/* The grip lets the pointer through to the separator under it; only its buttons take it. */
+/* prettier-ignore */
+.andes-splitter__handle:focus-visible + .andes-splitter__anchor .andes-splitter__grip,
+.andes-splitter__handle[data-state='dragging'] + .andes-splitter__anchor .andes-splitter__grip,
+.andes-splitter__handle[data-collapsed] + .andes-splitter__anchor .andes-splitter__grip {
   opacity: 1;
 }
 
-.andes-splitter__handle:hover .andes-splitter__grip,
-.andes-splitter__handle:focus-visible .andes-splitter__grip,
-.andes-splitter__handle[data-collapsed] .andes-splitter__grip {
+/* prettier-ignore */
+.andes-splitter__handle:focus-visible + .andes-splitter__anchor .andes-splitter__collapse,
+.andes-splitter__handle[data-collapsed] + .andes-splitter__anchor .andes-splitter__collapse {
   pointer-events: auto;
+}
+
+@media (hover: hover) {
+  /* prettier-ignore */
+  .andes-splitter__handle:hover + .andes-splitter__anchor .andes-splitter__grip,
+  .andes-splitter__anchor:hover .andes-splitter__grip {
+    opacity: 1;
+  }
+
+  /* prettier-ignore */
+  .andes-splitter__handle:hover + .andes-splitter__anchor .andes-splitter__collapse,
+  .andes-splitter__anchor:hover .andes-splitter__collapse {
+    pointer-events: auto;
+  }
 }
 
 /* Three dots, drawn with a gradient so there is no extra markup per dot. */
 .andes-splitter__dots {
   flex: none;
-  width: 4px;
-  height: 14px;
-  background: radial-gradient(circle, currentcolor 1px, transparent 1.5px)
-    center / 4px 5px repeat-y;
+  width: var(--andes-px-4, 4px);
+  height: var(--andes-px-14, 14px);
+  background: radial-gradient(
+      circle,
+      currentcolor var(--andes-px-1, 1px),
+      transparent var(--andes-px-1-5, 1.5px)
+    )
+    center / var(--andes-px-4, 4px) var(--andes-px-5, 5px) repeat-y;
 }
 
 :host([data-orientation='vertical']) .andes-splitter__dots {
-  width: 14px;
-  height: 4px;
-  background: radial-gradient(circle, currentcolor 1px, transparent 1.5px)
-    center / 5px 4px repeat-x;
+  width: var(--andes-px-14, 14px);
+  height: var(--andes-px-4, 4px);
+  background: radial-gradient(
+      circle,
+      currentcolor var(--andes-px-1, 1px),
+      transparent var(--andes-px-1-5, 1.5px)
+    )
+    center / var(--andes-px-5, 5px) var(--andes-px-4, 4px) repeat-x;
 }
 
 .andes-splitter__collapse {
@@ -172,8 +233,8 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  inline-size: 16px;
-  block-size: 16px;
+  inline-size: var(--andes-px-16, 16px);
+  block-size: var(--andes-px-16, 16px);
   margin: 0;
   padding: 0;
   border: 0;
@@ -182,6 +243,7 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
+  pointer-events: none;
   transition:
     background-color var(--andes-motion-duration-mid, 150ms)
       var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
@@ -189,9 +251,11 @@
       var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 }
 
-.andes-splitter__collapse:hover {
-  background: var(--andes-color-accent);
-  color: var(--andes-color-foreground);
+@media (hover: hover) {
+  .andes-splitter__collapse:hover {
+    background: var(--andes-color-accent);
+    color: var(--andes-color-foreground);
+  }
 }
 
 /* The chevron is lucide's, in a 10px `ng-icon` (a flex box, so its svg never sits on a text
@@ -207,6 +271,9 @@
 @media (hover: none) {
   .andes-splitter__grip {
     opacity: 1;
+  }
+
+  .andes-splitter__collapse {
     pointer-events: auto;
   }
 }
@@ -215,7 +282,7 @@
 
 .andes-splitter__preview {
   position: absolute;
-  z-index: 2;
+  z-index: var(--andes-z-index-raised, 2);
   background: var(--andes-color-primary);
   opacity: 0.7;
   pointer-events: none;
@@ -223,14 +290,14 @@
 
 :host([data-orientation='horizontal']) > .andes-splitter__preview {
   inset-block: 0;
-  inline-size: 2px;
-  margin-inline-start: -1px;
+  inline-size: var(--andes-px-2, 2px);
+  margin-inline-start: calc(-1 * var(--andes-px-1, 1px));
 }
 
 :host([data-orientation='vertical']) > .andes-splitter__preview {
   inset-inline: 0;
-  block-size: 2px;
-  margin-block-start: -1px;
+  block-size: var(--andes-px-2, 2px);
+  margin-block-start: calc(-1 * var(--andes-px-1, 1px));
 }
 
 @media (prefers-reduced-motion: reduce) {

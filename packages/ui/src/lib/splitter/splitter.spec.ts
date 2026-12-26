@@ -535,6 +535,13 @@ describe('AndesSplitter', () => {
       expect(chevron()?.style.rotate).toBe('180deg');
     });
 
+    it('keeps the collapse buttons outside the separator, which is itself a control', () => {
+      const { root, handle } = createHost(collapsible);
+
+      expect(handle().querySelector('button')).toBeNull();
+      expect(root.querySelector('.andes-splitter__collapse')).not.toBeNull();
+    });
+
     it('collapses with the handle button', () => {
       const { root, sizes, refresh } = createHost(collapsible);
 
@@ -711,8 +718,10 @@ describe('AndesSplitter', () => {
     );
 
     it('has a 9px grab area around a 1px line', () => {
-      expect(css).toContain('--andes-splitter-hit-area, 9px');
-      expect(css).toMatch(/width: 1px;/);
+      expect(css).toContain(
+        '--andes-splitter-hit-area, var(--andes-px-9, 9px)',
+      );
+      expect(css).toContain('width: var(--andes-px-1, 1px);');
     });
 
     it('disables text selection while dragging', () => {
@@ -723,7 +732,9 @@ describe('AndesSplitter', () => {
 
     it('shows the focus ring on keyboard focus only', () => {
       expect(css).toContain('.andes-splitter__handle:focus-visible');
-      expect(css).toContain('outline: 2px solid var(--andes-color-focus-ring)');
+      expect(css).toContain(
+        'outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring)',
+      );
     });
 
     it('uses logical properties for the grab area', () => {

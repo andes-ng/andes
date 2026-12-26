@@ -243,25 +243,25 @@ describe('stored layout', () => {
   afterEach(() => localStorage.clear());
 
   it('round-trips a layout', () => {
-    writeStoredLayout('k', {
+    writeStoredLayout(window, 'k', {
       v: 1,
       fractions: [0.25, 0.75],
       restore: [null, null],
       collapsed: [false, false],
     });
-    expect(readStoredLayout('k', 2)?.fractions).toEqual([0.25, 0.75]);
+    expect(readStoredLayout(window, 'k', 2)?.fractions).toEqual([0.25, 0.75]);
   });
 
   it('ignores a layout for a different number of panes or broken data', () => {
-    writeStoredLayout('k', {
+    writeStoredLayout(window, 'k', {
       v: 1,
       fractions: [1],
       restore: [],
       collapsed: [],
     });
-    expect(readStoredLayout('k', 2)).toBeNull();
+    expect(readStoredLayout(window, 'k', 2)).toBeNull();
     localStorage.setItem('andes-splitter:bad', '{oops');
-    expect(readStoredLayout('bad', 2)).toBeNull();
-    expect(readStoredLayout('missing', 2)).toBeNull();
+    expect(readStoredLayout(window, 'bad', 2)).toBeNull();
+    expect(readStoredLayout(window, 'missing', 2)).toBeNull();
   });
 });

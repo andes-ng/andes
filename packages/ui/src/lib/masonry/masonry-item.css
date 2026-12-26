@@ -1,0 +1,28 @@
+/* Fallback (server or before the first measurement): items flow through CSS columns. */
+:host {
+  display: block;
+  box-sizing: border-box;
+  break-inside: avoid;
+  /* The gap under an item is inner padding; the screen owns the space outside a component. */
+  padding-block-end: var(--andes-masonry-gutter-y, var(--andes-px-16, 16px));
+}
+
+/* Measured layout: the masonry positions each item absolutely, in source order. */
+:host([data-layout='js']) {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  /* The layout adds its own vertical gutter to each measured height. */
+  padding-block-end: 0;
+}
+
+/* The slide the masonry binds to a projected item. */
+:host([data-layout='js']) {
+  transition: var(--_masonry-transition, none);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host([data-layout='js']) {
+    transition: none;
+  }
+}

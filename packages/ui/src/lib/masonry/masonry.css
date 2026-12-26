@@ -1,0 +1,95 @@
+/*
+ * Without JavaScript (server rendering, before the first measurement) the items flow through
+ * CSS columns. The host sets --andes-masonry-columns-<breakpoint> and the gutter equivalents.
+ */
+:host {
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  column-count: var(--andes-masonry-columns-xs, 3);
+  column-gap: var(--andes-masonry-gutter-x-xs, var(--andes-px-16, 16px));
+  --andes-masonry-gutter-y: var(
+    --andes-masonry-gutter-y-xs,
+    var(--andes-px-16, 16px)
+  );
+}
+
+@media (min-width: 576px) {
+  :host {
+    column-count: var(--andes-masonry-columns-sm, 3);
+    column-gap: var(--andes-masonry-gutter-x-sm, var(--andes-px-16, 16px));
+    --andes-masonry-gutter-y: var(
+      --andes-masonry-gutter-y-sm,
+      var(--andes-px-16, 16px)
+    );
+  }
+}
+
+@media (min-width: 768px) {
+  :host {
+    column-count: var(--andes-masonry-columns-md, 3);
+    column-gap: var(--andes-masonry-gutter-x-md, var(--andes-px-16, 16px));
+    --andes-masonry-gutter-y: var(
+      --andes-masonry-gutter-y-md,
+      var(--andes-px-16, 16px)
+    );
+  }
+}
+
+@media (min-width: 992px) {
+  :host {
+    column-count: var(--andes-masonry-columns-lg, 3);
+    column-gap: var(--andes-masonry-gutter-x-lg, var(--andes-px-16, 16px));
+    --andes-masonry-gutter-y: var(
+      --andes-masonry-gutter-y-lg,
+      var(--andes-px-16, 16px)
+    );
+  }
+}
+
+@media (min-width: 1200px) {
+  :host {
+    column-count: var(--andes-masonry-columns-xl, 3);
+    column-gap: var(--andes-masonry-gutter-x-xl, var(--andes-px-16, 16px));
+    --andes-masonry-gutter-y: var(
+      --andes-masonry-gutter-y-xl,
+      var(--andes-px-16, 16px)
+    );
+  }
+}
+
+@media (min-width: 1600px) {
+  :host {
+    column-count: var(--andes-masonry-columns-xxl, 3);
+    column-gap: var(--andes-masonry-gutter-x-xxl, var(--andes-px-16, 16px));
+    --andes-masonry-gutter-y: var(
+      --andes-masonry-gutter-y-xxl,
+      var(--andes-px-16, 16px)
+    );
+  }
+}
+
+/* Once measured, items are positioned absolutely and the columns are no longer needed. */
+:host([data-layout='js']) {
+  column-count: auto;
+  column-gap: normal;
+}
+
+.andes-masonry__item {
+  display: block;
+  box-sizing: border-box;
+  break-inside: avoid;
+  margin-block-end: var(--andes-masonry-gutter-y, var(--andes-px-16, 16px));
+}
+
+/* The layout binds the slide to a custom property, so this rule wins when the preference changes
+   while the page is open. */
+.andes-masonry__item {
+  transition: var(--_masonry-transition, none);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .andes-masonry__item {
+    transition: none;
+  }
+}

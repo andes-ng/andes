@@ -141,6 +141,16 @@ const TEMPLATES: Record<string, string> = {
   kbd: `<andes-kbd shortcut="Mod+K" listen /><button type="button" andesShortcut="Mod+K">S</button><andes-kbd-group listen [keys]="['K']" /><andes-kbd-group><andes-kbd>K</andes-kbd></andes-kbd-group>`,
   markdown: `<andes-markdown source="**Bold** text" />`,
   masonry: `<andes-masonry><andes-masonry-item>a</andes-masonry-item></andes-masonry>`,
+  layout: `<andes-layout><andes-layout-header>H</andes-layout-header>
+    <andes-layout><andes-layout-sider>S</andes-layout-sider><andes-layout-content>C</andes-layout-content></andes-layout>
+    <andes-layout-footer>F</andes-layout-footer></andes-layout>
+    <andes-sidebar-provider><andes-sidebar><andes-sidebar-header>H</andes-sidebar-header>
+    <andes-sidebar-content><andes-sidebar-group><andes-sidebar-group-label>G</andes-sidebar-group-label>
+    <andes-sidebar-menu><andes-sidebar-menu-item><andes-sidebar-menu-button>B</andes-sidebar-menu-button>
+    <andes-sidebar-menu-badge>1</andes-sidebar-menu-badge><andes-sidebar-menu-sub>S</andes-sidebar-menu-sub>
+    </andes-sidebar-menu-item></andes-sidebar-menu></andes-sidebar-group></andes-sidebar-content>
+    <andes-sidebar-separator /><andes-sidebar-footer>F</andes-sidebar-footer></andes-sidebar>
+    <andes-sidebar-inset><andes-sidebar-trigger />C</andes-sidebar-inset></andes-sidebar-provider>`,
   orgChart: `<andes-org-chart [data]="[{ key: '1', label: 'A' }]" />`,
   pagination: `<andes-pagination [total]="100" />`,
   popover: `<andes-popover content="c"><button type="button">x</button></andes-popover>

@@ -18,14 +18,19 @@ settled, run `grilling` before writing code.
    and `provideAndes…` functions. A public name without `Andes` fails `source-checks.spec.ts`.
 4. **Reach other components through their barrel** (`import { AndesButton } from '../button'`), never a file inside them.
    If two components need the same internal, put it in a folder of its own with a barrel.
-5. **Test first.** `<name>.spec.ts` beside the code, titles that state behavior, the keyboard and accessibility behavior
+5. **Survive a server and clean up.** No browser global: the document comes from `inject(DOCUMENT)` or
+   `element.ownerDocument`, the rest from its `defaultView`, and browser-only work starts in `afterNextRender` (R1).
+   Whatever you start (timer, frame, listener, observer, subscription) is closed in `onCleanup` or
+   `DestroyRef.onDestroy` (R2). A button has a `type` and no `id` is fixed (V2). Add the component to the trees of
+   `packages/ui/src/ssr.spec.ts`; it fails until every exported component renders without a window.
+6. **Test first.** `<name>.spec.ts` beside the code, titles that state behavior, the keyboard and accessibility behavior
    where it applies. A value a spec knows exists comes from `must()` (`src/testing/must.ts`), never `!`.
-6. **Stories.** `<name>.stories.ts` (more files for a large component), one story per capability; library parts only,
+7. **Stories.** `<name>.stories.ts` (more files for a large component), one story per capability; library parts only,
    icons through `ng-icon`. The title follows `Group/Name/Topic`.
-7. **Publish it.** Replace the `// @slot <name>` placeholder in `packages/ui/src/index.ts` with
+8. **Publish it.** Replace the `// @slot <name>` placeholder in `packages/ui/src/index.ts` with
    `export * from './lib/<name>';`.
-8. **Version plan.** `pnpm nx release plan` (`ui: minor` for a new component) with a sentence on what it is.
-9. **Run** `pnpm nx run architecture:architecture`, `pnpm nx affected -t lint typecheck test`, then `finish-task`.
+9. **Version plan.** `pnpm nx release plan` (`ui: minor` for a new component) with a sentence on what it is.
+10. **Run** `pnpm nx run architecture:architecture`, `pnpm nx affected -t lint typecheck test`, then `finish-task`.
 
 ## Never
 

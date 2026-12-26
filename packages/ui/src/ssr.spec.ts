@@ -108,6 +108,16 @@ const TEMPLATES: Record<string, string> = {
   input: `<andes-input-group><andes-input [clearable]="true" /></andes-input-group><andes-input-number />
     <andes-input-otp /><andes-input-password /><andes-input-search />
     <andes-textarea [autoSize]="true" /><andes-mentions [options]="[]" />`,
+  layout: `<andes-layout><andes-layout-header>H</andes-layout-header>
+    <andes-layout><andes-layout-sider>S</andes-layout-sider><andes-layout-content>C</andes-layout-content></andes-layout>
+    <andes-layout-footer>F</andes-layout-footer></andes-layout>
+    <andes-sidebar-provider><andes-sidebar><andes-sidebar-header>H</andes-sidebar-header>
+    <andes-sidebar-content><andes-sidebar-group><andes-sidebar-group-label>G</andes-sidebar-group-label>
+    <andes-sidebar-menu><andes-sidebar-menu-item><andes-sidebar-menu-button>B</andes-sidebar-menu-button>
+    <andes-sidebar-menu-badge>1</andes-sidebar-menu-badge><andes-sidebar-menu-sub>S</andes-sidebar-menu-sub>
+    </andes-sidebar-menu-item></andes-sidebar-menu></andes-sidebar-group></andes-sidebar-content>
+    <andes-sidebar-separator /><andes-sidebar-footer>F</andes-sidebar-footer></andes-sidebar>
+    <andes-sidebar-inset><andes-sidebar-trigger />C</andes-sidebar-inset></andes-sidebar-provider>`,
   orgChart: `<andes-org-chart [data]="[{ key: '1', label: 'A' }]" />`,
   pagination: `<andes-pagination [total]="100" />`,
   popover: `<andes-popover content="c"><button type="button">x</button></andes-popover>

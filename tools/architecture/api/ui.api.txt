@@ -2076,6 +2076,21 @@ interface AndesFlatTreeNode
   .posInSet
   .setSize
   .title
+class AndesFlex
+type AndesFlexAlign
+function andesFlexGap
+type AndesFlexGapSize
+type AndesFlexJustify
+class AndesFlexLayout
+  .align
+  .flex
+  .gap
+  .inline
+  .justify
+  .reverse
+  .vertical
+  .wrap
+type AndesFlexWrap
 function andesFoldText
 class AndesForm
   .canSubmit

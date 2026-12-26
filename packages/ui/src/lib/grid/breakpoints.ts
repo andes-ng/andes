@@ -8,6 +8,7 @@ import {
   PLATFORM_ID,
   signal,
   Signal,
+  DOCUMENT,
 } from '@angular/core';
 
 export type AndesBreakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
@@ -83,18 +84,17 @@ export class AndesBreakpointService {
   readonly current: Signal<AndesBreakpoint> = this.state.asReadonly();
 
   constructor() {
-    if (
-      !isPlatformBrowser(inject(PLATFORM_ID)) ||
-      typeof window === 'undefined' ||
-      typeof window.matchMedia !== 'function'
-    ) {
+    const view = isPlatformBrowser(inject(PLATFORM_ID))
+      ? inject(DOCUMENT).defaultView
+      : null;
+    if (typeof view?.matchMedia !== 'function') {
       return;
     }
 
     const queries = ANDES_BREAKPOINT_NAMES.filter((name) => name !== 'xs').map(
       (name) => ({
         name,
-        list: window.matchMedia(`(min-width: ${ANDES_BREAKPOINTS[name]}px)`),
+        list: view.matchMedia(`(min-width: ${ANDES_BREAKPOINTS[name]}px)`),
       }),
     );
     const update = () => {

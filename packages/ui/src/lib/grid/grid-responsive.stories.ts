@@ -131,7 +131,7 @@ export const Responsive: Story = {
         <andes-col [xs]="24" [md]="{ span: 10, offset: 2 }"><div class="cell">offset 2 from md</div></andes-col>
         <andes-col [xs]="0" [md]="12"><div class="cell cell--alt">hidden below md</div></andes-col>
       </andes-row>
-      <p class="caption">Responsive gutter: [{ xs: 8, md: 24, xl: 40 }, { xs: 8, md: 24 }]</p>
+      <p class="caption">Responsive gutter: 8px, 24px from md and 40px from xl across; 8px, then 24px from md, down.</p>
       <andes-row [gutter]="gutter">
         @for (n of [1, 2, 3, 4, 5, 6]; track n) {
           <andes-col [xs]="24" [sm]="12" [lg]="8"><div class="cell" [class.cell--alt]="n % 2 === 0">{{ n }}</div></andes-col>

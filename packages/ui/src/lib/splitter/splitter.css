@@ -1,0 +1,310 @@
+/*
+ * Styling hooks (all optional):
+ *   --andes-splitter-line            colour of the 1px separator line
+ *   --andes-splitter-line-active     colour while hovered, focused or dragged
+ *   --andes-splitter-hit-area        total width of the grab area (default 9px)
+ */
+:host {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--andes-font-family), sans-serif;
+  font-size: var(--andes-text-font-size, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
+  color: var(--andes-color-foreground);
+}
+
+:host([data-orientation='vertical']) {
+  flex-direction: column;
+}
+
+.andes-splitter__panel {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.andes-splitter__panel[data-state='collapsed'] {
+  overflow: hidden;
+}
+
+/* While a handle is dragged the panes stop reacting to the pointer (iframes, text) and nothing
+   can be selected. */
+:host([data-dragging]) {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:host([data-dragging]) .andes-splitter__panel {
+  pointer-events: none;
+}
+
+:host([data-dragging][data-orientation='horizontal']) {
+  cursor: col-resize;
+}
+
+:host([data-dragging][data-orientation='vertical']) {
+  cursor: row-resize;
+}
+
+/* --- Handle ------------------------------------------------------------------------------- */
+
+.andes-splitter__handle {
+  position: relative;
+  z-index: var(--andes-z-index-lifted, 1);
+  flex: none;
+  box-sizing: border-box;
+  background: var(--andes-splitter-line, var(--andes-color-border));
+  outline: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--andes-motion-duration-mid, 150ms)
+    var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
+}
+
+:host([data-orientation='horizontal']) > .andes-splitter__handle {
+  width: var(--andes-px-1, 1px);
+  cursor: col-resize;
+}
+
+:host([data-orientation='vertical']) > .andes-splitter__handle {
+  height: var(--andes-px-1, 1px);
+  cursor: row-resize;
+}
+
+/* The line is 1px but the grab area is 9px wide, centred on it. */
+.andes-splitter__handle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+:host([data-orientation='horizontal']) > .andes-splitter__handle::before {
+  inset-inline: calc(
+    (
+        var(--andes-splitter-hit-area, var(--andes-px-9, 9px)) -
+          var(--andes-px-1, 1px)
+      ) /
+      -2
+  );
+}
+
+:host([data-orientation='vertical']) > .andes-splitter__handle::before {
+  inset-block: calc(
+    (
+        var(--andes-splitter-hit-area, var(--andes-px-9, 9px)) -
+          var(--andes-px-1, 1px)
+      ) /
+      -2
+  );
+}
+
+.andes-splitter__handle[data-state='dragging'] {
+  background: var(--andes-splitter-line-active, var(--andes-color-primary));
+}
+
+@media (hover: hover) {
+  .andes-splitter__handle:hover,
+  .andes-splitter__handle:has(+ .andes-splitter__anchor:hover) {
+    background: var(--andes-splitter-line-active, var(--andes-color-primary));
+  }
+}
+
+.andes-splitter__handle:focus-visible {
+  background: var(--andes-splitter-line-active, var(--andes-color-primary));
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
+}
+
+.andes-splitter__handle[data-state='locked'] {
+  cursor: default;
+}
+
+@media (hover: hover) {
+  /* prettier-ignore */
+  .andes-splitter__handle[data-state='locked']:hover,
+  .andes-splitter__handle[data-state='locked']:has(+ .andes-splitter__anchor:hover) {
+    background: var(--andes-splitter-line, var(--andes-color-border));
+  }
+}
+
+/* --- Grip: dots + collapse buttons, centred on the handle --------------------------------- */
+
+/* A box of no size right after the separator, moved back to the middle of its line. */
+.andes-splitter__anchor {
+  position: relative;
+  z-index: var(--andes-z-index-lifted, 1);
+  inset-inline-start: calc(-0.5 * var(--andes-px-1, 1px));
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+}
+
+:host([data-orientation='vertical']) > .andes-splitter__anchor {
+  inset-inline-start: 0;
+  inset-block-start: calc(-0.5 * var(--andes-px-1, 1px));
+  width: auto;
+  height: 0;
+}
+
+.andes-splitter__grip {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--andes-px-2, 2px);
+  padding: var(--andes-px-2, 2px);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-radius-sm);
+  background: var(--andes-color-background);
+  color: var(--andes-color-muted-foreground);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--andes-motion-duration-mid, 150ms)
+    var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
+}
+
+:host([data-orientation='vertical']) .andes-splitter__grip {
+  flex-direction: row;
+}
+
+/* The grip lets the pointer through to the separator under it; only its buttons take it. */
+/* prettier-ignore */
+.andes-splitter__handle:focus-visible + .andes-splitter__anchor .andes-splitter__grip,
+.andes-splitter__handle[data-state='dragging'] + .andes-splitter__anchor .andes-splitter__grip,
+.andes-splitter__handle[data-collapsed] + .andes-splitter__anchor .andes-splitter__grip {
+  opacity: 1;
+}
+
+/* prettier-ignore */
+.andes-splitter__handle:focus-visible + .andes-splitter__anchor .andes-splitter__collapse,
+.andes-splitter__handle[data-collapsed] + .andes-splitter__anchor .andes-splitter__collapse {
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  /* prettier-ignore */
+  .andes-splitter__handle:hover + .andes-splitter__anchor .andes-splitter__grip,
+  .andes-splitter__anchor:hover .andes-splitter__grip {
+    opacity: 1;
+  }
+
+  /* prettier-ignore */
+  .andes-splitter__handle:hover + .andes-splitter__anchor .andes-splitter__collapse,
+  .andes-splitter__anchor:hover .andes-splitter__collapse {
+    pointer-events: auto;
+  }
+}
+
+/* Three dots, drawn with a gradient so there is no extra markup per dot. */
+.andes-splitter__dots {
+  flex: none;
+  width: var(--andes-px-4, 4px);
+  height: var(--andes-px-14, 14px);
+  background: radial-gradient(
+      circle,
+      currentcolor var(--andes-px-1, 1px),
+      transparent var(--andes-px-1-5, 1.5px)
+    )
+    center / var(--andes-px-4, 4px) var(--andes-px-5, 5px) repeat-y;
+}
+
+:host([data-orientation='vertical']) .andes-splitter__dots {
+  width: var(--andes-px-14, 14px);
+  height: var(--andes-px-4, 4px);
+  background: radial-gradient(
+      circle,
+      currentcolor var(--andes-px-1, 1px),
+      transparent var(--andes-px-1-5, 1.5px)
+    )
+    center / var(--andes-px-5, 5px) var(--andes-px-4, 4px) repeat-x;
+}
+
+.andes-splitter__collapse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--andes-px-16, 16px);
+  block-size: var(--andes-px-16, 16px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--andes-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: none;
+  transition:
+    background-color var(--andes-motion-duration-mid, 150ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
+    color var(--andes-motion-duration-mid, 150ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
+}
+
+@media (hover: hover) {
+  .andes-splitter__collapse:hover {
+    background: var(--andes-color-accent);
+    color: var(--andes-color-foreground);
+  }
+}
+
+/* The chevron is lucide's, in a 10px `ng-icon` (a flex box, so its svg never sits on a text
+   baseline) 3.4 wide, which at 10px is the 1.4px stroke the old chevron had. It points at the
+   inline start; the template rotates it towards where the pane goes. */
+.andes-splitter__chevron {
+  display: flex;
+  --ng-icon__stroke-width: 3.4;
+  transition: rotate var(--andes-motion-duration-mid, 150ms)
+    var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
+}
+
+@media (hover: none) {
+  .andes-splitter__grip {
+    opacity: 1;
+  }
+
+  .andes-splitter__collapse {
+    pointer-events: auto;
+  }
+}
+
+/* --- Lazy preview line -------------------------------------------------------------------- */
+
+.andes-splitter__preview {
+  position: absolute;
+  z-index: var(--andes-z-index-raised, 2);
+  background: var(--andes-color-primary);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+:host([data-orientation='horizontal']) > .andes-splitter__preview {
+  inset-block: 0;
+  inline-size: var(--andes-px-2, 2px);
+  margin-inline-start: calc(-1 * var(--andes-px-1, 1px));
+}
+
+:host([data-orientation='vertical']) > .andes-splitter__preview {
+  inset-inline: 0;
+  block-size: var(--andes-px-2, 2px);
+  margin-block-start: calc(-1 * var(--andes-px-1, 1px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .andes-splitter__handle,
+  .andes-splitter__grip,
+  .andes-splitter__collapse,
+  .andes-splitter__chevron {
+    transition: none;
+  }
+}

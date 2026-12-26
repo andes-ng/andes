@@ -207,8 +207,10 @@ export class AndesMasonry implements AndesMasonryHost {
     this.destroyRef.onDestroy(() => {
       this.attached = false;
       this.resizeObserver?.disconnect();
-      if (this.frame !== null && typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(this.frame);
+      if (this.frame !== null) {
+        this.host.nativeElement.ownerDocument.defaultView?.cancelAnimationFrame?.(
+          this.frame,
+        );
       }
       this.frame = null;
     });
@@ -219,11 +221,12 @@ export class AndesMasonry implements AndesMasonryHost {
     if (!this.browser || !this.attached || this.frame !== null) {
       return;
     }
-    if (typeof requestAnimationFrame !== 'function') {
+    const view = this.host.nativeElement.ownerDocument.defaultView;
+    if (typeof view?.requestAnimationFrame !== 'function') {
       this.relayout();
       return;
     }
-    this.frame = requestAnimationFrame(() => {
+    this.frame = view.requestAnimationFrame(() => {
       this.frame = null;
       this.relayout();
     });
@@ -287,8 +290,10 @@ export class AndesMasonry implements AndesMasonryHost {
       el.style.insetBlockStart = '0';
       el.style.insetInlineStart = '0';
       el.style.margin = '0';
-      el.style.transition =
-        animate && this.placed.has(el) ? TRANSITION : 'none';
+      el.style.setProperty(
+        '--_masonry-transition',
+        animate && this.placed.has(el) ? TRANSITION : 'none',
+      );
       el.style.transform = `translate(${rtl ? -placement.x : placement.x}px, ${placement.y}px)`;
       this.placed.add(el);
     });

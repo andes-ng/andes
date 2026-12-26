@@ -495,13 +495,19 @@ describe('AndesMasonry', () => {
   describe('motion', () => {
     it('jumps into place the first time and slides afterwards', () => {
       const { item, refresh } = setup();
-      expect(item('c').style.transition).toBe('none');
+      expect(item('c').style.getPropertyValue('--_masonry-transition')).toBe(
+        'none',
+      );
 
       heights['a'] = 300;
       refresh();
 
-      expect(item('c').style.transition).toContain('transform');
-      expect(item('c').style.transition).toContain('200ms');
+      expect(
+        item('c').style.getPropertyValue('--_masonry-transition'),
+      ).toContain('transform');
+      expect(
+        item('c').style.getPropertyValue('--_masonry-transition'),
+      ).toContain('200ms');
     });
 
     it('does not slide a newly added item in from the corner', () => {
@@ -512,7 +518,9 @@ describe('AndesMasonry', () => {
       fixture.detectChanges();
       masonry.relayout();
 
-      expect(item('e').style.transition).toBe('none');
+      expect(item('e').style.getPropertyValue('--_masonry-transition')).toBe(
+        'none',
+      );
     });
 
     it('never animates under reduced motion', () => {
@@ -522,7 +530,9 @@ describe('AndesMasonry', () => {
 
       refresh();
 
-      expect(item('c').style.transition).toBe('none');
+      expect(item('c').style.getPropertyValue('--_masonry-transition')).toBe(
+        'none',
+      );
     });
   });
 
@@ -630,15 +640,23 @@ describe('AndesMasonry', () => {
       );
       expect(item).not.toMatch(/margin/);
       expect(item).toMatch(
-        /:host\s*\{[^}]*padding-block-end: var\(--andes-masonry-gutter-y, 16px\)/,
+        /:host\s*\{[^}]*padding-block-end: var\(\s*--andes-masonry-gutter-y,\s*var\(--andes-px-16, 16px\)\s*\)/,
       );
       expect(item).toMatch(
         /:host\(\[data-layout='js'\]\)\s*\{[^}]*padding-block-end: 0/,
       );
     });
 
-    it('has a reduced-motion rule', () => {
-      expect(css).toContain('prefers-reduced-motion: reduce');
+    it('lets the reduced-motion rule win without !important', () => {
+      for (const file of ['masonry.css', 'masonry-item.css']) {
+        const sheet = readFileSync(
+          `packages/ui/src/lib/masonry/${file}`,
+          'utf8',
+        );
+        expect(sheet).toContain('transition: var(--_masonry-transition, none)');
+        expect(sheet).toContain('prefers-reduced-motion: reduce');
+        expect(sheet).not.toContain('!important');
+      }
     });
   });
 });

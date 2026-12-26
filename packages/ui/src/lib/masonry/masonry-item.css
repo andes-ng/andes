@@ -4,7 +4,7 @@
   box-sizing: border-box;
   break-inside: avoid;
   /* The gap under an item is inner padding; the screen owns the space outside a component. */
-  padding-block-end: var(--andes-masonry-gutter-y, 16px);
+  padding-block-end: var(--andes-masonry-gutter-y, var(--andes-px-16, 16px));
 }
 
 /* Measured layout: the masonry positions each item absolutely, in source order. */
@@ -14,4 +14,15 @@
   inset-inline-start: 0;
   /* The layout adds its own vertical gutter to each measured height. */
   padding-block-end: 0;
+}
+
+/* The slide the masonry binds to a projected item. */
+:host([data-layout='js']) {
+  transition: var(--_masonry-transition, none);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host([data-layout='js']) {
+    transition: none;
+  }
 }

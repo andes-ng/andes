@@ -11,3 +11,6 @@ pnpm-lock.yaml
 
 # Written by APM, which records the hash of what it writes.
 apm.lock.yaml
+
+# The case the one-line selector rule must reject: formatting would join it.
+tools/architecture/fixtures/bad/c9-one-line-selector

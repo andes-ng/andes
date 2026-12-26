@@ -1,3 +1,4 @@
-.andes-card[data-size='large'] .andes-card__title {
+.andes-card[data-size='large']
+  .andes-card__title {
   font-weight: inherit;
 }

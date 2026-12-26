@@ -103,6 +103,7 @@ const TEMPLATES: Record<string, string> = {
     <andes-form-label>L</andes-form-label><andes-input formControlName="name" />
     <andes-form-description>D</andes-form-description><andes-form-error />
     </andes-form-field></andes-form-fieldset></form>`,
+  grid: `<andes-row [gutter]="16"><andes-col [span]="12">a</andes-col><andes-col [md]="12">b</andes-col></andes-row>`,
   image: `<andes-image-group><andes-image src="a.png" alt="A" /></andes-image-group>
     <andes-image-preview [items]="[{ src: 'a.png', alt: 'A' }]" />`,
   input: `<andes-input-group><andes-input [clearable]="true" /></andes-input-group><andes-input-number />

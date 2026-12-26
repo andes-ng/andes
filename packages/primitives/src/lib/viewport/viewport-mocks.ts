@@ -228,7 +228,7 @@ export class MockMatchMedia {
       this.lists.push(list);
       return list as unknown as MediaQueryList;
     };
-    const target = window as unknown as Global;
+    const target = globalThis as unknown as Global;
     const previous = Object.getOwnPropertyDescriptor(target, 'matchMedia');
     Object.defineProperty(target, 'matchMedia', {
       configurable: true,

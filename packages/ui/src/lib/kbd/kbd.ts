@@ -2,10 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DOCUMENT,
+  inject,
   input,
 } from '@angular/core';
 
 import {
+  andesDetectKeyPlatform,
   andesKeyInfo,
   andesParseShortcut,
   type AndesKeyInfo,
@@ -58,6 +61,8 @@ export function andesKbdSeparatorText(separator: AndesKbdSeparator): string {
   },
 })
 export class AndesKbd {
+  private readonly document = inject(DOCUMENT);
+
   /** Platform glyph set; `auto` detects it from the browser. Set it explicitly where server and
    *  client render must match. */
   readonly platform = input<AndesKbdPlatform>('auto');
@@ -72,7 +77,11 @@ export class AndesKbd {
 
   /** Steps of the resolved shortcut; empty when the projected content is used. */
   protected readonly steps = computed<AndesKbdKey[][]>(() => {
-    const platform = this.platform();
+    const chosen = this.platform();
+    const platform =
+      chosen === 'auto'
+        ? andesDetectKeyPlatform(this.document.defaultView?.navigator)
+        : chosen;
     const shortcut = this.shortcut();
     const key = this.key();
     const sequence =

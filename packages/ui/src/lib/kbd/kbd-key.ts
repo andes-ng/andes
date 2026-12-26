@@ -1,8 +1,8 @@
-/** Platform a key glyph/label is rendered for. `auto` (see {@link AndesKeyPlatformInput}) resolves
- *  from the browser at render time. */
+/** Platform a key glyph/label is rendered for. */
 export type AndesKeyPlatform = 'mac' | 'windows' | 'linux';
 
-/** A concrete platform or `'auto'` to detect it from the running browser. */
+/** A concrete platform or `'auto'`: the components detect it from their document, and the plain
+ *  functions below, which have no document, read it as `windows`. */
 export type AndesKeyPlatformInput = AndesKeyPlatform | 'auto';
 
 /** What {@link andesKeySymbol} resolves a key to. */
@@ -85,16 +85,19 @@ const ALIASES: Record<string, string> = {
   '+': 'plus',
 };
 
-/** Best-effort platform guess from the running browser; `windows` when there is no `navigator`
- *  (server rendering). Pass an explicit `platform` wherever the server and client must agree. */
-export function andesDetectKeyPlatform(): AndesKeyPlatform {
-  if (typeof navigator === 'undefined') {
+/**
+ * Best-effort platform guess from a `navigator`; `windows` without one (server rendering). The
+ * caller hands it over from its own document: `element.ownerDocument.defaultView?.navigator`.
+ */
+export function andesDetectKeyPlatform(navigator?: {
+  readonly platform?: string;
+  readonly userAgent?: string;
+  readonly userAgentData?: { readonly platform?: string };
+}): AndesKeyPlatform {
+  if (!navigator) {
     return 'windows';
   }
-  const uaData = (
-    navigator as Navigator & { userAgentData?: { platform?: string } }
-  ).userAgentData;
-  const source = `${uaData?.platform ?? ''} ${navigator.platform ?? ''} ${navigator.userAgent ?? ''}`;
+  const source = `${navigator.userAgentData?.platform ?? ''} ${navigator.platform ?? ''} ${navigator.userAgent ?? ''}`;
   if (/mac|iphone|ipad|ipod/i.test(source)) {
     return 'mac';
   }

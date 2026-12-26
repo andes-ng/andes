@@ -10,7 +10,12 @@ import {
 } from './kbd';
 import { must } from '../../testing/must';
 import { AndesKbdGroup } from './kbd-group';
-import { andesKeyInfo, andesKeySymbol, andesParseShortcut } from './kbd-key';
+import {
+  andesDetectKeyPlatform,
+  andesKeyInfo,
+  andesKeySymbol,
+  andesParseShortcut,
+} from './kbd-key';
 
 describe('andesKeySymbol', () => {
   it.each([
@@ -55,10 +60,17 @@ describe('andesKeySymbol', () => {
     expect(andesKeySymbol('+', 'windows')).toBe('+');
   });
 
-  it('resolves the platform from the browser when omitted', () => {
-    const symbol = andesKeySymbol('Mod');
-    expect(['⌘', 'Ctrl']).toContain(symbol);
-    expect(andesKeySymbol('Mod', 'auto')).toBe(symbol);
+  it('reads auto and an omitted platform as windows: there is no document to detect from', () => {
+    expect(andesKeySymbol('Mod')).toBe('Ctrl');
+    expect(andesKeySymbol('Mod', 'auto')).toBe('Ctrl');
+  });
+
+  it.each([
+    ['MacIntel', 'mac'],
+    ['Linux x86_64', 'linux'],
+    ['Win32', 'windows'],
+  ] as const)('detects a %s navigator as %s', (platform, expected) => {
+    expect(andesDetectKeyPlatform({ platform, userAgent: '' })).toBe(expected);
   });
 
   it('flags glyphs and gives them a spoken name', () => {
@@ -137,6 +149,16 @@ describe('AndesKbd', () => {
     expect(must(kbds()[0], 'the first key cap').getAttribute('data-slot')).toBe(
       'kbd-key',
     );
+  });
+
+  it('detects an auto platform from the navigator of its document', () => {
+    vi.spyOn(window.navigator, 'platform', 'get').mockReturnValue('MacIntel');
+    const fixture = TestBed.createComponent(AndesKbd);
+    fixture.componentRef.setInput('key', 'Mod');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('⌘');
+    vi.restoreAllMocks();
   });
 
   it('renders a platform glyph for key with a spoken name', () => {
@@ -294,13 +316,15 @@ describe('kbd stylesheet contract', () => {
     expect(css).toContain('--andes-font-family-mono');
     expect(css).toMatch(/monospace/);
     expect(css).toContain('font-size: var(--_kbd-font-size)');
-    expect(css).toContain('--_kbd-height: 1.25rem');
-    expect(css).toContain('--_kbd-font-size: 0.75rem');
+    expect(css).toContain('--_kbd-height: var(--andes-size-5, 1.25rem)');
+    expect(css).toContain('--_kbd-font-size: var(--andes-size-3, 0.75rem)');
   });
 
   it('keeps the default colours in host properties that the cap reads with var()', () => {
     for (const role of ['border', 'bg', 'color', 'separator']) {
-      expect(css).toContain(`--andes-kbd-${role}-fallback: #`);
+      expect(css).toContain(
+        `--andes-kbd-${role}-fallback: var(--andes-swatch-`,
+      );
       expect(css).toContain(`var(--andes-kbd-${role}-fallback)`);
     }
   });

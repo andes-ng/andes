@@ -4,7 +4,7 @@
   gap: var(--andes-space-1, 0.25rem);
   vertical-align: baseline;
   font-family: var(--andes-font-family), sans-serif;
-  --andes-kbd-separator-fallback: #64748b;
+  --andes-kbd-separator-fallback: var(--andes-swatch-64748b, #64748b);
 }
 
 .andes-kbd-group__separator {
@@ -12,8 +12,8 @@
     --andes-kbd-separator-color,
     var(--andes-color-muted-foreground, var(--andes-kbd-separator-fallback))
   );
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-size-3, 0.75rem);
+  line-height: var(--andes-size-5, 1.25rem);
 }
 
 /* Projected `andes-kbd` siblings get their separator from the stylesheet (the host's own gap
@@ -24,6 +24,6 @@
     --andes-kbd-separator-color,
     var(--andes-color-muted-foreground, var(--andes-kbd-separator-fallback))
   );
-  font-size: 0.75rem;
+  font-size: var(--andes-size-3, 0.75rem);
   font-weight: 400;
 }

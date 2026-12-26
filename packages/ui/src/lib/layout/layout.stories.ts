@@ -21,8 +21,9 @@ const BOX = ICON('lucidePackage');
 const CHART = ICON('lucideChartColumn');
 const GEAR = ICON('lucideSettings');
 
-const NAV = `
-  <nav class="nav" aria-label="Sections">
+/** Each sider of a story names its region and its navigation: landmarks must be told apart. */
+const nav = (label = 'Sections') => `
+  <nav class="nav" aria-label="${label}">
     <a class="nav__item nav__item--active" href="#home">${HOME}<span class="label">Dashboard</span></a>
     <a class="nav__item" href="#orders">${BOX}<span class="label">Orders</span></a>
     <a class="nav__item" href="#reports">${CHART}<span class="label">Reports</span></a>
@@ -99,11 +100,10 @@ export const Basic: Story = {};
 export const WithSider: Story = {
   render: () => ({
     styles: [STYLES],
-    props: { nav: NAV },
     template: `
       <div class="frame">
         <andes-layout>
-          <andes-layout-sider aria-label="Main">${NAV}</andes-layout-sider>
+          <andes-layout-sider label="Main">${nav()}</andes-layout-sider>
           <andes-layout>
             <andes-layout-header><span class="title">Dashboard</span></andes-layout-header>
             <andes-layout-content class="pad">Content</andes-layout-content>
@@ -130,7 +130,7 @@ export const Collapsible: Story = {
         <p style="margin:0 0 0.5rem;font:14px/22px var(--andes-font-family),sans-serif">collapsed = {{ collapsed() }}</p>
         <div class="frame">
           <andes-layout>
-            <andes-layout-sider collapsible [(collapsed)]="collapsed">${NAV}</andes-layout-sider>
+            <andes-layout-sider label="Main" collapsible [(collapsed)]="collapsed">${nav('Main sections')}</andes-layout-sider>
             <andes-layout>
               <andes-layout-header><span class="title">Dashboard</span></andes-layout-header>
               <andes-layout-content class="pad">Content</andes-layout-content>
@@ -140,7 +140,7 @@ export const Collapsible: Story = {
         <p style="margin:1rem 0 0.5rem;font:14px/22px var(--andes-font-family),sans-serif">Zero-width trigger</p>
         <div class="frame">
           <andes-layout>
-            <andes-layout-sider collapsible [collapsedWidth]="0" [(collapsed)]="hidden">${NAV}</andes-layout-sider>
+            <andes-layout-sider label="Zero width" collapsible [collapsedWidth]="0" [(collapsed)]="hidden">${nav('Zero width sections')}</andes-layout-sider>
             <andes-layout>
               <andes-layout-header><span class="title">Dashboard</span></andes-layout-header>
               <andes-layout-content class="pad">Content</andes-layout-content>
@@ -151,7 +151,7 @@ export const Collapsible: Story = {
         <ng-template #trigger><span style="font:500 12px/20px var(--andes-font-family),sans-serif">Toggle menu</span></ng-template>
         <div class="frame">
           <andes-layout>
-            <andes-layout-sider collapsible [trigger]="trigger">${NAV}</andes-layout-sider>
+            <andes-layout-sider label="Custom trigger" collapsible [trigger]="trigger" collapseLabel="Toggle menu" expandLabel="Toggle menu">${nav('Custom trigger sections')}</andes-layout-sider>
             <andes-layout><andes-layout-content class="pad">Content</andes-layout-content></andes-layout>
           </andes-layout>
         </div>`,
@@ -166,7 +166,7 @@ export const SiderVariants: Story = {
     template: `
       <div class="frame">
         <andes-layout>
-          <andes-layout-sider theme="dark" collapsible>${NAV}</andes-layout-sider>
+          <andes-layout-sider label="Dark" theme="dark" collapsible>${nav('Dark sections')}</andes-layout-sider>
           <andes-layout>
             <andes-layout-header><span class="title">Dark sider</span></andes-layout-header>
             <andes-layout-content class="pad">Content</andes-layout-content>
@@ -179,7 +179,7 @@ export const SiderVariants: Story = {
             <andes-layout-header><span class="title">End side</span></andes-layout-header>
             <andes-layout-content class="pad">Content</andes-layout-content>
           </andes-layout>
-          <andes-layout-sider side="end" collapsible reverseArrow>${NAV}</andes-layout-sider>
+          <andes-layout-sider label="End side" side="end" collapsible reverseArrow>${nav('End side sections')}</andes-layout-sider>
         </andes-layout>
       </div>`,
   }),
@@ -199,7 +199,7 @@ export const BreakpointCollapse: Story = {
         </p>
         <div class="frame">
           <andes-layout>
-            <andes-layout-sider collapsible breakpoint="lg" [(collapsed)]="collapsed" (breakpointChange)="broken.set($event)">${NAV}</andes-layout-sider>
+            <andes-layout-sider collapsible breakpoint="lg" [(collapsed)]="collapsed" (breakpointChange)="broken.set($event)">${nav()}</andes-layout-sider>
             <andes-layout>
               <andes-layout-header><span class="title">Dashboard</span></andes-layout-header>
               <andes-layout-content class="pad">Content</andes-layout-content>
@@ -230,7 +230,7 @@ export const RightToLeft: Story = {
       <div dir="rtl">
         <div class="frame">
           <andes-layout>
-            <andes-layout-sider collapsible>${NAV}</andes-layout-sider>
+            <andes-layout-sider collapsible>${nav()}</andes-layout-sider>
             <andes-layout>
               <andes-layout-header><span class="title">لوحة التحكم</span></andes-layout-header>
               <andes-layout-content class="pad">المحتوى</andes-layout-content>

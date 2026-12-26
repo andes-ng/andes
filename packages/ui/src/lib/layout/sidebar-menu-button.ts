@@ -79,7 +79,9 @@ export class AndesSidebarMenuButton {
       return;
     }
     const rect = this.host.nativeElement.getBoundingClientRect();
-    const rtl = getComputedStyle(this.host.nativeElement).direction === 'rtl';
+    const view = this.host.nativeElement.ownerDocument.defaultView;
+    const rtl =
+      view?.getComputedStyle(this.host.nativeElement).direction === 'rtl';
     // The tooltip opens away from the screen edge the sidebar is attached to.
     const toRight = (this.provider.side() === 'start') !== rtl;
     this.tipEnd.set(!toRight);

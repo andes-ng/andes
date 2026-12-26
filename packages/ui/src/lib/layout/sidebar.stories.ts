@@ -106,9 +106,9 @@ const MENU = `
 
 const PAGE = `
   <div class="bar"><andes-sidebar-trigger /><span class="bar__title">Dashboard</span></div>
-  <main class="page">
+  <div class="page">
     <p style="margin:0">Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>B</kbd> or use the button to toggle the sidebar.</p>
-  </main>`;
+  </div>`;
 
 const meta: Meta<AndesSidebar> = {
   title: 'Layout/Layout/Sidebar',
@@ -194,14 +194,14 @@ export const Variants: Story = {
         @for (v of ['sidebar', 'floating', 'inset']; track v) {
           <div class="stage stage--short">
             <andes-sidebar-provider contained>
-              <andes-sidebar [variant]="v">${MENU}</andes-sidebar>
+              <andes-sidebar [variant]="v" [label]="'Sidebar, ' + v">${MENU}</andes-sidebar>
               <andes-sidebar-inset>${PAGE}</andes-sidebar-inset>
             </andes-sidebar-provider>
           </div>
         }
         <div class="stage stage--short">
           <andes-sidebar-provider contained>
-            <andes-sidebar side="end">${MENU}</andes-sidebar>
+            <andes-sidebar side="end" label="Sidebar, end side">${MENU}</andes-sidebar>
             <andes-sidebar-inset>${PAGE}</andes-sidebar-inset>
           </andes-sidebar-provider>
         </div>
@@ -218,7 +218,7 @@ export const CollapsibleModes: Story = {
         @for (c of ['icon', 'offcanvas', 'none']; track c) {
           <div class="stage stage--short">
             <andes-sidebar-provider contained>
-              <andes-sidebar [collapsible]="c">${MENU}</andes-sidebar>
+              <andes-sidebar [collapsible]="c" [label]="'Sidebar, ' + c">${MENU}</andes-sidebar>
               <andes-sidebar-inset>${PAGE}</andes-sidebar-inset>
             </andes-sidebar-provider>
           </div>

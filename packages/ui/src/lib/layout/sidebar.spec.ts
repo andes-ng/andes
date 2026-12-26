@@ -730,7 +730,7 @@ describe('sidebar stylesheet contract', () => {
 
   it('clips labels to a square control while collapsed to icons', () => {
     expect(flat).toMatch(
-      /\[data-mode='icon'\] \.andes-sidebar-menu-button__control \{ width: 2rem;/,
+      /\[data-mode='icon'\] \.andes-sidebar-menu-button__control \{ width: var\(--andes-size-8, 2rem\);/,
     );
     expect(flat).toContain('overflow: hidden');
   });

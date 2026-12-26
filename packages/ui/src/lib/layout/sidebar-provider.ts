@@ -13,6 +13,7 @@ import {
   signal,
   untracked,
   ViewEncapsulation,
+  DOCUMENT,
 } from '@angular/core';
 
 import { toCssLength } from './layout-sizes';
@@ -67,6 +68,7 @@ let nextProviderId = 0;
 })
 export class AndesSidebarProvider implements OnInit {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly document = inject(DOCUMENT);
 
   /** Desktop open state; false collapses the sidebar the way its `collapsible` says. */
   readonly open = model(true);
@@ -129,10 +131,11 @@ export class AndesSidebarProvider implements OnInit {
 
   constructor() {
     effect((onCleanup) => {
-      if (!this.isBrowser || typeof window.matchMedia !== 'function') {
+      const view = this.document.defaultView;
+      if (!this.isBrowser || typeof view?.matchMedia !== 'function') {
         return;
       }
-      const list = window.matchMedia(
+      const list = view.matchMedia(
         `(max-width: ${this.mobileBreakpoint() - 0.02}px)`,
       );
       const apply = (matches: boolean) =>
@@ -207,7 +210,7 @@ export class AndesSidebarProvider implements OnInit {
 
   private read(key: string): boolean | null {
     try {
-      const value = localStorage.getItem(key);
+      const value = this.document.defaultView?.localStorage.getItem(key);
       return value === 'true' ? true : value === 'false' ? false : null;
     } catch {
       return null;
@@ -216,7 +219,7 @@ export class AndesSidebarProvider implements OnInit {
 
   private write(key: string, open: boolean): void {
     try {
-      localStorage.setItem(key, String(open));
+      this.document.defaultView?.localStorage.setItem(key, String(open));
     } catch {
       // Storage can be blocked or full; the sidebar still works for this visit.
     }

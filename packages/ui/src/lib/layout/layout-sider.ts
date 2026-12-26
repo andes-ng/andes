@@ -13,6 +13,7 @@ import {
   signal,
   TemplateRef,
   untracked,
+  DOCUMENT,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft } from '@ng-icons/lucide';
@@ -65,6 +66,7 @@ let nextSiderId = 0;
 })
 export class AndesLayoutSider {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly document = inject(DOCUMENT);
 
   readonly collapsed = model(false);
   /** Shows the built-in toggle at the bottom of the sider. */
@@ -132,14 +134,15 @@ export class AndesLayoutSider {
   constructor() {
     effect((onCleanup) => {
       const breakpoint = this.breakpoint();
+      const view = this.document.defaultView;
       if (
         !breakpoint ||
         !this.isBrowser ||
-        typeof window.matchMedia !== 'function'
+        typeof view?.matchMedia !== 'function'
       ) {
         return;
       }
-      const list = window.matchMedia(belowBreakpointQuery(breakpoint));
+      const list = view.matchMedia(belowBreakpointQuery(breakpoint));
       const apply = (matches: boolean) =>
         untracked(() => {
           const changed = this.broken() !== matches;

@@ -126,6 +126,8 @@ const TEMPLATES: Record<string, string> = {
   skeleton: `<andes-skeleton /><andes-skeleton-avatar /><andes-skeleton-button /><andes-skeleton-image />
     <andes-skeleton-input /><andes-skeleton-node /><andes-skeleton-text />`,
   slider: `<andes-slider aria-label="s" />`,
+  space: `<andes-space><span andesSpaceItem>a</span><span>b</span></andes-space>
+    <andes-space-compact><andes-button>A</andes-button></andes-space-compact>`,
   steps: `<andes-steps><andes-step title="A" /><andes-step title="B" />
     <andes-step-panel /></andes-steps>`,
   switchToggle: `<andes-switch aria-label="s" /><andes-toggle aria-label="t">t</andes-toggle>

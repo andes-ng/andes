@@ -2,6 +2,7 @@
   "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
   "dest": "../../dist/packages/ui",
   "lib": { "entryFile": "src/index.ts" },
+  "assets": ["docs/*.md"],
   "allowedNonPeerDependencies": [
     "@andes-ng/primitives",
     "@andes-ng/tokens",

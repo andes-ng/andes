@@ -48,6 +48,14 @@ describe('the component catalog shipped with @andes-ng/ui', () => {
     expect(card('button')).toContain('`[slot=icon-start]`');
   });
 
+  it('lists the inputs a component takes over from a host directive', () => {
+    const item =
+      catalog.get('dropdown-menu/AndesDropdownMenuItem.md') ??
+      card('dropdown-menu');
+
+    expect(item).toContain('| `typeaheadLabel` | input |');
+  });
+
   it('gives each part of a large component a page of its own', () => {
     expect(card('table')).toContain('(table/AndesTableCell.md)');
     expect(catalog.get('table/AndesTableCell.md')).toContain(

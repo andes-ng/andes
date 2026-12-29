@@ -296,6 +296,39 @@ function methodsOf(
     });
 }
 
+/** The inputs and outputs a class takes over from the directives it applies to its own host. */
+function hostMembersOf(
+  checker: ts.TypeChecker,
+  metadata: ts.ObjectLiteralExpression,
+): Member[] {
+  const list = property(metadata, 'hostDirectives');
+  if (!list || !ts.isArrayLiteralExpression(list)) return [];
+
+  return list.elements.flatMap((entry) => {
+    if (!ts.isObjectLiteralExpression(entry)) return [];
+    const directive = property(entry, 'directive');
+    const symbol = directive && checker.getSymbolAtLocation(directive);
+    if (!symbol) return [];
+    const target =
+      symbol.flags & ts.SymbolFlags.Alias
+        ? checker.getAliasedSymbol(symbol)
+        : symbol;
+    const members = checker
+      .getPropertiesOfType(checker.getDeclaredTypeOfSymbol(target))
+      .flatMap((member) => memberOf(checker, member) ?? []);
+
+    return ['inputs', 'outputs'].flatMap((kind) => {
+      const exposed = property(entry, kind);
+      if (!exposed || !ts.isArrayLiteralExpression(exposed)) return [];
+      return exposed.elements.flatMap((element) => {
+        const [name = '', alias] = textOf(element).split(/\s*:\s*/);
+        const member = members.find((candidate) => candidate.name === name);
+        return member ? [{ ...member, name: alias ?? name }] : [];
+      });
+    });
+  });
+}
+
 interface Barrel {
   parts: (Part & { slots: string[] })[];
   types: Map<string, string>;
@@ -341,7 +374,8 @@ function readBarrel(
         doc: docOf(target),
         members: checker
           .getPropertiesOfType(checker.getDeclaredTypeOfSymbol(target))
-          .flatMap((symbol) => memberOf(checker, symbol) ?? []),
+          .flatMap((symbol) => memberOf(checker, symbol) ?? [])
+          .concat(hostMembersOf(checker, metadata)),
         slots: slotsOf(
           templateOf(metadata, declaration.getSourceFile().fileName),
         ),
@@ -550,11 +584,40 @@ function tokenList(root: string): string {
     .concat('\n');
 }
 
+/**
+ * The decision table. It is read whole, so when it would be too long it keeps only what each
+ * component is for and leaves "Not for" to the page of each one.
+ */
+function indexOf(
+  rows: { component: string; useFor: string; notFor: string }[],
+): string {
+  const build = (full: boolean): string =>
+    [
+      '# Andes NG components',
+      `Pick a component here, then read its page before writing a template${full ? '' : ', starting with its "Not for"'}. Import everything from \`@andes-ng/ui\`; design values come from [tokens.md](tokens.md). When none fits, say so instead of inventing one.`,
+      [
+        full
+          ? '| Component | Use it for | Not for |'
+          : '| Component | Use it for |',
+        full ? '| --- | --- | --- |' : '| --- | --- |',
+        ...rows.map(
+          ({ component, useFor, notFor }) =>
+            `| [${component}](${component}.md) | ${cell(useFor)} |${full ? ` ${cell(notFor)} |` : ''}`,
+        ),
+      ].join('\n'),
+    ]
+      .join('\n\n')
+      .concat('\n');
+
+  const whole = build(true);
+  return whole.length <= PAGE_LIMIT ? whole : build(false);
+}
+
 /** Every file of `packages/ui/docs`, by name. */
 export function componentCatalog(root: string): Map<string, string> {
   const program = createProgram(root);
   const catalog = new Map<string, string>();
-  const rows: string[] = [];
+  const rows: { component: string; useFor: string; notFor: string }[] = [];
   for (const component of documented(root)) {
     const usage = readUsage(root, component);
     for (const [file, content] of pagesOf(
@@ -564,25 +627,14 @@ export function componentCatalog(root: string): Map<string, string> {
       usage,
     ))
       catalog.set(file, content);
-    rows.push(
-      `| [${component}](${component}.md) | ${cell(usage.useFor)} | ${cell(usage.notFor.replace(/^- /gm, ''))} |`,
-    );
+    rows.push({
+      component,
+      useFor: usage.useFor,
+      notFor: usage.notFor.replace(/^- /gm, ''),
+    });
   }
   catalog.set('tokens.md', tokenList(root));
-  catalog.set(
-    'index.md',
-    [
-      '# Andes NG components',
-      'Pick a component here, then read its page before writing a template. Import everything from `@andes-ng/ui`; design values come from [tokens.md](tokens.md). When none fits, say so instead of inventing one.',
-      [
-        '| Component | Use it for | Not for |',
-        '| --- | --- | --- |',
-        ...rows,
-      ].join('\n'),
-    ]
-      .join('\n\n')
-      .concat('\n'),
-  );
+  catalog.set('index.md', indexOf(rows));
   return catalog;
 }
 

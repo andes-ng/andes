@@ -31,6 +31,8 @@ match.
 | `target` | input | `string \| undefined` | `undefined` | Browsing context for `href`, e.g. `'_blank'`. |
 | `rel` | input | `string \| undefined` | `undefined` | Link relationship. Defaults to `'noopener noreferrer'` with `target="_blank"`. |
 | `activated` | output | `void` | — | Emits when the item is activated by click, Enter or Space. |
+| `disabled` | input | `boolean` | `false` | Whether the item is skipped while navigating. |
+| `typeaheadLabel` | input | `string \| undefined` | — | Text typeahead matches against. Defaults to the item's own text content, which is usually right; set it when the visible text is decorative or split across elements. |
 
 Content slots: `[slot=icon-start]`, `default`, `[slot=icon-end]`
 

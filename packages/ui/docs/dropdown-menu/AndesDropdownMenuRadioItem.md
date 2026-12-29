@@ -29,5 +29,7 @@ that codepoint - see the comment on `.andes-dropdown-menu__indicator svg`.
 | `defaultChecked` | input | `boolean` | `false` | Selects this item on init if its group (either kind) has no value yet. Default `false`. |
 | `closeOnSelect` | input | `boolean` | `false` | Whether selecting the item closes the menu. Default `false`. |
 | `selected` | output | `unknown` | — | Emits this item's value when the user selects it. |
+| `disabled` | input | `boolean` | `false` | Whether the item is skipped while navigating. |
+| `typeaheadLabel` | input | `string \| undefined` | — | Text typeahead matches against. Defaults to the item's own text content, which is usually right; set it when the visible text is decorative or split across elements. |
 
 Content slots: `default`

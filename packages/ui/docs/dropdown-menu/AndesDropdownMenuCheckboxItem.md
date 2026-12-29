@@ -22,5 +22,7 @@ codepoint - see the comment on `.andes-dropdown-menu__indicator svg`.
 | --- | --- | --- | --- | --- |
 | `checked` | two-way | `boolean` | `false` | Current checked state. Two-way bindable with `[(checked)]`. |
 | `closeOnSelect` | input | `boolean` | `false` | Whether toggling closes the menu. Default `false` - checkbox items are commonly toggled more than once before the menu is dismissed. |
+| `disabled` | input | `boolean` | `false` | Whether the item is skipped while navigating. |
+| `typeaheadLabel` | input | `string \| undefined` | — | Text typeahead matches against. Defaults to the item's own text content, which is usually right; set it when the visible text is decorative or split across elements. |
 
 Content slots: `default`

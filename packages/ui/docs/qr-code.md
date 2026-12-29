@@ -178,7 +178,7 @@ type AndesQrModuleShape = 'square' | 'rounded' | 'dots';
 
 ## Also exported
 
-- `andesQrCodeStyleObject`: Normalises one part's style object for an Angular `[style]` binding: dashed names, numbers turned into pixels (unless the property is unitless) and no empty entries.
+- `andesQrCodeStyleObject(style: Readonly<Record<string, string | number | null | undefined>> | undefined): Record<string, string> | null`: Normalises one part's style object for an Angular `[style]` binding: dashed names, numbers turned into pixels (unless the property is unitless) and no empty entries.
 
 ## Tokens it reads
 

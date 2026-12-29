@@ -196,11 +196,11 @@ type AndesMentionsVariant =
 
 ## Also exported
 
-- `andesMentionsDefaultFilter`: The default {@link AndesMentionFilter}: a case-insensitive "contains" on label and value.
-- `andesMentionsDefaultValidateSearch`: The default {@link AndesMentionValidateSearch}.
-- `andesMentionsFindContext`: Finds the mention being typed at the caret, if any.
-- `andesMentionsGetMentions`: Lists the mentions in `text`, in order: every trigger at the start of the text or after whitespace, followed by at least one character. A mention runs up to the first `split` (or line break), or up to the next whitespace when `split` is empty. The same rule that opens the suggestions, so what the field wrote is read back unchanged.
-- `andesMentionsInsert`: Builds the result of picking `option` for `context`: the trigger, the option's value and `split`. A `split` that already follows the caret is reused instead of doubled, so picking in the middle of "hello
+- `andesMentionsDefaultFilter(query: string, option: AndesMentionOption): boolean`: The default {@link AndesMentionFilter}: a case-insensitive "contains" on label and value.
+- `andesMentionsDefaultValidateSearch(query: string, info: AndesMentionSearchInfo): boolean`: The default {@link AndesMentionValidateSearch}.
+- `andesMentionsFindContext(text: string, caret: number, prefixes: readonly string[], info: { split: string; }, validate?: AndesMentionValidateSearch): AndesMentionContext | null`: Finds the mention being typed at the caret, if any.
+- `andesMentionsGetMentions(text: string | null | undefined, config?: { prefix?: string | readonly string[] | undefined; split?: string | undefined; }): AndesMentionEntry[]`: Lists the mentions in `text`, in order: every trigger at the start of the text or after whitespace, followed by at least one character. A mention runs up to the first `split` (or line break), or up to the next whitespace when `split` is empty. The same rule that opens the suggestions, so what the field wrote is read back unchanged.
+- `andesMentionsInsert(text: string, context: AndesMentionContext, option: AndesMentionOption, split: string): AndesMentionInsertion`: Builds the result of picking `option` for `context`: the trigger, the option's value and `split`. A `split` that already follows the caret is reused instead of doubled, so picking in the middle of "hello @an| world" leaves a single space.
 
 ## Tokens it reads
 

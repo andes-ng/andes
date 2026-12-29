@@ -82,9 +82,25 @@ Read the page of each part you write.
 - `ANDES_ALERT_DIALOG_IMPORTS`: Everything a consumer needs to import to use the Alert Dialog compound.
 - `ANDES_DIALOG_IMPORTS`: Everything a consumer needs to import to use the Dialog compound.
 - `AndesDialogMethodRef`: Handle to one imperative dialog: `update`/`destroy` it, or await its `result` promise to learn how it closed.
+  - `update(patch: Partial<AndesDialogMethodConfig> | ((previous: AndesDialogMethodConfig) => Partial<AndesDialogMethodConfig>)): void`: Merges new configuration into the open dialog - retitle it, flip `okDisabled`, swap its content. Accepts a patch or a function of the previous config.
+  - `destroy(): void`: Closes the dialog without running `onOk`/`onCancel`. `result` settles `false`.
 - `AndesDialogRoot`: The root of a dialog compound, as seen by its sub-parts.
+  - `show(): void`: Opens the dialog.
+  - `hide(reason?: AndesOverlayCloseReason | undefined): void`: Closes the dialog, reporting `reason` on the `closed` output.
+  - `toggle(): void`: Opens the dialog if closed, closes it if open.
+  - `toggleFullscreen(): void`: Switches between the regular surface and the fullscreen one.
+  - `requestOk(): void`: The built-in OK action: emits `ok`. Does not close; the consumer decides when.
+  - `requestCancel(): void`: The built-in Cancel/"x" action: emits `cancelled` and closes, reporting `'close-button'`.
 - `AndesDialogService`: Imperative dialogs: `confirm()`, `info()`, `success()`, `error()` and `warning()`.
+  - `confirm(config: AndesDialogMethodConfig): AndesDialogMethodRef`: A confirmation with OK and Cancel.
+  - `info(config: AndesDialogMethodConfig): AndesDialogMethodRef`: An informational acknowledgement (OK only).
+  - `success(config: AndesDialogMethodConfig): AndesDialogMethodRef`: A success acknowledgement (OK only).
+  - `error(config: AndesDialogMethodConfig): AndesDialogMethodRef`: An error acknowledgement (OK only).
+  - `warning(config: AndesDialogMethodConfig): AndesDialogMethodRef`: A warning acknowledgement (OK only).
+  - `destroyAll(): void`: Destroys every dialog this service has open, and withdraws the queued ones.
 - `AndesDialogSurface`: The surface element of a dialog compound, as seen by the parts rendered inside it. Title and description register their ids here so the surface can point `aria-labelledby`/`aria-describedby` at them — the relationship that is mandatory rather than optional for a dialog.
+  - `registerTitleId(id: string | null): void`: Registers (or, with `null`, clears) the element labelling the surface.
+  - `registerDescriptionId(id: string | null): void`: Registers (or, with `null`, clears) the element describing the surface.
 
 ## Tokens it reads
 

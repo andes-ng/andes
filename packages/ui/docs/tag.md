@@ -147,6 +147,7 @@ type AndesTagVariant = 'outlined' | 'filled' | 'solid';
 ## Also exported
 
 - `AndesTagCloseEvent`: Emitted by `closed`. Calling `preventDefault()` synchronously inside the handler vetoes the close - it only has an effect with `hideOnClose`, since without it the tag never removes itself anyway (the consumer removes it, or doesn't).
+  - `preventDefault(): void`
 
 ## Tokens it reads
 

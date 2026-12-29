@@ -20,3 +20,10 @@ the input is the only place typing goes.)
 
 ```html
 <div andesComboboxContent>
+  @for (item of combobox.filteredItems(); track item) {
+    <div andesComboboxItem [value]="item">{{ item }}</div>
+  } @empty {
+    <div andesComboboxEmpty>No results found.</div>
+  }
+</div>
+```

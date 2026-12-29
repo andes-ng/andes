@@ -156,7 +156,7 @@ type AndesEmptyTexts = Readonly<Record<AndesEmptyPreset, string>>;
 - `ANDES_EMPTY_CONFIG`: Where an empty state finds its shared defaults: the nearest {@link provideAndesEmpty} or `[andesEmptyProvider]` above it.
 - `ANDES_EMPTY_TEXTS_EN`: The built-in English messages.
 - `ANDES_EMPTY_TEXTS_ES`: Spanish messages, ready for `provideAndesEmpty({ texts: ANDES_EMPTY_TEXTS_ES })`.
-- `provideAndesEmpty`: Sets the defaults of every empty state in an injector subtree - the application (`bootstrapApplication`'s `providers`), a route, or one component's `providers`.
+- `provideAndesEmpty(config: AndesEmptyConfig): Provider[]`: Sets the defaults of every empty state in an injector subtree - the application (`bootstrapApplication`'s `providers`), a route, or one component's `providers`.
 
 ## Tokens it reads
 

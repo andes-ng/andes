@@ -58,7 +58,7 @@ Read the page of each part you write.
 
 ## Also exported
 
-- `isAndesDropdownMenuSubmenu`: Narrows an `items` entry to a submenu: explicit `type: 'submenu'`, or implied by `children`.
+- `isAndesDropdownMenuSubmenu(def: AndesDropdownMenuItemDef): def is AndesDropdownMenuSubmenuOption`: Narrows an `items` entry to a submenu: explicit `type: 'submenu'`, or implied by `children`.
 
 ## Tokens it reads
 

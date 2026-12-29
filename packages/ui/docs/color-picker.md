@@ -42,7 +42,34 @@ Read the page of each part you write.
 - `ANDES_COLOR_PICKER_HOVER_OPEN_DELAY`: Delay, in ms, between the pointer resting on a `trigger="hover"` trigger and the panel opening.
 - `ANDES_GRADIENT_DEFAULT_ANGLE`: Angle of a gradient made from a single colour or from scratch: left to right.
 - `AndesColor`: An immutable colour. It is stored as hue / saturation / brightness / alpha, floats, which is what the picker's area and sliders edit; RGB, HSL and the string forms are derived and rounded on the way out. Keeping HSB as the source of truth is what lets the hue survive while the colour passes through black, white or a grey, where RGB cannot represent it.
+  - `toRgb(): AndesRgba`: RGB with whole-number channels and alpha rounded to two decimals.
+  - `toHsb(): AndesHsba`: HSB rounded to whole degrees / percent, alpha to two decimals.
+  - `toHsl(): AndesHsla`: HSL rounded to whole degrees / percent, alpha to two decimals.
+  - `toOklch(): AndesOklch`: OKLCH, unrounded: computed from the exact (unrounded) RGB of the colour, so a value read from `oklch()` text gives back the numbers it was written with.
+  - `toHex(allowAlpha?: boolean): string`: `#rrggbb`, or `#rrggbbaa` when not opaque (unless `allowAlpha` is `false`).
+  - `toRgbString(): string`: `rgb(r, g, b)` / `rgba(r, g, b, a)`.
+  - `toHslString(): string`: `hsl(h, s%, l%)` / `hsla(h, s%, l%, a)`.
+  - `toHsbString(): string`: `hsb(h, s%, b%)` / `hsba(h, s%, b%, a)`.
+  - `toOklchString(): string`: `oklch(L% C H)` / `oklch(L% C H / a)`: lightness to 2 decimals, chroma to 4, hue to 2.
+  - `toFormat(format: AndesColorFormat, allowAlpha?: boolean): string`: The colour as text in one of the picker's formats.
+  - `withAlpha(alpha: number): AndesColor`: A copy with another opacity.
+  - `withHsb(patch: { h?: number | undefined; s?: number | undefined; b?: number | undefined; a?: number | undefined; }): AndesColor`: A copy with some of the HSB components replaced.
+  - `withHsl(patch: { h?: number | undefined; s?: number | undefined; l?: number | undefined; }): AndesColor`: A copy with some of the HSL components replaced; the hue is kept as it is when only saturation or lightness change, even where HSL has none (greys).
+  - `contrastRatio(background: AndesColor): number`: WCAG 2 contrast ratio (1-21) of this colour drawn on `background`. Translucency is resolved the way the eye sees it: a translucent background is first composited onto white (the page), then this colour, if translucent, is composited onto that. Unrounded: compare it with the thresholds as is (4.5 is not met by 4.499).
+  - `equals(other: AndesColor | null | undefined): boolean`: Whether both colours read identically in RGBA - the comparison users can see.
+  - `isTransparent(): boolean`: Fully transparent.
+  - `isLight(): boolean`: Whether the colour is light enough that dark text reads on it (relative luminance of the colour composited onto white above one half).
+  - `toString(): string`
+  - `toJSON(): string`
 - `AndesGradient`: An immutable linear gradient: an angle and two or more colour stops, sorted by position (stops at the same position keep their order). It is an {@link AndesGradientValue}, so it can be used wherever one is expected, and it reads and writes CSS `linear-gradient()` text.
+  - `colorAt(position: number): AndesColor`: The colour the gradient shows at `position` (percent), interpolated between its two neighbouring stops in premultiplied-alpha sRGB, as browsers paint gradients by default.
+  - `withAngle(angle: number): AndesGradient`: A copy with another angle.
+  - `opaque(): AndesGradient`: A copy with every stop made opaque.
+  - `toCss(format?: AndesColorFormat, allowAlpha?: boolean): string`: CSS `linear-gradient()` text with the stop colours in `format`. `hsb` is not CSS, so it writes hex instead: the text always paints as given.
+  - `toValue(format?: AndesColorFormat, allowAlpha?: boolean): AndesGradientValue`: The gradient as plain data, stop colours as text in `format` (`hsb` writes hex).
+  - `equals(other: AndesGradient | null | undefined): boolean`: Whether both gradients read identically: same angle, positions and visible colours.
+  - `toString(): string`
+  - `toJSON(): AndesGradientValue`
 
 ## Tokens it reads
 

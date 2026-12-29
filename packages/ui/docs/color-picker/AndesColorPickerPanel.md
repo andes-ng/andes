@@ -23,7 +23,7 @@ outputs are not used there, the picker's are.
 
 | Name | Kind | Type | Default | Description |
 | --- | --- | --- | --- | --- |
-| `value` | two-way | `AndesColorPickerValue \| null` | `null` | The colour or gradient: text, an {@link AndesColor } or an {@link AndesGradientValue } (see {@link AndesColorPickerValue}); `null` for none. Two-way bindable as `[(value)]` and written by forms. It comes back in the kind it went in: objects give objects, text gives text in the current `format`. |
+| `value` | two-way | `AndesColorPickerValue \| null` | `null` | The colour or gradient: text, an {@link AndesColor} or an {@link AndesGradientValue} (see {@link AndesColorPickerValue}); `null` for none. Two-way bindable as `[(value)]` and written by forms. It comes back in the kind it went in: objects give objects, text gives text in the current `format`. |
 | `format` | input | `AndesColorFormat \| undefined` | `undefined` | Format of the fields and the emitted text. Setting it makes the format controlled (the choice is reported through `formatChange`); unset, the user chooses from `defaultFormat`. |
 | `defaultFormat` | input | `AndesColorFormat` | `'hex'` | — |
 | `disabledFormat` | input | `boolean` | `false` | Hides the format switch. |

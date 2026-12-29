@@ -97,9 +97,9 @@ conveyed through `aria-activedescendant` — the editable-combobox pattern.
 | `panelFooter` | input | `TemplateRef<AndesSelectPanelContext> \| undefined` | `undefined` | Content rendered below the option list, inside the panel - an "Add item" form, or a link to manage the options. Context as for {@link panelHeader}. Keys typed into fields here are left alone by the option list's keyboard handling. |
 | `open` | two-way | `boolean` | `false` | Whether the panel is open. Two-way bindable as `[(open)]`; `openChange` fires on every transition, whatever caused it. A one-way `[open]` binding acts as a request: the user can still close the panel, and the binding only re-applies when its value changes. |
 | `id` | input | `string \| undefined` | `undefined` | `id` of the focusable combobox - the trigger button, or the search input when the select is searchable - so a `<label for>` names it and focuses it when clicked. |
-| `aria-label` | input | `string \| undefined` | `undefined` | `aria-label` for the trigger, mirrored onto the listbox panel. |
-| `aria-labelledby` | input | `string \| undefined` | `undefined` | `aria-labelledby` for the trigger, mirrored onto the listbox panel. |
-| `aria-describedby` | input | `string \| undefined` | `undefined` | `aria-describedby` for the trigger. |
+| `aria-label` | input | `string \| undefined` | `undefined` | — |
+| `aria-labelledby` | input | `string \| undefined` | `undefined` | — |
+| `aria-describedby` | input | `string \| undefined` | `undefined` | — |
 | `aria-invalid` | input | `boolean` | `false` | — |
 | `selectionChange` | output | `unknown` | — | Emits the new value after a change made by the user - selecting, deselecting, removing a tag, clearing - and never for values written by a form or a binding. |
 | `optionSelect` | output | `unknown` | — | Emits the value of an option the user selected. |

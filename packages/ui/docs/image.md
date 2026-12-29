@@ -368,7 +368,7 @@ interface AndesImageTransformEvent {
 - `ANDES_IMAGE_LABELS`: English defaults for {@link AndesImageLabels}.
 - `ANDES_IMAGE_PREVIEW_ACTIONS`: Every default toolbar action, in the order the toolbar lays them out.
 - `ANDES_IMAGE_PREVIEW_BACKDROP_CLASS`: Class on the scrim; `image-preview.css` retimes its fade and adds the blur variant.
-- `andesDrawTransformedImage`: Draws `image` rotated and mirrored the way `transform` shows it onto a new canvas, at the image's natural size; pan and zoom only change the view and are left out. Use it to save what the viewer shows (`canvas.toBlob(...)`). Returns `null` before the image has loaded or where there is no 2D canvas.
+- `andesDrawTransformedImage(image: HTMLImageElement, transform: AndesImageTransform): HTMLCanvasElement | null`: Draws `image` rotated and mirrored the way `transform` shows it onto a new canvas, at the image's natural size; pan and zoom only change the view and are left out. Use it to save what the viewer shows (`canvas.toBlob(...)`). Returns `null` before the image has loaded or where there is no 2D canvas.
 
 ## Tokens it reads
 

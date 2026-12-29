@@ -9,6 +9,9 @@ import {
 } from '@angular/compiler';
 import ts from 'typescript';
 
+/** A member the library keeps for its own parts, which an application must not call. */
+const INTERNAL = /@internal\b/;
+
 /** A component page longer than this is split, one page per part. */
 const PAGE_LIMIT = 20_000;
 
@@ -92,8 +95,26 @@ const cell = (text: string): string => oneLine(text).replace(/\|/g, '\\|');
 
 const code = (text: string): string => (text ? `\`${cell(text)}\`` : '—');
 
-const docOf = (checker: ts.TypeChecker, symbol: ts.Symbol): string =>
-  ts.displayPartsToString(symbol.getDocumentationComment(checker)).trim();
+/**
+ * The comment above a declaration as it is written. The compiler's own reading takes a line
+ * starting with `@` for a tag, which cuts a template example off at its first `@for`.
+ */
+function docOf(symbol: ts.Symbol): string {
+  let node: ts.Node | undefined = symbol.declarations?.[0];
+  if (!node) return '';
+  if (ts.isVariableDeclaration(node)) node = node.parent.parent;
+  const source = node.getSourceFile().text;
+  const range = (ts.getLeadingCommentRanges(source, node.pos) ?? [])
+    .filter(({ pos }) => source.startsWith('/**', pos))
+    .at(-1);
+  if (!range) return '';
+  return source
+    .slice(range.pos + 3, range.end - 2)
+    .split('\n')
+    .map((line) => line.replace(/^\s*\* ?/, ''))
+    .join('\n')
+    .trim();
+}
 
 function createProgram(root: string): ts.Program {
   return ts.createProgram(
@@ -179,6 +200,9 @@ function memberOf(
     checker.getTypeOfSymbolAtLocation(symbol, node) as ts.TypeReference,
   );
 
+  const doc = docOf(symbol);
+  if (INTERNAL.test(doc)) return undefined;
+
   return {
     name: alias || symbol.getName(),
     kind,
@@ -190,7 +214,7 @@ function memberOf(
       : kind === 'output'
         ? ''
         : (call.arguments[0]?.getText() ?? ''),
-    doc: docOf(checker, symbol),
+    doc,
     values: literalsOf(value),
   };
 }
@@ -214,10 +238,68 @@ function templateOf(
     : (property(metadata, 'template')?.getText() ?? '');
 }
 
+/** An export that is not written in a template: a function, a token, a service. */
+interface Other {
+  name: string;
+  /** How to call it, when it is a function. */
+  call: string | undefined;
+  doc: string;
+  /** The public methods, when it is a class. */
+  methods: { call: string; doc: string }[];
+}
+
+/** The first paragraph, and never half a code block: a summary stops where one starts. */
+const summaryOf = (doc: string): string =>
+  oneLine(doc.split(/\n\s*\n|```/)[0] ?? '');
+
+function callOf(
+  checker: ts.TypeChecker,
+  name: string,
+  symbol: ts.Symbol,
+  node: ts.Declaration,
+): string | undefined {
+  const [signature] = checker
+    .getTypeOfSymbolAtLocation(symbol, node)
+    .getCallSignatures();
+  return (
+    signature &&
+    `${name}${oneLine(
+      checker.signatureToString(
+        signature,
+        undefined,
+        ts.TypeFormatFlags.NoTruncation,
+      ),
+    )}`
+  );
+}
+
+function methodsOf(
+  checker: ts.TypeChecker,
+  target: ts.Symbol,
+): Other['methods'] {
+  if (!(target.flags & ts.SymbolFlags.Class)) return [];
+  return checker
+    .getPropertiesOfType(checker.getDeclaredTypeOfSymbol(target))
+    .flatMap((symbol) => {
+      const node = symbol.valueDeclaration;
+      if (
+        !node ||
+        !ts.isMethodDeclaration(node) ||
+        /^(ng[A-Z]|_|#)/.test(symbol.getName()) ||
+        ts.getCombinedModifierFlags(node) &
+          (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)
+      )
+        return [];
+      const call = callOf(checker, symbol.getName(), symbol, node);
+      const doc = docOf(symbol);
+      return call && !INTERNAL.test(doc) ? [{ call, doc }] : [];
+    });
+}
+
 interface Barrel {
   parts: (Part & { slots: string[] })[];
   types: Map<string, string>;
-  others: { name: string; doc: string }[];
+  others: Other[];
 }
 
 function readBarrel(
@@ -249,12 +331,14 @@ function readBarrel(
       : '';
 
     // A base class without a selector is written in no template, so it has no page.
+    if (metadata && /^@internal\b/m.test(docOf(target))) continue;
+
     if (metadata && selector) {
       barrel.parts.push({
         component,
         name: exported.getName(),
         selector,
-        doc: docOf(checker, target),
+        doc: docOf(target),
         members: checker
           .getPropertiesOfType(checker.getDeclaredTypeOfSymbol(target))
           .flatMap((symbol) => memberOf(checker, symbol) ?? []),
@@ -270,10 +354,14 @@ function readBarrel(
         exported.getName(),
         declaration.getText().replace(/^export /, ''),
       );
-    } else {
+    } else if (!INTERNAL.test(docOf(target))) {
       barrel.others.push({
         name: exported.getName(),
-        doc: docOf(checker, target),
+        call: ts.isClassDeclaration(declaration)
+          ? undefined
+          : callOf(checker, exported.getName(), target, declaration),
+        doc: docOf(target),
+        methods: methodsOf(checker, target),
       });
     }
   }
@@ -361,6 +449,17 @@ const typesSection = (types: string[]): string =>
 const page = (sections: string[]): string =>
   sections.filter(Boolean).join('\n\n') + '\n';
 
+function otherLines({ name, call, doc, methods }: Other): string[] {
+  const line = (label: string, text: string): string => {
+    const summary = summaryOf(text);
+    return `- \`${label}\`${summary ? `: ${summary}` : ''}`;
+  };
+  return [
+    line(call ?? name, doc),
+    ...methods.map((method) => `  ${line(method.call, method.doc)}`),
+  ];
+}
+
 /** The page of one component and, when it would be too long, one more per part. */
 function pagesOf(
   root: string,
@@ -383,12 +482,7 @@ function pagesOf(
   ];
   const tail = [
     exported.length
-      ? `## Also exported\n\n${exported
-          .map(
-            ({ name, doc }) =>
-              `- \`${name}\`${doc ? `: ${oneLine(doc.split('\n\n')[0] ?? '')}` : ''}`,
-          )
-          .join('\n')}`
+      ? `## Also exported\n\n${exported.flatMap(otherLines).join('\n')}`
       : '',
     tokens.length
       ? `## Tokens it reads\n\n${tokens.map((name) => `\`${name}\``).join(', ')}`

@@ -40,11 +40,23 @@ Read the page of each part you write.
 ## Also exported
 
 - `AndesUploadBase`: Everything `andes-upload` and `andes-upload-dragger` share: the two components render the exact same template and differ only in `dragMode`, so they stay separate selectors without re-forwarding ~40 inputs.
+  - `writeValue(value: AndesUploadFile<unknown>[] | null | undefined): void`
+  - `registerOnChange(fn: (value: AndesUploadFile<unknown>[]) => void): void`
+  - `registerOnTouched(fn: () => void): void`
+  - `setDisabledState(isDisabled: boolean): void`
+  - `open(): void`: Opens the file dialog, as a click on the trigger would.
+  - `focus(options?: FocusOptions | undefined): void`: Moves focus to the file input (the control's one tab stop).
+  - `addFiles(files: readonly File[], source?: AndesUploadSource): Promise<void>`: Adds files as if the user had chosen them: checked against `accept`, `maxSize` and `maxCount`, passed through `beforeUpload`, then uploaded (or left `ready`).
+  - `submit(): void`: Sends every file still waiting as `ready`.
+  - `retryFile(target: string | AndesUploadFile<unknown>): void`: Sends a failed file again.
+  - `removeFile(target: string | AndesUploadFile<unknown>): Promise<boolean>`: Takes a file out of the list, cancelling its request. `beforeRemove` can veto it. Resolves `true` when the file was removed.
+  - `abortFile(target: string | AndesUploadFile<unknown>): void`: Stops a running upload; the file stays in the list as failed.
 - `AndesUploadCancelledError`: The error a file carries after `abortFile()`; the row shows `messages.uploadCancelled`.
 - `AndesUploadHttpError`: The failure the built-in transport reports for a non-2xx answer, a network error or a timeout. `message` is English text for logs; the row shows the translated `messages` entry for its `kind` (`httpError`, `networkError`, `timeout`) unless the file has an `errorMessage`.
 - `AndesUploadItemEvent`: What `preview` and `download` emit. Call `preventDefault()` synchronously to replace the default (the image viewer for a picture or opening the file's URL for `preview`, following the link for `download`).
-- `andesUploadMaxFiles`: At most `max` files.
-- `andesUploadSettled`: Keeps a form invalid while a file is still being sent (`uploadPending`) or one failed (`uploadFailed`). Pair with `Validators.required` to also demand at least one file.
+  - `preventDefault(): void`
+- `andesUploadMaxFiles(max: number): ValidatorFn`: At most `max` files.
+- `andesUploadSettled(): ValidatorFn`: Keeps a form invalid while a file is still being sent (`uploadPending`) or one failed (`uploadFailed`). Pair with `Validators.required` to also demand at least one file.
 
 ## Tokens it reads
 

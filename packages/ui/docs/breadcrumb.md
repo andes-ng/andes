@@ -55,6 +55,22 @@ Two ways to fill it:
 `classNames` and `styles` add classes and inline styles to the trail's parts (`root`, `list`,
 `item`, `link`, `separator`, `ellipsis`, `menu`), in either mode.
 
+@example Projected parts
+<andes-breadcrumb>
+  <ol andesBreadcrumbList>
+    <li andesBreadcrumbItem><a andesBreadcrumbLink href="/">Home</a></li>
+    <li andesBreadcrumbSeparator></li>
+    <li andesBreadcrumbItem><span andesBreadcrumbPage>Settings</span></li>
+  </ol>
+</andes-breadcrumb>
+
+@example Items, with router links via `itemRender`
+<andes-breadcrumb [items]="crumbs" [params]="{ id: 42 }" [itemRender]="crumb" />
+<ng-template #crumb let-item let-title="title" let-paths="paths" let-last="last">
+  @if (last) { <span andesBreadcrumbPage>{{ title }}</span> }
+  @else { <a andesBreadcrumbLink [routerLink]="['/'].concat(paths)">{{ title }}</a> }
+</ng-template>
+
 | Name | Kind | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `aria-label` | input | `string` | `'breadcrumb'` | — |
@@ -96,6 +112,11 @@ the interactive mode is purely additive:
   listing the hidden crumbs. The decorative `role`/`aria-hidden` are dropped (a focusable
   control inside an `aria-hidden` subtree is exactly the "hidden but focusable" error axe flags),
   and the `sr-only` text becomes the trigger's accessible name.
+
+@example Interactive - the ellipsis owns the menu
+<li andesBreadcrumbItem>
+  <andes-breadcrumb-ellipsis [items]="hiddenCrumbs" (itemSelected)="go($event)" />
+</li>
 
 | Name | Kind | Type | Default | Description |
 | --- | --- | --- | --- | --- |

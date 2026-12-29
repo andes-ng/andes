@@ -75,6 +75,13 @@ steps are finished, the current one is in progress, later ones are upcoming) unl
 sets `status` itself. With `clickable`, steps become buttons: clicking one updates `current`
 and emits `changed`. `andes-step-panel` children show the content of the step in progress.
 
+@example
+<andes-steps [(current)]="index" clickable>
+  <andes-step title="Account" description="Create your login" />
+  <andes-step title="Billing" />
+  <andes-step title="Review" />
+</andes-steps>
+
 | Name | Kind | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `current` | two-way | `number` | `0` | Zero-based index of the step in progress. Two-way bindable. |

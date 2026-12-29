@@ -24,6 +24,10 @@ choosing a suggestion - holds for mouse users too, not only keyboard ones.
 
 ```html
 <div andesComboboxItem [value]="fruit" [disabled]="fruit.outOfStock">{{ fruit.name }}</div>
+@if (combobox.createCandidate(); as text) {
+  <div andesComboboxItem create [value]="text">Create "{{ text }}"</div>
+}
+```
 
 | Name | Kind | Type | Default | Description |
 | --- | --- | --- | --- | --- |

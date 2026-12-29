@@ -97,7 +97,7 @@ tooltip at a time and glides it from trigger to trigger.
 | `closeDelay` | input | `number \| undefined` | `undefined` | Delay, in ms, before the tooltip closes after mouse-leave/blur. Default: the tooltip provider's, else `0`. |
 | `instantReopenWindow` | input | `number \| undefined` | `undefined` | Grouping window, in ms, for the cross-tooltip "instant reopen" pattern. Default: the tooltip provider's, else `400`. |
 | `disableHoverablePopup` | input | `boolean` | `false` | By default the pointer can move from the trigger onto the tooltip - to read it, select its text or magnify it - without it closing, per WCAG 2.1 SC 1.4.13 "Content on Hover or Focus". With `true`, the tooltip lets the pointer pass straight through and closes as soon as it leaves the trigger. |
-| `closeOnClick` | input | `boolean` | `true` | Close a hover/focus tooltip when its trigger is pressed (mouse or pen), and keep it closed until the pointer leaves the trigger. Ignored with a `click` trigger, which toggles instead. Same name and default as Base UI's `closeOnClick`. Default `true`. |
+| `closeOnClick` | input | `boolean` | `true` | Close a hover/focus tooltip when its trigger is pressed (mouse or pen), and keep it closed until the pointer leaves the trigger. Ignored with a `click` trigger, which toggles instead. Default `true`. |
 | `open` | two-way | `boolean` | `false` | Whether the tooltip is open. Two-way bindable (`[(open)]`); `openChange` fires whenever user interaction opens or closes it. Setting it opens or closes the tooltip programmatically (never while `disabled`). |
 | `defaultOpen` | input | `boolean` | `false` | Whether the tooltip starts open, for one that is not controlled with `open`. Read once, when the tooltip first renders. |
 | `openChangeDetail` | output | `AndesTooltipOpenChange` | — | Fires with the new state and what caused it whenever user interaction opens or closes the tooltip - the counterpart of `openChange`, which only carries the state. Not fired for a change made through `open`. |
@@ -316,7 +316,7 @@ type AndesTooltipVariant = 'default' | 'light' | 'inverse';
 - `ANDES_TOOLTIP_PLACEMENTS`: Every placement name, side by side: top, bottom, left, right.
 - `ANDES_TOOLTIP_PRESET_COLORS`: Semantic color presets, each backed by an existing `--andes-color-*` / `--andes-color-*-foreground` token pair. For a hue with no andes-ng token, pass any CSS color instead - or one of {@link ANDES_TOOLTIP_HUE_COLORS}.
 - `ANDES_TOOLTIP_TOUCH_HIDE_DELAY`: How long, in ms, a long-press-opened tooltip stays up after the finger lifts. There is no "pointer leave" to close it on touch, and closing the instant the finger lifts would hide it before it could be read.
-- `provideAndesTooltipConfig`: Shares defaults, and a "grouping" clock, between the tooltips below the place it is provided - the application (`bootstrapApplication`'s `providers`) or one component's `providers`. This is the app-wide place to set the open delay, the skip delay and `unique`.
+- `provideAndesTooltipConfig(config: AndesTooltipConfig): Provider[]`: Shares defaults, and a "grouping" clock, between the tooltips below the place it is provided - the application (`bootstrapApplication`'s `providers`) or one component's `providers`. This is the app-wide place to set the open delay, the skip delay and `unique`.
 
 ## Tokens it reads
 

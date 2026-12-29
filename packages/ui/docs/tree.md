@@ -38,24 +38,24 @@ Read the page of each part you write.
 
 ## Also exported
 
-- `andesCheckedKeysByStrategy`: Narrows the checked keys to what a consumer wants reported: `all` every checked node, `parent` only the topmost ones (a checked folder stands for everything in it), `child` only the leaves.
-- `andesConductCheck`: Works out the full check state from the keys a consumer considers checked.
-- `andesCreateTreeIndex`: Resolves a tree of node objects into keyed entries: each carries its level, its position among its siblings, its parent and its resolved flags. A node without a key gets its position path (`'0-2-1'`) as one. Nodes whose keys are in `disabledKeys` are resolved as disabled, as though their own `disabled` flag were set.
-- `andesFilterTree`: Filters a tree: a node is shown when it matches, when something below it matches (so a match is never orphaned from its ancestors), or when it sits under a match (a matched folder shows its contents). `expand` lists the nodes that must be open to reveal a match.
-- `andesFindTreeEntry`: Finds a node's entry by key.
-- `andesFindTreeNode`: Finds a node object by key.
-- `andesFlattenEntries`: Flattens already indexed entries into rows, depth first. Position and set size count only the entries `include` lets through, so a filtered tree still reports correct `aria-posinset` and `aria-setsize`.
-- `andesFlattenTree`: Flattens a tree of nodes into rows, depth first, each with its level, its position among its siblings and the connector-line flags. Without `expandedKeys` every node is returned; with it, only the nodes whose ancestors are all expanded (the rows a tree shows).
-- `andesGetExpandableKeys`: The keys of every node that has children: what "expand all" opens.
-- `andesGetTreeAncestors`: The entries above a node, from the root down to its parent.
-- `andesGetTreeDescendants`: Every entry below a node, depth first.
-- `andesGetTreePath`: The keys from the root down to a node, the node included: the branches to open before the node can be shown. Empty when no node has the key.
-- `andesHighlightSegments`: Splits text around the places a query matches, ignoring case and accents, so a template can wrap the matches in a mark. Text with no match, or an empty query, comes back as one segment.
-- `andesIsTreeDescendantOrSelf`: Whether `candidate` is `entry` itself or lies anywhere below it.
-- `andesMoveTreeNode`: Returns a copy of the tree with one node moved before, inside (as the first child of) or after another. Only the arrays along the changed paths are copied. `null` when the move makes no sense: a missing key, or a node dropped onto itself or into its own subtree.
-- `andesToggleCheck`: The check state after one node is checked or unchecked. Unchecking also clears the node's ancestors, so a parent whose children were all checked does not re-check the node on the way back down.
-- `andesTreeFromFlat`: Builds `nodes` from flat data, where each item names its parent by id (`{ id, pId, title }`) instead of holding its children - rows from a table, say.
-- `andesTreeTitleMatches`: Whether a title contains the query, ignoring case and accents.
+- `andesCheckedKeysByStrategy(checked: ReadonlySet<AndesTreeKey>, index: AndesTreeIndex, strategy: AndesTreeCheckedStrategy): AndesTreeKey[]`: Narrows the checked keys to what a consumer wants reported: `all` every checked node, `parent` only the topmost ones (a checked folder stands for everything in it), `child` only the leaves.
+- `andesConductCheck(checkedKeys: Iterable<AndesTreeKey>, index: AndesTreeIndex, strict?: boolean): AndesTreeCheckState`: Works out the full check state from the keys a consumer considers checked.
+- `andesCreateTreeIndex(nodes: readonly AndesTreeNode[] | null | undefined, fieldNames?: AndesTreeFieldNames | undefined, disabledKeys?: ReadonlySet<AndesTreeKey> | undefined): AndesTreeIndex`: Resolves a tree of node objects into keyed entries: each carries its level, its position among its siblings, its parent and its resolved flags. A node without a key gets its position path (`'0-2-1'`) as one. Nodes whose keys are in `disabledKeys` are resolved as disabled, as though their own `disabled` flag were set.
+- `andesFilterTree(index: AndesTreeIndex, query: string, matches?: (entry: AndesTreeEntry, query: string) => boolean): AndesTreeFilterResult`: Filters a tree: a node is shown when it matches, when something below it matches (so a match is never orphaned from its ancestors), or when it sits under a match (a matched folder shows its contents). `expand` lists the nodes that must be open to reveal a match.
+- `andesFindTreeEntry(nodes: readonly AndesTreeNode[], key: AndesTreeKey, fieldNames?: AndesTreeFieldNames | undefined): AndesTreeEntry | undefined`: Finds a node's entry by key.
+- `andesFindTreeNode(nodes: readonly AndesTreeNode[], key: AndesTreeKey, fieldNames?: AndesTreeFieldNames | undefined): AndesTreeNode | undefined`: Finds a node object by key.
+- `andesFlattenEntries(roots: readonly AndesTreeEntry[], options?: Pick<AndesFlattenOptions, "expandedKeys" | "include">): AndesFlatTreeNode[]`: Flattens already indexed entries into rows, depth first. Position and set size count only the entries `include` lets through, so a filtered tree still reports correct `aria-posinset` and `aria-setsize`.
+- `andesFlattenTree(nodes: readonly AndesTreeNode[] | null | undefined, options?: AndesFlattenOptions): AndesFlatTreeNode[]`: Flattens a tree of nodes into rows, depth first, each with its level, its position among its siblings and the connector-line flags. Without `expandedKeys` every node is returned; with it, only the nodes whose ancestors are all expanded (the rows a tree shows).
+- `andesGetExpandableKeys(index: AndesTreeIndex): AndesTreeKey[]`: The keys of every node that has children: what "expand all" opens.
+- `andesGetTreeAncestors(entry: AndesTreeEntry): AndesTreeEntry[]`: The entries above a node, from the root down to its parent.
+- `andesGetTreeDescendants(entry: AndesTreeEntry): AndesTreeEntry[]`: Every entry below a node, depth first.
+- `andesGetTreePath(nodes: readonly AndesTreeNode[], key: AndesTreeKey, fieldNames?: AndesTreeFieldNames | undefined): AndesTreeKey[]`: The keys from the root down to a node, the node included: the branches to open before the node can be shown. Empty when no node has the key.
+- `andesHighlightSegments(text: string, query: string): AndesTreeTextSegment[]`: Splits text around the places a query matches, ignoring case and accents, so a template can wrap the matches in a mark. Text with no match, or an empty query, comes back as one segment.
+- `andesIsTreeDescendantOrSelf(entry: AndesTreeEntry, candidate: AndesTreeEntry): boolean`: Whether `candidate` is `entry` itself or lies anywhere below it.
+- `andesMoveTreeNode(nodes: readonly AndesTreeNode[], dragKey: AndesTreeKey, targetKey: AndesTreeKey, position: AndesTreeDropPosition, fieldNames?: AndesTreeFieldNames | undefined): AndesTreeNode[] | null`: Returns a copy of the tree with one node moved before, inside (as the first child of) or after another. Only the arrays along the changed paths are copied. `null` when the move makes no sense: a missing key, or a node dropped onto itself or into its own subtree.
+- `andesToggleCheck(current: ReadonlySet<AndesTreeKey>, index: AndesTreeIndex, key: AndesTreeKey, checked: boolean, strict?: boolean): AndesTreeCheckState`: The check state after one node is checked or unchecked. Unchecking also clears the node's ancestors, so a parent whose children were all checked does not re-check the node on the way back down.
+- `andesTreeFromFlat<T extends Record<string, unknown>>(items: readonly T[], options?: AndesTreeFromFlatOptions): AndesTreeNode[]`: Builds `nodes` from flat data, where each item names its parent by id (`{ id, pId, title }`) instead of holding its children - rows from a table, say.
+- `andesTreeTitleMatches(title: string, query: string): boolean`: Whether a title contains the query, ignoring case and accents.
 
 ## Tokens it reads
 

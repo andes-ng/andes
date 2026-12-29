@@ -73,6 +73,28 @@ describe('the component catalog shipped with @andes-ng/ui', () => {
     expect(missingUsage(REPO, ['button', 'gadget'])).toEqual(['gadget']);
   });
 
+  it('never cuts a code block in half', () => {
+    const open = [...catalog].filter(
+      ([, content]) => (content.match(/```/g) ?? []).length % 2,
+    );
+
+    expect(open.map(([file]) => file)).toEqual([]);
+  });
+
+  it('leaves out the members marked internal', () => {
+    const shown = [...catalog].filter(([, content]) =>
+      // Prose may name the tag; what must not show is something marked with it.
+      /(^|\| |: )@internal/m.test(content),
+    );
+
+    expect(shown.map(([file]) => file)).toEqual([]);
+  });
+
+  it('says how to call an exported function and a service', () => {
+    expect(card('table')).toMatch(/- `andesPageCount\([^`]*\): number`/);
+    expect(card('toast')).toMatch(/- `success\([^`]*\): [^`]+`/);
+  });
+
   it('offers a decision table that says when not to use each one', () => {
     const index = catalog.get('index.md') ?? '';
 

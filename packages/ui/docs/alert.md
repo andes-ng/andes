@@ -113,6 +113,7 @@ type AndesAlertVariant = 'tinted' | 'filled' | 'outlined' | 'solid';
 ## Also exported
 
 - `AndesAlertCloseEvent`: Emitted by `closing` before the alert starts hiding. Beyond observing the dismissal, `preventDefault()` lets a consumer veto it (e.g. to confirm first, or to keep the alert until a request settles) without having to own the visibility state themselves. A veto of a `timeout` closes nothing and is not retried until `duration` changes.
+  - `preventDefault(): void`
 
 ## Tokens it reads
 

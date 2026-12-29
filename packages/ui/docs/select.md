@@ -14,7 +14,7 @@ Picking one or several values from a list that opens on demand, inside a form or
 ## Import
 
 ```ts
-import { AndesSelect, AndesSelectContent, AndesSelectGroup, AndesSelectItem, AndesSelectLabel, AndesSelectOverflow, AndesSelectSeparator, AndesSelectTrigger, AndesSelectValue } from '@andes-ng/ui';
+import { AndesSelect, AndesSelectContent, AndesSelectGroup, AndesSelectItem, AndesSelectLabel, AndesSelectSeparator, AndesSelectTrigger, AndesSelectValue } from '@andes-ng/ui';
 ```
 
 ## Example
@@ -34,7 +34,6 @@ Read the page of each part you write.
 | [`AndesSelectGroup`](select/AndesSelectGroup.md) | `andes-select-group` |
 | [`AndesSelectItem`](select/AndesSelectItem.md) | `andes-select-item` |
 | [`AndesSelectLabel`](select/AndesSelectLabel.md) | `andes-select-label` |
-| [`AndesSelectOverflow`](select/AndesSelectOverflow.md) | `[andesSelectOverflow]` |
 | [`AndesSelectSeparator`](select/AndesSelectSeparator.md) | `andes-select-separator` |
 | [`AndesSelectTrigger`](select/AndesSelectTrigger.md) | `andes-select-trigger` |
 | [`AndesSelectValue`](select/AndesSelectValue.md) | `andes-select-value` |
@@ -42,6 +41,37 @@ Read the page of each part you write.
 ## Also exported
 
 - `AndesSelectState`: The internal contract between `AndesSelect` and its compound parts.
+  - `maxTagPlaceholderTextFor(omitted: readonly AndesSelectTag[]): string`: Text of the `+ N ...` tag for a given list of hidden tags.
+  - `maxTagPopoverLabelFor(count: number): string`: Accessible name of the `+ N ...` tag and its popover, for a number of hidden tags.
+  - `removeTagLabelFor(label: string): string`: Accessible name of a tag's remove button.
+  - `registerOverflowPanel(element: HTMLElement | null): void`: Registers the open `+ N ...` popover's pane (or `null`), so focus moving into it is not taken for focus leaving the select.
+  - `setResponsiveTagCount(count: number | null): void`: Records how many tags fit in the trigger, for `maxTagCount="responsive"`.
+  - `selectionEdges(item: AndesSelectItemRef): AndesSelectSelectionEdges`: Whether a selected option joins the selected options next to it.
+  - `onOptionPointerMove(item: AndesSelectItemRef, event: PointerEvent): void`: Handles the pointer moving over an option: it becomes the highlighted one.
+  - `onListPointerLeave(): void`: Handles the pointer leaving the option list: the highlight goes with it.
+  - `togglePointer(event: MouseEvent): void`: Opens or closes the panel from a click on the trigger box.
+  - `registerItem(item: AndesSelectItemRef): void`: Adds an option to the registry. Called by `AndesSelectItem` after its view inits.
+  - `unregisterItem(item: AndesSelectItemRef): void`: Removes an option from the registry. Called by `AndesSelectItem` on destroy.
+  - `registerCombobox(element: HTMLElement | null): void`: Registers the focusable combobox element. Called by `AndesSelectTrigger`.
+  - `isSelected(item: AndesSelectItemRef): boolean`: Whether the given option carries a selected value.
+  - `isSelectedValue(value: unknown): boolean`: Whether a raw value is selected.
+  - `isFilteredOut(item: AndesSelectItemRef): boolean`: Whether the option is hidden by the current search.
+  - `isBlocked(item: AndesSelectItemRef): boolean`: Whether the option is unselectable because `maxCount` has been reached.
+  - `labelFor(value: unknown): string`: The best label available for a raw value.
+  - `selectItem(item: AndesSelectItemRef): void`: Selects (or, in `multiple`/`tags` mode, toggles) an option.
+  - `removeValue(value: unknown): void`: Removes one value (`multiple`/`tags` mode).
+  - `clear(): void`: Clears the selection and the search text.
+  - `onSearchInput(text: string): void`: Handles text typed into the search input.
+  - `open(): void`: Opens the panel and moves focus to the selected (or first) option.
+  - `close(): void`: Closes the panel; focus returns to the trigger.
+  - `toggle(): void`: Opens the panel if closed, closes it if open.
+  - `repositionPanel(): void`: Re-fits and re-positions an open panel after the trigger box changed size.
+  - `focus(): void`: Moves focus to the combobox.
+  - `onTriggerKeydown(event: KeyboardEvent): void`: Handles a `keydown` on the combobox (button or search input).
+  - `markAsTouched(): void`: Marks the control as touched.
+  - `onFocusIn(event: FocusEvent): void`: Tracks focus entering the select (its trigger or its panel).
+  - `onFocusOut(event: FocusEvent): void`: Tracks focus leaving the select (its trigger or its panel).
+  - `onPanelScroll(event: Event): void`: Handles a scroll of the option list.
 
 ## Tokens it reads
 

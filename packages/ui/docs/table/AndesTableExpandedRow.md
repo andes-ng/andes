@@ -12,6 +12,13 @@ only hidden while collapsed, so its state (form inputs, a nested table's
 scroll position) survives collapsing.
 
 ```html
+@for (row of rows(); track row.id) {
+  <tr andesTableRow [rowKey]="row.id">...</tr>
+  <tr *andesTableExpandedRow="row.id">
+    <td andesTableCell colspan="5">{{ row.notes }}</td>
+  </tr>
+}
+```
 
 | Name | Kind | Type | Default | Description |
 | --- | --- | --- | --- | --- |

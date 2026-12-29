@@ -19,3 +19,9 @@ glyph is `aria-hidden`, so the live region still announces exactly the message a
 nothing more.
 
 ```html
+@for (item of combobox.filteredItems(); track item) {
+  <div andesComboboxItem [value]="item">{{ item }}</div>
+} @empty {
+  <div andesComboboxEmpty>No results found.</div>
+}
+```

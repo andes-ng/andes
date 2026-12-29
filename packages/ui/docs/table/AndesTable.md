@@ -21,6 +21,37 @@ its implicit ARIA roles intact - nothing here re-implements table semantics.
     </tr>
   </thead>
   <tbody andesTableBody>
+    @for (row of sortedRows(); track row.id) {
+      <tr andesTableRow>
+        <td andesTableCell>{{ row.client }}</td>
+        <td andesTableCell align="end">{{ row.total }}</td>
+      </tr>
+    }
+  </tbody>
+</andes-table>
+```
+
+The rows themselves stay with the consumer; `andesSortRows` turns `sort()` into
+the ordered array to render, and `andesFilterRows` / `andesPaginateRows` do the
+same for `filters()` and a page.
+
+Beyond sorting, the table owns the rest of the interactive state as two-way
+models, each driven by a small part placed where it belongs in the markup:
+- `selectedKeys` - `andes-table-selection` in a keyed row, `andes-table-select-all`
+  in the header;
+- `expandedKeys` - `andes-table-expand-toggle` plus a `*andesTableExpandedRow` row;
+- `filters` - `andes-table-filter` inside a header cell.
+
+Content placed with an `andesTableTop` / `andesTableBottom` attribute renders
+above / below the table (title, toolbar, pagination); give such a bar the
+`andes-table__toolbar` class for a start side ("3 of 10 rows selected") and an end
+side (actions, a pager). The table itself sits in a rounded frame (`framed`).
+The `andes-table__sr-only` class visually hides projected text, e.g. to name an
+icon-only header cell.
+
+"Select all" finds the row checkboxes through a content query, so
+`andes-table-selection` must be written in the same template as the
+`<andes-table>` - not inside a child component's own template.
 
 | Name | Kind | Type | Default | Description |
 | --- | --- | --- | --- | --- |

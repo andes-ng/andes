@@ -70,27 +70,27 @@ Read the page of each part you write.
 ## Also exported
 
 - `ANDES_TABLE_FILTER_PANEL`
-- `andesDateRangeFilter`: Matcher for `andes-table-date-range-filter`: keeps rows whose date falls on or between the chosen days. Compares calendar days, so the time of day never excludes a row on the last day.
-- `andesFilterRows`: Keeps the rows that pass every active column filter.
-- `andesFlattenTableTree`: Depth-first list of the rows to render: every top-level record, followed by the children of each expanded one, recursively. Children of a collapsed parent are left out, however deep.
-- `andesFoldText`: Case- and accent-insensitive form of a text, so "jose" finds "José" - what people expect from a search box over names and descriptions.
-- `andesIsoDate`: Calendar day of a date as `YYYY-MM-DD` in local time. A `YYYY-MM-DD` string is returned as is, so a plain date never shifts a day through time zones.
-- `andesMoveColumn`: Moves `key` to where `targetKey` is in `order`: before it when moving toward the start, after it when moving toward the end. Keys missing from `order` leave it unchanged (the same array is returned).
-- `andesNextSortDirection`: Next step of a header's sort cycle: each of `directions` in turn, then back to unsorted. Repeating a direction (`['asc', 'desc', 'asc']`) makes a column that never returns to unsorted once activated.
-- `andesOptionFilter`: Per-value predicate for an option list: a row passes a selected value when `accessor(row)` equals it - or, for a multi-valued cell such as tags, contains it.
-- `andesOrderColumns`: `columns` in the user's `order` of column keys (`AndesTable.columnOrder`), for rendering the header and body cells of a reorderable table. Columns whose key is not in `order` (e.g. a selection column) keep their own position; the others fill the remaining positions in `order`. An empty `order` returns `columns`.
-- `andesPageCount`: Number of pages needed for `total` rows - never less than 1.
-- `andesPaginateRows`: The rows on 1-based `page`. An out-of-range page is clamped to the nearest valid one, so shrinking the data (e.g. after filtering) never yields an empty page while earlier pages still have rows.
-- `andesRangeFilter`: Matcher for `andes-table-range-filter`: keeps rows whose `accessor(row)` lies within `[min, max]`, both ends inclusive. Rows without a number fail an active range.
-- `andesReadDateRangeFilter`: Reads a date range filter's `[from, to]` as `YYYY-MM-DD` strings; `null` when both ends are open.
-- `andesReadRangeFilter`: Reads a number range filter's `[min, max]`; `null` when both ends are open.
-- `andesReadTextFilter`: Reads a text filter's `[operator, text]`; `null` when it filters nothing.
-- `andesRowsToCsv`: Turns rows into CSV text (RFC 4180: CRLF line breaks, quotes doubled), header line first. A value that starts with `=`, `+`, `-` or `@` is prefixed with an apostrophe so a spreadsheet never runs it as a formula. Hand the text to a `Blob` to download it, or to the clipboard to copy it.
-- `andesSortRows`: Sorts `rows` by the column(s) named in `sort`, using the matching accessors.
-- `andesTextFilter`: Matcher for `andes-table-text-filter`: compares `accessor(row)` with the query using the chosen operator, ignoring case and accents.
-- `andesTreeDescendants`: Every key below `key` in `tree`, depth first, not including `key` itself.
-- `andesTreeIndex`: Indexes every record of a tree - collapsed ones included - by key. Its `childrenOf` keys are exactly the expandable rows, which makes "expand all" `expandedKeys.set([...tree.childrenOf.keys()])`.
-- `andesVisibleColumns`: `order` without the `hidden` keys - the columns to render, in order. Hidden columns stay in the stored order, so they come back where they were.
+- `andesDateRangeFilter<TRow>(accessor: (row: TRow) => string | number | Date | null | undefined): AndesColumnFilterMatcher<TRow>`: Matcher for `andes-table-date-range-filter`: keeps rows whose date falls on or between the chosen days. Compares calendar days, so the time of day never excludes a row on the last day.
+- `andesFilterRows<TRow>(rows: readonly TRow[], filters: Readonly<Record<string, readonly AndesFilterValue[]>> | null | undefined, predicates: Readonly<Record<string, AndesFilterPredicate<TRow> | AndesColumnFilterMatcher<TRow>>>): readonly TRow[]`: Keeps the rows that pass every active column filter.
+- `andesFlattenTableTree<TRow>(rows: readonly TRow[], options: AndesFlattenTreeOptions<TRow>): readonly AndesTableTreeNode<TRow>[]`: Depth-first list of the rows to render: every top-level record, followed by the children of each expanded one, recursively. Children of a collapsed parent are left out, however deep.
+- `andesFoldText(text: string): string`: Case- and accent-insensitive form of a text, so "jose" finds "José" - what people expect from a search box over names and descriptions.
+- `andesIsoDate(value: string | number | Date | null | undefined): string | null`: Calendar day of a date as `YYYY-MM-DD` in local time. A `YYYY-MM-DD` string is returned as is, so a plain date never shifts a day through time zones.
+- `andesMoveColumn(order: readonly string[], key: string, targetKey: string): readonly string[]`: Moves `key` to where `targetKey` is in `order`: before it when moving toward the start, after it when moving toward the end. Keys missing from `order` leave it unchanged (the same array is returned).
+- `andesNextSortDirection(current: AndesSortDirection | null, directions: readonly AndesSortDirection[]): AndesSortDirection | null`: Next step of a header's sort cycle: each of `directions` in turn, then back to unsorted. Repeating a direction (`['asc', 'desc', 'asc']`) makes a column that never returns to unsorted once activated.
+- `andesOptionFilter<TRow>(accessor: (row: TRow) => AndesFilterValue | readonly AndesFilterValue[] | undefined): AndesFilterPredicate<TRow>`: Per-value predicate for an option list: a row passes a selected value when `accessor(row)` equals it - or, for a multi-valued cell such as tags, contains it.
+- `andesOrderColumns<TColumn>(columns: readonly TColumn[], order: readonly string[] | null | undefined, keyOf: (column: TColumn) => string | undefined): readonly TColumn[]`: `columns` in the user's `order` of column keys (`AndesTable.columnOrder`), for rendering the header and body cells of a reorderable table. Columns whose key is not in `order` (e.g. a selection column) keep their own position; the others fill the remaining positions in `order`. An empty `order` returns `columns`.
+- `andesPageCount(total: number, pageSize: number): number`: Number of pages needed for `total` rows - never less than 1.
+- `andesPaginateRows<TRow>(rows: readonly TRow[], page: number, pageSize: number): readonly TRow[]`: The rows on 1-based `page`. An out-of-range page is clamped to the nearest valid one, so shrinking the data (e.g. after filtering) never yields an empty page while earlier pages still have rows.
+- `andesRangeFilter<TRow>(accessor: (row: TRow) => number | null | undefined): AndesColumnFilterMatcher<TRow>`: Matcher for `andes-table-range-filter`: keeps rows whose `accessor(row)` lies within `[min, max]`, both ends inclusive. Rows without a number fail an active range.
+- `andesReadDateRangeFilter(values: readonly AndesFilterValue[] | null | undefined): AndesRangeFilterState<string> | null`: Reads a date range filter's `[from, to]` as `YYYY-MM-DD` strings; `null` when both ends are open.
+- `andesReadRangeFilter(values: readonly AndesFilterValue[] | null | undefined): AndesRangeFilterState<number> | null`: Reads a number range filter's `[min, max]`; `null` when both ends are open.
+- `andesReadTextFilter(values: readonly AndesFilterValue[] | null | undefined): AndesTextFilterState | null`: Reads a text filter's `[operator, text]`; `null` when it filters nothing.
+- `andesRowsToCsv<T>(rows: readonly T[], columns: readonly AndesCsvColumn<T>[], separator?: string): string`: Turns rows into CSV text (RFC 4180: CRLF line breaks, quotes doubled), header line first. A value that starts with `=`, `+`, `-` or `@` is prefixed with an apostrophe so a spreadsheet never runs it as a formula. Hand the text to a `Blob` to download it, or to the clipboard to copy it.
+- `andesSortRows<TRow>(rows: readonly TRow[], sort: AndesSortInput, accessors: Readonly<Record<string, AndesSortAccessor<TRow> | AndesSortComparator<TRow>>>): readonly TRow[]`: Sorts `rows` by the column(s) named in `sort`, using the matching accessors.
+- `andesTextFilter<TRow>(accessor: (row: TRow) => string | number | null | undefined): AndesColumnFilterMatcher<TRow>`: Matcher for `andes-table-text-filter`: compares `accessor(row)` with the query using the chosen operator, ignoring case and accents.
+- `andesTreeDescendants(tree: AndesTableTree, key: AndesTableRowKey): AndesTableRowKey[]`: Every key below `key` in `tree`, depth first, not including `key` itself.
+- `andesTreeIndex<TRow>(rows: readonly TRow[], accessors: AndesTreeAccessors<TRow>): AndesTableTree`: Indexes every record of a tree - collapsed ones included - by key. Its `childrenOf` keys are exactly the expandable rows, which makes "expand all" `expandedKeys.set([...tree.childrenOf.keys()])`.
+- `andesVisibleColumns(order: readonly string[], hidden: readonly string[] | ReadonlySet<string>): readonly string[]`: `order` without the `hidden` keys - the columns to render, in order. Hidden columns stay in the stored order, so they come back where they were.
 
 ## Tokens it reads
 

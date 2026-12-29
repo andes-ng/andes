@@ -29,6 +29,30 @@ groups, options and the empty/loading states itself.
 <andes-combobox #combobox [items]="fruits" [(ngModel)]="selectedFruit">
   <input andesComboboxInput placeholder="Search fruit..." />
   <div andesComboboxContent>
+    @for (fruit of combobox.filteredItems(); track fruit) {
+      <div andesComboboxItem [value]="fruit">{{ fruit }}</div>
+    } @empty {
+      <div andesComboboxEmpty>No results found.</div>
+    }
+  </div>
+</andes-combobox>
+```
+
+**The highlighted option.** One option at a time is "active": it is what Enter picks,
+what `aria-activedescendant` names and the only row drawn highlighted - the three never
+disagree. Nothing is active when the popup opens (by focus, click or code), so a list
+that appears under a resting pointer shows no highlight and Enter picks nothing the
+user has not seen. After that an option becomes active when:
+- the pointer *moves* over it (a pointer that merely rests while the list appears or
+  re-filters underneath it does not count, nor does touch); leaving the list drops it;
+- a navigation key moves the cursor (the first ArrowDown/ArrowUp lands on the selected
+  option when there is one, else on the first/last option);
+- the user types and `autoHighlight` is on: the first match, so Enter picks it.
+
+Every input, output and model applies to both modes, except where a doc comment says
+otherwise. `filteredItems`, `labelOf` and every other `@internal` member exists for the
+parts to compose against - it is the equivalent of React context for this compound
+component, not part of the supported public API.
 
 | Name | Kind | Type | Default | Description |
 | --- | --- | --- | --- | --- |

@@ -46,12 +46,12 @@ Read the page of each part you write.
 - `ANDES_ORG_CHART_ALL_CONTROLS`: Every tool in a sensible reading order, grouped with dividers: the "everything" bar.
 - `ANDES_ORG_CHART_DEFAULT_CONTROLS`: What the bar shows when `controlItems` is not given.
 - `ANDES_ORG_CHART_FIELD_NAMES`: The field names used when none are given.
-- `andesOrgChartFromFlat`: Converts flat rows (`{ id, parentId }`) into nested items (`{ id, children }`). Rows keep all their fields; each gets a shallow copy with its reports in the `children` field. A row whose manager is missing becomes a root, and a cycle is broken at its first row.
-- `andesOrgChartInitials`: One or two letters for an avatar without a photo: first and last word of the name.
-- `andesOrgChartLayout`: Lays out a forest of cards. Several roots are placed side by side, a `subtreeGap` apart. Returns each card's box and one routed link per parent-child pair.
-- `andesOrgChartLinkPath`: The path of a parent-to-child connector. `points` is the route the layout produced: four points for a tree link (parent, fork, fork, child), three for an assistant or a stacked leaf.
-- `andesOrgChartRoundedPath`: A polyline through `points` whose corners are rounded with the given radius. The radius is clamped to half of each neighbouring segment, so short segments never overshoot.
-- `andesOrgChartSecondaryPath`: A secondary (dotted-line) link between two cards anywhere on the chart: a curve from the edge of `from` that faces `to`, bowing away from the straight line so it does not run along the tree's own connectors.
+- `andesOrgChartFromFlat<T extends object>(rows: readonly T[], fieldNames?: AndesOrgChartFieldNames | undefined): T[]`: Converts flat rows (`{ id, parentId }`) into nested items (`{ id, children }`). Rows keep all their fields; each gets a shallow copy with its reports in the `children` field. A row whose manager is missing becomes a root, and a cycle is broken at its first row.
+- `andesOrgChartInitials(name: string): string`: One or two letters for an avatar without a photo: first and last word of the name.
+- `andesOrgChartLayout(roots: readonly AndesOrgChartLayoutNode[], options?: AndesOrgChartLayoutOptions): AndesOrgChartLayout`: Lays out a forest of cards. Several roots are placed side by side, a `subtreeGap` apart. Returns each card's box and one routed link per parent-child pair.
+- `andesOrgChartLinkPath(points: readonly AndesOrgChartPoint[], kind: AndesOrgChartLinkKind, style: AndesOrgChartConnectorStyle, radius: number): string`: The path of a parent-to-child connector. `points` is the route the layout produced: four points for a tree link (parent, fork, fork, child), three for an assistant or a stacked leaf.
+- `andesOrgChartRoundedPath(points: readonly AndesOrgChartPoint[], radius: number): string`: A polyline through `points` whose corners are rounded with the given radius. The radius is clamped to half of each neighbouring segment, so short segments never overshoot.
+- `andesOrgChartSecondaryPath(from: AndesOrgChartBox, to: AndesOrgChartBox): string`: A secondary (dotted-line) link between two cards anywhere on the chart: a curve from the edge of `from` that faces `to`, bowing away from the straight line so it does not run along the tree's own connectors.
 
 ## Tokens it reads
 

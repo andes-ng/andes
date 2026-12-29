@@ -11,8 +11,8 @@ groups of preset colours and, where the browser has one, an eyedropper. With
 an angle dial above the same controls.
 
 The value is text (`'#1677ff'`, `'rgb(22, 119, 255)'`, `'hsl(215 100% 54%)'`,
-`'linear-gradient(90deg, red, blue)'`...), an {@link AndesColor } or an
-{@link AndesGradientValue }, and comes back the same way it went in: an object in gives
+`'linear-gradient(90deg, red, blue)'`...), an {@link AndesColor} or an
+{@link AndesGradientValue}, and comes back the same way it went in: an object in gives
 objects out (`AndesColor`, `AndesGradient`), text in gives text in the current `format`
 out. With no value yet, text is emitted.
 
@@ -24,7 +24,7 @@ out. With no value yet, text is emitted.
 
 `colorChange` fires for every change the user makes, including each step of a drag;
 `colorChangeComplete` fires when a gesture ends (pointer release, a key press, a field
-committed, a preset picked). Both carry the {@link AndesColor } and the value. With
+committed, a preset picked). Both carry the {@link AndesColor} and the value. With
 `confirm`, edits are staged until Apply.
 
 The panel is {@link AndesColorPickerPanel}: everything it does inline it does here, and
@@ -39,7 +39,7 @@ listbox with one tab stop per group, navigated with the arrow keys.
 
 | Name | Kind | Type | Default | Description |
 | --- | --- | --- | --- | --- |
-| `value` | two-way | `AndesColorPickerValue \| null` | `null` | The colour (or, in `mode="gradient"`, the gradient): text, an {@link AndesColor } or an {@link AndesGradientValue }; `null` for none. Two-way bindable as `[(value)]`, and written by `ngModel` / `formControl` too, so a binding next to a form control sees `valueChange` for values the form writes as well. |
+| `value` | two-way | `AndesColorPickerValue \| null` | `null` | The colour (or, in `mode="gradient"`, the gradient): text, an {@link AndesColor} or an {@link AndesGradientValue}; `null` for none. Two-way bindable as `[(value)]`, and written by `ngModel` / `formControl` too, so a binding next to a form control sees `valueChange` for values the form writes as well. |
 | `format` | input | `AndesColorFormat \| undefined` | `undefined` | Format of the fields, the trigger text and the emitted text. Setting it makes the format controlled: the picker reports the user's choice through `formatChange` and shows the format given here. Leave it unset to let the user choose, starting from `defaultFormat`. |
 | `defaultFormat` | input | `AndesColorFormat` | `'hex'` | The format the picker starts in when `format` is not set. |
 | `disabledFormat` | input | `boolean` | `false` | Hides the format switch, keeping the format as it is. |

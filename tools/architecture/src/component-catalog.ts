@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   CssSelector,
@@ -9,12 +9,15 @@ import {
 } from '@angular/compiler';
 import ts from 'typescript';
 
-/** The components the catalog covers so far; the others join as their usage notes are written. */
-const COMPONENTS = ['button', 'select', 'table'] as const;
+/** A component page longer than this is split, one page per part. */
+const PAGE_LIMIT = 20_000;
 
 /** Attributes any element takes, so an example may write them on an Andes element. */
 const GLOBAL_ATTRIBUTE =
   /^(id|class|style|slot|role|title|type|tabindex|aria-.+|data-.+|andes.+)$/;
+/** What a native element or Angular forms take on an element that also carries a directive. */
+const FORMS_OR_NATIVE =
+  /^(ngModel|ngModelChange|formControl|formControlName|formGroup|value|disabled|checked|placeholder|name|rows|colspan|required|readonly)$/;
 const NATIVE_EVENTS = new Set([
   'click',
   'keydown',
@@ -30,6 +33,19 @@ interface Member {
   type: string;
   initial: string;
   doc: string;
+  /** The strings it takes, when its type is a closed set of them. */
+  values: string[] | undefined;
+}
+
+/** The literals of a union of strings, `undefined` aside; nothing for an open type. */
+function literalsOf(type: ts.Type | undefined): string[] | undefined {
+  if (!type) return undefined;
+  const options = (type.isUnion() ? type.types : [type]).filter(
+    (option) => !(option.flags & ts.TypeFlags.Undefined),
+  );
+  return options.length && options.every((option) => option.isStringLiteral())
+    ? options.map((option) => (option as ts.StringLiteralType).value)
+    : undefined;
 }
 
 interface Part {
@@ -48,6 +64,28 @@ interface Usage {
 
 const libDir = (root: string): string => join(root, 'packages/ui/src/lib');
 
+const usageFile = (root: string, component: string): string =>
+  join(libDir(root), component, `${component}.usage.md`);
+
+/** The components `@andes-ng/ui` publishes, as its public index names them. */
+function exportedComponents(root: string): string[] {
+  const index = readFileSync(join(root, 'packages/ui/src/index.ts'), 'utf8');
+  return [...index.matchAll(/^export \* from '\.\/lib\/([\w-]+)';/gm)].map(
+    ([, name = '']) => name,
+  );
+}
+
+const documented = (root: string): string[] =>
+  exportedComponents(root).filter((name) => existsSync(usageFile(root, name)));
+
+/** The published components nobody has described yet. */
+export function missingUsage(
+  root: string,
+  components: readonly string[] = exportedComponents(root),
+): string[] {
+  return components.filter((name) => !existsSync(usageFile(root, name)));
+}
+
 const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
 const cell = (text: string): string => oneLine(text).replace(/\|/g, '\\|');
@@ -59,7 +97,7 @@ const docOf = (checker: ts.TypeChecker, symbol: ts.Symbol): string =>
 
 function createProgram(root: string): ts.Program {
   return ts.createProgram(
-    COMPONENTS.map((name) => join(libDir(root), name, 'index.ts')),
+    documented(root).map((name) => join(libDir(root), name, 'index.ts')),
     {
       noEmit: true,
       strict: true,
@@ -153,6 +191,7 @@ function memberOf(
         ? ''
         : (call.arguments[0]?.getText() ?? ''),
     doc: docOf(checker, symbol),
+    values: literalsOf(value),
   };
 }
 
@@ -205,11 +244,16 @@ function readBarrel(
       ? metadataOf(declaration)
       : undefined;
 
-    if (metadata) {
+    const selector = metadata
+      ? oneLine(textOf(property(metadata, 'selector')))
+      : '';
+
+    // A base class without a selector is written in no template, so it has no page.
+    if (metadata && selector) {
       barrel.parts.push({
         component,
         name: exported.getName(),
-        selector: oneLine(textOf(property(metadata, 'selector'))),
+        selector,
         doc: docOf(checker, target),
         members: checker
           .getPropertiesOfType(checker.getDeclaredTypeOfSymbol(target))
@@ -237,7 +281,7 @@ function readBarrel(
 }
 
 function readUsage(root: string, component: string): Usage {
-  const file = join(libDir(root), component, `${component}.usage.md`);
+  const file = usageFile(root, component);
   const text = readFileSync(file, 'utf8');
   const section = (title: string): string => {
     const found = text
@@ -249,7 +293,8 @@ function readUsage(root: string, component: string): Usage {
   return {
     useFor: section('Use it for'),
     notFor: section('Not for'),
-    example: /```html\n([\s\S]*?)```/.exec(section('Example'))?.[1] ?? '',
+    example:
+      /```(?:html|ts)\n([\s\S]*?)```/.exec(section('Example'))?.[1] ?? '',
   };
 }
 
@@ -291,7 +336,7 @@ function partSection(part: Barrel['parts'][number]): string {
 }
 
 /** The exported type declarations the inputs and outputs name, and the ones those name. */
-function referencedTypes(barrel: Barrel): string[] {
+function referencedTypes(barrel: Barrel, parts: Part[]): string[] {
   const used = new Set<string>();
   const visit = (text: string): void => {
     for (const [name] of text.matchAll(/\bAndes\w+/g)) {
@@ -302,48 +347,88 @@ function referencedTypes(barrel: Barrel): string[] {
       }
     }
   };
-  for (const part of barrel.parts)
+  for (const part of parts)
     for (const member of part.members) visit(member.type);
   return [...used].sort().map((name) => barrel.types.get(name) as string);
 }
 
-function card(
+const byName = <T extends { name: string }>(items: T[]): T[] =>
+  [...items].sort((a, b) => a.name.localeCompare(b.name));
+
+const typesSection = (types: string[]): string =>
+  types.length ? `## Types\n\n\`\`\`ts\n${types.join('\n\n')}\n\`\`\`` : '';
+
+const page = (sections: string[]): string =>
+  sections.filter(Boolean).join('\n\n') + '\n';
+
+/** The page of one component and, when it would be too long, one more per part. */
+function pagesOf(
   root: string,
   component: string,
   barrel: Barrel,
   usage: Usage,
-): string {
-  const classes = barrel.parts.map((part) => part.name).sort();
-  const types = referencedTypes(barrel);
+): Map<string, string> {
+  const parts = byName(barrel.parts);
   const tokens = tokensOf(root, component);
-  return (
+  const classes = parts.map((part) => part.name);
+  const exported = byName(barrel.others);
+  const head = [
+    `# ${component}`,
+    `## Use it for\n\n${usage.useFor}`,
+    `## Not for\n\n${usage.notFor}`,
+    classes.length
+      ? `## Import\n\n\`\`\`ts\nimport { ${classes.join(', ')} } from '@andes-ng/ui';\n\`\`\``
+      : '',
+    `## Example\n\n\`\`\`${classes.length ? 'html' : 'ts'}\n${usage.example}\`\`\``,
+  ];
+  const tail = [
+    exported.length
+      ? `## Also exported\n\n${exported
+          .map(
+            ({ name, doc }) =>
+              `- \`${name}\`${doc ? `: ${oneLine(doc.split('\n\n')[0] ?? '')}` : ''}`,
+          )
+          .join('\n')}`
+      : '',
+    tokens.length
+      ? `## Tokens it reads\n\n${tokens.map((name) => `\`${name}\``).join(', ')}`
+      : '',
+  ];
+  const whole = page([
+    ...head,
+    parts.length ? `## API\n\n${parts.map(partSection).join('\n\n')}` : '',
+    typesSection(referencedTypes(barrel, parts)),
+    ...tail,
+  ]);
+  if (whole.length <= PAGE_LIMIT || !parts.length)
+    return new Map([[`${component}.md`, whole]]);
+
+  const list = [
+    '| Part | Selector |',
+    '| --- | --- |',
+    ...parts.map(
+      (part) =>
+        `| [\`${part.name}\`](${component}/${part.name}.md) | \`${cell(part.selector)}\` |`,
+    ),
+  ].join('\n');
+  return new Map([
     [
-      `# ${component}`,
-      `## Use it for\n\n${usage.useFor}`,
-      `## Not for\n\n${usage.notFor}`,
-      `## Import\n\n\`\`\`ts\nimport { ${classes.join(', ')} } from '@andes-ng/ui';\n\`\`\``,
-      `## Example\n\n\`\`\`html\n${usage.example}\`\`\``,
-      `## API\n\n${[...barrel.parts]
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map(partSection)
-        .join('\n\n')}`,
-      types.length ? `## Types\n\n\`\`\`ts\n${types.join('\n\n')}\n\`\`\`` : '',
-      barrel.others.length
-        ? `## Also exported\n\n${barrel.others
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .map(
-              ({ name, doc }) =>
-                `- \`${name}\`${doc ? `: ${oneLine(doc.split('\n\n')[0] ?? '')}` : ''}`,
-            )
-            .join('\n')}`
-        : '',
-      tokens.length
-        ? `## Tokens it reads\n\n${tokens.map((name) => `\`${name}\``).join(', ')}`
-        : '',
-    ]
-      .filter(Boolean)
-      .join('\n\n') + '\n'
-  );
+      `${component}.md`,
+      page([
+        ...head,
+        `## Parts\n\nRead the page of each part you write.\n\n${list}`,
+        ...tail,
+      ]),
+    ],
+    ...parts.map((part): [string, string] => [
+      `${component}/${part.name}.md`,
+      page([
+        `# ${component}: ${part.name}`,
+        partSection(part),
+        typesSection(referencedTypes(barrel, [part])),
+      ]),
+    ]),
+  ]);
 }
 
 function tokenList(root: string): string {
@@ -376,12 +461,15 @@ export function componentCatalog(root: string): Map<string, string> {
   const program = createProgram(root);
   const catalog = new Map<string, string>();
   const rows: string[] = [];
-  for (const component of COMPONENTS) {
+  for (const component of documented(root)) {
     const usage = readUsage(root, component);
-    catalog.set(
-      `${component}.md`,
-      card(root, component, readBarrel(program, root, component), usage),
-    );
+    for (const [file, content] of pagesOf(
+      root,
+      component,
+      readBarrel(program, root, component),
+      usage,
+    ))
+      catalog.set(file, content);
     rows.push(
       `| [${component}](${component}.md) | ${cell(usage.useFor)} | ${cell(usage.notFor.replace(/^- /gm, ''))} |`,
     );
@@ -428,15 +516,21 @@ export function exampleProblems(
 ): string[] {
   const program = createProgram(root);
   const matcher = new SelectorMatcher<Part>();
-  for (const component of COMPONENTS)
-    for (const part of readBarrel(program, root, component).parts)
+  const barrels = new Map(
+    documented(root).map((name) => [name, readBarrel(program, root, name)]),
+  );
+  for (const barrel of barrels.values())
+    for (const part of barrel.parts)
       if (part.selector)
         matcher.addSelectables(CssSelector.parse(part.selector), part);
 
   const templates =
     examples ??
+    // A barrel with no component (services, helpers) shows TypeScript, which has no template.
     Object.fromEntries(
-      COMPONENTS.map((name) => [name, readUsage(root, name).example]),
+      [...barrels]
+        .filter(([, barrel]) => barrel.parts.length)
+        .map(([name]) => [name, readUsage(root, name).example]),
     );
 
   return Object.entries(templates).flatMap(([component, template]) => {
@@ -456,12 +550,14 @@ export function exampleProblems(
         selector.addAttribute(attribute.name, '');
 
       const names = new Set<string>();
+      const values = new Map<string, string[]>();
       let matched = false;
       matcher.match(selector, (_, part) => {
         matched = true;
         for (const member of part.members) {
           names.add(member.name);
           if (member.kind === 'two-way') names.add(`${member.name}Change`);
+          if (member.values) values.set(member.name, member.values);
         }
       });
 
@@ -478,12 +574,52 @@ export function exampleProblems(
           .filter((name) => !NATIVE_EVENTS.has(name)),
         ...(own ? element.attributes.map((attribute) => attribute.name) : []),
       ];
-      return [...new Set(written)]
+      const unknown = [...new Set(written)]
         .filter((name) => !names.has(name) && !GLOBAL_ATTRIBUTE.test(name))
+        .filter((name) => own || !FORMS_OR_NATIVE.test(name))
         .map(
           (name) =>
             `${component}: <${element.name}> has no input or output \`${name}\``,
         );
+      const wrong = element.attributes
+        .filter(
+          ({ name, value }) =>
+            value && values.get(name)?.includes(value) === false,
+        )
+        .map(
+          ({ name, value }) =>
+            `${component}: <${element.name}> \`${name}\` does not take "${value}"`,
+        );
+      return [...unknown, ...wrong];
     });
   });
+}
+
+/** The elements the usage notes send a reader to that no published component declares. */
+export function alternativeProblems(
+  root: string,
+  notes?: Readonly<Record<string, string>>,
+): string[] {
+  const program = createProgram(root);
+  const elements = new Set(
+    documented(root)
+      .flatMap((name) => readBarrel(program, root, name).parts)
+      .flatMap((part) => part.selector.match(/\bandes-[a-z-]+/g) ?? []),
+  );
+  const texts =
+    notes ??
+    Object.fromEntries(
+      documented(root).map((name) => {
+        const { useFor, notFor } = readUsage(root, name);
+        return [name, `${useFor}\n${notFor}`];
+      }),
+    );
+  return Object.entries(texts).flatMap(([component, text]) =>
+    [...text.matchAll(/`<?(andes-[a-z-]+)>?`/g)]
+      .map(([, element = '']) => element)
+      .filter((element) => !elements.has(element))
+      .map(
+        (element) => `${component}: \`${element}\` is not an Andes component`,
+      ),
+  );
 }

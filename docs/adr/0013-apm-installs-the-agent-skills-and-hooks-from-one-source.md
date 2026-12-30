@@ -24,12 +24,16 @@ said the files an agent loads were the ones reviewed. A skill and a hook are cod
 - One script, `.apm/hooks/protect-secrets.py`, refuses an agent's call that names a secret file, for every agent.
 - `AGENTS.md`, `CLAUDE.md` and the deny rules of `.claude/settings.json` stay hand-written; `apm compile` is not used.
 - `.gitattributes` turns off APM's generated-file marking.
-- lefthook runs `apm install --frozen` after a checkout and a merge, and the `agent-config` workflow installs from the
-  lockfile and audits the files. It pins APM by version and SHA-256.
+- lefthook runs `scripts/agent-files.sh` after a checkout and a merge. It runs `apm install --frozen` only when
+  `apm.yml`, `apm.lock.yaml` or `.apm/` changed; a new worktree copies the installed files from the main one.
+- The `agent-config` workflow installs from the lockfile and audits the files. It pins APM by version and SHA-256.
 
 ## Consequences
 
 - A clone has no skills until `apm install` runs; the README says so. APM is optional for everything else.
+- APM holds one lock for every repository on the machine, so the hook ends an install after five minutes. A failed one
+  is reported and leaves the checkout in place.
+- A copy from the main worktree is not audited again there; the `agent-config` workflow audits what is committed.
 - The hook judges the text of a call. A script that opens a file itself, a glob or a recursive search gets through, so it
   does not replace keeping secrets out of the working tree. It also refuses a command that only mentions such a name.
 - `.key` is also how code reads a property, so in a command a bare word ending in it (`event.key`) counts as a file only
@@ -42,5 +46,6 @@ said the files an agent loads were the ones reviewed. A skill and a hook are cod
 
 ## Enforced by
 
-`tools/architecture/src/secrets-hook.spec.ts` for what the hook refuses, and the `agent-config` workflow, required on
+`tools/architecture/src/secrets-hook.spec.ts` for what the hook refuses, `tools/architecture/src/agent-files.spec.ts`
+for when the installed files are brought up to date, and the `agent-config` workflow, required on
 `main`, for the installed files and the lockfile.

@@ -27,6 +27,7 @@ import type {
   AndesImagePreviewConfig,
   AndesImageStyles,
 } from './image-types';
+import { atRule } from '../../testing/at-rule';
 import { asAuthored, resolveLiteralVars } from '../../testing/resolve-literals';
 
 /**
@@ -160,6 +161,23 @@ function pressEscape() {
     }),
   );
 }
+
+describe('AndesImage mask on a narrow picture', () => {
+  // jsdom lays nothing out, so the stylesheet is what says when the label gives way.
+  const css = readFileSync(
+    `${process.cwd()}/packages/ui/src/lib/image/image.css`,
+    'utf8',
+  );
+
+  it('leaves only the eye when the picture is too narrow for the label', () => {
+    expect(atRule(css, '.andes-image__mask {')).toContain(
+      'container-type: inline-size',
+    );
+    expect(atRule(css, '@container (max-width: 6rem)')).toContain(
+      '.andes-image__mask-text',
+    );
+  });
+});
 
 describe('AndesImage', () => {
   withElementGeometry();

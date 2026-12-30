@@ -248,6 +248,8 @@
   line-height: var(--andes-text-line-height, 1.375rem);
   cursor: pointer;
   opacity: 0;
+  /* Lets the label below know how wide the picture is. */
+  container-type: inline-size;
   transition: opacity var(--andes-motion-duration-slower, 0.3s) ease;
 }
 
@@ -319,6 +321,13 @@
 
 .andes-image__mask-icon {
   font-size: var(--andes-font-size-md, 1rem);
+}
+
+/* A thumbnail too narrow for the label shows the eye alone; the button keeps its name. */
+@container (max-width: 6rem) {
+  .andes-image__mask-text {
+    display: none;
+  }
 }
 
 @keyframes andes-image-wash {

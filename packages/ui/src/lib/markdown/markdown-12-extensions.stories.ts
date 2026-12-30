@@ -98,14 +98,14 @@ export const Formulas: Story = {
   }),
 };
 
-export const Diagrams: Story = {
-  name: 'Diagrams',
+export const CustomCodeRenderer: Story = {
+  name: 'Custom code renderer',
   parameters: about(
-    'A code renderer can hand a fenced diagram to the drawing library of the application.',
+    'Markdown draws no diagrams: an application connects its drawing library through a code renderer, and this one only prints what it receives.',
   ),
   render: () => ({
     props: { doc: DIAGRAM, card },
-    template: `<div [style]="card"><andes-markdown [source]="doc"><ng-template andesMarkdownRenderer="code" let-code><andes-tag>{{ code.language }} diagram</andes-tag><pre>{{ code.value }}</pre></ng-template></andes-markdown></div>`,
+    template: `<div [style]="card"><andes-markdown [source]="doc"><ng-template andesMarkdownRenderer="code" let-code><p>The renderer received a {{ code.language }} block:</p><pre>{{ code.value }}</pre></ng-template></andes-markdown></div>`,
   }),
 };
 

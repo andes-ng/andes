@@ -30,6 +30,7 @@ const ANDES_IMAGE_LABELS
 const ANDES_IMAGE_PREVIEW_ACTIONS
 const ANDES_IMAGE_PREVIEW_BACKDROP_CLASS
 const ANDES_MARKDOWN_DEFAULT_LABELS
+const ANDES_MARKDOWN_DRAWINGS
 const ANDES_MESSAGE_CONFIG
 const ANDES_ORG_CHART_ALL_CONTROLS
 const ANDES_ORG_CHART_DEFAULT_CONTROLS
@@ -3444,6 +3445,9 @@ interface AndesMarkdownDocument
   .footnotes
   .optionsKey
   .source
+interface AndesMarkdownDrawing
+  .draw
+  .language
 type AndesMarkdownExternalLinks
 interface AndesMarkdownFootnote
   .children
@@ -3458,12 +3462,15 @@ interface AndesMarkdownLabels
   .copied
   .copy
   .copyFailed
+  .diagram
   .externalLink
   .footnoteBack
   .footnotes
+  .hideSource
   .important
   .note
   .permalink
+  .showSource
   .table
   .tip
   .warning
@@ -7569,3 +7576,5 @@ function provideAndesMessageConfig
 function provideAndesToastConfig
 function provideAndesTooltipConfig
 function resolveAndesFormErrorMessages
+entry @andes-ng/ui/mermaid
+function provideAndesMarkdownMermaid

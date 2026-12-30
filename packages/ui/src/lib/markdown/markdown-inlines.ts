@@ -77,12 +77,14 @@ export class AndesMarkdownInlines {
 
   protected citationName(id: string): string {
     const source = this.source(id);
-    return (
-      source?.title ||
-      this.context
-        .resolvedLabels()
-        .citation.replace('{index}', String(this.citationIndex(id)))
-    );
+    const index = String(this.citationIndex(id));
+    if (!source?.title) {
+      return this.context.resolvedLabels().citation.replace('{index}', index);
+    }
+    // The name of a link has to hold the text it shows: the number, for a numbered citation.
+    return this.context.citationStyle() === 'number'
+      ? `${index}. ${source.title}`
+      : source.title;
   }
 
   protected footnoteIndex(id: string): number {

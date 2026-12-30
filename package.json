@@ -70,6 +70,7 @@
     "jsonc-eslint-parser": "^3.3.0",
     "knip": "^6.52.0",
     "lefthook": "2.2.1",
+    "mermaid": "^13.0.0",
     "ng-packagr": "~22.2.6",
     "nx": "24.2.1",
     "playwright": "1.66.0",

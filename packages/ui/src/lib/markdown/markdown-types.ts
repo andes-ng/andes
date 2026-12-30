@@ -154,6 +154,11 @@ export interface AndesMarkdownLabels {
   table?: string;
   /** Accessible name of a code block; `{language}` is the language. */
   codeBlock?: string;
+  /** Accessible name of a drawn fence; `{language}` is the language. */
+  diagram?: string;
+  /** Button that shows the source of a drawn fence, and the one that hides it. */
+  showSource?: string;
+  hideSource?: string;
   /** Accessible name of a citation without a title; `{index}` is its number. */
   citation?: string;
   /** Accessible name of the list of notes at the end. */
@@ -176,6 +181,9 @@ export const ANDES_MARKDOWN_DEFAULT_LABELS: Required<AndesMarkdownLabels> = {
   externalLink: '(opens in a new tab)',
   table: 'Table',
   codeBlock: '{language} code',
+  diagram: '{language} diagram',
+  showSource: 'Show source',
+  hideSource: 'Hide source',
   citation: 'Source {index}',
   footnotes: 'Footnotes',
   footnoteBack: 'Back to reference {index}',

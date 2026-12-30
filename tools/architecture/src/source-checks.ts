@@ -164,8 +164,34 @@ export function publicNameViolations(root: string): string[] {
  * `tools/architecture/api/ui.api.txt`, so a change to what consumers see is always a deliberate edit of that file,
  * made together with a version plan.
  */
+/** The secondary entry points of `ui`: each folder beside `src` with its own `ng-package.json`. */
+function secondaryEntries(root: string): { name: string; file: string }[] {
+  const ui = join(root, 'packages/ui');
+  return readdirSync(ui, { withFileTypes: true })
+    .filter(
+      (folder) =>
+        folder.isDirectory() &&
+        folder.name !== 'node_modules' &&
+        existsSync(join(ui, folder.name, 'ng-package.json')),
+    )
+    .map((folder) => ({
+      name: `@andes-ng/ui/${folder.name}`,
+      file: join(ui, folder.name, 'src/index.ts'),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export function publicApiSurface(root: string): string {
-  const entry = join(root, 'packages/ui/src/index.ts');
+  const secondary = secondaryEntries(root).map(
+    ({ name, file }) => `entry ${name}\n${entrySurface(root, file)}`,
+  );
+  return [
+    entrySurface(root, join(root, 'packages/ui/src/index.ts')),
+    ...secondary,
+  ].join('');
+}
+
+function entrySurface(root: string, entry: string): string {
   const program = ts.createProgram([entry], {
     noEmit: true,
     skipLibCheck: true,

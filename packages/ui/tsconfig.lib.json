@@ -6,9 +6,10 @@
     "declarationMap": true,
     "types": []
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "mermaid/src/**/*.ts"],
   "exclude": [
     "src/**/*.spec.ts",
+    "mermaid/**/*.spec.ts",
     "src/**/*.test.ts",
     "src/testing/**/*.ts",
     "**/*.stories.ts",

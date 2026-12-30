@@ -1,4 +1,8 @@
 export { AndesMarkdown } from './markdown';
+export {
+  ANDES_MARKDOWN_DRAWINGS,
+  type AndesMarkdownDrawing,
+} from './markdown-drawing';
 export { AndesMarkdownBlocks } from './markdown-blocks';
 export { AndesMarkdownInlines } from './markdown-inlines';
 export { AndesMarkdownRenderer } from './markdown-renderer';

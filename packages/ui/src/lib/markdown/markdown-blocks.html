@@ -80,6 +80,13 @@
   [ngTemplateOutlet]="custom"
   [ngTemplateOutletContext]="codeContext(block)"
 />
+} @else if (drawingFor(block.language); as drawing) {
+<andes-markdown-drawing
+  class="andes-markdown__block-code"
+  [drawing]="drawing"
+  [value]="block.value"
+  [closed]="block.closed"
+/>
 } @else {
 <andes-markdown-code
   class="andes-markdown__block-code"
@@ -112,7 +119,7 @@
 } @else {
 <div
   class="andes-markdown__table-wrap"
-  role="region"
+  role="group"
   [attr.aria-label]="context.resolvedLabels().table"
 >
   <andes-table class="andes-markdown__table">

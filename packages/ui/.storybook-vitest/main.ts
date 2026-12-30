@@ -9,7 +9,7 @@ const config: StorybookConfig = {
   // The proof run audits one broken story instead: see `.github/scripts/a11y-gate-proof.sh`.
   stories: process.env['ANDES_A11Y_PROOF']
     ? ['./proof/*.stories.ts']
-    : ['../src/**/*.stories.ts'],
+    : ['../src/**/*.stories.ts', '../mermaid/**/*.stories.ts'],
   addons: ['@storybook/addon-a11y', '@storybook/addon-vitest'],
   framework: {
     name: '@storybook/angular-vite',

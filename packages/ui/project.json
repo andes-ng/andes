@@ -47,6 +47,7 @@
         "{workspaceRoot}/*.md"
       ],
       "options": {
+        "include": ["**/*.spec.ts", "../mermaid/**/*.spec.ts"],
         "watch": false,
         "isolate": true
       }
@@ -65,6 +66,7 @@
         "{workspaceRoot}/*.md"
       ],
       "options": {
+        "include": ["**/*.spec.ts", "../mermaid/**/*.spec.ts"],
         "watch": false,
         "isolate": true,
         "coverage": true,

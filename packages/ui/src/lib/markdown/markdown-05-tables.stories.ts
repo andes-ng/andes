@@ -27,7 +27,7 @@ type Story = StoryObj<AndesMarkdown>;
 export const Comparison: Story = {
   name: 'Comparison table',
   parameters: about(
-    'A table is a native table with column header scopes, inside a labelled region that scrolls and takes focus when it is too wide.',
+    'A table is a native table with column header scopes, inside a labelled group that scrolls and takes focus when it is too wide.',
   ),
   render: () => ({
     props: { doc: TABLE_DOC, card },
@@ -60,7 +60,7 @@ export const CellFormatting: Story = {
 export const WideTable: Story = {
   name: 'A wide table',
   parameters: about(
-    'A table wider than its container scrolls inside its own region while the page around it stays put.',
+    'A table wider than its container scrolls inside its own box while the page around it stays put.',
   ),
   render: () => ({
     props: { doc: WIDE_DOC, card },
@@ -71,7 +71,7 @@ export const WideTable: Story = {
 export const TableLabel: Story = {
   name: 'Region label',
   parameters: about(
-    'The labels input names the scrollable table region for the language of the page.',
+    'The labels input names the scrollable table box for the language of the page.',
   ),
   render: () => ({
     props: { doc: TABLE_DOC, card },

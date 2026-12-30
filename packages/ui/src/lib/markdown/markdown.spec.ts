@@ -219,9 +219,9 @@ describe('AndesMarkdown: structure and accessibility', () => {
     expect(root.querySelector('hr')).not.toBeNull();
   });
 
-  it('draws a table with header scopes, alignment and a labelled scroll region', () => {
+  it('draws a table with header scopes, alignment and a labelled scroll group', () => {
     const { root } = setup('| Name | Qty |\n|:--|--:|\n| a | 1 |\n| b | 2 |');
-    const region = root.querySelector('[role="region"]');
+    const region = root.querySelector('[role="group"]');
 
     expect(region?.getAttribute('aria-label')).toBe('Table');
     expect(region?.querySelector('andes-table')).not.toBeNull();
@@ -467,12 +467,12 @@ describe('AndesMarkdown: code', () => {
     delete (window.navigator as unknown as { clipboard?: unknown }).clipboard;
   });
 
-  it('draws a fenced block with its language, a copy button and a focusable region', () => {
+  it('draws a fenced block with its language, a copy button and a focusable group that is no landmark', () => {
     const { root } = setup('```ts\nconst a = 1;\n```', (host) =>
       host.highlight.set(false),
     );
     const block = root.querySelector('andes-markdown-code') as HTMLElement;
-    const region = block.querySelector('[role="region"]') as HTMLElement;
+    const region = block.querySelector('[role="group"]') as HTMLElement;
 
     expect(
       block.querySelector('.andes-markdown__code-language')?.textContent,
@@ -651,6 +651,19 @@ describe('AndesMarkdown: citations', () => {
     expect(
       root.querySelector('span.andes-markdown__citation')?.textContent,
     ).toBe('Statistics Bureau');
+  });
+
+  it('names a numbered citation with the number it shows', () => {
+    const { root } = setup('Big [wiki].', (host) => {
+      host.sources.set(sources);
+      host.citationStyle.set('number');
+    });
+
+    expect(
+      root
+        .querySelector('a.andes-markdown__citation')
+        ?.getAttribute('aria-label'),
+    ).toBe('1. Tokyo - Wikipedia');
   });
 
   it('draws numbers in the order the sources first appear, and keeps a number per source', () => {
@@ -851,7 +864,7 @@ describe('AndesMarkdown: labels', () => {
         ?.getAttribute('aria-label'),
     ).toBe('Copiar');
     expect(
-      root.querySelector('[role="region"][aria-label="Tabla"]'),
+      root.querySelector('[role="group"][aria-label="Tabla"]'),
     ).not.toBeNull();
     expect(root.querySelector('pre')?.getAttribute('aria-label')).toBe(
       'Código Code',

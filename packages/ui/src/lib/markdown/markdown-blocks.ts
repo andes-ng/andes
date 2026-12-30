@@ -22,6 +22,11 @@ import {
 } from '../table';
 import { AndesMarkdownCode } from './markdown-code';
 import { ANDES_MARKDOWN } from './markdown-context';
+import {
+  ANDES_MARKDOWN_DRAWINGS,
+  type AndesMarkdownDrawing,
+} from './markdown-drawing';
+import { AndesMarkdownDrawingBlock } from './markdown-drawing-block';
 import { AndesMarkdownInlines } from './markdown-inlines';
 import type {
   AndesMarkdownAlertKind,
@@ -48,7 +53,7 @@ type Block<T extends AndesMarkdownBlock['type']> = Extract<
  * `andes-markdown`, and by a renderer template to draw the children of its node.
  *
  * Task lists use a read-only `andes-checkbox`. A table is an `andes-table` inside a labelled
- * region; its scroll box takes the Tab stop only while it overflows. Nothing here writes markup from the document.
+ * group, not a landmark, since a page may hold many; its scroll box takes the Tab stop only while it overflows. Nothing here writes markup from the document.
  */
 @Component({
   selector: 'andes-markdown-blocks',
@@ -56,6 +61,7 @@ type Block<T extends AndesMarkdownBlock['type']> = Extract<
     AndesAlert,
     AndesCheckbox,
     AndesMarkdownCode,
+    AndesMarkdownDrawingBlock,
     AndesMarkdownInlines,
     AndesTable,
     AndesTableBody,
@@ -80,6 +86,8 @@ type Block<T extends AndesMarkdownBlock['type']> = Extract<
 export class AndesMarkdownBlocks {
   protected readonly context = inject(ANDES_MARKDOWN);
   private readonly document = inject(DOCUMENT);
+  private readonly drawings =
+    inject(ANDES_MARKDOWN_DRAWINGS, { optional: true }) ?? [];
 
   /** The blocks to draw. */
   readonly blocks = input.required<readonly AndesMarkdownBlock[]>();
@@ -92,6 +100,10 @@ export class AndesMarkdownBlocks {
     name: AndesMarkdownRendererName,
   ): TemplateRef<unknown> | null {
     return this.context.renderers().get(name) ?? null;
+  }
+
+  protected drawingFor(language: string): AndesMarkdownDrawing | undefined {
+    return this.drawings.find((drawing) => drawing.language === language);
   }
 
   protected severity(kind: AndesMarkdownAlertKind): AndesAlertSeverity {

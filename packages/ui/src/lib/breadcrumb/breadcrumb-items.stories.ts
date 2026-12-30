@@ -11,7 +11,7 @@ import {
   type Meta,
   moduleMetadata,
   type StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { action } from 'storybook/actions';
 
 import {

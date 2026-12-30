@@ -1,7 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { AndesCombobox, type AndesComboboxOption } from './combobox';
 import { AndesComboboxContent } from './combobox-content';

@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { AndesButton } from '../button';
 import {

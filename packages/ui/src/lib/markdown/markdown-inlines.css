@@ -92,6 +92,25 @@
   vertical-align: calc(var(--andes-em-1, 1em) * 0.1);
 }
 
+.andes-markdown__citation-tip {
+  display: inline;
+}
+
+.andes-markdown__footnote-ref a {
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  color: var(
+    --andes-color-primary-text,
+    var(--andes-markdown-primary-fallback)
+  );
+  text-decoration: none;
+}
+
+.andes-markdown__footnote-ref a:focus-visible {
+  outline: var(--andes-px-2, 2px) solid
+    var(--andes-color-focus-ring, var(--andes-markdown-primary-fallback));
+  outline-offset: var(--andes-px-2, 2px);
+}
+
 .andes-markdown__chip {
   max-inline-size: var(--andes-size-64, 16rem);
   font-size: var(--andes-size-3, 0.75rem);

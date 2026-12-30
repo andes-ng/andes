@@ -25,6 +25,10 @@ function show(nodes: readonly AndesMarkdownInline[]): string {
           return `<img ${node.src} "${node.alt}">`;
         case 'citation':
           return `<cite ${node.id}>`;
+        case 'footnote':
+          return `<note ${node.id}>`;
+        case 'math':
+          return `<math:${node.value}>`;
         case 'break':
           return '<br>';
         case 'softbreak':

@@ -19,6 +19,7 @@ import * as layoutStories from './markdown-08-layout.stories';
 import * as customisationStories from './markdown-09-customisation.stories';
 import * as safetyStories from './markdown-10-safety-and-accessibility.stories';
 import * as compositionStories from './markdown-11-compositions.stories';
+import * as extensionStories from './markdown-12-extensions.stories';
 
 /*
  * Mounts every story of the Markdown, grouped by topic in the sidebar, through Storybook's own
@@ -81,6 +82,11 @@ const modules = [
     'Data Display/Markdown/Compositions',
     asModule(compositionStories),
     'markdown-11-compositions',
+  ],
+  [
+    'Data Display/Markdown/Extensions',
+    asModule(extensionStories),
+    'markdown-12-extensions',
   ],
 ] as const;
 

@@ -56,14 +56,45 @@ node.value }}} @case ('softbreak') { @if (context.hardBreaks()) {<br />} @else
   [alt]="node.alt"
   [preview]="context.imagePreview()"
   [attr.title]="node.title"
-/>} @else {{{ node.alt }}} } @case ('citation') { @let source =
-this.source(node.id); @let index = citationIndex(node.id); @if (!source) {[{{
-node.id }}]} @else if (renderer('citation'); as custom) {
+/>} @else {{{ node.alt }}} } @case ('footnote') {<sup
+  class="andes-markdown__footnote-ref"
+  ><a
+    tabindex="0"
+    [attr.data-footnote-ref]="node.id"
+    [attr.href]="'#' + context.idPrefix() + 'fn-' + node.id"
+    (click)="openFootnote(node.id, $event)"
+    >{{ footnoteIndex(node.id) }}</a
+  ></sup
+>} @case ('math') { @if (renderer('inlineMath'); as custom) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="{ $implicit: node }"
+/>
+} @else {<code class="andes-markdown__inline-code">{{ node.value }}</code>} }
+@case ('citation') { @let source = this.source(node.id); @let index =
+citationIndex(node.id); @if (!source) {[{{ node.id }}]} @else if
+(renderer('citation'); as custom) {
 <ng-container
   [ngTemplateOutlet]="custom"
   [ngTemplateOutletContext]="{ $implicit: node, source: source, index: index }"
 />
-} @else { @let url = source.url ? safe(source.url, 'link') : null; @if (url) {
+} @else { @let url = source.url ? safe(source.url, 'link') : null; @if (url &&
+context.citationStyle() === 'number') {
+<andes-tooltip class="andes-markdown__citation-tip" [content]="source.title">
+  <a
+    andesTooltipTrigger
+    class="andes-markdown__citation"
+    target="_blank"
+    rel="noopener noreferrer"
+    [attr.href]="url"
+    [attr.aria-label]="citationName(node.id)"
+    (click)="click(url, true, $event)"
+    ><ng-container
+      [ngTemplateOutlet]="chip"
+      [ngTemplateOutletContext]="{ source: source, index: index }"
+  /></a>
+</andes-tooltip>
+} @else if (url) {
 <a
   class="andes-markdown__citation"
   target="_blank"

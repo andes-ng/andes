@@ -11,6 +11,7 @@ export {
 export { andesSanitizeMarkdownUrl } from './markdown-url';
 export { ANDES_MARKDOWN_DEFAULT_LABELS } from './markdown-types';
 export type {
+  AndesMarkdownAlertKind,
   AndesMarkdownAlign,
   AndesMarkdownBlock,
   AndesMarkdownCell,
@@ -20,6 +21,7 @@ export type {
   AndesMarkdownDensity,
   AndesMarkdownDisplay,
   AndesMarkdownDocument,
+  AndesMarkdownFootnote,
   AndesMarkdownExternalLinks,
   AndesMarkdownInline,
   AndesMarkdownLabels,

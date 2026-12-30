@@ -5,6 +5,7 @@ import {
   Component,
   computed,
   contentChildren,
+  ElementRef,
   forwardRef,
   inject,
   input,
@@ -12,6 +13,8 @@ import {
   output,
   type TemplateRef,
 } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideCornerDownLeft } from '@ng-icons/lucide';
 
 import { AndesMarkdownBlocks } from './markdown-blocks';
 import { ANDES_MARKDOWN } from './markdown-context';
@@ -21,6 +24,7 @@ import {
   andesCollectMarkdownCitations,
   andesParseMarkdown,
   andesParseMarkdownInline,
+  orderFootnotes,
 } from './markdown-parser';
 import { AndesMarkdownRenderer } from './markdown-renderer';
 import {
@@ -60,7 +64,8 @@ import {
  */
 @Component({
   selector: 'andes-markdown',
-  imports: [AndesMarkdownBlocks, AndesMarkdownInlines],
+  imports: [AndesMarkdownBlocks, AndesMarkdownInlines, NgIcon],
+  viewProviders: [provideIcons({ lucideCornerDownLeft })],
   templateUrl: './markdown.html',
   styleUrl: './markdown.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,6 +86,7 @@ import {
 })
 export class AndesMarkdown implements AndesMarkdownContext {
   private readonly document = inject(DOCUMENT);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private previous: AndesMarkdownDocument | undefined;
 
   /** The Markdown text. */
@@ -129,6 +135,10 @@ export class AndesMarkdown implements AndesMarkdownContext {
   readonly wrapCode = input(true, { transform: booleanAttribute });
   /** Colours fenced code whose language is known. */
   readonly highlight = input(true, { transform: booleanAttribute });
+  /** Reads `$…$` and `$$…$$` as formulas, drawn as their source unless a renderer typesets them. */
+  readonly math = input(false, { transform: booleanAttribute });
+  /** Shows a pulsing dot after the text while `streaming`. */
+  readonly streamingIndicator = input(true, { transform: booleanAttribute });
   /** Replaces the texts the document speaks (copy button, link note, region names). */
   readonly labels = input<AndesMarkdownLabels | undefined>(undefined);
 
@@ -162,6 +172,7 @@ export class AndesMarkdown implements AndesMarkdownContext {
         citations: Object.keys(this.sources()),
         autolink: this.autolink(),
         streaming: this.streaming(),
+        math: this.math(),
       },
       this.previous,
     );
@@ -179,8 +190,20 @@ export class AndesMarkdown implements AndesMarkdownContext {
           citations: Object.keys(this.sources()),
           autolink: this.autolink(),
           streaming: this.streaming(),
+          math: this.math(),
         })
       : [],
+  );
+
+  protected readonly footnotes = computed(() =>
+    this.display() === 'inline'
+      ? []
+      : orderFootnotes(this.blocks(), this.parsed().footnotes),
+  );
+
+  /** The footnote ids in the order they are numbered. */
+  readonly footnoteOrder = computed(() =>
+    this.footnotes().map((note) => note.id),
   );
 
   /** The citation ids in the order they first appear: the number of a numbered citation. */
@@ -201,6 +224,22 @@ export class AndesMarkdown implements AndesMarkdownContext {
   /** @internal Called by the parts that draw the links. */
   linkClicked(link: AndesMarkdownLinkClick): void {
     this.linkClick.emit(link);
+  }
+
+  protected backLabel(index: number): string {
+    return this.resolvedLabels().footnoteBack.replace('{index}', String(index));
+  }
+
+  protected back(event: Event, id: string): void {
+    event.preventDefault();
+    this.jumpTo(`[data-footnote-ref="${id}"]`);
+  }
+
+  /** @internal Called by the parts that draw footnote markers. */
+  jumpTo(selector: string): void {
+    const target = this.host.nativeElement.querySelector<HTMLElement>(selector);
+    target?.scrollIntoView?.({ block: 'nearest' });
+    target?.focus({ preventScroll: true });
   }
 
   /** @internal Called by the parts that draw code and heading anchors. */

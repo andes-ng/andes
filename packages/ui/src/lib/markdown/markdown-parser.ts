@@ -1,9 +1,17 @@
-import { inlineText, parseInline, type InlineOptions } from './markdown-inline';
+import {
+  inlineText,
+  normalizeLabel,
+  parseInline,
+  type InlineOptions,
+  type LinkReference,
+} from './markdown-inline';
 import type {
+  AndesMarkdownAlertKind,
   AndesMarkdownAlign,
   AndesMarkdownBlock,
   AndesMarkdownCell,
   AndesMarkdownDocument,
+  AndesMarkdownFootnote,
   AndesMarkdownInline,
   AndesMarkdownListItem,
   AndesMarkdownParseOptions,
@@ -12,8 +20,9 @@ import type {
 /*
  * The block half of the Markdown parser, and its public entry point. It reads CommonMark's
  * blocks (headings, paragraphs, fenced and indented code, quotes, nested lists, thematic breaks)
- * plus the GFM tables and task lists, and produces a plain tree: it never produces HTML, and a
- * `<` in the text stays text. Not read: raw HTML, link reference definitions, footnotes, math.
+ * plus the GFM tables, task lists, footnotes and callouts, link reference definitions and, on
+ * request, `$$` formulas, and produces a plain tree: it never produces HTML, and a
+ * `<` in the text stays text. Not read: raw HTML. Definitions are read at the top level only.
  *
  * It is incremental. Handed the document it returned for a shorter text, it keeps every block
  * that a blank line or a following block has closed and parses only from the last block on, so
@@ -78,6 +87,59 @@ interface Context {
   /** For every other block: closed, so nothing is completed. */
   readonly settled: InlineOptions;
   readonly slugger: Slugger;
+  /** Set for the pass that only gathers definitions: it reads blocks and skips inline markup. */
+  readonly collect?: Definitions;
+}
+
+interface Definitions {
+  readonly references: Map<string, LinkReference>;
+  /** The lines of each footnote, still unparsed. */
+  readonly footnotes: Map<string, string[]>;
+}
+
+const FOOTNOTE = /^ {0,3}\[\^([A-Za-z0-9_-]{1,64})\]:(.*)$/;
+const REFERENCE = /^ {0,3}\[([^\]^][^\]]{0,200})\]:(.*)$/;
+const CALLOUT = /^\[!(note|tip|important|warning|caution)\][ \t]*$/i;
+
+/** The address and optional title after `[label]:`, or `null` when the line is not a definition. */
+function referenceTarget(rest: string): LinkReference | null {
+  const text = rest.trim();
+  const angle = text.startsWith('<');
+  const end = angle ? text.indexOf('>') : text.search(/[ \t]|$/);
+  const href = text.slice(angle ? 1 : 0, end);
+  const after = text.slice(end + (angle ? 1 : 0)).trim();
+  if (!href) {
+    return null;
+  }
+  if (!after) {
+    return { href, title: null };
+  }
+  const closer = after.startsWith('(') ? ')' : after.charAt(0);
+  return `"')`.includes(closer) && after.length > 1 && after.endsWith(closer)
+    ? { href, title: after.slice(1, -1) }
+    : null;
+}
+
+/** The lines of the footnote that starts at `from`: its first line and the indented ones after. */
+function footnoteLines(
+  lines: readonly string[],
+  from: number,
+  length: number,
+  first: string,
+): { body: string[]; next: number } {
+  const body = [first.trimStart()];
+  let j = from + 1;
+  for (; j < length; j++) {
+    const current = lineAt(lines, j);
+    if (isBlank(current)) {
+      body.push('');
+    } else if (indentOf(current) >= 2) {
+      body.push(current.slice(Math.min(4, indentOf(current))));
+    } else {
+      break;
+    }
+  }
+  return { body, next: j };
 }
 
 type Draft = AndesMarkdownBlock;
@@ -232,7 +294,7 @@ function interrupts(line: string, containers: boolean): boolean {
   if (indentOf(line) > 3) {
     return false;
   }
-  if (FENCE.test(line) || ATX.test(line) || isHr(line)) {
+  if (FENCE.test(line) || ATX.test(line) || isHr(line) || FOOTNOTE.test(line)) {
     return true;
   }
   if (!containers) {
@@ -311,7 +373,9 @@ function parseBlocks(
   const containers = depth < MAX_DEPTH;
   const blocks: Draft[] = [];
   const inline = (text: string, isTail: boolean): AndesMarkdownInline[] =>
-    parseInline(text, isTail ? context.inline : context.settled);
+    context.collect
+      ? []
+      : parseInline(text, isTail ? context.inline : context.settled);
 
   let i = 0;
   while (i < length) {
@@ -343,6 +407,48 @@ function parseBlocks(
         language: '',
         value: code.join('\n'),
         closed: true,
+        line: start,
+        lineEnd: j,
+      });
+      i = j;
+      continue;
+    }
+
+    // Footnote and link reference definitions draw nothing where they are written.
+    if (depth === 0) {
+      const note = FOOTNOTE.exec(line);
+      if (note) {
+        const { body, next } = footnoteLines(lines, i, length, group(note, 2));
+        context.collect?.footnotes.set(group(note, 1), body);
+        i = next;
+        continue;
+      }
+      const reference = REFERENCE.exec(line);
+      const target = reference && referenceTarget(group(reference, 2));
+      if (reference && target) {
+        const label = normalizeLabel(group(reference, 1));
+        if (!context.collect?.references.has(label)) {
+          context.collect?.references.set(label, target);
+        }
+        i++;
+        continue;
+      }
+    }
+
+    // Formula block.
+    if (context.inline.math && line.trimStart().startsWith('$$')) {
+      const opening = line.trim().slice(2);
+      const oneLine = opening.length > 2 && opening.endsWith('$$');
+      const body = [oneLine ? opening.slice(0, -2) : opening];
+      let j = i + 1;
+      for (let open = !oneLine; open && j < length; j++) {
+        const current = lineAt(lines, j).trimEnd();
+        open = !current.endsWith('$$');
+        body.push(open ? current : current.slice(0, -2));
+      }
+      blocks.push({
+        type: 'math',
+        value: body.join('\n').trim(),
         line: start,
         lineEnd: j,
       });
@@ -437,9 +543,21 @@ function parseBlocks(
         }
         j++;
       }
+      const kind = CALLOUT.exec(quoted[0] ?? '');
+      const hasBody = quoted.slice(1).some((text) => !isBlank(text));
+      const alert =
+        kind && (hasBody || (context.inline.streaming && tail && j === length))
+          ? (group(kind, 1).toLowerCase() as AndesMarkdownAlertKind)
+          : null;
       blocks.push({
         type: 'blockquote',
-        children: parseBlocks(quoted, context, tail && j === length, depth + 1),
+        ...(alert && { alert }),
+        children: parseBlocks(
+          alert ? quoted.slice(1) : quoted,
+          context,
+          tail && j === length,
+          depth + 1,
+        ),
         line: start,
         lineEnd: j,
       });
@@ -513,7 +631,10 @@ function parseBlocks(
         j++;
         break;
       }
-      if (interrupts(next, containers)) {
+      if (
+        interrupts(next, containers) ||
+        (context.inline.math && next.trimStart().startsWith('$$'))
+      ) {
         break;
       }
       text.push(next.trimStart());
@@ -677,6 +798,7 @@ function optionsKey(options: AndesMarkdownParseOptions): string {
   return [
     options.autolink === false ? 0 : 1,
     options.streaming ? 1 : 0,
+    options.math ? 1 : 0,
     (options.citations ?? []).join('\u0001'),
   ].join('|');
 }
@@ -699,14 +821,15 @@ function eachHeading(
   }
 }
 
-/** The citation ids of a document in the order they first appear. */
-export function andesCollectMarkdownCitations(
+/** The ids of the citations or footnote markers of `blocks`, in the order they first appear. */
+function markerIds(
   blocks: readonly AndesMarkdownBlock[],
+  type: 'citation' | 'footnote',
 ): string[] {
   const seen = new Set<string>();
   const inlines = (nodes: readonly AndesMarkdownInline[]) => {
     for (const node of nodes) {
-      if (node.type === 'citation') {
+      if (node.type === type && 'id' in node) {
         seen.add(node.id);
       } else if (
         node.type === 'em' ||
@@ -744,6 +867,58 @@ export function andesCollectMarkdownCitations(
   return [...seen];
 }
 
+/** The citation ids of a document in the order they first appear. */
+export function andesCollectMarkdownCitations(
+  blocks: readonly AndesMarkdownBlock[],
+): string[] {
+  return markerIds(blocks, 'citation');
+}
+
+/**
+ * The notes a document points at, in the order of their first marker: note 1 is the first. A
+ * note that only another note points at is numbered after the ones the text itself points at.
+ */
+export function orderFootnotes(
+  blocks: readonly AndesMarkdownBlock[],
+  footnotes: readonly AndesMarkdownFootnote[],
+): AndesMarkdownFootnote[] {
+  const byId = new Map(footnotes.map((note) => [note.id, note]));
+  const ids = new Set(markerIds(blocks, 'footnote'));
+  const ordered: AndesMarkdownFootnote[] = [];
+  // A set visits what is added while it is being read, and never twice.
+  for (const id of ids) {
+    const note = byId.get(id);
+    if (note) {
+      ordered.push(note);
+      markerIds(note.children, 'footnote').forEach((inner) => ids.add(inner));
+    }
+  }
+  return ordered;
+}
+
+function inlineOptions(options: AndesMarkdownParseOptions): InlineOptions {
+  return {
+    citations: new Set(options.citations ?? []),
+    autolink: options.autolink !== false,
+    streaming: options.streaming === true,
+    math: options.math === true,
+  };
+}
+
+/** A first pass over the blocks, only when the text can hold a definition. */
+function collectDefinitions(
+  lines: readonly string[],
+  options: AndesMarkdownParseOptions,
+): Definitions {
+  const collect: Definitions = { references: new Map(), footnotes: new Map() };
+  if (lines.some((line) => line.includes(']:'))) {
+    const inline = inlineOptions(options);
+    const slugger = new Slugger();
+    parseBlocks(lines, { inline, settled: inline, slugger, collect }, false, 0);
+  }
+  return collect;
+}
+
 /**
  * Parses Markdown into a tree of blocks and inline nodes. Pass the document returned for a
  * shorter text as `previous` to parse a growing text (a stream) without redoing the blocks that
@@ -755,10 +930,17 @@ export function andesParseMarkdown(
   previous?: AndesMarkdownDocument,
 ): AndesMarkdownDocument {
   const text = normalise(source);
-  const key = optionsKey(options);
   const slugger = new Slugger();
   let kept: readonly AndesMarkdownBlock[] = [];
   let firstLine = 0;
+
+  const lines = text.split('\n').map(expandIndent);
+  const defined = collectDefinitions(lines, options);
+  // A definition can change how any block reads, so a new one redoes the whole document.
+  const key = `${optionsKey(options)}|${JSON.stringify([
+    [...defined.references],
+    [...defined.footnotes.keys()],
+  ])}`;
 
   if (
     previous &&
@@ -772,16 +954,15 @@ export function andesParseMarkdown(
   }
 
   const inline: InlineOptions = {
-    citations: new Set(options.citations ?? []),
-    autolink: options.autolink !== false,
-    streaming: options.streaming === true,
+    ...inlineOptions(options),
+    references: defined.references,
+    footnotes: new Set(defined.footnotes.keys()),
   };
   const context: Context = {
     inline,
     settled: { ...inline, streaming: false },
     slugger,
   };
-  const lines = text.split('\n').map(expandIndent);
   const fresh = parseBlocks(lines.slice(firstLine), context, true, 0).map(
     (block): AndesMarkdownBlock =>
       firstLine === 0
@@ -792,7 +973,16 @@ export function andesParseMarkdown(
             lineEnd: block.lineEnd + firstLine,
           },
   );
-  return { blocks: [...kept, ...fresh], source: text, optionsKey: key };
+  const footnotes = [...defined.footnotes].map(([id, body]) => ({
+    id,
+    children: parseBlocks(body, context, false, 1),
+  }));
+  return {
+    blocks: [...kept, ...fresh],
+    footnotes,
+    source: text,
+    optionsKey: key,
+  };
 }
 
 /** Parses a single run of inline Markdown (no blocks): what `display="inline"` renders. */
@@ -800,9 +990,8 @@ export function andesParseMarkdownInline(
   source: string,
   options: AndesMarkdownParseOptions = {},
 ): AndesMarkdownInline[] {
-  return parseInline(normalise(source).replace(/\n+$/, ''), {
-    citations: new Set(options.citations ?? []),
-    autolink: options.autolink !== false,
-    streaming: options.streaming === true,
-  });
+  return parseInline(
+    normalise(source).replace(/\n+$/, ''),
+    inlineOptions(options),
+  );
 }

@@ -12,6 +12,7 @@ import { lucideExternalLink } from '@ng-icons/lucide';
 
 import { AndesImage } from '../image';
 import { AndesTag } from '../tag';
+import { AndesTooltip, AndesTooltipTrigger } from '../tooltip';
 import { ANDES_MARKDOWN } from './markdown-context';
 import type {
   AndesMarkdownInline,
@@ -29,7 +30,14 @@ import { isExternalUrl, andesSanitizeMarkdownUrl } from './markdown-url';
  */
 @Component({
   selector: 'andes-markdown-inlines',
-  imports: [AndesImage, AndesTag, NgIcon, NgTemplateOutlet],
+  imports: [
+    AndesImage,
+    AndesTag,
+    AndesTooltip,
+    AndesTooltipTrigger,
+    NgIcon,
+    NgTemplateOutlet,
+  ],
   viewProviders: [provideIcons({ lucideExternalLink })],
   templateUrl: './markdown-inlines.html',
   styleUrl: './markdown-inlines.css',
@@ -75,6 +83,15 @@ export class AndesMarkdownInlines {
         .resolvedLabels()
         .citation.replace('{index}', String(this.citationIndex(id)))
     );
+  }
+
+  protected footnoteIndex(id: string): number {
+    return this.context.footnoteOrder().indexOf(id) + 1;
+  }
+
+  protected openFootnote(id: string, event: Event): void {
+    event.preventDefault();
+    this.context.jumpTo(`[id="${this.context.idPrefix()}fn-${id}"]`);
   }
 
   protected click(href: string, external: boolean, event: MouseEvent): void {

@@ -23,6 +23,10 @@ export type AndesMarkdownInline =
       readonly title: string | null;
     }
   | { readonly type: 'citation'; readonly id: string }
+  /** A `[^id]` marker whose note is defined in the document. */
+  | { readonly type: 'footnote'; readonly id: string }
+  /** `$…$`, read only with the `math` option; `value` is the TeX source. */
+  | { readonly type: 'math'; readonly value: string }
   /** A hard line break (two trailing spaces or a backslash). */
   | { readonly type: 'break' }
   /** A single line ending inside a paragraph. */
@@ -67,6 +71,8 @@ export type AndesMarkdownBlock = (
     }
   | {
       readonly type: 'blockquote';
+      /** Set for a quote that opens with `[!NOTE]` and the like: a callout. */
+      readonly alert?: AndesMarkdownAlertKind;
       readonly children: readonly AndesMarkdownBlock[];
     }
   | {
@@ -83,11 +89,24 @@ export type AndesMarkdownBlock = (
       readonly rows: readonly (readonly AndesMarkdownCell[])[];
     }
   | { readonly type: 'hr' }
+  /** A `$$` block, read only with the `math` option. */
+  | { readonly type: 'math'; readonly value: string }
 ) & { readonly line: number; readonly lineEnd: number };
+
+export type AndesMarkdownAlertKind =
+  'note' | 'tip' | 'important' | 'warning' | 'caution';
+
+/** The note behind a `[^id]` marker. */
+export interface AndesMarkdownFootnote {
+  readonly id: string;
+  readonly children: readonly AndesMarkdownBlock[];
+}
 
 /** What `andesParseMarkdown` returns; pass it back as `previous` to parse a longer text cheaply. */
 export interface AndesMarkdownDocument {
   readonly blocks: readonly AndesMarkdownBlock[];
+  /** The notes defined in the text; they are not part of `blocks`. */
+  readonly footnotes: readonly AndesMarkdownFootnote[];
   /** The normalised source the blocks were parsed from. */
   readonly source: string;
   readonly optionsKey: string;
@@ -103,6 +122,8 @@ export interface AndesMarkdownParseOptions {
    * is closed or hidden instead of shown as written.
    */
   readonly streaming?: boolean;
+  /** Read `$…$` and `$$…$$` as formulas. Default `false`, so prices stay text. */
+  readonly math?: boolean;
 }
 
 /** A source a `[id]` marker points at. */
@@ -135,6 +156,16 @@ export interface AndesMarkdownLabels {
   codeBlock?: string;
   /** Accessible name of a citation without a title; `{index}` is its number. */
   citation?: string;
+  /** Accessible name of the list of notes at the end. */
+  footnotes?: string;
+  /** Name of the link from a note back to its marker; `{index}` is the note's number. */
+  footnoteBack?: string;
+  /** Titles of the callouts. */
+  note?: string;
+  tip?: string;
+  important?: string;
+  warning?: string;
+  caution?: string;
 }
 
 export const ANDES_MARKDOWN_DEFAULT_LABELS: Required<AndesMarkdownLabels> = {
@@ -146,6 +177,13 @@ export const ANDES_MARKDOWN_DEFAULT_LABELS: Required<AndesMarkdownLabels> = {
   table: 'Table',
   codeBlock: '{language} code',
   citation: 'Source {index}',
+  footnotes: 'Footnotes',
+  footnoteBack: 'Back to reference {index}',
+  note: 'Note',
+  tip: 'Tip',
+  important: 'Important',
+  warning: 'Warning',
+  caution: 'Caution',
 };
 
 /** The elements a template can replace, through `<ng-template andesMarkdownRenderer="...">`. */
@@ -159,7 +197,9 @@ export type AndesMarkdownRendererName =
   | 'link'
   | 'image'
   | 'inlineCode'
-  | 'citation';
+  | 'citation'
+  | 'math'
+  | 'inlineMath';
 
 type BlockOf<T extends AndesMarkdownBlock['type']> = Extract<
   AndesMarkdownBlock,
@@ -187,6 +227,8 @@ export interface AndesMarkdownRendererContexts {
     copy: () => Promise<boolean>;
   };
   table: { $implicit: BlockOf<'table'> };
+  math: { $implicit: BlockOf<'math'> };
+  inlineMath: { $implicit: InlineOf<'math'> };
   hr: { $implicit: BlockOf<'hr'> };
   link: {
     $implicit: InlineOf<'link'>;
@@ -233,6 +275,7 @@ export interface AndesMarkdownContext {
   readonly sources: Signal<Readonly<Record<string, AndesMarkdownSource>>>;
   readonly citationStyle: Signal<AndesMarkdownCitationStyle>;
   readonly citationOrder: Signal<readonly string[]>;
+  readonly footnoteOrder: Signal<readonly string[]>;
   readonly wrapCode: Signal<boolean>;
   readonly highlight: Signal<boolean>;
   readonly resolvedLabels: Signal<Required<AndesMarkdownLabels>>;
@@ -240,6 +283,8 @@ export interface AndesMarkdownContext {
     ReadonlyMap<AndesMarkdownRendererName, TemplateRef<unknown>>
   >;
   linkClicked(link: AndesMarkdownLinkClick): void;
+  /** Brings the first element matching `selector` inside the document into view and focuses it. */
+  jumpTo(selector: string): void;
   /** Writes the text to the clipboard and reports it; resolves to `false` when it failed. */
   copy(copy: AndesMarkdownCopy): Promise<boolean>;
 }

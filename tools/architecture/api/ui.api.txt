@@ -3403,22 +3403,27 @@ class AndesMarkdown
   .density
   .display
   .externalLinks
+  .footnoteOrder
   .hardBreaks
   .headingAnchors
   .headingLevelStart
   .highlight
   .idPrefix
   .imagePreview
+  .jumpTo
   .labels
   .linkClick
   .linkClicked
+  .math
   .renderers
   .resolvedLabels
   .size
   .source
   .sources
   .streaming
+  .streamingIndicator
   .wrapCode
+type AndesMarkdownAlertKind
 type AndesMarkdownAlign
 type AndesMarkdownBlock
 class AndesMarkdownBlocks
@@ -3436,21 +3441,32 @@ type AndesMarkdownDensity
 type AndesMarkdownDisplay
 interface AndesMarkdownDocument
   .blocks
+  .footnotes
   .optionsKey
   .source
 type AndesMarkdownExternalLinks
+interface AndesMarkdownFootnote
+  .children
+  .id
 type AndesMarkdownInline
 class AndesMarkdownInlines
   .nodes
 interface AndesMarkdownLabels
+  .caution
   .citation
   .codeBlock
   .copied
   .copy
   .copyFailed
   .externalLink
+  .footnoteBack
+  .footnotes
+  .important
+  .note
   .permalink
   .table
+  .tip
+  .warning
 interface AndesMarkdownLinkClick
   .event
   .external
@@ -3462,6 +3478,7 @@ interface AndesMarkdownListItem
 interface AndesMarkdownParseOptions
   .autolink
   .citations
+  .math
   .streaming
 class AndesMarkdownRenderer
   .name
@@ -3474,7 +3491,9 @@ interface AndesMarkdownRendererContexts
   .hr
   .image
   .inlineCode
+  .inlineMath
   .link
+  .math
   .paragraph
   .table
 type AndesMarkdownRendererName

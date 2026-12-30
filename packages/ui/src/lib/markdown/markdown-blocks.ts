@@ -9,6 +9,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLink } from '@ng-icons/lucide';
 
+import { AndesAlert, type AndesAlertSeverity } from '../alert';
 import { AndesCheckbox } from '../checkbox';
 import {
   AndesTable,
@@ -23,10 +24,19 @@ import { AndesMarkdownCode } from './markdown-code';
 import { ANDES_MARKDOWN } from './markdown-context';
 import { AndesMarkdownInlines } from './markdown-inlines';
 import type {
+  AndesMarkdownAlertKind,
   AndesMarkdownAlign,
   AndesMarkdownBlock,
   AndesMarkdownRendererName,
 } from './markdown-types';
+
+const SEVERITY: Readonly<Record<AndesMarkdownAlertKind, AndesAlertSeverity>> = {
+  note: 'info',
+  tip: 'success',
+  important: 'neutral',
+  warning: 'warning',
+  caution: 'danger',
+};
 
 type Block<T extends AndesMarkdownBlock['type']> = Extract<
   AndesMarkdownBlock,
@@ -43,6 +53,7 @@ type Block<T extends AndesMarkdownBlock['type']> = Extract<
 @Component({
   selector: 'andes-markdown-blocks',
   imports: [
+    AndesAlert,
     AndesCheckbox,
     AndesMarkdownCode,
     AndesMarkdownInlines,
@@ -81,6 +92,10 @@ export class AndesMarkdownBlocks {
     name: AndesMarkdownRendererName,
   ): TemplateRef<unknown> | null {
     return this.context.renderers().get(name) ?? null;
+  }
+
+  protected severity(kind: AndesMarkdownAlertKind): AndesAlertSeverity {
+    return SEVERITY[kind];
   }
 
   /** A Markdown column alignment in the terms of `andes-table`, which follows reading direction. */

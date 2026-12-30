@@ -12,6 +12,21 @@ export interface InlineOptions {
   readonly citations: ReadonlySet<string>;
   readonly autolink: boolean;
   readonly streaming: boolean;
+  /** Link reference definitions of the document, by normalised label. */
+  readonly references?: ReadonlyMap<string, LinkReference>;
+  /** Ids that have a footnote definition. */
+  readonly footnotes?: ReadonlySet<string>;
+  readonly math?: boolean;
+}
+
+export interface LinkReference {
+  readonly href: string;
+  readonly title: string | null;
+}
+
+/** Labels match without regard to case or to how their spaces are written. */
+export function normalizeLabel(label: string): string {
+  return label.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
 /** A run of `*`, `_` or `~` waiting for a partner. */
@@ -126,6 +141,7 @@ export function inlineText(nodes: readonly AndesMarkdownInline[]): string {
     switch (node.type) {
       case 'text':
       case 'code':
+      case 'math':
         out += node.value;
         break;
       case 'em':
@@ -142,6 +158,7 @@ export function inlineText(nodes: readonly AndesMarkdownInline[]): string {
         out += ' ';
         break;
       case 'citation':
+      case 'footnote':
         break;
     }
   }
@@ -689,6 +706,27 @@ function parseRange(
       continue;
     }
 
+    if (ch === '[' && source[i + 1] === '^') {
+      const close = source.indexOf(']', i + 2);
+      const id = close > 0 ? source.slice(i + 2, close) : '';
+      if (id && options.footnotes?.has(id)) {
+        flush();
+        items.push({ type: 'footnote', id });
+        i = close + 1;
+        continue;
+      }
+    }
+
+    if (ch === '$' && options.math) {
+      const formula = readMath(source, i);
+      if (formula) {
+        flush();
+        items.push({ type: 'math', value: formula.value });
+        i = formula.end;
+        continue;
+      }
+    }
+
     if (ch === '[') {
       const link = readLink(state, i, false, depth, inLink);
       if (link) {
@@ -780,6 +818,29 @@ function autolinkInner(inner: string): AndesMarkdownInline | null {
 }
 
 /**
+ * A formula between `$` or `$$` on one line. The content may not start or end with a space, and
+ * no digit may follow the closing mark, so "$5 and $6" stays a pair of prices.
+ */
+function readMath(
+  source: string,
+  open: number,
+): { value: string; end: number } | null {
+  const mark = source.startsWith('$$', open) ? '$$' : '$';
+  const from = open + mark.length;
+  for (let k = from; k < source.length && source[k] !== '\n'; k++) {
+    if (source[k] === '\\') {
+      k++;
+    } else if (source.startsWith(mark, k)) {
+      const value = source.slice(from, k);
+      const end = k + mark.length;
+      const tight = value !== '' && value === value.trim();
+      return tight && !/\d/.test(source.charAt(end)) ? { value, end } : null;
+    }
+  }
+  return null;
+}
+
+/**
  * Reads a link, an image or a citation whose `[` is at `open`. Unsafe destinations give the
  * label as plain content, so a refused link never leaves a trace of its address.
  */
@@ -812,33 +873,38 @@ function readLink(
     }
     if (destination) {
       const inner = parseLabel(state, label, image, depth);
-      if (image) {
-        const alt = inlineText(inner);
-        const src = andesSanitizeMarkdownUrl(destination.href, 'image');
-        return {
-          nodes: src
-            ? [{ type: 'image', src, alt, title: destination.title }]
-            : alt
-              ? [{ type: 'text', value: alt }]
-              : [],
-          end: destination.end,
-        };
-      }
-      const href = andesSanitizeMarkdownUrl(destination.href, 'link');
       return {
-        nodes: href
-          ? [
-              {
-                type: 'link',
-                href,
-                title: destination.title,
-                auto: false,
-                children: inner,
-              },
-            ]
-          : inner,
+        nodes: linkNodes(inner, destination, image),
         end: destination.end,
       };
+    }
+  }
+
+  const referenced = (
+    key: string,
+    end: number,
+  ): { nodes: AndesMarkdownInline[]; end: number } | null => {
+    const reference = options.references?.get(normalizeLabel(key));
+    if (!reference || (!image && inLink)) {
+      return null;
+    }
+    const inner = parseLabel(state, label, image, depth);
+    return {
+      nodes: linkNodes(inner, reference, image),
+      end,
+    };
+  };
+
+  if (source[close + 1] === '[') {
+    const second = source.indexOf(']', close + 2);
+    if (second >= 0) {
+      const full = referenced(
+        source.slice(close + 2, second) || label,
+        second + 1,
+      );
+      if (full) {
+        return full;
+      }
     }
   }
 
@@ -850,7 +916,35 @@ function readLink(
   ) {
     return { nodes: [{ type: 'citation', id: label }], end: close + 1 };
   }
-  return null;
+  return source[close + 1] === '(' ? null : referenced(label, close + 1);
+}
+
+/** The nodes of a link or image; a refused address leaves only the label. */
+function linkNodes(
+  inner: AndesMarkdownInline[],
+  target: LinkReference,
+  image: boolean,
+): AndesMarkdownInline[] {
+  if (image) {
+    const alt = inlineText(inner);
+    const src = andesSanitizeMarkdownUrl(target.href, 'image');
+    if (src) {
+      return [{ type: 'image', src, alt, title: target.title }];
+    }
+    return alt ? [{ type: 'text', value: alt }] : [];
+  }
+  const href = andesSanitizeMarkdownUrl(target.href, 'link');
+  return href
+    ? [
+        {
+          type: 'link',
+          href,
+          title: target.title,
+          auto: false,
+          children: inner,
+        },
+      ]
+    : inner;
 }
 
 function parseLabel(

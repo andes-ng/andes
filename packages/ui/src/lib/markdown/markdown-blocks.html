@@ -62,6 +62,15 @@
   [ngTemplateOutlet]="custom"
   [ngTemplateOutletContext]="{ $implicit: block }"
 />
+} @else if (block.alert) {
+<andes-alert
+  class="andes-markdown__callout"
+  role="status"
+  [severity]="severity(block.alert)"
+  [title]="context.resolvedLabels()[block.alert]"
+>
+  <andes-markdown-blocks [blocks]="block.children" />
+</andes-alert>
 } @else {
 <blockquote class="andes-markdown__blockquote">
   <andes-markdown-blocks [blocks]="block.children" />
@@ -76,6 +85,17 @@
   class="andes-markdown__block-code"
   [value]="block.value"
   [language]="block.language"
+/>
+} } @case ('math') { @if (renderer('math'); as custom) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="{ $implicit: block }"
+/>
+} @else {
+<andes-markdown-code
+  class="andes-markdown__block-code"
+  language="tex"
+  [value]="block.value"
 />
 } } @case ('hr') { @if (renderer('hr'); as custom) {
 <ng-container

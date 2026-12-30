@@ -2,4 +2,27 @@
 <andes-markdown-inlines [nodes]="inlineNodes()" />
 } @else {
 <andes-markdown-blocks [blocks]="blocks()" />
+} @if (streaming() && streamingIndicator()) {
+<span class="andes-markdown__caret" aria-hidden="true"></span>
+} @if (footnotes().length > 0) {
+<section
+  class="andes-markdown__footnotes"
+  [attr.aria-label]="resolvedLabels().footnotes"
+>
+  <ol>
+    @for (note of footnotes(); track note.id) {
+    <li tabindex="-1" [id]="idPrefix() + 'fn-' + note.id">
+      <andes-markdown-blocks [blocks]="note.children" [tight]="true" />
+      <a
+        class="andes-markdown__footnote-back"
+        [attr.href]="'#' + idPrefix() + 'fn-' + note.id"
+        [attr.aria-label]="backLabel($index + 1)"
+        (click)="back($event, note.id)"
+      >
+        <ng-icon name="lucideCornerDownLeft" aria-hidden="true" />
+      </a>
+    </li>
+    }
+  </ol>
+</section>
 }

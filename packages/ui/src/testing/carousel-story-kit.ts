@@ -10,7 +10,7 @@ import {
   lucideSmartphone,
   lucideZap,
 } from '@ng-icons/lucide';
-import { type Decorator, moduleMetadata } from '@storybook/angular';
+import { type Decorator, moduleMetadata } from '@storybook/angular-vite';
 
 import { AndesAvatar, AndesAvatarFallback } from '../lib/avatar';
 import { AndesButton } from '../lib/button';

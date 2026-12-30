@@ -2,7 +2,7 @@ import { BidiModule } from '@angular/cdk/bidi';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLayoutGrid, lucideList, lucideMap } from '@ng-icons/lucide';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { AndesSegmented } from './segmented';
 import { AndesSegmentedOption } from './segmented-option';

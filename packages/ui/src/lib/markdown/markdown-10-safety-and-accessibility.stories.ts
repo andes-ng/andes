@@ -12,7 +12,7 @@ import {
   withDescription,
   withMarkdownKit,
 } from '../../testing/markdown-story-kit';
-import { parseMarkdown } from './markdown-parser';
+import { andesParseMarkdown } from './markdown-parser';
 import { AndesMarkdown } from './markdown';
 
 const SAMPLE = 'Some **bold** and a [link](javascript:alert(1)).';
@@ -54,12 +54,12 @@ export const AllowedAddresses: Story = {
 export const ParsedTree: Story = {
   name: 'The parsed tree',
   parameters: about(
-    'The text becomes a tree of plain nodes that you can read with parseMarkdown, without a single piece of markup in it.',
+    'The text becomes a tree of plain nodes that you can read with andesParseMarkdown, without a single piece of markup in it.',
   ),
   render: () => ({
     props: {
       doc: SAMPLE,
-      json: JSON.stringify(parseMarkdown(SAMPLE).blocks, null, 2),
+      json: JSON.stringify(andesParseMarkdown(SAMPLE).blocks, null, 2),
       column,
       row,
       caption,

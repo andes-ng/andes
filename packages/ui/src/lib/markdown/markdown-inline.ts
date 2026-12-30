@@ -1,5 +1,5 @@
 import type { AndesMarkdownInline } from './markdown-types';
-import { sanitizeMarkdownUrl } from './markdown-url';
+import { andesSanitizeMarkdownUrl } from './markdown-url';
 
 /*
  * The inline half of the Markdown parser: emphasis, strong, strikethrough, code spans, links,
@@ -87,7 +87,7 @@ function entityAt(
   } else if (match[2] !== undefined) {
     text = fromCodePoint(parseInt(match[2], 10));
   } else {
-    text = NAMED_ENTITIES[match[3].toLowerCase()];
+    text = NAMED_ENTITIES[(match[3] ?? '').toLowerCase()];
   }
   return text === undefined ? null : { text, length: match[0].length };
 }
@@ -96,13 +96,13 @@ function entityAt(
 function unescape(value: string): string {
   let out = '';
   for (let i = 0; i < value.length; i++) {
-    const ch = value[i];
+    const ch = value.charAt(i);
     if (
       ch === '\\' &&
       i + 1 < value.length &&
-      ESCAPABLE.includes(value[i + 1])
+      ESCAPABLE.includes(value.charAt(i + 1))
     ) {
-      out += value[i + 1];
+      out += value.charAt(i + 1);
       i++;
     } else if (ch === '&') {
       const entity = entityAt(value, i);
@@ -239,7 +239,7 @@ function parseDestination(
 ): Destination | 'incomplete' | null {
   let k = open + 1;
   const skipSpace = () => {
-    while (k < source.length && /[ \t\n]/.test(source[k])) {
+    while (k < source.length && /[ \t\n]/.test(source.charAt(k))) {
       k++;
     }
   };
@@ -266,7 +266,7 @@ function parseDestination(
     let depth = 0;
     const startHref = k;
     while (k < source.length) {
-      const c = source[k];
+      const c = source.charAt(k);
       if (c === '\\') {
         k += 2;
         continue;
@@ -356,7 +356,7 @@ function trimAutolink(match: string): string {
 }
 
 const AUTOLINK =
-  /(?<![\w@./:-])(?:https?:\/\/|www\.)[^\s<]+|(?<![\w.+-])[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){1,8}/g;
+  /(?<![\w@./:-])(?:https?:\/\/|www\.)[^\s<]+|(?<![\w.+-])[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9-]{1,63}\.[A-Za-z0-9.-]{0,190}[A-Za-z0-9-]/g;
 
 /** Turns bare web and email addresses in a text node into link nodes. */
 function autolinkText(value: string): AndesMarkdownInline[] {
@@ -379,7 +379,7 @@ function autolinkText(value: string): AndesMarkdownInline[] {
       : text.toLowerCase().startsWith('www.')
         ? `http://${text}`
         : text;
-    href = sanitizeMarkdownUrl(href, 'link') ?? '';
+    href = andesSanitizeMarkdownUrl(href, 'link') ?? '';
     if (!href || (!isEmail && !text.includes('.') && !text.includes('/'))) {
       continue;
     }
@@ -454,6 +454,9 @@ function resolveEmphasis(
     const nodes: AndesMarkdownInline[] = [];
     for (let k = from; k < to; k++) {
       const item = items[k];
+      if (!item) {
+        continue;
+      }
       if (isDelimiter(item)) {
         if (item.count > 0) {
           nodes.push({ type: 'text', value: item.ch.repeat(item.count) });
@@ -467,7 +470,12 @@ function resolveEmphasis(
 
   for (let ci = 0; ci < items.length; ci++) {
     const closer = items[ci];
-    if (!isDelimiter(closer) || !closer.canClose || closer.count === 0) {
+    if (
+      !closer ||
+      !isDelimiter(closer) ||
+      !closer.canClose ||
+      closer.count === 0
+    ) {
       continue;
     }
     let oi = ci - 1;
@@ -475,6 +483,7 @@ function resolveEmphasis(
     for (; oi >= 0; oi--) {
       const candidate = items[oi];
       if (
+        !candidate ||
         !isDelimiter(candidate) ||
         candidate.ch !== closer.ch ||
         !candidate.canOpen ||
@@ -520,7 +529,12 @@ function resolveEmphasis(
     // An opener still waiting at the end of a stream wraps the rest of the text.
     for (let oi = items.length - 1; oi >= 0; oi--) {
       const opener = items[oi];
-      if (!isDelimiter(opener) || !opener.canOpen || opener.count === 0) {
+      if (
+        !opener ||
+        !isDelimiter(opener) ||
+        !opener.canOpen ||
+        opener.count === 0
+      ) {
         continue;
       }
       const rest = mergeText(plain(oi + 1, items.length));
@@ -639,8 +653,8 @@ function parseRange(
         i += run;
         continue;
       }
-      const before = i > 0 ? source[i - 1] : ' ';
-      const after = i + run < source.length ? source[i + run] : ' ';
+      const before = i > 0 ? source.charAt(i - 1) : ' ';
+      const after = i + run < source.length ? source.charAt(i + run) : ' ';
       const wsBefore = WHITESPACE.test(before);
       const wsAfter = WHITESPACE.test(after);
       const punctBefore = PUNCTUATION.test(before);
@@ -743,13 +757,16 @@ function autolinkInner(inner: string): AndesMarkdownInline | null {
     return null;
   }
   const isEmail =
-    /^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){1,8}$/.test(
+    /^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9-]{1,63}\.[A-Za-z0-9.-]{0,190}[A-Za-z0-9-]$/.test(
       inner,
     );
   if (!isEmail && !/^[A-Za-z][A-Za-z0-9+.-]{1,31}:/.test(inner)) {
     return null;
   }
-  const href = sanitizeMarkdownUrl(isEmail ? `mailto:${inner}` : inner, 'link');
+  const href = andesSanitizeMarkdownUrl(
+    isEmail ? `mailto:${inner}` : inner,
+    'link',
+  );
   if (!href) {
     return null;
   }
@@ -797,7 +814,7 @@ function readLink(
       const inner = parseLabel(state, label, image, depth);
       if (image) {
         const alt = inlineText(inner);
-        const src = sanitizeMarkdownUrl(destination.href, 'image');
+        const src = andesSanitizeMarkdownUrl(destination.href, 'image');
         return {
           nodes: src
             ? [{ type: 'image', src, alt, title: destination.title }]
@@ -807,7 +824,7 @@ function readLink(
           end: destination.end,
         };
       }
-      const href = sanitizeMarkdownUrl(destination.href, 'link');
+      const href = andesSanitizeMarkdownUrl(destination.href, 'link');
       return {
         nodes: href
           ? [

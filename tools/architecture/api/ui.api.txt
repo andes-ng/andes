@@ -29,6 +29,7 @@ const ANDES_HOVER_CARD_PLACEMENTS
 const ANDES_IMAGE_LABELS
 const ANDES_IMAGE_PREVIEW_ACTIONS
 const ANDES_IMAGE_PREVIEW_BACKDROP_CLASS
+const ANDES_MARKDOWN_DEFAULT_LABELS
 const ANDES_MESSAGE_CONFIG
 const ANDES_ORG_CHART_ALL_CONTROLS
 const ANDES_ORG_CHART_DEFAULT_CONTROLS
@@ -1180,6 +1181,7 @@ class AndesCollapsibleLazy
   .templateRef
 class AndesCollapsibleTrigger
   .disabled
+function andesCollectMarkdownCitations
 class AndesColor
   .alpha
   .brightness
@@ -3388,6 +3390,98 @@ interface AndesLinkedForm
   .submit
   .submitted
   .valid
+class AndesMarkdown
+  .allowImages
+  .autolink
+  .citationOrder
+  .citationStyle
+  .contentAlign
+  .contentWidth
+  .copied
+  .copy
+  .copyFailed
+  .density
+  .display
+  .externalLinks
+  .hardBreaks
+  .headingAnchors
+  .headingLevelStart
+  .highlight
+  .idPrefix
+  .imagePreview
+  .labels
+  .linkClick
+  .linkClicked
+  .renderers
+  .resolvedLabels
+  .size
+  .source
+  .sources
+  .streaming
+  .wrapCode
+type AndesMarkdownAlign
+type AndesMarkdownBlock
+class AndesMarkdownBlocks
+  .blocks
+  .nested
+  .tight
+type AndesMarkdownCell
+type AndesMarkdownCitationStyle
+type AndesMarkdownContentAlign
+interface AndesMarkdownCopy
+  .kind
+  .language
+  .text
+type AndesMarkdownDensity
+type AndesMarkdownDisplay
+interface AndesMarkdownDocument
+  .blocks
+  .optionsKey
+  .source
+type AndesMarkdownExternalLinks
+type AndesMarkdownInline
+class AndesMarkdownInlines
+  .nodes
+interface AndesMarkdownLabels
+  .citation
+  .codeBlock
+  .copied
+  .copy
+  .copyFailed
+  .externalLink
+  .permalink
+  .table
+interface AndesMarkdownLinkClick
+  .event
+  .external
+  .href
+interface AndesMarkdownListItem
+  .checked
+  .children
+  .text
+interface AndesMarkdownParseOptions
+  .autolink
+  .citations
+  .streaming
+class AndesMarkdownRenderer
+  .name
+  .template
+interface AndesMarkdownRendererContexts
+  .blockquote
+  .citation
+  .code
+  .heading
+  .hr
+  .image
+  .inlineCode
+  .link
+  .paragraph
+  .table
+type AndesMarkdownRendererName
+type AndesMarkdownSize
+interface AndesMarkdownSource
+  .title
+  .url
 function andesMatchShortcut
 interface AndesMentionContext
   .end
@@ -4056,6 +4150,8 @@ class AndesParagraph
   .truncated
   .type
   .underline
+function andesParseMarkdown
+function andesParseMarkdownInline
 function andesParseShortcut
 type AndesPickerType
 class AndesPopconfirm
@@ -4651,6 +4747,7 @@ interface AndesRgba
   .g
   .r
 function andesRowsToCsv
+function andesSanitizeMarkdownUrl
 class AndesScrollArea
   .ariaLabel
   .ariaLabelledby
@@ -5446,6 +5543,7 @@ type AndesSliderTooltipPlacement
 class AndesSliderTooltipTemplate
   .templateRef
 type AndesSliderValue
+function andesSlugifyMarkdown
 type AndesSortAccessor
 type AndesSortAccessors
 interface AndesSortComparator

@@ -3,12 +3,12 @@ export { AndesMarkdownBlocks } from './markdown-blocks';
 export { AndesMarkdownInlines } from './markdown-inlines';
 export { AndesMarkdownRenderer } from './markdown-renderer';
 export {
-  collectMarkdownCitations,
-  parseMarkdown,
-  parseMarkdownInline,
-  slugifyMarkdown,
+  andesCollectMarkdownCitations,
+  andesParseMarkdown,
+  andesParseMarkdownInline,
+  andesSlugifyMarkdown,
 } from './markdown-parser';
-export { sanitizeMarkdownUrl } from './markdown-url';
+export { andesSanitizeMarkdownUrl } from './markdown-url';
 export { ANDES_MARKDOWN_DEFAULT_LABELS } from './markdown-types';
 export type {
   AndesMarkdownAlign,

@@ -180,12 +180,12 @@ function push(
   }
 }
 
-const NUMBER =
-  /0[xX][0-9a-fA-F_]+|0[bB][01_]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?[a-zA-Z%]{0,3}/y;
+/* A digit, then whatever belongs to the same word: prefixes, separators, units and a signed exponent. */
+const NUMBER = /\d(?:[eE][+-]|[\w.%])*/y;
 const IDENT = /[A-Za-z_$][\w$-]*/y;
 
 function readString(code: string, start: number, grammar: Grammar): number {
-  const quote = code[start];
+  const quote = code.charAt(start);
   if (grammar.tripleQuotes && code.startsWith(quote.repeat(3), start)) {
     const close = code.indexOf(quote.repeat(3), start + 3);
     return close < 0 ? code.length : close + 3;
@@ -193,7 +193,7 @@ function readString(code: string, start: number, grammar: Grammar): number {
   const multiline = quote === '`';
   let i = start + 1;
   while (i < code.length) {
-    const c = code[i];
+    const c = code.charAt(i);
     if (c === '\\') {
       i += 2;
       continue;
@@ -215,7 +215,7 @@ function scan(code: string, grammar: Grammar): HighlightToken[] {
   const keyword = (word: string) =>
     grammar.caseInsensitive ? word.toLowerCase() : word;
   while (i < code.length) {
-    const c = code[i];
+    const c = code.charAt(i);
 
     const lineComment = grammar.lineComments.find((mark) =>
       code.startsWith(mark, i),
@@ -338,7 +338,7 @@ function scanMarkup(code: string): HighlightToken[] {
         j += nameMatch[0].length;
       }
       while (j < code.length && code[j] !== '>') {
-        const c = code[j];
+        const c = code.charAt(j);
         if (c === '"' || c === "'") {
           const close = code.indexOf(c, j + 1);
           const end = close < 0 ? code.length : close + 1;
@@ -361,7 +361,7 @@ function scanMarkup(code: string): HighlightToken[] {
       i = j;
       continue;
     }
-    push(tokens, 'plain', code[i]);
+    push(tokens, 'plain', code.charAt(i));
     i++;
   }
   return tokens;
@@ -405,5 +405,6 @@ export function highlightCode(
   if (family === 'diff') {
     return scanDiff(code);
   }
-  return scan(code, GRAMMARS[family]);
+  const grammar = family && GRAMMARS[family];
+  return grammar ? scan(code, grammar) : null;
 }

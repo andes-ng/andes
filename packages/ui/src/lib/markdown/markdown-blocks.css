@@ -10,7 +10,11 @@
 .andes-markdown__table-wrap,
 .andes-markdown__block-code,
 .andes-markdown__hr {
-  margin-block: 0 var(--andes-markdown-gap, var(--andes-markdown-gap-base, 1em));
+  margin-block: 0
+    var(
+      --andes-markdown-gap,
+      var(--andes-markdown-gap-base, var(--andes-em-1, 1em))
+    );
 }
 
 .andes-markdown__heading:last-child,
@@ -36,17 +40,30 @@
 .andes-markdown__heading {
   position: relative;
   margin-block: calc(
-      var(--andes-markdown-gap, var(--andes-markdown-gap-base, 1em)) * 1.5
+      var(
+          --andes-markdown-gap,
+          var(--andes-markdown-gap-base, var(--andes-em-1, 1em))
+        ) *
+        1.5
     )
-    calc(var(--andes-markdown-gap, var(--andes-markdown-gap-base, 1em)) * 0.5);
+    calc(
+      var(
+          --andes-markdown-gap,
+          var(--andes-markdown-gap-base, var(--andes-em-1, 1em))
+        ) *
+        0.5
+    );
   color: var(
     --andes-markdown-heading-color,
-    var(--andes-color-foreground, #0f172a)
+    var(--andes-color-foreground, var(--andes-markdown-foreground-fallback))
   );
   font-weight: var(--andes-font-weight-semibold, 600);
   line-height: 1.3;
   text-wrap: balance;
-  scroll-margin-block-start: var(--andes-markdown-scroll-margin, 1rem);
+  scroll-margin-block-start: var(
+    --andes-markdown-scroll-margin,
+    var(--andes-size-4, 1rem)
+  );
 }
 
 .andes-markdown__heading:first-child {
@@ -54,49 +71,65 @@
 }
 
 h1.andes-markdown__heading {
-  font-size: 1.75em;
+  font-size: calc(var(--andes-em-1, 1em) * 1.75);
 }
 
 h2.andes-markdown__heading {
-  font-size: 1.45em;
+  font-size: calc(var(--andes-em-1, 1em) * 1.45);
 }
 
 h3.andes-markdown__heading {
-  font-size: 1.2em;
+  font-size: calc(var(--andes-em-1, 1em) * 1.2);
 }
 
 h4.andes-markdown__heading {
-  font-size: 1.05em;
+  font-size: calc(var(--andes-em-1, 1em) * 1.05);
 }
 
 h5.andes-markdown__heading {
-  font-size: 1em;
+  font-size: var(--andes-em-1, 1em);
 }
 
 h6.andes-markdown__heading {
-  color: var(--andes-color-muted-foreground, #5f6f86);
-  font-size: 0.9em;
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-markdown-muted-foreground-fallback)
+  );
+  font-size: calc(var(--andes-em-1, 1em) * 0.9);
 }
 
 .andes-markdown__anchor {
-  margin-inline-start: 0.4em;
+  margin-inline-start: calc(var(--andes-em-1, 1em) * 0.4);
   border-radius: var(--andes-radius-sm, 0.25rem);
-  color: var(--andes-color-muted-foreground, #5f6f86);
-  font-size: 0.75em;
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-markdown-muted-foreground-fallback)
+  );
+  font-size: calc(var(--andes-em-1, 1em) * 0.75);
   opacity: 0;
   text-decoration: none;
   transition: opacity var(--andes-motion-duration-fast, 120ms)
     var(--andes-motion-ease-out, ease-out);
 }
 
-.andes-markdown__heading:hover .andes-markdown__anchor,
 .andes-markdown__anchor:focus-visible {
   opacity: 1;
 }
 
+@media (hover: hover) {
+  .andes-markdown__heading:hover .andes-markdown__anchor {
+    opacity: 1;
+  }
+}
+
+.andes-markdown__anchor ng-icon {
+  display: inline-flex;
+}
+
 .andes-markdown__anchor:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid
+    var(--andes-color-focus-ring, var(--andes-markdown-primary-fallback));
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 @media (hover: none) {
@@ -106,61 +139,76 @@ h6.andes-markdown__heading {
 }
 
 .andes-markdown__blockquote {
-  padding-inline-start: 1em;
-  border-inline-start: 3px solid
-    var(--andes-markdown-quote-border, var(--andes-color-border, #d1d5db));
+  padding-inline-start: var(--andes-em-1, 1em);
+  border-inline-start: var(--andes-px-3, 3px) solid
+    var(
+      --andes-markdown-quote-border,
+      var(--andes-color-border, var(--andes-markdown-border-fallback))
+    );
   color: var(
     --andes-markdown-quote-color,
-    var(--andes-color-muted-foreground, #5f6f86)
+    var(
+      --andes-color-muted-foreground,
+      var(--andes-markdown-muted-foreground-fallback)
+    )
   );
 }
 
 .andes-markdown__hr {
   margin-block: calc(
-    var(--andes-markdown-gap, var(--andes-markdown-gap-base, 1em)) * 1.5
+    var(
+        --andes-markdown-gap,
+        var(--andes-markdown-gap-base, var(--andes-em-1, 1em))
+      ) *
+      1.5
   );
   border: 0;
-  border-block-start: 1px solid var(--andes-color-border, #d1d5db);
+  border-block-start: var(--andes-px-1, 1px) solid
+    var(--andes-color-border, var(--andes-markdown-border-fallback));
 }
 
 .andes-markdown__list {
-  padding-inline-start: 1.5em;
+  padding-inline-start: calc(var(--andes-em-1, 1em) * 1.5);
 }
 
 :host([data-nested]) .andes-markdown__list {
-  margin-block-start: 0.25em;
+  margin-block-start: calc(var(--andes-em-1, 1em) * 0.25);
   margin-block-end: 0;
 }
 
 .andes-markdown__item + .andes-markdown__item {
-  margin-block-start: 0.25em;
+  margin-block-start: calc(var(--andes-em-1, 1em) * 0.25);
 }
 
-.andes-markdown__list:not([data-tight])
-  > .andes-markdown__item
-  + .andes-markdown__item {
+/* prettier-ignore */
+.andes-markdown__list:not([data-tight]) > .andes-markdown__item + .andes-markdown__item {
   margin-block-start: calc(
-    var(--andes-markdown-gap, var(--andes-markdown-gap-base, 1em)) * 0.5
+    var(--andes-markdown-gap, var(--andes-markdown-gap-base, var(--andes-em-1, 1em))) * 0.5
   );
 }
 
 .andes-markdown__item::marker {
-  color: var(--andes-color-muted-foreground, #5f6f86);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-markdown-muted-foreground-fallback)
+  );
 }
 
 /* A task item hangs its checkbox where the bullet would be. */
 .andes-markdown__item[data-task] {
   display: flex;
   align-items: baseline;
-  gap: 0.5em;
-  margin-inline-start: -1.5em;
+  gap: calc(var(--andes-em-1, 1em) * 0.5);
+  margin-inline-start: calc(var(--andes-em-1, 1em) * -1.5);
   list-style: none;
 }
 
 .andes-markdown__task {
   flex: none;
   align-self: flex-start;
-  margin-block-start: 0.2em;
+  /* The checkbox centers its box on a line of its own height; this puts that middle on the
+     middle of the item's first line. */
+  margin-block-start: calc((1lh - var(--andes-size-5-5, 1.375rem)) / 2);
 }
 
 .andes-markdown__item-body {
@@ -170,61 +218,24 @@ h6.andes-markdown__heading {
 
 .andes-markdown__table-wrap {
   max-inline-size: 100%;
-  overflow-x: auto;
-  border: 1px solid var(--andes-color-border, #d1d5db);
-  border-radius: var(--andes-radius-lg, 0.5rem);
-  scrollbar-width: thin;
 }
 
-.andes-markdown__table-wrap:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
-  outline-offset: 2px;
-}
-
+/* The table draws itself; these hand it the document's own table properties. */
 .andes-markdown__table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font-size: 0.95em;
+  --andes-table-cell-padding-block: var(--andes-markdown-cell-padding-block);
+  --andes-table-cell-padding-inline: var(--andes-markdown-cell-padding-inline);
+
   font-variant-numeric: tabular-nums;
 }
 
-.andes-markdown__table th,
-.andes-markdown__table td {
-  padding: var(--andes-markdown-cell-padding-block, 0.5em)
-    var(--andes-markdown-cell-padding-inline, 0.75em);
-  border-block-end: 1px solid var(--andes-color-border, #d1d5db);
-  text-align: start;
-  vertical-align: top;
-}
-
-.andes-markdown__table th {
-  background: var(
-    --andes-markdown-table-header-background,
-    var(--andes-color-muted, #f1f5f9)
-  );
-  font-weight: var(--andes-font-weight-semibold, 600);
-}
-
-.andes-markdown__table tbody tr:last-child td {
-  border-block-end: 0;
-}
-
-.andes-markdown__table [data-align='center'] {
-  text-align: center;
-}
-
-.andes-markdown__table [data-align='left'] {
-  text-align: start;
-}
-
-.andes-markdown__table [data-align='right'] {
-  text-align: end;
+.andes-markdown__table ::ng-deep .andes-table__head {
+  background: var(--andes-markdown-table-header-background);
 }
 
 @keyframes andes-markdown-in {
   from {
     opacity: 0;
-    transform: translateY(0.25em);
+    transform: translateY(calc(var(--andes-em-1, 1em) * 0.25));
   }
 
   to {

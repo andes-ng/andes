@@ -93,25 +93,32 @@
 <div
   class="andes-markdown__table-wrap"
   role="region"
-  tabindex="0"
   [attr.aria-label]="context.resolvedLabels().table"
 >
-  <table class="andes-markdown__table">
-    <thead>
-      <tr>
+  <andes-table class="andes-markdown__table">
+    <thead andesTableHeader>
+      <tr andesTableRow>
         @for (cell of block.header; track $index) {
-        <th scope="col" [attr.data-align]="block.align[$index]">
+        <th
+          andesTableHead
+          [align]="cellAlign(block.align[$index])"
+          [attr.data-align]="block.align[$index]"
+        >
           <andes-markdown-inlines [nodes]="cell" />
         </th>
         }
       </tr>
     </thead>
     @if (block.rows.length > 0) {
-    <tbody>
+    <tbody andesTableBody>
       @for (row of block.rows; track $index) {
-      <tr>
+      <tr andesTableRow>
         @for (cell of row; track $index) {
-        <td [attr.data-align]="block.align[$index]">
+        <td
+          andesTableCell
+          [align]="cellAlign(block.align[$index])"
+          [attr.data-align]="block.align[$index]"
+        >
           <andes-markdown-inlines [nodes]="cell" />
         </td>
         }
@@ -119,7 +126,7 @@
       }
     </tbody>
     }
-  </table>
+  </andes-table>
 </div>
 } } @case ('list') { @if (block.ordered) {
 <ol

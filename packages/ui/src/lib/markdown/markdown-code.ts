@@ -11,7 +11,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideCopy, lucideX } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { ANDES_MARKDOWN } from './markdown-context';
 
 type Highlighter = typeof import('./markdown-highlight');
@@ -127,7 +127,7 @@ export class AndesMarkdownCode {
     const ok = await this.context.copy({
       kind: 'code',
       text: this.value(),
-      language: this.language() || undefined,
+      ...(this.language() && { language: this.language() }),
     });
     this.state.set(ok ? 'copied' : 'failed');
     clearTimeout(this.timer);

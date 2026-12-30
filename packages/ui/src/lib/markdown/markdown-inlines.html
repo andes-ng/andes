@@ -50,6 +50,7 @@ node.value }}} @case ('softbreak') { @if (context.hardBreaks()) {<br />} @else
 } } @else if (src && context.allowImages()) {<andes-image
   class="andes-markdown__image"
   loading="lazy"
+  placeholder="skeleton"
   referrerPolicy="no-referrer"
   [src]="src"
   [alt]="node.alt"

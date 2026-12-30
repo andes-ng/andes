@@ -7,52 +7,65 @@
 }
 
 .andes-markdown__del {
-  color: var(--andes-color-muted-foreground, #5f6f86);
-  text-decoration-thickness: 1px;
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-markdown-muted-foreground-fallback)
+  );
+  text-decoration-thickness: var(--andes-px-1, 1px);
 }
 
 .andes-markdown__link {
   border-radius: var(--andes-radius-sm, 0.25rem);
   color: var(
     --andes-markdown-link-color,
-    var(--andes-color-primary-text, #2563eb)
+    var(--andes-color-primary-text, var(--andes-markdown-primary-fallback))
   );
   text-decoration: underline;
   text-decoration-thickness: from-font;
-  text-underline-offset: 0.2em;
+  text-underline-offset: calc(var(--andes-em-1, 1em) * 0.2);
   overflow-wrap: anywhere;
 }
 
-.andes-markdown__link:hover {
-  color: var(
-    --andes-markdown-link-hover-color,
-    var(--andes-color-primary-hover, #1d4ed8)
-  );
+@media (hover: hover) {
+  .andes-markdown__link:hover {
+    color: var(
+      --andes-markdown-link-hover-color,
+      var(
+        --andes-color-primary-hover,
+        var(--andes-markdown-primary-hover-fallback)
+      )
+    );
+  }
 }
 
 .andes-markdown__link:focus-visible,
 .andes-markdown__citation:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid
+    var(--andes-color-focus-ring, var(--andes-markdown-primary-fallback));
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 .andes-markdown__external {
-  --ng-icon__size: 0.85em;
+  --ng-icon__size: calc(var(--andes-em-1, 1em) * 0.85);
 
-  margin-inline-start: 0.2em;
-  vertical-align: -0.05em;
+  /* A box, not an inline run: on a text baseline the drawing drops below it and is clipped. */
+  display: inline-flex;
+
+  margin-inline-start: calc(var(--andes-em-1, 1em) * 0.2);
+  vertical-align: calc(var(--andes-em-1, 1em) * -0.05);
 }
 
 .andes-markdown__inline-code {
-  padding: 0.1em 0.35em;
+  padding: calc(var(--andes-em-1, 1em) * 0.1)
+    calc(var(--andes-em-1, 1em) * 0.35);
   border-radius: var(--andes-radius-sm, 0.25rem);
   background: var(
     --andes-markdown-code-background,
-    var(--andes-color-muted, #f1f5f9)
+    var(--andes-color-muted, var(--andes-markdown-muted-fallback))
   );
   color: var(
     --andes-markdown-code-color,
-    var(--andes-color-foreground, #0f172a)
+    var(--andes-color-foreground, var(--andes-markdown-foreground-fallback))
   );
   font-family: var(
     --andes-font-family-mono,
@@ -62,7 +75,7 @@
     Consolas,
     monospace
   );
-  font-size: 0.875em;
+  font-size: calc(var(--andes-em-1, 1em) * 0.875);
   overflow-wrap: anywhere;
 }
 
@@ -73,21 +86,21 @@
 
 .andes-markdown__citation {
   display: inline-flex;
-  margin-inline: 0.15em;
+  margin-inline: calc(var(--andes-em-1, 1em) * 0.15);
   border-radius: var(--andes-radius-full, 9999px);
   text-decoration: none;
-  vertical-align: 0.1em;
+  vertical-align: calc(var(--andes-em-1, 1em) * 0.1);
 }
 
 .andes-markdown__chip {
-  max-inline-size: 16rem;
-  font-size: 0.75rem;
+  max-inline-size: var(--andes-size-64, 16rem);
+  font-size: var(--andes-size-3, 0.75rem);
 }
 
 .andes-markdown__sr {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;

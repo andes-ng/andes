@@ -12,11 +12,29 @@
  *   --andes-markdown-scroll-margin       space kept above a heading that is scrolled to
  */
 :host {
-  --andes-markdown-gap-base: 1em;
+  /* Default colors, used when no theme token supplies them. */
+  --andes-markdown-foreground-fallback: var(--andes-swatch-0f172a, #0f172a);
+  --andes-markdown-muted-foreground-fallback: var(
+    --andes-swatch-5f6f86,
+    #5f6f86
+  );
+  --andes-markdown-border-fallback: var(--andes-swatch-d1d5db, #d1d5db);
+  --andes-markdown-primary-fallback: var(--andes-swatch-2563eb, #2563eb);
+  --andes-markdown-muted-fallback: var(--andes-swatch-f1f5f9, #f1f5f9);
+  --andes-markdown-primary-hover-fallback: #1d4ed8;
+  --andes-markdown-success-fallback: #15803d;
+  --andes-markdown-warning-fallback: #b45309;
+  --andes-markdown-info-fallback: #0369a1;
+  --andes-markdown-danger-fallback: #b91c1c;
+
+  --andes-markdown-gap-base: var(--andes-em-1, 1em);
 
   display: block;
   min-inline-size: 0;
-  color: var(--andes-color-foreground, #0f172a);
+  color: var(
+    --andes-color-foreground,
+    var(--andes-markdown-foreground-fallback)
+  );
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-font-size-md, 1rem);
   line-height: var(--andes-line-height-md, 1.5rem);
@@ -34,7 +52,7 @@
 }
 
 :host([data-density='compact']) {
-  --andes-markdown-gap-base: 0.5em;
+  --andes-markdown-gap-base: calc(var(--andes-em-1, 1em) * 0.5);
 }
 
 :host([data-display='inline']) {

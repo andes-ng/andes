@@ -4,6 +4,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { lucideCheck } from '@ng-icons/lucide';
 
 import { lucideName } from '../../testing/lucide';
+import { must } from '../../testing/must';
 import { AndesMarkdown } from './markdown';
 import { AndesMarkdownBlocks } from './markdown-blocks';
 import { AndesMarkdownInlines } from './markdown-inlines';
@@ -120,9 +121,10 @@ function setup(source = '', configure?: (host: Host) => void) {
   return { fixture, host: fixture.componentInstance, root };
 }
 
-async function settle(fixture: ComponentFixture<unknown>, ms = 0) {
+/** Waits for the highlighter to load and for pending promises, then draws. */
+async function settle(fixture: ComponentFixture<unknown>) {
+  await vi.dynamicImportSettled();
   await fixture.whenStable();
-  await new Promise((resolve) => setTimeout(resolve, ms));
   fixture.detectChanges();
 }
 
@@ -222,7 +224,9 @@ describe('AndesMarkdown: structure and accessibility', () => {
     const region = root.querySelector('[role="region"]');
 
     expect(region?.getAttribute('aria-label')).toBe('Table');
-    expect(region?.getAttribute('tabindex')).toBe('0');
+    expect(region?.querySelector('andes-table')).not.toBeNull();
+    // The tab stop belongs to the table's own scroll box, and only while it overflows.
+    expect(region?.hasAttribute('tabindex')).toBe(false);
     expect(
       [...root.querySelectorAll('th')].map((th) => th.getAttribute('scope')),
     ).toEqual(['col', 'col']);
@@ -233,6 +237,14 @@ describe('AndesMarkdown: structure and accessibility', () => {
     expect(root.querySelector('thead th')?.getAttribute('data-align')).toBe(
       'left',
     );
+  });
+
+  it('holds the place of a loading image with a skeleton', () => {
+    const { root } = setup('![diagram](https://example.org/diagram.png)');
+
+    expect(
+      root.querySelector('.andes-image__placeholder--skeleton'),
+    ).not.toBeNull();
   });
 
   it('draws task lists with read-only library checkboxes named by their text', () => {
@@ -247,11 +259,11 @@ describe('AndesMarkdown: structure and accessibility', () => {
     expect(
       [...inputs].map((input) => input.getAttribute('aria-label')),
     ).toEqual(['write the parser', 'ship it']);
-    expect(inputs[0].getAttribute('aria-readonly')).toBe('true');
+    expect(must(inputs[0]).getAttribute('aria-readonly')).toBe('true');
 
-    inputs[0].click();
+    must(inputs[0]).click();
 
-    expect(inputs[0].checked).toBe(false);
+    expect(must(inputs[0]).checked).toBe(false);
   });
 
   it('sets the type scale, the density and the content width as attributes and properties', () => {
@@ -307,7 +319,10 @@ describe('AndesMarkdown: links', () => {
     const { root } = setup(
       '[site](https://example.org/a) and [local](/docs) and [mail](mailto:a@b.test)',
     );
-    const [site, local, mail] = [...root.querySelectorAll('a')];
+    const found = [...root.querySelectorAll('a')];
+    const site = must(found[0], 'site');
+    const local = must(found[1], 'local');
+    const mail = must(found[2], 'mail');
 
     expect(site.getAttribute('target')).toBe('_blank');
     expect(site.getAttribute('rel')).toBe('noopener noreferrer');
@@ -356,7 +371,7 @@ describe('AndesMarkdown: links', () => {
       href: 'https://example.org/a',
       external: true,
     });
-    expect(host.clicks[0].event).toBe(event);
+    expect(must(host.clicks[0]).event).toBe(event);
   });
 
   it('autolinks bare addresses, and can be told not to', () => {
@@ -501,8 +516,11 @@ describe('AndesMarkdown: code', () => {
     const button = root.querySelector(
       'andes-markdown-code button',
     ) as HTMLButtonElement;
+    vi.useFakeTimers();
     button.click();
-    await settle(fixture, 1700);
+    await vi.advanceTimersByTimeAsync(1700);
+    fixture.detectChanges();
+    vi.useRealTimers();
 
     expect(button.getAttribute('aria-label')).toBe('Copy code');
   });
@@ -537,10 +555,10 @@ describe('AndesMarkdown: code', () => {
     const { fixture, root } = setup(
       '```js\nconst n = 42; // note\nconsole.log("hi");\n```\n\n```unknown-lang\nconst n = 42;\n```',
     );
-    await settle(fixture, 50);
-    const [first, second] = [
-      ...root.querySelectorAll('andes-markdown-code code'),
-    ];
+    await settle(fixture);
+    const found = [...root.querySelectorAll('andes-markdown-code code')];
+    const first = must(found[0], 'first');
+    const second = must(found[1], 'second');
 
     expect(first.textContent).toBe('const n = 42; // note\nconsole.log("hi");');
     expect(
@@ -563,7 +581,7 @@ describe('AndesMarkdown: code', () => {
     const { fixture, root } = setup('```js\nconst n = 1;\n```', (host) =>
       host.highlight.set(false),
     );
-    await settle(fixture, 50);
+    await settle(fixture);
 
     expect(root.querySelector('.andes-markdown__token')).toBeNull();
   });
@@ -681,7 +699,7 @@ describe('AndesMarkdown: streaming', () => {
     );
     const heading = root.querySelector('h1');
     const first = root.querySelectorAll('p')[0];
-    const second = root.querySelectorAll('p')[1];
+    const second = must(root.querySelectorAll('p')[1], 'second');
     const secondText = second.firstChild;
 
     expect(root.getAttribute('aria-busy')).toBe('true');

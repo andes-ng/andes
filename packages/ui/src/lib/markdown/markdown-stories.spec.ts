@@ -163,9 +163,7 @@ describe.each(modules)('Markdown stories: %s', (_, module) => {
 
       const isEmptyStory = (story as AnyStory).name === 'Empty text';
       expect(root.querySelectorAll('andes-markdown').length).toBeGreaterThan(0);
-      if (!isEmptyStory) {
-        expect((root.textContent ?? '').trim().length).toBeGreaterThan(0);
-      }
+      expect(isEmptyStory || (root.textContent ?? '').trim() !== '').toBe(true);
       // No document may bring a script, a frame or an inline handler into the page.
       expect(
         root.querySelector(

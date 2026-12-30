@@ -20,11 +20,19 @@ import type {
  * the blocks of a growing stream keep their identity and the page keeps their elements.
  */
 
+/** A line of the source; past either end there is nothing, which reads as a blank line. */
+const lineAt = (lines: readonly string[], index: number): string =>
+  lines[index] ?? '';
+
+/** A capture group of a match; a group that took no part reads as empty. */
+const group = (match: RegExpExecArray, index: number): string =>
+  match[index] ?? '';
+
 /** Nesting deeper than this is read as plain text, so a hostile document cannot blow the stack. */
 const MAX_DEPTH = 24;
 
 /** Lower-case, dash-separated, unicode-aware fragment id of a heading's text. */
-export function slugifyMarkdown(text: string): string {
+export function andesSlugifyMarkdown(text: string): string {
   let out = '';
   let pendingDash = false;
   for (const ch of text.toLowerCase()) {
@@ -132,7 +140,7 @@ function isHr(line: string): boolean {
   return count >= 3;
 }
 
-const ATX = /^ {0,3}(#{1,6})(?:[ \t]+(.*))?$/;
+const ATX = /^ {0,3}(#{1,6})(?![^ \t])(.*)$/;
 const FENCE = /^( {0,3})(`{3,}|~{3,})(.*)$/;
 const BULLET = /^( {0,3})([-+*])( +|$)(.*)$/;
 const ORDERED = /^( {0,3})(\d{1,9})([.)])( +|$)(.*)$/;
@@ -171,24 +179,24 @@ function markerOf(line: string): Marker | null {
   if (bullet && !isHr(line)) {
     return markerFrom(
       false,
-      bullet[2],
+      group(bullet, 2),
       0,
-      bullet[1],
-      bullet[2],
-      bullet[3],
-      bullet[4],
+      group(bullet, 1),
+      group(bullet, 2),
+      group(bullet, 3),
+      group(bullet, 4),
     );
   }
   const ordered = ORDERED.exec(line);
   if (ordered) {
     return markerFrom(
       true,
-      ordered[3],
-      parseInt(ordered[2], 10),
-      ordered[1],
-      ordered[2] + ordered[3],
-      ordered[4],
-      ordered[5],
+      group(ordered, 3),
+      parseInt(group(ordered, 2), 10),
+      group(ordered, 1),
+      group(ordered, 2) + group(ordered, 3),
+      group(ordered, 4),
+      group(ordered, 5),
     );
   }
   return null;
@@ -297,7 +305,7 @@ function parseBlocks(
   depth: number,
 ): Draft[] {
   let length = lines.length;
-  while (length > 0 && isBlank(lines[length - 1])) {
+  while (length > 0 && isBlank(lineAt(lines, length - 1))) {
     length--;
   }
   const containers = depth < MAX_DEPTH;
@@ -307,7 +315,7 @@ function parseBlocks(
 
   let i = 0;
   while (i < length) {
-    const line = lines[i];
+    const line = lineAt(lines, i);
     if (isBlank(line)) {
       i++;
       continue;
@@ -319,11 +327,14 @@ function parseBlocks(
     if (indent >= 4) {
       let j = i;
       const code: string[] = [];
-      while (j < length && (isBlank(lines[j]) || indentOf(lines[j]) >= 4)) {
-        code.push(lines[j].slice(4));
+      while (
+        j < length &&
+        (isBlank(lineAt(lines, j)) || indentOf(lineAt(lines, j)) >= 4)
+      ) {
+        code.push(lineAt(lines, j).slice(4));
         j++;
       }
-      while (code.length > 0 && isBlank(code[code.length - 1])) {
+      while (code.length > 0 && isBlank(code[code.length - 1] ?? '')) {
         code.pop();
         j--;
       }
@@ -341,27 +352,32 @@ function parseBlocks(
 
     // Fenced code.
     const fence = FENCE.exec(line);
-    if (fence && !(fence[2][0] === '`' && fence[3].includes('`'))) {
-      const mark = fence[2][0];
-      const size = fence[2].length;
-      const info = fence[3].trim();
+    if (
+      fence &&
+      !(group(fence, 2).charAt(0) === '`' && group(fence, 3).includes('`'))
+    ) {
+      const mark = group(fence, 2).charAt(0);
+      const size = group(fence, 2).length;
+      const info = group(fence, 3).trim();
       const code: string[] = [];
       let j = i + 1;
       let closed = false;
       for (; j < length; j++) {
-        const close = FENCE.exec(lines[j]);
+        const close = FENCE.exec(lineAt(lines, j));
         if (
           close &&
-          close[2][0] === mark &&
-          close[2].length >= size &&
-          close[3].trim() === ''
+          group(close, 2).charAt(0) === mark &&
+          group(close, 2).length >= size &&
+          group(close, 3).trim() === ''
         ) {
           closed = true;
           j++;
           break;
         }
         code.push(
-          lines[j].slice(Math.min(fence[1].length, indentOf(lines[j]))),
+          lineAt(lines, j).slice(
+            Math.min(group(fence, 1).length, indentOf(lineAt(lines, j))),
+          ),
         );
       }
       blocks.push({
@@ -382,7 +398,7 @@ function parseBlocks(
       const content = atxContent(atx[2] ?? '');
       blocks.push(
         heading(
-          atx[1].length as 1 | 2 | 3 | 4 | 5 | 6,
+          group(atx, 1).length as 1 | 2 | 3 | 4 | 5 | 6,
           content,
           inline(content, tail && i === length - 1),
           start,
@@ -406,10 +422,10 @@ function parseBlocks(
       const quoted: string[] = [];
       let j = i;
       while (j < length) {
-        const current = lines[j];
+        const current = lineAt(lines, j);
         const marker = /^ {0,3}> ?/.exec(current);
         if (marker) {
-          quoted.push(current.slice(marker[0].length));
+          quoted.push(current.slice(group(marker, 0).length));
         } else if (
           !isBlank(current) &&
           !isBlank(quoted[quoted.length - 1] ?? '') &&
@@ -442,18 +458,22 @@ function parseBlocks(
 
     // Table.
     if (line.includes('|') && i + 1 < length) {
-      const aligns = delimiterRow(lines[i + 1]);
+      const aligns = delimiterRow(lineAt(lines, i + 1));
       const header = splitRow(line);
       if (aligns && aligns.length === header.length) {
         let j = i + 2;
         const rows: string[][] = [];
         while (
           j < length &&
-          !isBlank(lines[j]) &&
-          !(FENCE.test(lines[j]) || ATX.test(lines[j]) || isHr(lines[j])) &&
-          !/^ {0,3}>/.test(lines[j])
+          !isBlank(lineAt(lines, j)) &&
+          !(
+            FENCE.test(lineAt(lines, j)) ||
+            ATX.test(lineAt(lines, j)) ||
+            isHr(lineAt(lines, j))
+          ) &&
+          !/^ {0,3}>/.test(lineAt(lines, j))
         ) {
-          rows.push(splitRow(lines[j]));
+          rows.push(splitRow(lineAt(lines, j)));
           j++;
         }
         const lastRow = tail && j === length;
@@ -483,13 +503,13 @@ function parseBlocks(
     let j = i + 1;
     let setext: 1 | 2 | null = null;
     while (j < length) {
-      const next = lines[j];
+      const next = lineAt(lines, j);
       if (isBlank(next)) {
         break;
       }
       const underline = SETEXT.exec(next);
       if (underline) {
-        setext = underline[1][0] === '=' ? 1 : 2;
+        setext = group(underline, 1).startsWith('=') ? 1 : 2;
         j++;
         break;
       }
@@ -524,7 +544,7 @@ function heading(
   context: Context,
 ): Draft {
   const text = inlineText(children).trim() || raw;
-  const slug = slugifyMarkdown(text);
+  const slug = andesSlugifyMarkdown(text);
   return {
     type: 'heading',
     level,
@@ -551,7 +571,7 @@ function parseList(
   let i = from;
 
   while (i < length) {
-    const marker = markerOf(lines[i]);
+    const marker = markerOf(lineAt(lines, i));
     if (
       !marker ||
       marker.ordered !== first.ordered ||
@@ -563,7 +583,7 @@ function parseList(
     let pending: string[] = [];
     let j = i + 1;
     for (; j < length; j++) {
-      const current = lines[j];
+      const current = lineAt(lines, j);
       if (isBlank(current)) {
         // An item may start with one blank line at most.
         if (marker.empty && itemLines.length === 1 && itemLines[0] === '') {
@@ -579,7 +599,7 @@ function parseList(
       }
       if (
         pending.length === 0 &&
-        !isBlank(itemLines[itemLines.length - 1]) &&
+        !isBlank(itemLines[itemLines.length - 1] ?? '') &&
         !interrupts(current, true) &&
         !markerOf(current)
       ) {
@@ -591,10 +611,10 @@ function parseList(
 
     // A task item: `[ ]` or `[x]` at the start of its text.
     let checked: boolean | null = null;
-    const task = TASK.exec(itemLines[0]);
+    const task = TASK.exec(itemLines[0] ?? '');
     if (task && !marker.empty) {
       checked = task[1] !== ' ';
-      itemLines[0] = itemLines[0].slice(task[0].length);
+      itemLines[0] = lineAt(itemLines, 0).slice(group(task, 0).length);
     }
 
     const children = parseBlocks(
@@ -604,7 +624,8 @@ function parseList(
       depth + 1,
     );
     const spread = children.some(
-      (child, index) => index > 0 && child.line > children[index - 1].lineEnd,
+      (child, index) =>
+        index > 0 && child.line > (children[index - 1]?.lineEnd ?? 0),
     );
     if (spread) {
       loose = true;
@@ -620,7 +641,7 @@ function parseList(
     // The next item, if any, follows after the blank lines.
     i = j;
     if (pending.length > 0 && i < length) {
-      const next = markerOf(lines[i]);
+      const next = markerOf(lineAt(lines, i));
       if (next && next.ordered === first.ordered && next.kind === first.kind) {
         loose = true;
       }
@@ -679,7 +700,7 @@ function eachHeading(
 }
 
 /** The citation ids of a document in the order they first appear. */
-export function collectMarkdownCitations(
+export function andesCollectMarkdownCitations(
   blocks: readonly AndesMarkdownBlock[],
 ): string[] {
   const seen = new Set<string>();
@@ -728,7 +749,7 @@ export function collectMarkdownCitations(
  * shorter text as `previous` to parse a growing text (a stream) without redoing the blocks that
  * are already closed: those keep the same objects, so a renderer can skip them.
  */
-export function parseMarkdown(
+export function andesParseMarkdown(
   source: string,
   options: AndesMarkdownParseOptions = {},
   previous?: AndesMarkdownDocument,
@@ -746,7 +767,7 @@ export function parseMarkdown(
     text.startsWith(previous.source)
   ) {
     kept = previous.blocks.slice(0, -1);
-    firstLine = previous.blocks[previous.blocks.length - 1].line;
+    firstLine = previous.blocks[previous.blocks.length - 1]?.line ?? 0;
     eachHeading(kept, (id) => slugger.seed(id));
   }
 
@@ -762,20 +783,20 @@ export function parseMarkdown(
   };
   const lines = text.split('\n').map(expandIndent);
   const fresh = parseBlocks(lines.slice(firstLine), context, true, 0).map(
-    (block) =>
+    (block): AndesMarkdownBlock =>
       firstLine === 0
         ? block
-        : ({
+        : {
             ...block,
             line: block.line + firstLine,
             lineEnd: block.lineEnd + firstLine,
-          } as AndesMarkdownBlock),
+          },
   );
   return { blocks: [...kept, ...fresh], source: text, optionsKey: key };
 }
 
 /** Parses a single run of inline Markdown (no blocks): what `display="inline"` renders. */
-export function parseMarkdownInline(
+export function andesParseMarkdownInline(
   source: string,
   options: AndesMarkdownParseOptions = {},
 ): AndesMarkdownInline[] {

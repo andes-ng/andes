@@ -1,7 +1,8 @@
+import { must } from '../../testing/must';
 import {
-  parseMarkdown,
-  parseMarkdownInline,
-  slugifyMarkdown,
+  andesParseMarkdown,
+  andesParseMarkdownInline,
+  andesSlugifyMarkdown,
 } from './markdown-parser';
 import type { AndesMarkdownBlock, AndesMarkdownInline } from './markdown-types';
 
@@ -34,16 +35,16 @@ function show(nodes: readonly AndesMarkdownInline[]): string {
 }
 
 const inline = (source: string, options = {}) =>
-  show(parseMarkdownInline(source, options));
+  show(andesParseMarkdownInline(source, options));
 
 const blocks = (source: string, options = {}) =>
-  parseMarkdown(source, options).blocks;
+  andesParseMarkdown(source, options).blocks;
 
 function types(list: readonly AndesMarkdownBlock[]): string[] {
   return list.map((block) => block.type);
 }
 
-describe('parseMarkdown: blocks', () => {
+describe('andesParseMarkdown: blocks', () => {
   it('reads ATX and setext headings with unique ids', () => {
     const list = blocks('# One\n\n## Two\n\nThree\n=====\n\n# One\n');
 
@@ -57,14 +58,16 @@ describe('parseMarkdown: blocks', () => {
 
   it('needs a space after the hashes and ignores a closing sequence', () => {
     expect(types(blocks('#hashtag'))).toEqual(['paragraph']);
-    const [heading] = blocks('## Title ##');
+    const heading = must(blocks('## Title ##')[0], 'heading');
 
     expect(heading.type === 'heading' && heading.text).toBe('Title');
   });
 
   it('slugifies unicode text and falls back to "section"', () => {
-    expect(slugifyMarkdown('Héllo, Wörld! 日本語')).toBe('héllo-wörld-日本語');
-    const [heading] = blocks('# !!!');
+    expect(andesSlugifyMarkdown('Héllo, Wörld! 日本語')).toBe(
+      'héllo-wörld-日本語',
+    );
+    const heading = must(blocks('# !!!')[0], 'heading');
 
     expect(heading.type === 'heading' && heading.id).toBe('section');
   });
@@ -73,15 +76,17 @@ describe('parseMarkdown: blocks', () => {
     const list = blocks('one\ntwo\n\nthree');
 
     expect(list).toHaveLength(2);
-    expect(list[0].type === 'paragraph' && show(list[0].children)).toBe(
-      'one~two',
-    );
+    const head = must(list[0]);
+
+    expect(head.type === 'paragraph' && show(head.children)).toBe('one~two');
   });
 
   it('reads fenced code with its language, a longer closing fence and an open fence', () => {
-    const [closed, open] = blocks(
+    const found = blocks(
       '```TypeScript title\nconst a = 1;\n```\n\n~~~~\nrest\n~~~\nnot closed',
     );
+    const closed = must(found[0], 'closed');
+    const open = must(found[1], 'open');
 
     expect(closed).toMatchObject({
       type: 'code',
@@ -94,27 +99,27 @@ describe('parseMarkdown: blocks', () => {
   });
 
   it('keeps markup inside code untouched', () => {
-    const [code] = blocks('```\n**not bold** <b>x</b>\n```');
+    const code = must(blocks('```\n**not bold** <b>x</b>\n```')[0], 'code');
 
     expect(code.type === 'code' && code.value).toBe('**not bold** <b>x</b>');
   });
 
   it('reads indented code', () => {
-    const [code] = blocks('    a\n\n    b');
+    const code = must(blocks('    a\n\n    b')[0], 'code');
 
     expect(code).toMatchObject({ type: 'code', value: 'a\n\nb' });
   });
 
   it('reads block quotes, with lazy continuation and nesting', () => {
-    const [quote] = blocks('> one\ntwo\n>\n> > deep');
+    const quote = must(blocks('> one\ntwo\n>\n> > deep')[0], 'quote');
 
     expect(quote.type).toBe('blockquote');
     const inner = quote.type === 'blockquote' ? quote.children : [];
 
     expect(types(inner)).toEqual(['paragraph', 'blockquote']);
-    expect(inner[0].type === 'paragraph' && show(inner[0].children)).toBe(
-      'one~two',
-    );
+    const head = must(inner[0]);
+
+    expect(head.type === 'paragraph' && show(head.children)).toBe('one~two');
   });
 
   it('reads thematic breaks', () => {
@@ -122,9 +127,12 @@ describe('parseMarkdown: blocks', () => {
   });
 
   it('reads tight and loose bullet and ordered lists', () => {
-    const [tight, loose, ordered] = blocks(
+    const found = blocks(
       '- a\n- b\n\ntext\n\n- a\n\n- b\n\ntext\n\n3. x\n4. y',
     ).filter((block) => block.type === 'list');
+    const tight = must(found[0], 'tight');
+    const loose = must(found[1], 'loose');
+    const ordered = must(found[2], 'ordered');
 
     expect(tight).toMatchObject({ type: 'list', ordered: false, tight: true });
     expect(loose).toMatchObject({ type: 'list', tight: false });
@@ -137,15 +145,18 @@ describe('parseMarkdown: blocks', () => {
   });
 
   it('reads nested lists and item continuation', () => {
-    const [list] = blocks('- a\n  - b\n  - c\n- d\n\n  more');
+    const list = must(blocks('- a\n  - b\n  - c\n- d\n\n  more')[0], 'list');
 
     expect(list.type).toBe('list');
     if (list.type !== 'list') {
       return;
     }
     expect(list.items).toHaveLength(2);
-    expect(types(list.items[0].children)).toEqual(['paragraph', 'list']);
-    expect(types(list.items[1].children)).toEqual(['paragraph', 'paragraph']);
+    expect(types(must(list.items[0]).children)).toEqual(['paragraph', 'list']);
+    expect(types(must(list.items[1]).children)).toEqual([
+      'paragraph',
+      'paragraph',
+    ]);
     expect(list.tight).toBe(false);
   });
 
@@ -159,8 +170,9 @@ describe('parseMarkdown: blocks', () => {
   });
 
   it('reads task lists', () => {
-    const [list] = blocks(
-      '- [ ] todo\n- [x] done\n- [X] done too\n- [x]no space',
+    const list = must(
+      blocks('- [ ] todo\n- [x] done\n- [X] done too\n- [x]no space')[0],
+      'list',
     );
 
     if (list.type !== 'list') {
@@ -172,12 +184,15 @@ describe('parseMarkdown: blocks', () => {
       true,
       null,
     ]);
-    expect(list.items[0].text).toBe('todo');
+    expect(must(list.items[0]).text).toBe('todo');
   });
 
   it('reads GFM tables with alignment, escaped pipes and padded rows', () => {
-    const [table] = blocks(
-      '| A | B | C |\n|:--|:-:|--:|\n| 1 | 2 \\| 3 | 4 |\n| 5 |\n| 6 | 7 | 8 | 9 |',
+    const table = must(
+      blocks(
+        '| A | B | C |\n|:--|:-:|--:|\n| 1 | 2 \\| 3 | 4 |\n| 5 |\n| 6 | 7 | 8 | 9 |',
+      )[0],
+      'table',
     );
 
     if (table.type !== 'table') {
@@ -199,7 +214,7 @@ describe('parseMarkdown: blocks', () => {
   });
 
   it('normalises line endings and null characters', () => {
-    const [paragraph] = blocks('a\r\nb\rc\u0000');
+    const paragraph = must(blocks('a\r\nb\rc\u0000')[0], 'paragraph');
 
     expect(paragraph.type === 'paragraph' && show(paragraph.children)).toBe(
       'a~b~c\ufffd',
@@ -217,7 +232,7 @@ describe('parseMarkdown: blocks', () => {
   });
 });
 
-describe('parseMarkdown: inline', () => {
+describe('andesParseMarkdown: inline', () => {
   it('reads emphasis, strong, nesting and strikethrough', () => {
     expect(inline('*a* **b** ***c*** _d_ __e__ ~~f~~ ~g~')).toBe(
       '<em:a> <strong:b> <em:<strong:c>> <em:d> <strong:e> <del:f> <del:g>',
@@ -256,7 +271,9 @@ describe('parseMarkdown: inline', () => {
     ).toBe(
       '<a https://x.test:a> <a https://y.test/a b:b> <a https://z.test/a_(b):c>',
     );
-    expect(parseMarkdownInline('[a](https://x.test "T")')[0]).toMatchObject({
+    expect(
+      andesParseMarkdownInline('[a](https://x.test "T")')[0],
+    ).toMatchObject({
       title: 'T',
     });
   });
@@ -304,9 +321,9 @@ describe('parseMarkdown: inline', () => {
   });
 });
 
-describe('parseMarkdown: nothing unsafe comes out', () => {
+describe('andesParseMarkdown: nothing unsafe comes out', () => {
   const hrefs = (source: string) =>
-    JSON.stringify(parseMarkdownInline(source, { autolink: true }));
+    JSON.stringify(andesParseMarkdownInline(source, { autolink: true }));
 
   it.each([
     'javascript:alert(1)',
@@ -343,8 +360,11 @@ describe('parseMarkdown: nothing unsafe comes out', () => {
   });
 
   it('treats raw HTML as text', () => {
-    const [paragraph] = blocks(
-      '<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n\n<b>bold</b>',
+    const paragraph = must(
+      blocks(
+        '<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n\n<b>bold</b>',
+      )[0],
+      'paragraph',
     );
     const all = blocks(
       '<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n\n<b>bold</b>',
@@ -375,7 +395,7 @@ describe('parseMarkdown: nothing unsafe comes out', () => {
     const stars = `${'*a '.repeat(5000)}`;
 
     for (const source of [quotes, lists, brackets, stars]) {
-      expect(() => parseMarkdown(source)).not.toThrow();
+      expect(() => andesParseMarkdown(source)).not.toThrow();
     }
   });
 
@@ -392,17 +412,19 @@ describe('parseMarkdown: nothing unsafe comes out', () => {
     ];
     const started = performance.now();
     for (const source of inputs) {
-      parseMarkdown(source);
+      andesParseMarkdown(source);
     }
 
     expect(performance.now() - started).toBeLessThan(4000);
   });
 });
 
-describe('parseMarkdown: streaming and incremental parsing', () => {
+describe('andesParseMarkdown: streaming and incremental parsing', () => {
   it('keeps the closed blocks of a longer text, object for object', () => {
-    const first = parseMarkdown('# Title\n\nfirst paragraph\n\nsecond par');
-    const second = parseMarkdown(
+    const first = andesParseMarkdown(
+      '# Title\n\nfirst paragraph\n\nsecond par',
+    );
+    const second = andesParseMarkdown(
       '# Title\n\nfirst paragraph\n\nsecond paragraph is longer\n\nthird',
       {},
       first,
@@ -417,19 +439,19 @@ describe('parseMarkdown: streaming and incremental parsing', () => {
   it('gives the same tree as parsing the whole text at once', () => {
     const text =
       '# A\n\ntext **bold**\n\n- a\n- b\n\n```js\ncode\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n# A\n';
-    let document = parseMarkdown('');
+    let document = andesParseMarkdown('');
     let accumulated = '';
     for (const chunk of text.match(/[\s\S]{1,7}/g) ?? []) {
       accumulated += chunk;
-      document = parseMarkdown(accumulated, {}, document);
+      document = andesParseMarkdown(accumulated, {}, document);
     }
 
-    expect(document.blocks).toEqual(parseMarkdown(text).blocks);
+    expect(document.blocks).toEqual(andesParseMarkdown(text).blocks);
   });
 
   it('keeps heading ids unique across the kept and the new blocks', () => {
-    const first = parseMarkdown('# Same\n\ntext\n\n# Same');
-    const second = parseMarkdown(
+    const first = andesParseMarkdown('# Same\n\ntext\n\n# Same');
+    const second = andesParseMarkdown(
       '# Same\n\ntext\n\n# Same\n\nmore\n\n# Same',
       {},
       first,
@@ -441,12 +463,12 @@ describe('parseMarkdown: streaming and incremental parsing', () => {
   });
 
   it('does not reuse blocks when the options changed or the text was replaced', () => {
-    const first = parseMarkdown('a\n\nb');
+    const first = andesParseMarkdown('a\n\nb');
 
     expect(
-      parseMarkdown('a\n\nb\n\nc', { autolink: false }, first).blocks[0],
+      andesParseMarkdown('a\n\nb\n\nc', { autolink: false }, first).blocks[0],
     ).not.toBe(first.blocks[0]);
-    expect(parseMarkdown('x\n\nb', {}, first).blocks[0]).not.toBe(
+    expect(andesParseMarkdown('x\n\nb', {}, first).blocks[0]).not.toBe(
       first.blocks[0],
     );
   });
@@ -468,7 +490,9 @@ describe('parseMarkdown: streaming and incremental parsing', () => {
   });
 
   it('completes only the last block of a streaming document', () => {
-    const [first, last] = blocks('a **one\n\nb **two', { streaming: true });
+    const found = blocks('a **one\n\nb **two', { streaming: true });
+    const first = must(found[0], 'first');
+    const last = must(found[1], 'last');
 
     expect(first.type === 'paragraph' && show(first.children)).toBe('a **one');
     expect(last.type === 'paragraph' && show(last.children)).toBe(

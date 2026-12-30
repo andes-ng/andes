@@ -3,7 +3,7 @@
  * address is trusted only when it is a plain web address, a mail or phone link, or a relative
  * path. Everything else (`javascript:`, `data:`, `vbscript:`, `file:`, a scheme hidden behind
  * control characters or entities) is refused and the text is shown without a link. Internal
- * helpers plus the public `sanitizeMarkdownUrl`.
+ * helpers plus the public `andesSanitizeMarkdownUrl`.
  */
 
 /** Characters a browser ignores inside a scheme (tabs, newlines, other controls, zero-width). */
@@ -64,7 +64,7 @@ function schemeOf(probe: string): string | null {
  * not. Links accept `http`, `https`, `mailto`, `tel` and relative addresses; images accept `http`,
  * `https` and relative addresses. `data:` is refused for both.
  */
-export function sanitizeMarkdownUrl(
+export function andesSanitizeMarkdownUrl(
   url: string,
   kind: 'link' | 'image' = 'link',
 ): string | null {

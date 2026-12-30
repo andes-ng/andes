@@ -85,7 +85,7 @@ export type AndesMarkdownBlock = (
   | { readonly type: 'hr' }
 ) & { readonly line: number; readonly lineEnd: number };
 
-/** What `parseMarkdown` returns; pass it back as `previous` to parse a longer text cheaply. */
+/** What `andesParseMarkdown` returns; pass it back as `previous` to parse a longer text cheaply. */
 export interface AndesMarkdownDocument {
   readonly blocks: readonly AndesMarkdownBlock[];
   /** The normalised source the blocks were parsed from. */

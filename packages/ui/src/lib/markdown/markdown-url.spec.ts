@@ -1,6 +1,10 @@
-import { isExternalUrl, isWebUrl, sanitizeMarkdownUrl } from './markdown-url';
+import {
+  isExternalUrl,
+  isWebUrl,
+  andesSanitizeMarkdownUrl,
+} from './markdown-url';
 
-describe('sanitizeMarkdownUrl', () => {
+describe('andesSanitizeMarkdownUrl', () => {
   it.each([
     'https://example.org/a?b=c#d',
     'HTTP://example.org',
@@ -15,7 +19,7 @@ describe('sanitizeMarkdownUrl', () => {
     'a path with spaces',
     'colon/in:path',
   ])('accepts the link %j', (url) => {
-    expect(sanitizeMarkdownUrl(url, 'link')).toBe(url);
+    expect(andesSanitizeMarkdownUrl(url, 'link')).toBe(url);
   });
 
   it.each([
@@ -41,23 +45,25 @@ describe('sanitizeMarkdownUrl', () => {
     '',
     '   ',
   ])('refuses the link %j', (url) => {
-    expect(sanitizeMarkdownUrl(url, 'link')).toBeNull();
+    expect(andesSanitizeMarkdownUrl(url, 'link')).toBeNull();
   });
 
   it('accepts only web and relative addresses for images', () => {
-    expect(sanitizeMarkdownUrl('https://example.org/i.png', 'image')).toBe(
+    expect(andesSanitizeMarkdownUrl('https://example.org/i.png', 'image')).toBe(
       'https://example.org/i.png',
     );
-    expect(sanitizeMarkdownUrl('/i.png', 'image')).toBe('/i.png');
-    expect(sanitizeMarkdownUrl('mailto:a@example.org', 'image')).toBeNull();
-    expect(sanitizeMarkdownUrl('tel:1', 'image')).toBeNull();
+    expect(andesSanitizeMarkdownUrl('/i.png', 'image')).toBe('/i.png');
     expect(
-      sanitizeMarkdownUrl('data:image/png;base64,AAAA', 'image'),
+      andesSanitizeMarkdownUrl('mailto:a@example.org', 'image'),
+    ).toBeNull();
+    expect(andesSanitizeMarkdownUrl('tel:1', 'image')).toBeNull();
+    expect(
+      andesSanitizeMarkdownUrl('data:image/png;base64,AAAA', 'image'),
     ).toBeNull();
   });
 
   it('removes control characters but keeps inner spaces', () => {
-    expect(sanitizeMarkdownUrl(' /a b\t/c ', 'link')).toBe('/a b/c');
+    expect(andesSanitizeMarkdownUrl(' /a b\t/c ', 'link')).toBe('/a b/c');
   });
 });
 

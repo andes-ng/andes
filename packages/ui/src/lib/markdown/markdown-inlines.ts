@@ -10,15 +10,15 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideExternalLink } from '@ng-icons/lucide';
 
-import { AndesImage } from '../image/image';
-import { AndesTag } from '../tag/tag';
+import { AndesImage } from '../image';
+import { AndesTag } from '../tag';
 import { ANDES_MARKDOWN } from './markdown-context';
 import type {
   AndesMarkdownInline,
   AndesMarkdownRendererName,
   AndesMarkdownSource,
 } from './markdown-types';
-import { isExternalUrl, sanitizeMarkdownUrl } from './markdown-url';
+import { isExternalUrl, andesSanitizeMarkdownUrl } from './markdown-url';
 
 /**
  * Draws a list of inline nodes (text, emphasis, code, links, images, citations). Used by
@@ -51,7 +51,7 @@ export class AndesMarkdownInlines {
   }
 
   protected safe(href: string, kind: 'link' | 'image'): string | null {
-    return sanitizeMarkdownUrl(href, kind);
+    return andesSanitizeMarkdownUrl(href, kind);
   }
 
   protected external(href: string): boolean {
@@ -60,7 +60,7 @@ export class AndesMarkdownInlines {
 
   protected source(id: string): AndesMarkdownSource | null {
     const sources = this.context.sources();
-    return Object.hasOwn(sources, id) ? sources[id] : null;
+    return (Object.hasOwn(sources, id) ? sources[id] : undefined) ?? null;
   }
 
   protected citationIndex(id: string): number {

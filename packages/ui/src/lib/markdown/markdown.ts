@@ -18,9 +18,9 @@ import { ANDES_MARKDOWN } from './markdown-context';
 import { copyToClipboard } from './markdown-copy';
 import { AndesMarkdownInlines } from './markdown-inlines';
 import {
-  collectMarkdownCitations,
-  parseMarkdown,
-  parseMarkdownInline,
+  andesCollectMarkdownCitations,
+  andesParseMarkdown,
+  andesParseMarkdownInline,
 } from './markdown-parser';
 import { AndesMarkdownRenderer } from './markdown-renderer';
 import {
@@ -156,7 +156,7 @@ export class AndesMarkdown implements AndesMarkdownContext {
 
   /** The parsed document. A text that extends the last one reuses its finished blocks. */
   private readonly parsed = computed(() => {
-    const result = parseMarkdown(
+    const result = andesParseMarkdown(
       this.source(),
       {
         citations: Object.keys(this.sources()),
@@ -175,7 +175,7 @@ export class AndesMarkdown implements AndesMarkdownContext {
 
   protected readonly inlineNodes = computed(() =>
     this.display() === 'inline'
-      ? parseMarkdownInline(this.source(), {
+      ? andesParseMarkdownInline(this.source(), {
           citations: Object.keys(this.sources()),
           autolink: this.autolink(),
           streaming: this.streaming(),
@@ -190,7 +190,7 @@ export class AndesMarkdown implements AndesMarkdownContext {
         .flatMap((node) => (node.type === 'citation' ? [node.id] : []))
         .filter((id, index, all) => all.indexOf(id) === index);
     }
-    return collectMarkdownCitations(this.blocks());
+    return andesCollectMarkdownCitations(this.blocks());
   });
 
   protected readonly contentWidthCss = computed(() => {

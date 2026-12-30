@@ -3,19 +3,22 @@
   box-sizing: border-box;
   max-inline-size: 100%;
   overflow: hidden;
-  border: 1px solid
-    var(--andes-markdown-code-border, var(--andes-color-border, #d1d5db));
+  border: var(--andes-px-1, 1px) solid
+    var(
+      --andes-markdown-code-border,
+      var(--andes-color-border, var(--andes-markdown-border-fallback))
+    );
   border-radius: var(
     --andes-markdown-code-radius,
     var(--andes-radius-lg, 0.5rem)
   );
   background: var(
     --andes-markdown-code-background,
-    var(--andes-color-muted, #f1f5f9)
+    var(--andes-color-muted, var(--andes-markdown-muted-fallback))
   );
   color: var(
     --andes-markdown-code-color,
-    var(--andes-color-foreground, #0f172a)
+    var(--andes-color-foreground, var(--andes-markdown-foreground-fallback))
   );
   font-family: var(
     --andes-font-family-mono,
@@ -25,7 +28,10 @@
     Consolas,
     monospace
   );
-  font-size: var(--andes-markdown-code-font-size, 0.8125rem);
+  font-size: var(
+    --andes-markdown-code-font-size,
+    var(--andes-size-3-25, 0.8125rem)
+  );
   line-height: 1.5;
 }
 
@@ -34,18 +40,24 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--andes-space-2, 0.5rem);
-  min-block-size: 2rem;
+  min-block-size: var(--andes-size-8, 2rem);
   padding-block: var(--andes-space-1, 0.25rem);
   padding-inline: var(--andes-space-3, 0.75rem) var(--andes-space-1, 0.25rem);
-  border-block-end: 1px solid
-    var(--andes-markdown-code-border, var(--andes-color-border, #d1d5db));
+  border-block-end: var(--andes-px-1, 1px) solid
+    var(
+      --andes-markdown-code-border,
+      var(--andes-color-border, var(--andes-markdown-border-fallback))
+    );
 }
 
 .andes-markdown__code-language {
-  color: var(--andes-color-muted-foreground, #5f6f86);
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-markdown-muted-foreground-fallback)
+  );
   font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: var(--andes-size-3, 0.75rem);
+  line-height: var(--andes-size-4, 1rem);
 }
 
 .andes-markdown__pre {
@@ -64,8 +76,9 @@
 }
 
 .andes-markdown__pre:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
-  outline-offset: -2px;
+  outline: var(--andes-px-2, 2px) solid
+    var(--andes-color-focus-ring, var(--andes-markdown-primary-fallback));
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
 }
 
 .andes-markdown__code-text {
@@ -76,7 +89,10 @@
 .andes-markdown__token--meta {
   color: var(
     --andes-markdown-token-comment,
-    var(--andes-color-muted-foreground, #5f6f86)
+    var(
+      --andes-color-muted-foreground,
+      var(--andes-markdown-muted-foreground-fallback)
+    )
   );
 }
 
@@ -88,21 +104,21 @@
 .andes-markdown__token--added {
   color: var(
     --andes-markdown-token-string,
-    var(--andes-color-success-text, #15803d)
+    var(--andes-color-success-text, var(--andes-markdown-success-fallback))
   );
 }
 
 .andes-markdown__token--number {
   color: var(
     --andes-markdown-token-number,
-    var(--andes-color-warning-text, #b45309)
+    var(--andes-color-warning-text, var(--andes-markdown-warning-fallback))
   );
 }
 
 .andes-markdown__token--keyword {
   color: var(
     --andes-markdown-token-keyword,
-    var(--andes-color-primary-text, #2563eb)
+    var(--andes-color-primary-text, var(--andes-markdown-primary-fallback))
   );
 }
 
@@ -110,7 +126,7 @@
 .andes-markdown__token--attr {
   color: var(
     --andes-markdown-token-literal,
-    var(--andes-color-info-text, #0369a1)
+    var(--andes-color-info-text, var(--andes-markdown-info-fallback))
   );
 }
 
@@ -118,14 +134,14 @@
 .andes-markdown__token--removed {
   color: var(
     --andes-markdown-token-tag,
-    var(--andes-color-danger-text, #b91c1c)
+    var(--andes-color-danger-text, var(--andes-markdown-danger-fallback))
   );
 }
 
 .andes-markdown__sr {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;

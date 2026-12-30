@@ -9,11 +9,21 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLink } from '@ng-icons/lucide';
 
-import { AndesCheckbox } from '../checkbox/checkbox';
+import { AndesCheckbox } from '../checkbox';
+import {
+  AndesTable,
+  type AndesTableAlign,
+  AndesTableBody,
+  AndesTableCell,
+  AndesTableHead,
+  AndesTableHeader,
+  AndesTableRow,
+} from '../table';
 import { AndesMarkdownCode } from './markdown-code';
 import { ANDES_MARKDOWN } from './markdown-context';
 import { AndesMarkdownInlines } from './markdown-inlines';
 import type {
+  AndesMarkdownAlign,
   AndesMarkdownBlock,
   AndesMarkdownRendererName,
 } from './markdown-types';
@@ -27,8 +37,8 @@ type Block<T extends AndesMarkdownBlock['type']> = Extract<
  * Draws a list of blocks: headings, paragraphs, lists, quotes, tables, code and rules. Used by
  * `andes-markdown`, and by a renderer template to draw the children of its node.
  *
- * Task lists use a read-only `andes-checkbox`. A table is a native table with header scopes
- * inside a labelled, focusable scroll region. Nothing here writes markup from the document.
+ * Task lists use a read-only `andes-checkbox`. A table is an `andes-table` inside a labelled
+ * region; its scroll box takes the Tab stop only while it overflows. Nothing here writes markup from the document.
  */
 @Component({
   selector: 'andes-markdown-blocks',
@@ -36,6 +46,12 @@ type Block<T extends AndesMarkdownBlock['type']> = Extract<
     AndesCheckbox,
     AndesMarkdownCode,
     AndesMarkdownInlines,
+    AndesTable,
+    AndesTableBody,
+    AndesTableCell,
+    AndesTableHead,
+    AndesTableHeader,
+    AndesTableRow,
     NgIcon,
     NgTemplateOutlet,
   ],
@@ -67,6 +83,11 @@ export class AndesMarkdownBlocks {
     return this.context.renderers().get(name) ?? null;
   }
 
+  /** A Markdown column alignment in the terms of `andes-table`, which follows reading direction. */
+  protected cellAlign(align: AndesMarkdownAlign | undefined): AndesTableAlign {
+    return align === 'center' ? 'center' : align === 'right' ? 'end' : 'start';
+  }
+
   /** The element level (1 to 6) of a heading: the level written plus `headingLevelStart - 1`. */
   protected level(block: Block<'heading'>): number {
     return Math.min(6, block.level + this.context.headingLevelStart() - 1);
@@ -93,7 +114,7 @@ export class AndesMarkdownBlocks {
         this.context.copy({
           kind: 'code',
           text: block.value,
-          language: block.language || undefined,
+          ...(block.language && { language: block.language }),
         }),
     };
   }

@@ -32,7 +32,7 @@ import {
   lucideWallet,
   lucideX,
 } from '@ng-icons/lucide';
-import { moduleMetadata, type Decorator } from '@storybook/angular';
+import { moduleMetadata, type Decorator } from '@storybook/angular-vite';
 
 /*
  * What the Steps stories share: the text and layout styles, the step lists the examples reuse,

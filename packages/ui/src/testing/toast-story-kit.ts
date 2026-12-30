@@ -17,7 +17,7 @@ import {
   lucideWifiOff,
   lucideX,
 } from '@ng-icons/lucide';
-import { moduleMetadata, type Decorator } from '@storybook/angular';
+import { moduleMetadata, type Decorator } from '@storybook/angular-vite';
 
 import { AndesMessageService } from '../lib/toast/message.service';
 import { AndesToastService } from '../lib/toast/toast.service';

@@ -3,7 +3,7 @@ import {
   type Meta,
   type StoryObj,
   moduleMetadata,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 
 import { SAMPLE_ORG } from '../../../testing/org-chart-sample';
 import {

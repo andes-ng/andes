@@ -91,9 +91,17 @@ export function missingUsage(
 
 const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
-const cell = (text: string): string => oneLine(text).replace(/\|/g, '\\|');
+/**
+ * A table cell ends at a pipe, so a pipe is escaped. Backslashes already before it are doubled, or they would escape the
+ * escape; any other backslash stays as written, because inside a code span it would show twice.
+ */
+export const tableCell = (text: string): string =>
+  oneLine(text).replace(
+    /(\\*)\|/g,
+    (_, slashes: string) => `${slashes}${slashes}\\|`,
+  );
 
-const code = (text: string): string => (text ? `\`${cell(text)}\`` : '—');
+const code = (text: string): string => (text ? `\`${tableCell(text)}\`` : '—');
 
 /**
  * The comment above a declaration as it is written. The compiler's own reading takes a line
@@ -436,7 +444,7 @@ function tokensOf(root: string, component: string): string[] {
 function partSection(part: Barrel['parts'][number]): string {
   const rows = part.members.map(
     (member) =>
-      `| \`${member.name}\` | ${member.kind} | ${code(member.type)} | ${code(member.initial)} | ${cell(member.doc) || '—'} |`,
+      `| \`${member.name}\` | ${member.kind} | ${code(member.type)} | ${code(member.initial)} | ${tableCell(member.doc) || '—'} |`,
   );
   return [
     `### \`${part.name}\``,
@@ -536,7 +544,7 @@ function pagesOf(
     '| --- | --- |',
     ...parts.map(
       (part) =>
-        `| [\`${part.name}\`](${component}/${part.name}.md) | \`${cell(part.selector)}\` |`,
+        `| [\`${part.name}\`](${component}/${part.name}.md) | \`${tableCell(part.selector)}\` |`,
     ),
   ].join('\n');
   return new Map([
@@ -576,7 +584,7 @@ function tokenList(root: string): string {
       '| Token | Value |',
       '| --- | --- |',
       ...[...values].map(
-        ([name, value]) => `| \`${name}\` | \`${cell(value)}\` |`,
+        ([name, value]) => `| \`${name}\` | \`${tableCell(value)}\` |`,
       ),
     ].join('\n'),
   ]
@@ -602,7 +610,7 @@ function indexOf(
         full ? '| --- | --- | --- |' : '| --- | --- |',
         ...rows.map(
           ({ component, useFor, notFor }) =>
-            `| [${component}](${component}.md) | ${cell(useFor)} |${full ? ` ${cell(notFor)} |` : ''}`,
+            `| [${component}](${component}.md) | ${tableCell(useFor)} |${full ? ` ${tableCell(notFor)} |` : ''}`,
         ),
       ].join('\n'),
     ]

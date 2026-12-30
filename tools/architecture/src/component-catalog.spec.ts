@@ -13,6 +13,7 @@ import {
   componentCatalog,
   exampleProblems,
   missingUsage,
+  tableCell,
 } from './component-catalog';
 import { REPO } from './lint-case';
 
@@ -149,6 +150,12 @@ describe('the component catalog shipped with @andes-ng/ui', () => {
       'button: <andes-button> has no input or output `pressed`',
       'select: <andes-picker> is not an Andes component',
     ]);
+  });
+
+  it('keeps a pipe in its table cell, even after a backslash', () => {
+    expect(tableCell('a | b')).toBe(String.raw`a \| b`);
+    expect(tableCell(String.raw`a\|b`)).toBe(String.raw`a\\\|b`);
+    expect(tableCell(String.raw`\d+`)).toBe(String.raw`\d+`);
   });
 
   it('is committed as generated', () => {

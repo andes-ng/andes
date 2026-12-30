@@ -83,6 +83,7 @@ Checked by stylelint (`stylelint.config.mjs`, `tools/stylelint-rules`) over ever
 | #   | Invariant                                                                                       | Enforced by            |
 | --- | ----------------------------------------------------------------------------------------------- | ---------------------- |
 | G1  | An agent is refused a tool call that names a secret file the deny rules of the repository list. | `secrets-hook.spec.ts` |
+| G2  | A checkout or a merge runs APM only when its inputs changed, and never fails or hangs on it.    | `agent-files.spec.ts`  |
 
 ## Not enforced yet
 

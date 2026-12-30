@@ -25,7 +25,8 @@ const REFERENCES = [
 
 const CALLOUTS = ['NOTE', 'TIP', 'IMPORTANT', 'WARNING', 'CAUTION']
   .map(
-    (kind) => `> [!${kind}]\n> A ${kind.toLowerCase()} stands out of the text.`,
+    (kind) =>
+      `> [!${kind}]\n> The ${kind.toLowerCase()} callout stands out of the text.`,
   )
   .join('\n\n');
 

@@ -1,4 +1,4 @@
-# 14. Ship optional extras as secondary entry points of `@andes-ng/ui`
+# 15. Ship optional extras as secondary entry points of `@andes-ng/ui`
 
 ## Status
 

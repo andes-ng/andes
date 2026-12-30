@@ -33,7 +33,7 @@ To do:
 - [x] Spike the packaging: a secondary entry point that builds and is seen by the architecture checks.
 - [ ] Consume it from the playground. Blocked: the playground is a placeholder that cannot yet build against `ui`
       (TypeScript `rootDir`, and style budgets smaller than existing component styles). Needs its own task.
-- [x] ADR 0014: optional extras as secondary entry points.
+- [x] ADR 0015: optional extras as secondary entry points.
 - [x] Extension point by language in markdown, test first.
 - [x] Adapter: loaded only when a diagram appears; source shown while the block is still being written; source kept when
       the diagram is invalid; colors from the tokens, following light and dark; the strict security level of the library;

@@ -22,10 +22,10 @@
   --andes-markdown-primary-fallback: var(--andes-swatch-2563eb, #2563eb);
   --andes-markdown-muted-fallback: var(--andes-swatch-f1f5f9, #f1f5f9);
   --andes-markdown-primary-hover-fallback: #1d4ed8;
-  --andes-markdown-success-fallback: #15803d;
+  --andes-markdown-success-fallback: var(--andes-swatch-15803d, #15803d);
   --andes-markdown-warning-fallback: #b45309;
   --andes-markdown-info-fallback: #0369a1;
-  --andes-markdown-danger-fallback: #b91c1c;
+  --andes-markdown-danger-fallback: var(--andes-swatch-b91c1c, #b91c1c);
 
   --andes-markdown-gap-base: var(--andes-em-1, 1em);
 

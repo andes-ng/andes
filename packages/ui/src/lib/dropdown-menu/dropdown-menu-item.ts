@@ -1,19 +1,30 @@
 import { AndesListNavigationItem } from '@andes-ng/primitives';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DOCUMENT,
+  effect,
   ElementRef,
   inject,
   input,
   output,
+  signal,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
 
+import {
+  andesDetectKeyPlatform,
+  andesParseShortcut,
+  AndesKbd,
+  AndesShortcut,
+} from '../kbd';
 import { AndesDropdownMenuRoot } from './dropdown-menu-root';
+import { AndesDropdownMenuShortcut } from './dropdown-menu-shortcut';
 import { AndesDropdownMenuLevel } from './dropdown-menu-types';
 
 export type AndesDropdownMenuItemVariant = 'default' | 'destructive';
@@ -45,12 +56,35 @@ export type AndesDropdownMenuItemVariant = 'default' | 'destructive';
       inputs: ['disabled', 'typeaheadLabel'],
     },
   ],
-  imports: [NgTemplateOutlet],
+  imports: [
+    NgTemplateOutlet,
+    AndesDropdownMenuShortcut,
+    AndesKbd,
+    AndesShortcut,
+  ],
   template: `
     <ng-template #body>
       <ng-content select="[slot=icon-start]" />
-      <ng-content />
-      <ng-content select="[slot=icon-end]" />
+      <span
+        class="andes-dropdown-menu__body"
+        [class.andes-dropdown-menu__body--replaced]="confirming()"
+      >
+        <ng-content />
+        <ng-content select="[slot=icon-end]" />
+      </span>
+      @if (confirming()) {
+        <span class="andes-dropdown-menu__confirm">{{ confirmLabel() }}</span>
+      }
+      @if (shortcut(); as keys) {
+        <andes-dropdown-menu-shortcut
+          [andesShortcut]="keys"
+          andesShortcutInFields
+          [attr.data-disabled]="isDisabled() ? '' : null"
+          (andesShortcutPressed)="press()"
+        >
+          <andes-kbd size="sm" separator="none" [shortcut]="keys" />
+        </andes-dropdown-menu-shortcut>
+      }
     </ng-template>
     @if (href(); as url) {
       <a
@@ -77,6 +111,10 @@ export type AndesDropdownMenuItemVariant = 'default' | 'destructive';
     '[attr.data-selected]': 'isSelected() ? "" : null',
     '[attr.data-variant]': 'variant()',
     '[attr.aria-disabled]': 'isDisabled() || null',
+    '[attr.aria-keyshortcuts]': 'ariaKeyShortcuts()',
+    '[attr.data-confirming]': 'confirming() ? "" : null',
+    '(focusout)': 'onFocusOut($event)',
+    '(pointerleave)': 'onPointerLeave($event)',
     '(click)': 'activate($event)',
     '(keydown.enter)': 'onKeydownActivate($event)',
     '(keydown.space)': 'onKeydownActivate($event)',
@@ -104,11 +142,54 @@ export class AndesDropdownMenuItem {
   readonly target = input<string | undefined>(undefined);
   /** Link relationship. Defaults to `'noopener noreferrer'` with `target="_blank"`. */
   readonly rel = input<string | undefined>(undefined);
-  /** Emits when the item is activated by click, Enter or Space. */
+  /**
+   * A combination or sequence (`'Mod+D'`, `'F2'`, `'G then I'`) drawn as key caps at the end
+   * of the row. While the item is on screen, pressing it activates the item.
+   */
+  readonly shortcut = input<string | undefined>(undefined);
+  /**
+   * Makes the item ask twice: the first press only swaps the row's text for this label, the
+   * second one activates it. Moving off the row or closing the menu stands it down.
+   */
+  readonly confirmLabel = input<string | undefined>(undefined);
+  /** Emits when the item is activated by click, Enter, Space or its shortcut. */
   readonly activated = output<void>();
 
   protected readonly navItem = inject(AndesListNavigationItem);
   protected readonly isDisabled = this.navItem.disabled;
+
+  private readonly host =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly document = inject(DOCUMENT);
+  private readonly announcer = inject(LiveAnnouncer);
+  protected readonly confirming = signal(false);
+
+  constructor() {
+    // Projected items outlive the panel, so closing has to stand them down.
+    effect(() => {
+      if (!this.root.isOpen()) {
+        this.confirming.set(false);
+      }
+    });
+  }
+
+  /** ARIA has no notation for a sequence, so only a single combination is announced. */
+  protected readonly ariaKeyShortcuts = computed(() => {
+    const steps = andesParseShortcut(this.shortcut() ?? '');
+    const [step] = steps;
+    if (!step || steps.length > 1) {
+      return null;
+    }
+    const mac =
+      andesDetectKeyPlatform(this.document.defaultView?.navigator) === 'mac';
+    const names: Record<string, string> = {
+      mod: mac ? 'Meta' : 'Control',
+      ctrl: 'Control',
+      cmd: 'Meta',
+      option: 'Alt',
+    };
+    return step.map((key) => names[key.toLowerCase()] ?? key).join('+');
+  });
 
   private readonly root = inject(AndesDropdownMenuRoot);
   private readonly level = inject(AndesDropdownMenuLevel);
@@ -140,6 +221,19 @@ export class AndesDropdownMenuItem {
       event.preventDefault();
       return;
     }
+    const label = this.confirmLabel();
+    if (label && !this.confirming()) {
+      event.preventDefault();
+      this.confirming.set(true);
+      this.host.focus();
+      void this.announcer.announce(label, 'assertive');
+      return;
+    }
+    // The second half of a double click is the same press, not a confirmation.
+    if (label && event instanceof MouseEvent && event.detail > 1) {
+      event.preventDefault();
+      return;
+    }
     // A link item activates through its anchor, so the browser follows the link. A
     // click on the row's padding (outside the anchor's content) is forwarded to it;
     // the anchor's click then bubbles back here as the real activation.
@@ -151,6 +245,7 @@ export class AndesDropdownMenuItem {
       link.click();
       return;
     }
+    this.confirming.set(false);
     this.activated.emit();
     const key = this.key();
     this.root.activateItem({
@@ -167,6 +262,14 @@ export class AndesDropdownMenuItem {
     });
   }
 
+  /** A shortcut goes through the same click a pointer would, links included. */
+  protected press(): void {
+    // A closing panel is still on screen for its exit; it takes no more commands.
+    if (this.root.isOpen()) {
+      this.host.click();
+    }
+  }
+
   /**
    * The item is a `<andes-dropdown-menu-item>` custom element, not a native
    * `<button>`, precisely so Enter/Space activation can be handled once, explicitly,
@@ -176,7 +279,25 @@ export class AndesDropdownMenuItem {
    */
   protected onKeydownActivate(event: Event): void {
     event.preventDefault();
+    // A held key repeats; that must not answer its own question.
+    if (this.confirmLabel() && (event as KeyboardEvent).repeat) {
+      return;
+    }
     this.activate(event);
+  }
+
+  protected onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget;
+    if (!(next instanceof Node && this.host.contains(next))) {
+      this.confirming.set(false);
+    }
+  }
+
+  /** A finger "leaves" every time it lifts, so only a mouse stands the item down. */
+  protected onPointerLeave(event: PointerEvent): void {
+    if (event.pointerType === 'mouse') {
+      this.confirming.set(false);
+    }
   }
 
   /** Pointing at a sibling is the cue to close this level's open submenu. */

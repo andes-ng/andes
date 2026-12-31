@@ -30,7 +30,9 @@ match.
 | `href` | input | `string \| undefined` | `undefined` | Makes the item a link to this URL. |
 | `target` | input | `string \| undefined` | `undefined` | Browsing context for `href`, e.g. `'_blank'`. |
 | `rel` | input | `string \| undefined` | `undefined` | Link relationship. Defaults to `'noopener noreferrer'` with `target="_blank"`. |
-| `activated` | output | `void` | — | Emits when the item is activated by click, Enter or Space. |
+| `shortcut` | input | `string \| undefined` | `undefined` | A combination or sequence (`'Mod+D'`, `'F2'`, `'G then I'`) drawn as key caps at the end of the row. While the item is on screen, pressing it activates the item. |
+| `confirmLabel` | input | `string \| undefined` | `undefined` | Makes the item ask twice: the first press only swaps the row's text for this label, the second one activates it. Moving off the row or closing the menu stands it down. |
+| `activated` | output | `void` | — | Emits when the item is activated by click, Enter, Space or its shortcut. |
 | `disabled` | input | `boolean` | `false` | Whether the item is skipped while navigating. |
 | `typeaheadLabel` | input | `string \| undefined` | — | Text typeahead matches against. Defaults to the item's own text content, which is usually right; set it when the visible text is decorative or split across elements. |
 

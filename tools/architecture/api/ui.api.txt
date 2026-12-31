@@ -1444,6 +1444,8 @@ class AndesContextMenu
   .itemSelect
   .items
   .keyPath
+  .loadErrorLabel
+  .loadingLabel
   .longPressDelay
   .multiple
   .open
@@ -1474,6 +1476,7 @@ interface AndesContextMenuClickEvent
   .item
   .key
   .keyPath
+type AndesContextMenuItemsResolver
 interface AndesContextMenuOpenChange
   .open
   .source
@@ -2007,15 +2010,18 @@ interface AndesDropdownMenuGroupOption
 class AndesDropdownMenuItem
   .activated
   .closeOnSelect
+  .confirmLabel
   .href
   .key
   .rel
+  .shortcut
   .target
   .variant
 type AndesDropdownMenuItemDef
 interface AndesDropdownMenuItemOption
   .class
   .closeOnSelect
+  .confirmLabel
   .danger
   .disabled
   .extra
@@ -2024,6 +2030,7 @@ interface AndesDropdownMenuItemOption
   .key
   .label
   .rel
+  .shortcut
   .target
   .title
   .type

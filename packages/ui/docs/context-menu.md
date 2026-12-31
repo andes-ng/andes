@@ -21,9 +21,14 @@ import { AndesContextMenu, AndesContextMenuTrigger } from '@andes-ng/ui';
 <andes-context-menu (itemClick)="run($event.key)">
   <div andesContextMenuTrigger tabindex="0">Right-click the document</div>
 
-  <andes-dropdown-menu-item key="rename">Rename</andes-dropdown-menu-item>
+  <andes-dropdown-menu-item key="rename" shortcut="F2"
+    >Rename</andes-dropdown-menu-item
+  >
   <andes-dropdown-menu-separator />
-  <andes-dropdown-menu-item key="delete" variant="destructive"
+  <andes-dropdown-menu-item
+    key="delete"
+    variant="destructive"
+    confirmLabel="Press again to delete"
     >Delete</andes-dropdown-menu-item
   >
 </andes-context-menu>
@@ -84,7 +89,9 @@ the overlay and the list navigation, even though they are authored as content of
 | `closeOnScroll` | input | `boolean` | `true` | Close on page scroll and window resize. Default `true`; the menu is pinned to a viewport point. |
 | `panelClass` | input | `string \| readonly string[] \| undefined` | `undefined` | Extra class(es) on the overlay pane that holds the panel, for styling a single menu from the outside (e.g. `.wide .andes-dropdown-menu__content { … }`). |
 | `closeOnSelect` | input | `boolean \| undefined` | `undefined` | Whether activating a plain item closes the menu. Unset (the default) closes it, except in a `selectable` + `multiple` menu. An item's own `closeOnSelect` wins. Checkbox and radio items never close the menu. |
-| `items` | input | `readonly AndesDropdownMenuItemDef[] \| null` | `null` | Data-driven menu content. When set, projected content is ignored. |
+| `items` | input | `AndesContextMenuItemsResolver \| readonly AndesDropdownMenuItemDef[] \| null` | `null` | Data-driven menu content. When set, projected content is ignored. A function is called on every opening with the area's context and may return a promise, which shows a loading row until it settles. |
+| `loadingLabel` | input | `string` | `'Loading'` | Text of the row shown while `items` resolve. |
+| `loadErrorLabel` | input | `string` | `'Could not load the actions'` | Text of the row shown when `items` fail to resolve; the error goes to `ErrorHandler`. |
 | `selectable` | input | `boolean` | `false` | Whether items with a `key` are selectable. Default `false`. |
 | `multiple` | input | `boolean` | `false` | Allow more than one selected key. Default `false`. |
 | `selectedKeys` | two-way | `readonly string[]` | `[]` | Selected keys. Two-way bindable. |
@@ -143,6 +150,12 @@ interface AndesContextMenuClickEvent extends AndesDropdownMenuClickEvent {
   readonly context: unknown;
 }
 
+type AndesContextMenuItemsResolver = (
+  context: unknown,
+) =>
+  | readonly AndesDropdownMenuItemDef[]
+  | Promise<readonly AndesDropdownMenuItemDef[]>;
+
 interface AndesContextMenuOpenChange {
   readonly open: boolean;
   readonly source: AndesContextMenuOpenChangeSource;
@@ -155,3 +168,7 @@ interface AndesContextMenuSelectEvent extends AndesDropdownMenuSelectEvent {
   readonly context: unknown;
 }
 ```
+
+## Tokens it reads
+
+`--andes-color-muted-foreground`, `--andes-motion-duration-cycle`, `--andes-motion-duration-fast`, `--andes-motion-duration-mid`, `--andes-motion-ease-out`

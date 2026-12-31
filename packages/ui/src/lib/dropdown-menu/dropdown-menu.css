@@ -295,6 +295,26 @@
   color: inherit;
 }
 
+/* The row's own content lays out as if unwrapped, until a confirmation label replaces it. */
+.andes-dropdown-menu__body {
+  display: contents;
+}
+
+.andes-dropdown-menu__body--replaced {
+  display: none;
+}
+
+/* A row waiting for its second press stays filled, so it is found again after a glance away. */
+.andes-dropdown-menu__item[data-confirming]:not([data-disabled]) {
+  background-color: var(--andes-color-danger);
+  color: var(--andes-color-danger-foreground);
+}
+
+/* prettier-ignore */
+.andes-dropdown-menu__item[data-confirming] :is(ng-icon, .andes-dropdown-menu__item-icon, .andes-dropdown-menu__shortcut) {
+  color: inherit;
+}
+
 .andes-dropdown-menu__indicator {
   display: inline-flex;
   align-items: center;

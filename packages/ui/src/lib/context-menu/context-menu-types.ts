@@ -1,8 +1,19 @@
 import type {
   AndesDropdownMenuClickEvent,
+  AndesDropdownMenuItemDef,
   AndesDropdownMenuOpenChangeSource,
   AndesDropdownMenuSelectEvent,
 } from '../dropdown-menu';
+
+/**
+ * The function form of `items`: called on every opening with the context of the area that
+ * asked. A promise shows a loading row until it settles.
+ */
+export type AndesContextMenuItemsResolver = (
+  context: unknown,
+) =>
+  | readonly AndesDropdownMenuItemDef[]
+  | Promise<readonly AndesDropdownMenuItemDef[]>;
 
 /**
  * Why the open state changed.

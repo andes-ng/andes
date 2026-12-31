@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, ErrorHandler, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { readFileSync } from 'node:fs';
 
@@ -16,6 +16,7 @@ import { AndesContextMenu } from './context-menu';
 import { AndesContextMenuTrigger } from './context-menu-trigger';
 import type {
   AndesContextMenuClickEvent,
+  AndesContextMenuItemsResolver,
   AndesContextMenuOpenChange,
 } from './context-menu-types';
 
@@ -89,7 +90,12 @@ function pressKey(
 /** jsdom has no `PointerEvent` constructor; a `MouseEvent` carries everything used. */
 function pointer(
   target: EventTarget,
-  type: 'pointerdown' | 'pointermove' | 'pointerup' | 'pointercancel',
+  type:
+    | 'pointerdown'
+    | 'pointermove'
+    | 'pointerup'
+    | 'pointercancel'
+    | 'pointerleave',
   init: { x?: number; y?: number; pointerType?: string } = {},
 ): void {
   const event = new MouseEvent(type, {
@@ -823,6 +829,62 @@ describe('AndesContextMenu', () => {
       expect(css.indexOf('[data-andes-closing]')).toBeGreaterThan(query);
     });
 
+    /** Lays the panel out at a corner, as the overlay would. */
+    function layOutPanelAt(left: number, top: number) {
+      return vi
+        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+        .mockImplementation(() => new DOMRect(left, top, 100, 100));
+    }
+
+    it('grows out of the corner that sits on the pointer', async () => {
+      const layout = layOutPanelAt(200, 200);
+      await openWithRightClick(200, 200);
+
+      expect(menus()[0]?.style.transformOrigin).toBe('left top');
+      layout.mockRestore();
+    });
+
+    it('grows from the other corner once flipped away from the edges', async () => {
+      const layout = layOutPanelAt(100, 100);
+      await openWithRightClick(200, 200);
+
+      expect(menus()[0]?.style.transformOrigin).toBe('right bottom');
+      layout.mockRestore();
+    });
+
+    it('opens without motion from the keyboard', async () => {
+      pressKey(area(), 'ContextMenu');
+      await settle(fixture);
+
+      expect(menus()[0]?.hasAttribute('data-instant')).toBe(true);
+    });
+
+    it('animates an opening from the pointer', async () => {
+      await openWithRightClick();
+
+      expect(menus()[0]?.hasAttribute('data-instant')).toBe(false);
+    });
+
+    it('scales only when motion is welcome, leaving faster than it came', () => {
+      const own = readFileSync(
+        'packages/ui/src/lib/context-menu/context-menu.css',
+        'utf8',
+      );
+      const query = own.indexOf(
+        '@media (prefers-reduced-motion: no-preference)',
+      );
+
+      expect(
+        own.indexOf('animation: andes-context-menu-enter'),
+      ).toBeGreaterThan(query);
+      expect(own).toMatch(
+        /andes-context-menu-enter var\(--andes-motion-duration-mid/,
+      );
+      expect(own).toMatch(
+        /andes-context-menu-exit var\(--andes-motion-duration-fast/,
+      );
+    });
+
     it('renders the panel on the shared panel class, with the font set on its root', async () => {
       await openWithRightClick();
 
@@ -916,5 +978,427 @@ describe('AndesContextMenu bound to areas', () => {
     expect(
       document.querySelectorAll('.andes-context-menu__anchor'),
     ).toHaveLength(0);
+  });
+});
+
+@Component({
+  imports: [
+    AndesContextMenu,
+    AndesContextMenuTrigger,
+    AndesDropdownMenuItem,
+    AndesDropdownMenuSub,
+    AndesDropdownMenuSubTrigger,
+    AndesDropdownMenuSubContent,
+  ],
+  template: `
+    <andes-context-menu (itemClick)="clicks.push($event.key)">
+      <div id="board" tabindex="0" andesContextMenuTrigger>Board</div>
+      <andes-dropdown-menu-item id="dup" key="duplicate" shortcut="Ctrl+D">
+        Duplicate
+      </andes-dropdown-menu-item>
+      <andes-dropdown-menu-item key="lock" shortcut="Ctrl+L" [disabled]="true">
+        Lock
+      </andes-dropdown-menu-item>
+      <andes-dropdown-menu-sub key="more">
+        <andes-dropdown-menu-sub-trigger>More</andes-dropdown-menu-sub-trigger>
+        <andes-dropdown-menu-sub-content>
+          <andes-dropdown-menu-item key="move" shortcut="Ctrl+M">
+            Move
+          </andes-dropdown-menu-item>
+        </andes-dropdown-menu-sub-content>
+      </andes-dropdown-menu-sub>
+    </andes-context-menu>
+    <andes-context-menu
+      #listed="andesContextMenu"
+      [items]="items"
+      (itemClick)="clicks.push($event.key)"
+    />
+    <div id="list" tabindex="0" [andesContextMenuTrigger]="listed">List</div>
+  `,
+})
+class ShortcutHostComponent {
+  readonly items: readonly AndesDropdownMenuItemDef[] = [
+    { key: 'rename', label: 'Rename', shortcut: 'F2' },
+  ];
+  readonly clicks: string[] = [];
+}
+
+describe('AndesContextMenu item shortcuts', () => {
+  withElementGeometry();
+
+  let fixture: ComponentFixture<ShortcutHostComponent>;
+  let host: ShortcutHostComponent;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(ShortcutHostComponent);
+    host = fixture.componentInstance;
+    await settle(fixture);
+  });
+
+  afterEach(() => fixture.destroy());
+
+  async function open(area = 'board') {
+    rightClick(byId(area), 10, 10);
+    await settle(fixture);
+  }
+
+  it('shows the shortcut as key caps and announces it on the item', async () => {
+    await open();
+
+    expect(byId('dup').querySelectorAll('andes-kbd kbd').length).toBe(2);
+    expect(byId('dup').getAttribute('aria-keyshortcuts')).toBe('Control+D');
+  });
+
+  it('runs the item and closes when its shortcut is pressed', async () => {
+    await open();
+    const event = pressKey(byId('dup'), 'd', { ctrlKey: true });
+    await settle(fixture);
+
+    expect(host.clicks).toEqual(['duplicate']);
+    expect(event.defaultPrevented).toBe(true);
+    expect(menus()).toHaveLength(0);
+  });
+
+  it('ignores the shortcut while the menu is closed', async () => {
+    const event = pressKey(byId('board'), 'd', { ctrlKey: true });
+    await settle(fixture);
+
+    expect(host.clicks).toEqual([]);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('leaves the shortcut of a disabled item to the browser', async () => {
+    await open();
+    const event = pressKey(byId('dup'), 'l', { ctrlKey: true });
+    await settle(fixture);
+
+    expect(host.clicks).toEqual([]);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('keeps the shortcut of a closed submenu asleep', async () => {
+    await open();
+    const event = pressKey(byId('dup'), 'm', { ctrlKey: true });
+    await settle(fixture);
+
+    expect(host.clicks).toEqual([]);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('takes the shortcut from an items array entry', async () => {
+    await open('list');
+    pressKey(document.body, 'F2');
+    await settle(fixture);
+
+    expect(host.clicks).toEqual(['rename']);
+  });
+});
+
+@Component({
+  imports: [AndesContextMenu, AndesContextMenuTrigger, AndesDropdownMenuItem],
+  template: `
+    <andes-context-menu (itemClick)="clicks.push($event.key)">
+      <div id="card" tabindex="0" andesContextMenuTrigger>Card</div>
+      <andes-dropdown-menu-item id="open" key="open">
+        Open
+      </andes-dropdown-menu-item>
+      <andes-dropdown-menu-item
+        id="trash"
+        key="trash"
+        variant="destructive"
+        confirmLabel="Press again to delete"
+        shortcut="Ctrl+D"
+      >
+        Delete
+      </andes-dropdown-menu-item>
+    </andes-context-menu>
+  `,
+})
+class ConfirmHostComponent {
+  readonly clicks: string[] = [];
+}
+
+describe('AndesContextMenu items that confirm', () => {
+  withElementGeometry();
+
+  let fixture: ComponentFixture<ConfirmHostComponent>;
+  let host: ConfirmHostComponent;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(ConfirmHostComponent);
+    host = fixture.componentInstance;
+    await settle(fixture);
+    await open();
+  });
+
+  afterEach(() => fixture.destroy());
+
+  async function open() {
+    rightClick(byId('card'), 10, 10);
+    await settle(fixture);
+  }
+
+  const armed = () => byId('trash').hasAttribute('data-confirming');
+
+  async function press(init: MouseEventInit = {}) {
+    byId('trash').dispatchEvent(
+      new MouseEvent('click', { bubbles: true, ...init }),
+    );
+    await settle(fixture);
+  }
+
+  it('asks for a second press instead of running on the first', async () => {
+    await press();
+
+    expect(host.clicks).toEqual([]);
+    expect(menus()).toHaveLength(1);
+    expect(armed()).toBe(true);
+    expect(byId('trash').textContent).toContain('Press again to delete');
+  });
+
+  it('runs on the second press', async () => {
+    await press();
+    await press();
+
+    expect(host.clicks).toEqual(['trash']);
+    expect(menus()).toHaveLength(0);
+  });
+
+  it('does not take the second half of a double click as the confirmation', async () => {
+    await press({ detail: 1 });
+    await press({ detail: 2 });
+
+    expect(host.clicks).toEqual([]);
+    expect(armed()).toBe(true);
+  });
+
+  it('does not take a held key as the confirmation', async () => {
+    byId('trash').focus();
+    pressKey(byId('trash'), 'Enter');
+    pressKey(byId('trash'), 'Enter', { repeat: true });
+    await settle(fixture);
+
+    expect(host.clicks).toEqual([]);
+    expect(armed()).toBe(true);
+  });
+
+  it('confirms through the keyboard with two presses', async () => {
+    byId('trash').focus();
+    pressKey(byId('trash'), 'Enter');
+    pressKey(byId('trash'), 'Enter');
+    await settle(fixture);
+
+    expect(host.clicks).toEqual(['trash']);
+  });
+
+  it('asks twice when run by its shortcut too', async () => {
+    pressKey(byId('open'), 'd', { ctrlKey: true });
+    await settle(fixture);
+    expect(host.clicks).toEqual([]);
+    expect(document.activeElement).toBe(byId('trash'));
+
+    pressKey(byId('trash'), 'd', { ctrlKey: true });
+    await settle(fixture);
+    expect(host.clicks).toEqual(['trash']);
+  });
+
+  it('stands down when focus moves to another item', async () => {
+    byId('trash').focus();
+    await press();
+    byId('open').focus();
+    await settle(fixture);
+
+    expect(armed()).toBe(false);
+    expect(byId('trash').textContent).not.toContain('Press again');
+  });
+
+  it('stands down when the menu closes', async () => {
+    await press();
+    pressKey(document.body, 'Escape');
+    await settle(fixture);
+    await open();
+
+    expect(armed()).toBe(false);
+  });
+});
+
+describe('AndesContextMenu items that confirm, with a mouse', () => {
+  it('stands down when the pointer leaves the row', async () => {
+    const fixture = TestBed.createComponent(ConfirmHostComponent);
+    await settle(fixture);
+    rightClick(byId('card'), 10, 10);
+    await settle(fixture);
+    byId('trash').click();
+    await settle(fixture);
+
+    pointer(byId('trash'), 'pointerleave', { pointerType: 'mouse' });
+    await settle(fixture);
+
+    expect(byId('trash').hasAttribute('data-confirming')).toBe(false);
+    fixture.destroy();
+  });
+});
+
+interface PendingItems {
+  readonly context: unknown;
+  readonly resolve: (items: readonly AndesDropdownMenuItemDef[]) => void;
+  readonly reject: (error: Error) => void;
+}
+
+@Component({
+  imports: [AndesContextMenu, AndesContextMenuTrigger],
+  template: `
+    <andes-context-menu
+      #menu="andesContextMenu"
+      [items]="load"
+      (itemClick)="clicks.push($event)"
+    />
+    <div
+      id="first"
+      tabindex="0"
+      [andesContextMenuTrigger]="menu"
+      andesContextMenuContext="first"
+    >
+      First
+    </div>
+    <div
+      id="second"
+      tabindex="0"
+      [andesContextMenuTrigger]="menu"
+      andesContextMenuContext="second"
+    >
+      Second
+    </div>
+  `,
+})
+class AsyncHostComponent {
+  readonly requests: PendingItems[] = [];
+  readonly clicks: AndesContextMenuClickEvent[] = [];
+  readonly load: AndesContextMenuItemsResolver = (context) =>
+    new Promise((resolve, reject) =>
+      this.requests.push({ context, resolve, reject }),
+    );
+}
+
+@Component({
+  imports: [AndesContextMenu, AndesContextMenuTrigger],
+  template: `
+    <andes-context-menu [items]="load">
+      <div id="direct" andesContextMenuTrigger>Direct</div>
+    </andes-context-menu>
+  `,
+})
+class DirectItemsHostComponent {
+  readonly load: AndesContextMenuItemsResolver = (context) => [
+    { key: 'copy', label: `Copy ${context ?? 'direct'}` },
+  ];
+}
+
+describe('AndesContextMenu with items that load', () => {
+  withElementGeometry();
+
+  let fixture: ComponentFixture<AsyncHostComponent>;
+  let host: AsyncHostComponent;
+  const errors: unknown[] = [];
+
+  beforeEach(async () => {
+    errors.length = 0;
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ErrorHandler,
+          useValue: { handleError: (error: unknown) => errors.push(error) },
+        },
+      ],
+    });
+    fixture = TestBed.createComponent(AsyncHostComponent);
+    host = fixture.componentInstance;
+    await settle(fixture);
+  });
+
+  afterEach(() => fixture.destroy());
+
+  async function open(area = 'first') {
+    byId(area).focus();
+    rightClick(byId(area), 10, 10);
+    await settle(fixture);
+  }
+
+  async function answer(request: number, label: string) {
+    host.requests[request]?.resolve([{ key: label, label }]);
+    await settle(fixture);
+  }
+
+  it('asks for the items of the area it opens from, showing a loading row', async () => {
+    await open('second');
+
+    expect(host.requests.map((request) => request.context)).toEqual(['second']);
+    expect(menus()[0]?.textContent).toContain('Loading');
+    expect(menus()[0]?.getAttribute('aria-busy')).toBe('true');
+    expect(document.activeElement).toBe(menus()[0]);
+  });
+
+  it('replaces the loading row with the items and focuses the first', async () => {
+    await open();
+    await answer(0, 'Rename');
+
+    expect(menus()[0]?.textContent).not.toContain('Loading');
+    expect(menus()[0]?.hasAttribute('aria-busy')).toBe(false);
+    expect(document.activeElement).toBe(itemByText('Rename'));
+
+    itemByText('Rename').click();
+    await settle(fixture);
+    expect(host.clicks[0]?.item).toEqual({ key: 'Rename', label: 'Rename' });
+  });
+
+  it('ignores the answer for an area it has since left', async () => {
+    await open('first');
+    await open('second');
+    await answer(1, 'Second item');
+    await answer(0, 'First item');
+
+    expect(menus()[0]?.textContent).toContain('Second item');
+    expect(menus()[0]?.textContent).not.toContain('First item');
+  });
+
+  it('asks again on the next opening, never showing the old items', async () => {
+    await open();
+    await answer(0, 'Rename');
+    pressKey(document.body, 'Escape');
+    await settle(fixture);
+    await open();
+
+    expect(host.requests).toHaveLength(2);
+    expect(menus()[0]?.textContent).toContain('Loading');
+    expect(menus()[0]?.textContent).not.toContain('Rename');
+  });
+
+  it('closes with Escape while loading and returns focus to the area', async () => {
+    await open();
+    pressKey(menus()[0] as HTMLElement, 'Escape');
+    await settle(fixture);
+
+    expect(menus()).toHaveLength(0);
+    expect(document.activeElement).toBe(byId('first'));
+  });
+
+  it('shows items answered at once, without a loading row', async () => {
+    const direct = TestBed.createComponent(DirectItemsHostComponent);
+    await settle(direct);
+    rightClick(byId('direct'), 1, 1);
+    await settle(direct);
+
+    expect(menus()[0]?.textContent).toContain('Copy direct');
+    expect(menus()[0]?.textContent).not.toContain('Loading');
+    direct.destroy();
+  });
+
+  it('says the actions could not load and reports the error', async () => {
+    await open();
+    host.requests[0]?.reject(new Error('offline'));
+    await settle(fixture);
+
+    expect(menus()[0]?.textContent).toContain('Could not load the actions');
+    expect(errors).toEqual([new Error('offline')]);
   });
 });

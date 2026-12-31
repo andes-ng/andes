@@ -7,6 +7,7 @@ import {
   type AndesOverlaySide,
   provideAndesOverlay,
 } from '@andes-ng/primitives';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   afterNextRender,
@@ -17,6 +18,7 @@ import {
   DestroyRef,
   DOCUMENT,
   effect,
+  ErrorHandler,
   forwardRef,
   inject,
   Injector,
@@ -31,8 +33,11 @@ import {
   viewChild,
   WritableSignal,
 } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideCircleAlert, lucideLoaderCircle } from '@ng-icons/lucide';
 
 import { AndesDropdownMenuContent } from '../dropdown-menu';
+import { AndesDropdownMenuItem } from '../dropdown-menu';
 import { AndesDropdownMenuItems } from '../dropdown-menu';
 import {
   type AndesDropdownMenuActivation,
@@ -48,6 +53,7 @@ import {
 } from '../dropdown-menu';
 import type {
   AndesContextMenuClickEvent,
+  AndesContextMenuItemsResolver,
   AndesContextMenuOpenChange,
   AndesContextMenuOpenChangeSource,
   AndesContextMenuOpenOptions,
@@ -110,19 +116,55 @@ const PANEL_SELECTOR = '.andes-dropdown-menu__content';
 @Component({
   selector: 'andes-context-menu',
   exportAs: 'andesContextMenu',
-  imports: [AndesDropdownMenuContent, AndesDropdownMenuItems],
+  imports: [
+    AndesDropdownMenuContent,
+    AndesDropdownMenuItem,
+    AndesDropdownMenuItems,
+    NgIcon,
+  ],
+  viewProviders: [provideIcons({ lucideCircleAlert, lucideLoaderCircle })],
   template: `
     <ng-content select="[andesContextMenuTrigger]" />
     <ng-template #contentTemplate>
-      <andes-dropdown-menu-content>
-        @if (items(); as menuItems) {
-          <andes-dropdown-menu-items [items]="menuItems" />
+      <andes-dropdown-menu-content
+        class="andes-context-menu__content"
+        [attr.aria-busy]="loadState() === 'loading' ? 'true' : null"
+        [attr.data-instant]="instant() ? '' : null"
+      >
+        @if (loadState() === 'loading') {
+          <andes-dropdown-menu-item
+            class="andes-context-menu__status"
+            [disabled]="true"
+          >
+            <ng-icon
+              slot="icon-start"
+              class="andes-context-menu__spinner"
+              name="lucideLoaderCircle"
+              aria-hidden="true"
+            />
+            {{ loadingLabel() }}
+          </andes-dropdown-menu-item>
+        } @else if (loadState() === 'failed') {
+          <andes-dropdown-menu-item
+            class="andes-context-menu__status"
+            [disabled]="true"
+          >
+            <ng-icon
+              slot="icon-start"
+              name="lucideCircleAlert"
+              aria-hidden="true"
+            />
+            {{ loadErrorLabel() }}
+          </andes-dropdown-menu-item>
+        } @else if (menuItems(); as entries) {
+          <andes-dropdown-menu-items [items]="entries" />
         } @else {
           <ng-content />
         }
       </andes-dropdown-menu-content>
     </ng-template>
   `,
+  styleUrl: './context-menu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideAndesOverlay(),
@@ -149,6 +191,8 @@ export class AndesContextMenu
   private readonly navigation = inject(AndesListNavigation);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly announcer = inject(LiveAnnouncer);
+  private readonly errorHandler = inject(ErrorHandler);
 
   private readonly contentTemplate =
     viewChild.required<TemplateRef<unknown>>('contentTemplate');
@@ -193,8 +237,18 @@ export class AndesContextMenu
         : booleanAttribute(value),
   });
 
-  /** Data-driven menu content. When set, projected content is ignored. */
-  readonly items = input<readonly AndesDropdownMenuItemDef[] | null>(null);
+  /**
+   * Data-driven menu content. When set, projected content is ignored. A function is called
+   * on every opening with the area's context and may return a promise, which shows a loading
+   * row until it settles.
+   */
+  readonly items = input<
+    readonly AndesDropdownMenuItemDef[] | AndesContextMenuItemsResolver | null
+  >(null);
+  /** Text of the row shown while `items` resolve. */
+  readonly loadingLabel = input('Loading');
+  /** Text of the row shown when `items` fail to resolve; the error goes to `ErrorHandler`. */
+  readonly loadErrorLabel = input('Could not load the actions');
   /** Whether items with a `key` are selectable. Default `false`. */
   readonly selectable = input(false, { transform: booleanAttribute });
   /** Allow more than one selected key. Default `false`. */
@@ -248,6 +302,33 @@ export class AndesContextMenu
     shift: true,
   };
 
+  /** What the current opening's `items` function answered. */
+  private readonly loaded = signal<
+    | { readonly state: 'loading' | 'failed' }
+    | {
+        readonly state: 'ready';
+        readonly items: readonly AndesDropdownMenuItemDef[];
+      }
+    | null
+  >(null);
+  private latestLoad = 0;
+  /** Whether the keyboard opened the menu, which then appears without motion. */
+  protected readonly instant = signal(false);
+  protected readonly isAsync = computed(
+    () => typeof this.items() === 'function',
+  );
+  protected readonly loadState = computed(() =>
+    this.isAsync() ? this.loaded()?.state : undefined,
+  );
+  protected readonly menuItems = computed(() => {
+    const items = this.items();
+    if (typeof items !== 'function') {
+      return items;
+    }
+    const loaded = this.loaded();
+    return loaded?.state === 'ready' ? loaded.items : [];
+  });
+
   /** `key` -> `items` entry, for `(itemClick)`'s `item`. */
   private readonly itemIndex = computed(() => {
     const index = new Map<string, AndesDropdownMenuItemOption>();
@@ -263,7 +344,7 @@ export class AndesContextMenu
         }
       }
     };
-    visit(this.items() ?? []);
+    visit(this.menuItems() ?? []);
     return index;
   });
 
@@ -363,6 +444,8 @@ export class AndesContextMenu
       this.unbindOpenListeners = null;
       this.releaseVirtualAnchor();
       this.contextSignal.set(undefined);
+      this.latestLoad++;
+      this.loaded.set(null);
       const source =
         this.closingSource ??
         (reason === 'escape-key' || reason === 'outside-click'
@@ -538,14 +621,22 @@ export class AndesContextMenu
     const focusFirst = options.focus ?? this.autoFocus();
     this.pointSignal.set(point);
     this.contextSignal.set(options.context);
+    const loading = this.resolveItems(options.context, focusFirst);
+    this.instant.set(source === 'keyboard');
+    afterNextRender(() => this.growFrom(point), { injector: this.injector });
 
     if (this.overlay.isOpen()) {
       // A second right-click while open: the menu follows the pointer instead of
       // closing and reopening, which would flash.
       this.openChildSignal()?.close(false);
       this.placeVirtualAnchor(point);
-      this.overlay.configure({ positioning: this.positioning });
-      if (focusFirst) {
+      this.overlay.configure({
+        positioning: this.positioning,
+        ...(loading && { autoFocus: 'container' }),
+      });
+      if (focusFirst && loading) {
+        this.focusPanel();
+      } else if (focusFirst) {
         this.navigation.focusFirst();
       }
       return;
@@ -555,7 +646,12 @@ export class AndesContextMenu
     this.placeVirtualAnchor(point);
     this.overlay.configure({
       positioning: this.positioning,
-      autoFocus: focusFirst ? 'first-tabbable' : 'none',
+      // `container` is what makes the loading panel focusable.
+      autoFocus: !focusFirst
+        ? 'none'
+        : loading
+          ? 'container'
+          : 'first-tabbable',
       restoreFocus: true,
     });
     this.overlay.open(this.contentTemplate(), {
@@ -563,7 +659,9 @@ export class AndesContextMenu
       // wherever it was when the menu opened instead.
       restoreFocusTo: active instanceof HTMLElement ? active : null,
     });
-    if (focusFirst) {
+    if (focusFirst && loading) {
+      this.focusPanel();
+    } else if (focusFirst) {
       // The overlay's own autofocus lands on the first item without telling the list
       // navigation, so the first arrow key would only re-focus it. Making it the
       // active item once the panel has rendered lets that first key move on.
@@ -573,6 +671,73 @@ export class AndesContextMenu
     }
     this.unbindOpenListeners = this.bindOpenListeners();
     this.commit(true, source);
+  }
+
+  /** Resolves an `items` function for this opening; `true` while its answer is pending. */
+  private resolveItems(context: unknown, focusFirst: boolean): boolean {
+    const resolve = untracked(this.items);
+    const request = ++this.latestLoad;
+    if (typeof resolve !== 'function') {
+      return false;
+    }
+    const fail = (error: unknown) => {
+      this.errorHandler.handleError(error);
+      return { state: 'failed' } as const;
+    };
+    let answer: ReturnType<AndesContextMenuItemsResolver>;
+    try {
+      answer = resolve(context);
+    } catch (error) {
+      this.loaded.set(fail(error));
+      return false;
+    }
+    if (!('then' in answer)) {
+      this.loaded.set({ state: 'ready', items: answer });
+      return false;
+    }
+    this.loaded.set({ state: 'loading' });
+    void this.announcer.announce(untracked(this.loadingLabel));
+    const settle = (result: ReturnType<typeof this.loaded>) => {
+      // An answer for an earlier opening, or for a menu already gone, is stale.
+      if (request !== this.latestLoad || !this.overlay.isOpen()) {
+        return;
+      }
+      const hadFocus = this.focusIsInMenu();
+      this.loaded.set(result);
+      if (focusFirst && hadFocus) {
+        afterNextRender(() => this.navigation.focusFirst(), {
+          injector: this.injector,
+        });
+      }
+    };
+    void answer.then(
+      (items) => settle({ state: 'ready', items }),
+      (error: unknown) => settle(fail(error)),
+    );
+    return true;
+  }
+
+  /** Nothing is focusable while loading, so the panel holds focus and the keys. */
+  private focusPanel(): void {
+    afterNextRender(() => this.overlay.contentElement()?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  /**
+   * Puts the motion's origin on the corner nearest the point. Read from where the panel
+   * landed, so a flip on either axis and a right-to-left panel need no special case; the
+   * centre it compares does not move while the panel is scaled about itself.
+   */
+  private growFrom({ x, y }: AndesContextMenuPoint): void {
+    const panel = this.overlay.contentElement();
+    if (!panel) {
+      return;
+    }
+    const box = panel.getBoundingClientRect();
+    const horizontal = box.left + box.width / 2 < x ? 'right' : 'left';
+    const vertical = box.top + box.height / 2 < y ? 'bottom' : 'top';
+    panel.style.transformOrigin = `${horizontal} ${vertical}`;
   }
 
   /** Where `[open]="true"` puts the menu when no pointer or element says otherwise. */

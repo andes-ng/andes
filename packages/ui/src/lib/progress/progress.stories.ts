@@ -138,8 +138,8 @@ export const Dynamic: Story = {
         <andes-progress [percent]="percent" [showInfo]="true" aria-label="Dynamic bar" />
         <andes-progress type="circle" [percent]="percent" aria-label="Dynamic ring" />
         <div style="display: flex; gap: 0.5rem;">
-          <andes-button variant="secondary" size="sm" aria-label="Decrease" (click)="percent = percent > 10 ? percent - 10 : 0">-10</andes-button>
-          <andes-button variant="secondary" size="sm" aria-label="Increase" (click)="percent = percent < 90 ? percent + 10 : 100">+10</andes-button>
+          <andes-button variant="secondary" size="sm" (click)="percent = percent > 10 ? percent - 10 : 0">Decrease 10</andes-button>
+          <andes-button variant="secondary" size="sm" (click)="percent = percent < 90 ? percent + 10 : 100">Increase 10</andes-button>
         </div>
       </div>
     `,

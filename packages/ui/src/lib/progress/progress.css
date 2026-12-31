@@ -63,8 +63,72 @@
   height: 100%;
   border-radius: var(--andes-radius-full);
   background-color: var(--_andes-progress-color);
+  transition:
+    width var(--andes-motion-duration-slower, 300ms)
+      var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)),
+    /* A value crossing a threshold changes color along with its width. */
+    background-color var(--andes-motion-duration-slower, 300ms)
+      var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
+}
+
+/* What is loaded ahead of the value: a tint of the fill, painted under the indicator (which is
+   positioned and comes later, so it stays on top). */
+.andes-progress__buffer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: var(--andes-radius-full);
+  background-color: color-mix(
+    in srgb,
+    var(--_andes-progress-color) 35%,
+    var(--_andes-progress-rail)
+  );
   transition: width var(--andes-motion-duration-slower, 300ms)
     var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
+}
+
+/* Segments: parts laid end to end, told apart by a sliver of the rail between them. */
+.andes-progress__segments {
+  display: flex;
+  height: 100%;
+}
+
+.andes-progress__segment {
+  box-sizing: border-box;
+  border-inline-end: var(--andes-px-2, 2px) solid var(--_andes-progress-rail);
+  transition: width var(--andes-motion-duration-slower, 300ms)
+    var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
+}
+
+.andes-progress__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--andes-space-1) var(--andes-space-4);
+  margin: 0;
+  padding: var(--andes-space-2) 0 0;
+  list-style: none;
+  font-family: var(--andes-font-family), sans-serif;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+  color: var(--andes-color-foreground);
+}
+
+.andes-progress__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--andes-space-2);
+}
+
+.andes-progress__swatch {
+  flex: none;
+  width: var(--andes-size-2, 0.5rem);
+  height: var(--andes-size-2, 0.5rem);
+  border-radius: 50%;
+}
+
+.andes-progress__legend-value {
+  color: var(--andes-color-muted-foreground);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The "already done" segment, laid over the start of the main bar. */
@@ -81,6 +145,7 @@
 /* strokeLinecap butt/square: a line bar has no caps, so it just loses its rounding. */
 .andes-progress--square .andes-progress__track,
 .andes-progress--square .andes-progress__indicator,
+.andes-progress--square .andes-progress__buffer,
 .andes-progress--square .andes-progress__success {
   border-radius: 0;
 }
@@ -364,10 +429,21 @@
 }
 
 .andes-progress__circle-rail,
+.andes-progress__circle-buffer,
 .andes-progress__circle-indicator,
 .andes-progress__circle-success,
 .andes-progress__circle-step {
   fill: none;
+}
+
+.andes-progress__circle-buffer {
+  stroke: color-mix(
+    in srgb,
+    var(--_andes-progress-color) 35%,
+    var(--_andes-progress-rail)
+  );
+  transition: stroke-dasharray var(--andes-motion-duration-slower, 300ms)
+    var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
 }
 
 .andes-progress__circle-rail,
@@ -451,6 +527,19 @@
 /* Without motion nothing travels: the bar fills the track and the ring holds a quarter arc,
    and both only breathe in opacity, so the meter still reads as busy. */
 @media (prefers-reduced-motion: reduce) {
+  /* A new value is shown at once. */
+  .andes-progress__indicator,
+  .andes-progress__buffer,
+  .andes-progress__success,
+  .andes-progress__segment,
+  .andes-progress__step,
+  .andes-progress__circle-buffer,
+  .andes-progress__circle-indicator,
+  .andes-progress__circle-success,
+  .andes-progress__circle-step {
+    transition: none;
+  }
+
   .andes-progress__indicator[data-indeterminate] {
     width: 100%;
     animation: andes-progress-breathe var(--andes-motion-duration-2000ms, 2s)

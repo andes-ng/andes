@@ -27,6 +27,18 @@ import { AndesProgress } from '@andes-ng/ui';
   status="success"
   aria-label="Import"
 />
+<andes-progress [indeterminate]="true" aria-label="Checking the file" />
+<andes-progress [percent]="25" [buffer]="60" aria-label="Playback" />
+<andes-progress
+  [value]="92"
+  [thresholds]="[{ from: 90, variant: 'danger' }]"
+  aria-label="Storage"
+/>
+<andes-progress
+  [max]="128"
+  [segments]="[{ label: 'Photos', value: 42, text: '42 GB' }]"
+  aria-label="Storage by type"
+/>
 ```
 
 ## API
@@ -41,9 +53,13 @@ Selector: `andes-progress`
 | `min` | input | `number` | `0` | — |
 | `max` | input | `number` | `100` | — |
 | `percent` | input | `number \| undefined` | `undefined` | Completion percentage (0-100). When set it takes precedence over `value`/`min`/`max` and the meter is never indeterminate. |
+| `indeterminate` | input | `boolean` | `false` | Work of unknown length: no value is reported or drawn, whatever `value`/`percent` say. |
+| `buffer` | input | `number \| undefined` | `undefined` | How much is loaded ahead of the value (downloads, media), on the same scale as the value: 0-100 beside `percent`, `min`-`max` beside `value`. Drawn behind it on lines and rings. |
+| `segments` | input | `readonly AndesProgressSegment[]` | `[]` | The parts that add up to the value; they take precedence over `value`/`percent`. A line bar draws each one and lists them in a legend; the other shapes draw their sum. |
 | `type` | input | `AndesProgressType` | `'line'` | — |
 | `variant` | input | `AndesProgressVariant` | `'primary'` | — |
 | `status` | input | `AndesProgressStatus \| undefined` | `undefined` | — |
+| `thresholds` | input | `readonly AndesProgressThreshold[]` | `[]` | Colors by value range, for quotas: the highest `from` the percentage reaches picks the variant. A `success`/`exception` status and `strokeColor` win over it. |
 | `size` | input | `AndesProgressSize` | `'md'` | — |
 | `showInfo` | input | `boolean \| undefined` | `undefined` | Whether to render the percentage / status icon. Unset, it is on for `circle`/`dashboard` (an empty ring says nothing) and off for `line`, which keeps the bare-bar look. |
 | `format` | input | `AndesProgressFormat \| undefined` | `undefined` | Custom info content: a function `(percent, successPercent) => string` (its result is also used as `aria-valuetext`) or a template receiving `let-percent` and `successPercent`. |
@@ -91,6 +107,16 @@ interface AndesProgressPercentPosition {
   type?: 'inner' | 'outer';
 }
 
+interface AndesProgressSegment {
+  label: string;
+  /** An amount on the meter's `min`-`max` scale. */
+  value: number;
+  /** A palette name (`blue`, `purple`, ...) or any CSS color. Unset, a palette hue by position. */
+  color?: string;
+  /** What the legend shows for the amount. Unset, its share of the scale as `NN%`. */
+  text?: string;
+}
+
 type AndesProgressSize =
   | AndesProgressSizePreset
   | number
@@ -112,6 +138,11 @@ interface AndesProgressSuccess {
   strokeColor?: string;
 }
 
+interface AndesProgressThreshold {
+  from: number;
+  variant: AndesProgressVariant;
+}
+
 type AndesProgressType = 'line' | 'circle' | 'dashboard';
 
 type AndesProgressVariant = 'primary' | 'success' | 'warning' | 'danger';
@@ -119,4 +150,4 @@ type AndesProgressVariant = 'primary' | 'success' | 'warning' | 'danger';
 
 ## Tokens it reads
 
-`--andes-color-background`, `--andes-color-danger`, `--andes-color-danger-foreground`, `--andes-color-foreground`, `--andes-color-primary`, `--andes-color-primary-foreground`, `--andes-color-secondary`, `--andes-color-success`, `--andes-color-success-foreground`, `--andes-color-warning`, `--andes-color-warning-hover`, `--andes-em-1`, `--andes-font-family`, `--andes-font-size-xs`, `--andes-font-weight-medium`, `--andes-line-height-sm`, `--andes-motion-duration-2000ms`, `--andes-motion-duration-cycle-reduced`, `--andes-motion-duration-slower`, `--andes-motion-ease-in-out`, `--andes-px-2`, `--andes-radius-full`, `--andes-size-1-5`, `--andes-size-2`, `--andes-size-3`, `--andes-size-4`, `--andes-space-1`, `--andes-space-2`, `--andes-text-font-size`, `--andes-text-line-height`
+`--andes-color-background`, `--andes-color-danger`, `--andes-color-danger-foreground`, `--andes-color-foreground`, `--andes-color-muted-foreground`, `--andes-color-primary`, `--andes-color-primary-foreground`, `--andes-color-secondary`, `--andes-color-success`, `--andes-color-success-foreground`, `--andes-color-warning`, `--andes-color-warning-hover`, `--andes-em-1`, `--andes-font-family`, `--andes-font-size-xs`, `--andes-font-weight-medium`, `--andes-line-height-sm`, `--andes-motion-duration-2000ms`, `--andes-motion-duration-cycle-reduced`, `--andes-motion-duration-slower`, `--andes-motion-ease-in-out`, `--andes-px-2`, `--andes-radius-full`, `--andes-size-1-5`, `--andes-size-2`, `--andes-size-3`, `--andes-size-4`, `--andes-space-1`, `--andes-space-2`, `--andes-space-4`, `--andes-text-font-size`, `--andes-text-line-height`

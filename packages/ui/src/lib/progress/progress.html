@@ -71,6 +71,19 @@
         [style.stroke-dasharray]="railDasharray()"
         [style.stroke]="mergedRailColor() ?? null"
       />
+      @if (bufferPercent() !== undefined) {
+      <circle
+        class="andes-progress__circle-buffer"
+        cx="50"
+        cy="50"
+        [attr.r]="radius()"
+        [attr.stroke-width]="circleStrokeWidth()"
+        [attr.stroke-linecap]="strokeLinecap()"
+        [attr.transform]="circleTransform()"
+        [style.stroke-dasharray]="bufferDasharray()"
+        [style.opacity]="(bufferPercent() ?? 0) > 0 ? null : 0"
+      />
+      }
       <circle
         class="andes-progress__circle-indicator"
         cx="50"
@@ -133,6 +146,22 @@
       [style.height.px]="lineHeight()"
       [style.background-color]="mergedRailColor() ?? null"
     >
+      @if (parts().length > 0) {
+      <div class="andes-progress__segments">
+        @for (part of parts(); track $index) {
+        <div
+          class="andes-progress__segment"
+          [style.width.%]="part.width"
+          [style.background-color]="part.color"
+        ></div>
+        }
+      </div>
+      } @else { @if (bufferPercent() !== undefined) {
+      <div
+        class="andes-progress__buffer"
+        [style.width.%]="bufferPercent()"
+      ></div>
+      }
       <div
         class="andes-progress__indicator"
         [class.andes-progress__indicator--active]="
@@ -156,7 +185,7 @@
         [style.width.%]="successPercent()"
         [style.background-color]="success()?.strokeColor ?? null"
       ></div>
-      }
+      } }
     </div>
     @if (infoVisible() && !infoInner()) {
     <span class="andes-progress__info" aria-hidden="true">
@@ -166,6 +195,25 @@
   </div>
   }
 </div>
+
+@if (parts().length > 0) {
+<!-- Outside the meter: the children of a progressbar are presentational. -->
+<ul class="andes-progress__legend">
+  @for (part of parts(); track $index) {
+  <li class="andes-progress__legend-item">
+    <span
+      class="andes-progress__swatch"
+      aria-hidden="true"
+      [style.background-color]="part.color"
+    ></span>
+    <span>{{ part.label }}</span>&ngsp;<span
+      class="andes-progress__legend-value"
+      >{{ part.text }}</span
+    >
+  </li>
+  }
+</ul>
+}
 
 <ng-template #info>
   @switch (infoKind()) { @case ('template') {

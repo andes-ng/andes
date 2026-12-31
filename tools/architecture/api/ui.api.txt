@@ -3822,16 +3822,19 @@ class AndesProgress
   .ariaLabel
   .ariaLabelledby
   .ariaValuetext
+  .buffer
   .format
   .gapDegree
   .gapPlacement
   .gapPosition
+  .indeterminate
   .max
   .min
   .percent
   .percentPosition
   .railColor
   .rounding
+  .segments
   .showInfo
   .size
   .status
@@ -3840,6 +3843,7 @@ class AndesProgress
   .strokeLinecap
   .strokeWidth
   .success
+  .thresholds
   .trailColor
   .type
   .value
@@ -3855,6 +3859,11 @@ type AndesProgressLinecap
 interface AndesProgressPercentPosition
   .align
   .type
+interface AndesProgressSegment
+  .color
+  .label
+  .text
+  .value
 type AndesProgressSize
 type AndesProgressSizePreset
 type AndesProgressStatus
@@ -3863,6 +3872,9 @@ type AndesProgressStrokeColor
 interface AndesProgressSuccess
   .percent
   .strokeColor
+interface AndesProgressThreshold
+  .from
+  .variant
 type AndesProgressType
 type AndesProgressVariant
 class AndesQrCode

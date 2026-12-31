@@ -11,6 +11,9 @@ import clsx from 'clsx';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideX } from '@ng-icons/lucide';
 
+import type { AndesPaletteColor } from '../palette';
+import { resolvePaletteColor } from '../palette-color';
+
 export type AndesProgressVariant = 'primary' | 'success' | 'warning' | 'danger';
 
 /** Shape of the meter. `circle`/`dashboard` render an SVG ring instead of a bar. */
@@ -53,6 +56,23 @@ export type AndesProgressStrokeColor =
   string | string[] | AndesProgressGradient;
 
 export type AndesProgressLinecap = 'round' | 'butt' | 'square';
+
+/** From `from` percent (inclusive) upwards, the meter takes `variant`. */
+export interface AndesProgressThreshold {
+  from: number;
+  variant: AndesProgressVariant;
+}
+
+/** One part of a segmented meter, such as what one kind of file takes of a storage plan. */
+export interface AndesProgressSegment {
+  label: string;
+  /** An amount on the meter's `min`-`max` scale. */
+  value: number;
+  /** A palette name (`blue`, `purple`, ...) or any CSS color. Unset, a palette hue by position. */
+  color?: string;
+  /** What the legend shows for the amount. Unset, its share of the scale as `NN%`. */
+  text?: string;
+}
 
 /** The "already done" segment drawn on top of the main one. */
 export interface AndesProgressSuccess {
@@ -116,6 +136,21 @@ const GAP_ROTATION: Record<'top' | 'bottom' | 'left' | 'right', number> = {
 };
 
 let nextId = 0;
+
+/** Hues of the segments that name no color of their own, in order. */
+const SEGMENT_HUES = [
+  'blue',
+  'purple',
+  'teal',
+  'amber',
+  'pink',
+] as const satisfies readonly AndesPaletteColor[];
+
+/** One decimal at most, rounded down so it never reads "100%" before it is (the epsilon
+    absorbs float noise such as 0.57 / 1 * 100 = 56.99999999999999). */
+function percentText(percent: number): string {
+  return `${Math.floor(percent * 10 + 1e-6) / 10}%`;
+}
 
 function clampPercent(value: number | undefined | null): number {
   if (value === undefined || value === null || Number.isNaN(value)) {
@@ -192,7 +227,7 @@ function isGradient(
   viewProviders: [provideIcons({ lucideCheck, lucideX })],
   imports: [NgIcon, NgTemplateOutlet],
   templateUrl: './progress.html',
-  styleUrl: './progress.css',
+  styleUrls: ['../palette/palette.css', './progress.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     // The host custom element is a bare wrapper - the real `role="progressbar"`
@@ -214,9 +249,26 @@ export class AndesProgress {
    * the meter is never indeterminate.
    */
   readonly percent = input<number | undefined>(undefined);
+  /** Work of unknown length: no value is reported or drawn, whatever `value`/`percent` say. */
+  readonly indeterminate = input(false, { transform: booleanAttribute });
+  /**
+   * How much is loaded ahead of the value (downloads, media), on the same scale as the value:
+   * 0-100 beside `percent`, `min`-`max` beside `value`. Drawn behind it on lines and rings.
+   */
+  readonly buffer = input<number | undefined>(undefined);
+  /**
+   * The parts that add up to the value; they take precedence over `value`/`percent`. A line bar
+   * draws each one and lists them in a legend; the other shapes draw their sum.
+   */
+  readonly segments = input<readonly AndesProgressSegment[]>([]);
   readonly type = input<AndesProgressType>('line');
   readonly variant = input<AndesProgressVariant>('primary');
   readonly status = input<AndesProgressStatus | undefined>(undefined);
+  /**
+   * Colors by value range, for quotas: the highest `from` the percentage reaches picks the
+   * variant. A `success`/`exception` status and `strokeColor` win over it.
+   */
+  readonly thresholds = input<readonly AndesProgressThreshold[]>([]);
   readonly size = input<AndesProgressSize>('md');
   /**
    * Whether to render the percentage / status icon. Unset, it is on for `circle`/`dashboard`
@@ -277,26 +329,32 @@ export class AndesProgress {
   protected readonly gradientId = `andes-progress-gradient-${nextId++}`;
 
   protected readonly isIndeterminate = computed(
-    () => this.percent() === undefined && this.value() === null,
+    () =>
+      this.indeterminate() ||
+      (this.segments().length === 0 &&
+        this.percent() === undefined &&
+        this.value() === null),
   );
 
   /** Range reported to assistive tech: `percent` always reports on a 0-100 scale. */
   protected readonly range = computed(() => {
-    const percent = this.percent();
-    if (percent !== undefined) {
-      return {
-        min: 0,
-        max: 100,
-        value: clampPercent(percent) as number | null,
-      };
-    }
-    const value = this.value();
-    const min = this.min();
-    const max = this.max();
+    const segments = this.segments();
+    const percent = segments.length > 0 ? undefined : this.percent();
+    const min = percent === undefined ? this.min() : 0;
+    const max = percent === undefined ? this.max() : 100;
+    const value =
+      segments.length > 0
+        ? segments.reduce((sum, part) => sum + Math.max(0, part.value), min)
+        : percent === undefined
+          ? this.value()
+          : clampPercent(percent);
     return {
       min,
       max,
-      value: value === null ? null : Math.min(max, Math.max(min, value)),
+      value:
+        value === null || this.indeterminate()
+          ? null
+          : Math.min(max, Math.max(min, value)),
     };
   });
 
@@ -309,6 +367,15 @@ export class AndesProgress {
       return 0;
     }
     return max === min ? 0 : ((value - min) / (max - min)) * 100;
+  });
+
+  protected readonly bufferPercent = computed(() => {
+    const buffer = this.buffer();
+    if (buffer === undefined || this.isIndeterminate()) {
+      return undefined;
+    }
+    const { min, max } = this.range();
+    return clampPercent(max === min ? 0 : ((buffer - min) / (max - min)) * 100);
   });
 
   protected readonly successPercent = computed(() => {
@@ -336,7 +403,24 @@ export class AndesProgress {
     () => this.status() ?? 'normal',
   );
 
-  /** Status wins over variant: `success`/`exception` always paint green/red. */
+  private readonly thresholdVariant = computed(() => {
+    if (this.isIndeterminate()) {
+      return undefined;
+    }
+    const percent = this.mergedPercent();
+    let reached: AndesProgressThreshold | undefined;
+    for (const threshold of this.thresholds()) {
+      if (
+        percent >= threshold.from &&
+        (!reached || threshold.from > reached.from)
+      ) {
+        reached = threshold;
+      }
+    }
+    return reached?.variant;
+  });
+
+  /** Status wins over the ranges and the variant: `success`/`exception` paint green/red. */
   protected readonly color = computed<AndesProgressColor>(() => {
     switch (this.mergedStatus()) {
       case 'success':
@@ -344,7 +428,7 @@ export class AndesProgress {
       case 'exception':
         return 'danger';
       default:
-        return this.variant();
+        return this.thresholdVariant() ?? this.variant();
     }
   });
 
@@ -427,9 +511,7 @@ export class AndesProgress {
     if (typeof format === 'function' && !(format instanceof TemplateRef)) {
       return format(this.mergedPercent(), this.successPercent());
     }
-    // One decimal at most, rounded down so the text never reads "100%" before it is (the
-    // epsilon absorbs float noise such as 0.57 / 1 * 100 = 56.99999999999999).
-    return `${Math.floor(this.mergedPercent() * 10 + 1e-6) / 10}%`;
+    return percentText(this.mergedPercent());
   });
 
   /**
@@ -494,6 +576,33 @@ export class AndesProgress {
       .map((stop) => `${stop.color} ${stop.offset}%`)
       .join(', ');
     return `linear-gradient(${color.direction ?? 'to right'}, ${stops})`;
+  });
+
+  // --- Segments ---------------------------------------------------------------
+
+  /** Widths are cut off at the end of the scale; the legend keeps each part's own share. */
+  protected readonly parts = computed(() => {
+    if (this.isIndeterminate() || this.isCircle() || this.stepCount() > 0) {
+      return [];
+    }
+    const { min, max } = this.range();
+    let used = 0;
+    return this.segments().map((segment, index) => {
+      const share =
+        max === min ? 0 : (Math.max(0, segment.value) / (max - min)) * 100;
+      const width = Math.min(share, 100 - used);
+      used += width;
+      const color =
+        segment.color ??
+        SEGMENT_HUES[index % SEGMENT_HUES.length] ??
+        SEGMENT_HUES[0];
+      return {
+        label: segment.label,
+        text: segment.text ?? percentText(share),
+        color: resolvePaletteColor(color) ?? color,
+        width,
+      };
+    });
   });
 
   // --- Steps ----------------------------------------------------------------
@@ -622,6 +731,9 @@ export class AndesProgress {
   );
   protected readonly successDasharray = computed(() =>
     this.arcDash(this.successPercent() ?? 0),
+  );
+  protected readonly bufferDasharray = computed(() =>
+    this.arcDash(this.bufferPercent() ?? 0),
   );
 
   /** Linear gradient stops, or null when the stroke is a solid color. */

@@ -202,7 +202,10 @@ describe('AndesCommand', () => {
         );
         expect(heading?.textContent?.trim()).toBeTruthy();
       }
-      expect(ctx.root.querySelectorAll('[role="separator"]')).toHaveLength(1);
+      // A listbox may only own options and groups, so the line is decoration.
+      const line = ctx.root.querySelector('.andes-command__separator');
+      expect(line?.getAttribute('role')).toBe('presentation');
+      expect(line?.getAttribute('aria-hidden')).toBe('true');
     });
 
     it('marks disabled items, and shows icons, descriptions and shortcuts', () => {
@@ -238,12 +241,16 @@ describe('AndesCommand', () => {
       type(ctx, 'sett');
 
       expect(ctx.values()).toEqual(['settings']);
-      expect(ctx.root.querySelectorAll('[role="separator"]')).toHaveLength(0);
+      expect(
+        ctx.root.querySelectorAll('.andes-command__separator'),
+      ).toHaveLength(0);
       expect(ctx.root.querySelectorAll('[role="group"]')).toHaveLength(1);
 
       type(ctx, '');
       expect(ctx.options()).toHaveLength(8);
-      expect(ctx.root.querySelectorAll('[role="separator"]')).toHaveLength(1);
+      expect(
+        ctx.root.querySelectorAll('.andes-command__separator'),
+      ).toHaveLength(1);
     });
 
     it('is fuzzy, ignoring case and accents', () => {
@@ -577,7 +584,7 @@ describe('AndesCommand', () => {
         ctx.root.querySelector('.andes-command__crumb')?.textContent?.trim(),
       ).toBe('Search projects…');
       const back = ctx.root.querySelector(
-        '.andes-command__back',
+        '.andes-command__back button',
       ) as HTMLButtonElement;
       expect(back.getAttribute('aria-label')).toBe('Back');
 
@@ -718,12 +725,6 @@ describe('AndesCommand', () => {
           .split('\n')
           .filter((line) => /^\s*[>+~]/.test(line)),
       ).toEqual([]);
-    });
-
-    it('slows the spinner under reduced motion', () => {
-      expect(css()).toMatch(
-        /prefers-reduced-motion: reduce\) \{\s*\.andes-command__spinner \{\s*animation-duration: var\(--andes-motion-duration-1500ms, 1\.5s\)/,
-      );
     });
   });
 });

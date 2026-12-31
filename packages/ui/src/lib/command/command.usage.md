@@ -21,5 +21,7 @@ A searchable list of actions or destinations driven from the keyboard. `andes-co
   [(open)]="paletteOpen"
   [items]="commands"
   hotkey="mod+k"
+  recentKey="app.commands"
+  showHints
 />
 ```

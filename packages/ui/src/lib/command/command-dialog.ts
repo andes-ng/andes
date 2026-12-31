@@ -11,9 +11,11 @@ import {
   computed,
   DOCUMENT,
   effect,
+  ElementRef,
   inject,
   input,
   model,
+  numberAttribute,
   output,
   type TemplateRef,
   untracked,
@@ -29,9 +31,20 @@ import {
   andesCommandMatchesHotkey,
   andesCommandParseHotkey,
 } from './command-keys';
+import {
+  andesCommandReadRecents,
+  andesCommandRememberRecent,
+} from './command-recents';
+import {
+  andesCommandIsBehindModal,
+  andesCommandShortcutFinder,
+  type AndesCommandShortcutHit,
+} from './command-shortcuts';
+import { ANDES_COMMAND_IN_DIALOG } from './command-token';
 import type {
   AndesCommandEntry,
   AndesCommandFilter,
+  AndesCommandHintLabels,
   AndesCommandItem,
   AndesCommandItemContext,
   AndesCommandSelectEvent,
@@ -68,11 +81,16 @@ export const ANDES_COMMAND_BACKDROP_CLASS = 'andes-command-backdrop';
   // view, so the stylesheet that places them cannot be scoped to it.
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [provideAndesOverlay()],
+  providers: [
+    provideAndesOverlay(),
+    { provide: ANDES_COMMAND_IN_DIALOG, useValue: true },
+  ],
 })
 export class AndesCommandDialog {
   private readonly overlay = inject(AndesOverlayPrimitive);
   private readonly document = inject(DOCUMENT);
+  private readonly host =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly panel = viewChild<TemplateRef<unknown>>('panel');
 
   /** Whether the dialog is open. Two-way bindable. */
@@ -102,6 +120,15 @@ export class AndesCommandDialog {
   readonly loading = input(false, { transform: booleanAttribute });
   readonly highlight = input(true, { transform: booleanAttribute });
   readonly vimBindings = input(false, { transform: booleanAttribute });
+  /** As on `andes-command`; closed, the dialog also takes sequences such as `'G D'`. */
+  readonly itemShortcuts = input(true, { transform: booleanAttribute });
+  readonly showHints = input(false, { transform: booleanAttribute });
+  readonly hintLabels = input<AndesCommandHintLabels>({});
+  readonly errorText = input<string | null>(null);
+  readonly searchDebounce = input(300, { transform: numberAttribute });
+  readonly recentKey = input<string | null>(null);
+  readonly maxRecent = input(5, { transform: numberAttribute });
+  readonly recentHeading = input('Recent');
   readonly placeholder = input('Type a command or search…');
   readonly emptyText = input('No results found.');
   readonly loadingText = input('Loading…');
@@ -117,6 +144,8 @@ export class AndesCommandDialog {
 
   /** An item was selected. */
   readonly itemSelected = output<AndesCommandSelectEvent>();
+  /** The search after typing paused, as on `andes-command`. */
+  readonly searchSettled = output<string>();
 
   protected readonly panelClasses = computed(() =>
     clsx('andes-command-dialog', this.panelClass()),
@@ -177,29 +206,65 @@ export class AndesCommandDialog {
       });
     });
 
-    // The global shortcut.
+    // The global shortcuts: the one that toggles the dialog, then, while it is closed, those of
+    // the items. Open, the command inside takes the items' own.
+    const findShortcut = andesCommandShortcutFinder();
     effect((onCleanup) => {
       const hotkey = andesCommandParseHotkey(this.hotkey());
-      if (!hotkey) {
-        return;
-      }
       const apple = andesCommandIsApplePlatform(
         this.document.defaultView?.navigator,
       );
       const listener = (event: KeyboardEvent) => {
         if (
-          event.repeat ||
-          event.isComposing ||
-          !andesCommandMatchesHotkey(event, hotkey, apple)
+          hotkey &&
+          andesCommandMatchesHotkey(event, hotkey, apple) &&
+          !event.repeat &&
+          !event.isComposing
+        ) {
+          event.preventDefault();
+          this.open.update((open) => !open);
+          return;
+        }
+        if (
+          this.open() ||
+          !this.itemShortcuts() ||
+          andesCommandIsBehindModal(event, this.host)
         ) {
           return;
         }
-        event.preventDefault();
-        this.open.update((open) => !open);
+        const hit = findShortcut(event, this.items(), {
+          sequences: true,
+          platform: apple ? 'mac' : 'windows',
+        });
+        if (hit) {
+          event.preventDefault();
+          this.run(hit);
+        }
       };
       this.document.addEventListener('keydown', listener);
       onCleanup(() => this.document.removeEventListener('keydown', listener));
     });
+  }
+
+  private run({ item, pages }: AndesCommandShortcutHit): void {
+    if (item.children) {
+      this.pages.set([...pages, item]);
+      this.open.set(true);
+      return;
+    }
+    const key = this.recentKey();
+    if (key) {
+      const view = this.document.defaultView;
+      andesCommandRememberRecent(
+        view,
+        key,
+        andesCommandReadRecents(view, key),
+        item.value,
+        this.maxRecent(),
+      );
+    }
+    item.action?.(item);
+    this.itemSelected.emit({ item, pages });
   }
 
   /** Opens the dialog. */

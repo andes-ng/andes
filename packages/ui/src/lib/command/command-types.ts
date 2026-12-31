@@ -14,7 +14,8 @@ export interface AndesCommandItem<D = unknown> {
   readonly icon?: string | TemplateRef<unknown>;
   /**
    * The keyboard shortcut shown at the end of the row: `'Mod+K'` (`Mod` is Command on Apple
-   * platforms and Control elsewhere) or the keys as an array. Display only.
+   * platforms and Control elsewhere) or the keys as an array. `'G D'` or `['G', 'D']` is a
+   * sequence. Pressing it runs the item unless `itemShortcuts` is off.
    */
   readonly shortcut?: string | readonly string[];
   /** Shown but not selectable, and skipped by the arrow keys. */
@@ -60,6 +61,16 @@ export interface AndesCommandSelectEvent<D = unknown> {
   readonly item: AndesCommandItem<D>;
   /** The nested pages that were open, outermost first. */
   readonly pages: readonly AndesCommandItem[];
+}
+
+/** The words of the key hints under the list. */
+export interface AndesCommandHintLabels {
+  readonly navigate?: string;
+  readonly select?: string;
+  /** Escape on a nested page. Defaults to `backLabel`. */
+  readonly back?: string;
+  /** Escape in a dialog, on the first page. */
+  readonly close?: string;
 }
 
 /** Template context for a custom item. */

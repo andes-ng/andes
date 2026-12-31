@@ -1,36 +1,41 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { Component, computed, signal, viewChild } from '@angular/core';
+import {
+  moduleMetadata,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
+import { CAPTION, StoryCommandIcons } from '../../testing/command-story-kit';
 import { AndesButton } from '../button';
 import { AndesCommand } from './command';
-import { AndesCommandDialog } from './command-dialog';
-import type {
-  AndesCommandEntry,
-  AndesCommandItem,
-  AndesCommandSelectEvent,
-} from './command-types';
+import type { AndesCommandEntry, AndesCommandItem } from './command-types';
 
 const NAVIGATION: AndesCommandEntry[] = [
   {
     heading: 'Suggestions',
     items: [
-      { value: 'dashboard', label: 'Dashboard', icon: '▦', shortcut: 'G D' },
+      {
+        value: 'dashboard',
+        label: 'Dashboard',
+        icon: 'lucideHouse',
+        shortcut: 'G D',
+      },
       {
         value: 'orders',
         label: 'Sales orders',
-        icon: '🧾',
+        icon: 'lucideShoppingCart',
         shortcut: ['G', 'O'],
       },
       {
         value: 'customers',
         label: 'Customers',
-        icon: '👥',
+        icon: 'lucideUsers',
         keywords: ['clients', 'accounts'],
       },
       {
         value: 'invoices',
         label: 'Invoices',
-        icon: '💳',
+        icon: 'lucideReceipt',
         description: 'Billing',
       },
     ],
@@ -39,171 +44,40 @@ const NAVIGATION: AndesCommandEntry[] = [
   {
     heading: 'Settings',
     items: [
-      { value: 'profile', label: 'Profile', icon: '👤', shortcut: 'Mod+P' },
+      {
+        value: 'profile',
+        label: 'Profile',
+        icon: 'lucideUser',
+        shortcut: 'Mod+P',
+      },
       {
         value: 'appearance',
         label: 'Appearance',
-        icon: '🎨',
+        icon: 'lucidePalette',
         keywords: ['theme', 'dark', 'light'],
       },
-      { value: 'billing', label: 'Billing', icon: '🧮', disabled: true },
+      {
+        value: 'billing',
+        label: 'Billing',
+        icon: 'lucideCreditCard',
+        disabled: true,
+      },
       {
         value: 'shortcuts',
         label: 'Keyboard shortcuts',
-        icon: '⌨',
+        icon: 'lucideKeyboard',
         shortcut: 'Mod+/',
       },
     ],
   },
 ];
 
-const WITH_PAGES: AndesCommandEntry[] = [
-  {
-    heading: 'Actions',
-    items: [
-      {
-        value: 'new-order',
-        label: 'Create sales order',
-        icon: '➕',
-        shortcut: 'Mod+N',
-      },
-      {
-        value: 'projects',
-        label: 'Search projects…',
-        icon: '📁',
-        placeholder: 'Find a project',
-        children: [
-          { value: 'alpha', label: 'Project Alpha', description: 'Warehouse' },
-          { value: 'beta', label: 'Project Beta', description: 'Finance' },
-          {
-            value: 'archive',
-            label: 'Archived…',
-            placeholder: 'Find an archived project',
-            children: [
-              { value: 'old-1', label: 'Legacy rollout' },
-              { value: 'old-2', label: 'Migration 2019' },
-            ],
-          },
-        ],
-      },
-      {
-        value: 'team',
-        label: 'Find a teammate…',
-        icon: '🙋',
-        children: [
-          { value: 'ana', label: 'Ana Torres' },
-          { value: 'luis', label: 'Luis Rojas' },
-          { value: 'maria', label: 'Maria Soto' },
-        ],
-      },
-    ],
-  },
-  { separator: true },
-  {
-    heading: 'Help',
-    items: [{ value: 'docs', label: 'Documentation', icon: '📖' }],
-  },
-];
-
-const CAPTION =
-  'font-family: var(--andes-font-family), sans-serif; font-size: 0.75rem; line-height: 1.25rem; color: var(--andes-color-muted-foreground);';
-
-/** Server-side filtering: the list is replaced a moment after each keystroke. */
-@Component({
-  selector: 'andes-story-async-command',
-  imports: [AndesCommand],
-  template: `
-    <div style="width: 30rem;">
-      <andes-command
-        [items]="items()"
-        [shouldFilter]="false"
-        [loading]="loading()"
-        [(search)]="search"
-        placeholder="Search customers on the server…"
-        label="Customers"
-        (itemSelected)="last.set($event.item.label ?? $event.item.value)"
-      />
-      <p style="${CAPTION}">Selected: {{ last() || 'nothing yet' }}</p>
-    </div>
-  `,
-})
-class StoryAsyncCommand {
-  private static readonly CUSTOMERS = [
-    'Acme Corporation',
-    'Andes Logistics',
-    'Bright Foods',
-    'Cordillera Mining',
-    'Delta Textiles',
-    'Pacifico Energy',
-    'Quipu Software',
-  ];
-  protected readonly search = signal('');
-  protected readonly items = signal<AndesCommandEntry[]>([]);
-  protected readonly loading = signal(false);
-  protected readonly last = signal('');
-  private timer: ReturnType<typeof setTimeout> | undefined;
-
-  constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
-    this.query('');
-  }
-
-  protected query(search: string): void {
-    clearTimeout(this.timer);
-    this.loading.set(true);
-    this.timer = setTimeout(() => {
-      const needle = search.toLowerCase();
-      this.items.set(
-        StoryAsyncCommand.CUSTOMERS.filter((name) =>
-          name.toLowerCase().includes(needle),
-        ).map((name) => ({ value: name, label: name })),
-      );
-      this.loading.set(false);
-    }, 600);
-  }
-}
-
-/** The palette in a dialog, with the global shortcut and a trigger that shows it. */
-@Component({
-  selector: 'andes-story-command-dialog',
-  imports: [AndesButton, AndesCommandDialog],
-  template: `
-    <div
-      style="display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; width: 26rem;"
-    >
-      <andes-button variant="outline" (click)="open.set(true)">
-        Open command menu
-      </andes-button>
-      <p style="${CAPTION}">
-        Press Ctrl+K (Command+K on a Mac) anywhere on this page. Escape or a
-        click on the backdrop closes it.
-      </p>
-      <p style="${CAPTION}">Last command: {{ last() || 'none' }}</p>
-    </div>
-    <andes-command-dialog
-      [(open)]="open"
-      [items]="items"
-      label="Command menu"
-      (itemSelected)="onSelected($event)"
-    />
-  `,
-})
-class StoryCommandDialog {
-  protected readonly open = signal(false);
-  protected readonly last = signal('');
-  protected readonly items = WITH_PAGES;
-
-  protected onSelected(event: AndesCommandSelectEvent): void {
-    const trail = event.pages.map((page) => page.label ?? page.value);
-    this.last.set([...trail, event.item.label ?? event.item.value].join(' / '));
-  }
-}
-
 /** A controlled active item: the buttons move it, the arrow keys follow. */
 @Component({
   selector: 'andes-story-controlled-command',
-  imports: [AndesButton, AndesCommand],
+  imports: [AndesButton, AndesCommand, StoryCommandIcons],
   template: `
+    <andes-story-command-icons />
     <div
       style="display: flex; flex-direction: column; gap: 0.75rem; width: 30rem;"
     >
@@ -221,13 +95,16 @@ class StoryCommandDialog {
           >Invoices</andes-button
         >
       </div>
-      <andes-command [items]="items" [(value)]="value" [autoFocus]="false" />
+      <andes-command [items]="items()" [(value)]="value" [autoFocus]="false" />
       <p style="${CAPTION}">Active item: {{ value() }}</p>
     </div>
   `,
 })
 class StoryControlledCommand {
-  protected readonly items = NAVIGATION;
+  private readonly icons = viewChild(StoryCommandIcons);
+  protected readonly items = computed(
+    () => this.icons()?.decorate(NAVIGATION) ?? [],
+  );
   protected readonly value = signal<string | null>('profile');
 }
 
@@ -235,11 +112,12 @@ const meta: Meta<AndesCommand> = {
   title: 'Navigation/Command',
   component: AndesCommand,
   tags: ['autodocs'],
+  decorators: [moduleMetadata({ imports: [StoryCommandIcons] })],
   parameters: {
     docs: {
       description: {
         component:
-          'A searchable list of commands: a search box over items grouped under headings, filtered and ranked as you type with a fuzzy match, with the matched letters highlighted. Focus stays in the search box while the arrow keys move through the list (Home and End jump to the ends, Enter selects). Items can carry icons, keywords, shortcuts and a nested page; the command dialog opens the same list over a scrim with a global shortcut.',
+          'A searchable list of commands: a search box over items grouped under headings, filtered and ranked as you type with a fuzzy match, with the matched letters highlighted. Focus stays in the search box while the arrow keys move through the list (Home and End jump to the ends, Enter selects). Items can carry icons, keywords, shortcuts that run them and a nested page; the command dialog opens the same list over a scrim with a global shortcut.',
       },
     },
   },
@@ -249,6 +127,8 @@ const meta: Meta<AndesCommand> = {
     highlight: { control: 'boolean' },
     loading: { control: 'boolean' },
     vimBindings: { control: 'boolean' },
+    showHints: { control: 'boolean' },
+    itemShortcuts: { control: 'boolean' },
     placeholder: { control: 'text' },
     emptyText: { control: 'text' },
     loadingText: { control: 'text' },
@@ -260,22 +140,27 @@ const meta: Meta<AndesCommand> = {
     highlight: true,
     loading: false,
     vimBindings: false,
+    showHints: false,
+    itemShortcuts: true,
     placeholder: 'Type a command or search…',
     emptyText: 'No results found.',
     loadingText: 'Loading…',
     label: 'Command menu',
   },
   render: (args) => ({
-    props: { ...args, items: NAVIGATION },
+    props: { ...args, entries: NAVIGATION },
     template: `
+      <andes-story-command-icons #icons />
       <div style="width: 30rem;">
         <andes-command
-          [items]="items"
+          [items]="icons.decorate(entries)"
           [shouldFilter]="shouldFilter"
           [loop]="loop"
           [highlight]="highlight"
           [loading]="loading"
           [vimBindings]="vimBindings"
+          [showHints]="showHints"
+          [itemShortcuts]="itemShortcuts"
           [placeholder]="placeholder"
           [emptyText]="emptyText"
           [loadingText]="loadingText"
@@ -304,40 +189,20 @@ export const Default: Story = {};
  */
 export const States: Story = {
   render: () => ({
-    props: { items: NAVIGATION },
+    props: { entries: NAVIGATION },
     template: `
+      <andes-story-command-icons #icons />
       <div style="display: flex; flex-direction: column; gap: 1.5rem; width: 30rem;">
         <div>
           <p style="${CAPTION}">Custom empty text: type a word that matches nothing.</p>
-          <andes-command [items]="items" emptyText="Nothing here. Try another word." label="Empty state" [autoFocus]="false" />
+          <andes-command [items]="icons.decorate(entries)" emptyText="Nothing here. Try another word." label="Empty state" [autoFocus]="false" />
         </div>
         <div>
           <p style="${CAPTION}">loading</p>
-          <andes-command [items]="items" [loading]="true" label="Loading" [autoFocus]="false" />
+          <andes-command [items]="icons.decorate(entries)" [loading]="true" [itemShortcuts]="false" label="Loading" [autoFocus]="false" />
         </div>
       </div>
     `,
-  }),
-};
-
-/** An item with `children` opens a page. Backspace in an empty box, or Escape, goes back. */
-export const NestedPages: Story = {
-  render: () => ({
-    props: { items: WITH_PAGES },
-    template: `
-      <div style="width: 30rem;">
-        <andes-command [items]="items" [autoFocus]="false" label="Actions" />
-        <p style="${CAPTION}">Open "Search projects…", then "Archived…"; press Backspace to go back.</p>
-      </div>
-    `,
-  }),
-};
-
-/** `shouldFilter="false"`: the list is whatever the server returned; `search` reports the text. */
-export const ServerSideFiltering: Story = {
-  render: () => ({
-    moduleMetadata: { imports: [StoryAsyncCommand] },
-    template: `<andes-story-async-command />`,
   }),
 };
 
@@ -354,7 +219,7 @@ export const Customization: Story = {
         { value: 'late', label: 'Warehouse south', data: 'late' },
         { value: 'off', label: 'Warehouse east', data: 'off' },
       ] as AndesCommandItem[],
-      items: NAVIGATION,
+      entries: NAVIGATION,
       startsWith: (item: AndesCommandItem, search: string) =>
         (item.label ?? item.value)
           .toLowerCase()
@@ -363,6 +228,7 @@ export const Customization: Story = {
           : 0,
     },
     template: `
+      <andes-story-command-icons #icons />
       <div style="display: flex; flex-direction: column; gap: 1.5rem; width: 30rem;">
         <div>
           <p style="${CAPTION}">Custom row template</p>
@@ -380,7 +246,7 @@ export const Customization: Story = {
         </div>
         <div>
           <p style="${CAPTION}">Custom filter: only names that start with the text</p>
-          <andes-command [items]="items" [filter]="startsWith" label="Starts with" [autoFocus]="false" />
+          <andes-command [items]="icons.decorate(entries)" [filter]="startsWith" [itemShortcuts]="false" label="Starts with" [autoFocus]="false" />
         </div>
       </div>
     `,
@@ -392,15 +258,6 @@ export const ControlledValue: Story = {
   render: () => ({
     moduleMetadata: { imports: [StoryControlledCommand] },
     template: `<andes-story-controlled-command />`,
-  }),
-};
-
-/** In a dialog: Ctrl+K or Command+K anywhere opens it, focus is trapped, Escape closes it. */
-export const InADialog: Story = {
-  parameters: { layout: 'padded' },
-  render: () => ({
-    moduleMetadata: { imports: [StoryCommandDialog] },
-    template: `<andes-story-command-dialog />`,
   }),
 };
 

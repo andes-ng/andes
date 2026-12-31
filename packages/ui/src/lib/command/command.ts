@@ -2,6 +2,7 @@ import { AndesListNavigation } from '@andes-ng/primitives';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -12,7 +13,9 @@ import {
   inject,
   input,
   model,
+  numberAttribute,
   output,
+  signal,
   TemplateRef,
   untracked,
   viewChild,
@@ -21,8 +24,13 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideChevronLeft,
   lucideChevronRight,
+  lucideCircleAlert,
   lucideSearch,
 } from '@ng-icons/lucide';
+
+import { AndesButton } from '../button';
+import { AndesKbd } from '../kbd';
+import { AndesSpinner } from '../spinner';
 
 import {
   andesCommandMatch,
@@ -34,12 +42,22 @@ import {
   andesCommandShortcutKeys,
 } from './command-keys';
 import { AndesCommandOption } from './command-option';
-import { ANDES_COMMAND } from './command-token';
+import {
+  andesCommandReadRecents,
+  andesCommandRememberRecent,
+} from './command-recents';
+import {
+  andesCommandIsBehindModal,
+  andesCommandShortcutFinder,
+  andesCommandWalk,
+} from './command-shortcuts';
+import { ANDES_COMMAND, ANDES_COMMAND_IN_DIALOG } from './command-token';
 import {
   andesCommandIsGroup,
   andesCommandIsSeparator,
   type AndesCommandEntry,
   type AndesCommandFilter,
+  type AndesCommandHintLabels,
   type AndesCommandItem,
   type AndesCommandItemContext,
   type AndesCommandSelectEvent,
@@ -107,12 +125,25 @@ let generation = 0;
 @Component({
   selector: 'andes-command',
   viewProviders: [
-    provideIcons({ lucideChevronLeft, lucideChevronRight, lucideSearch }),
+    provideIcons({
+      lucideChevronLeft,
+      lucideChevronRight,
+      lucideCircleAlert,
+      lucideSearch,
+    }),
   ],
-  imports: [NgIcon, NgTemplateOutlet, AndesCommandOption],
+  imports: [
+    AndesButton,
+    AndesCommandOption,
+    AndesKbd,
+    AndesSpinner,
+    NgIcon,
+    NgTemplateOutlet,
+  ],
   templateUrl: './command.html',
   styleUrl: './command.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown)': 'onDocumentKeydown($event)' },
   providers: [
     AndesListNavigation,
     { provide: ANDES_COMMAND, useExisting: forwardRef(() => AndesCommand) },
@@ -120,9 +151,14 @@ let generation = 0;
 })
 export class AndesCommand {
   private readonly navigation = inject(AndesListNavigation);
-  private readonly apple = andesCommandIsApplePlatform(
-    inject(DOCUMENT).defaultView?.navigator,
-  );
+  private readonly view = inject(DOCUMENT).defaultView;
+  private readonly apple = andesCommandIsApplePlatform(this.view?.navigator);
+  private readonly recents = signal<readonly string[]>([]);
+  private readonly host =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly findShortcut = andesCommandShortcutFinder();
+  protected readonly inDialog =
+    inject(ANDES_COMMAND_IN_DIALOG, { optional: true }) ?? false;
   private readonly inputRef =
     viewChild.required<ElementRef<HTMLInputElement>>('input');
   private readonly listRef =
@@ -160,6 +196,32 @@ export class AndesCommand {
   readonly vimBindings = input(false, { transform: booleanAttribute });
   /** Focus the search box when the command first renders. Default `true`. */
   readonly autoFocus = input(true, { transform: booleanAttribute });
+  /**
+   * Run an item when its `shortcut` is pressed. A combination with `Mod`, `Ctrl`, `Meta` or
+   * `Alt` runs from anywhere on the page; a sequence (`'G D'`) only runs in the dialog while it
+   * is closed and nothing is being typed. Default `true`.
+   */
+  readonly itemShortcuts = input(true, { transform: booleanAttribute });
+  /** Show the keys that move, select and leave under the list. */
+  readonly showHints = input(false, { transform: booleanAttribute });
+  /** Other words for the key hints. */
+  readonly hintLabels = input<AndesCommandHintLabels>({});
+  /**
+   * Set it when a search failed: it is shown and announced in place of the list, and cleared by
+   * setting it to `null`. While `loading` the loading row shows instead.
+   */
+  readonly errorText = input<string | null>(null);
+  /** How long typing has to pause before `searchSettled`, in milliseconds. */
+  readonly searchDebounce = input(300, { transform: numberAttribute });
+  /**
+   * Set it to list the items picked lately above the others while the search is empty. It is
+   * the key they are kept under in the browser's local storage, so give each palette its own.
+   */
+  readonly recentKey = input<string | null>(null);
+  /** How many recent items are kept. */
+  readonly maxRecent = input(5, { transform: numberAttribute });
+  /** The heading of the recent items. */
+  readonly recentHeading = input('Recent');
 
   readonly placeholder = input('Type a command or search…');
   readonly emptyText = input('No results found.');
@@ -179,6 +241,12 @@ export class AndesCommand {
 
   /** An item was selected (an item that opens a page is not "selected", the page opens). */
   readonly itemSelected = output<AndesCommandSelectEvent>();
+  /** The search after typing paused: what to send to a server. */
+  readonly searchSettled = output<string>();
+
+  protected readonly failed = computed(
+    () => !this.loading() && !!this.errorText(),
+  );
 
   protected readonly listId = `andes-command-list-${nextId++}`;
   private readonly headingPrefix = `andes-command-heading-${nextId++}`;
@@ -241,6 +309,34 @@ export class AndesCommand {
     };
 
     const units: { row: AndesCommandRow; score: number; order: number }[] = [];
+    if (this.failed()) {
+      return [];
+    }
+    if (this.recentKey() && !search && this.pages().length === 0) {
+      const known = andesCommandWalk(this.items());
+      const recent = this.recents()
+        .slice(0, this.maxRecent())
+        .flatMap((value, i) => {
+          const hit = known.find(
+            ({ item }) => item.value === value && !item.children,
+          );
+          return (hit && itemRow(hit.item, `recent.${i}`)) || [];
+        });
+      if (recent.length > 0) {
+        units.push({
+          row: {
+            kind: 'group',
+            key: `${stamp}:recent`,
+            heading: this.recentHeading(),
+            headingId: `${this.headingPrefix}-recent-items`,
+            items: recent,
+            score: 1,
+          },
+          score: 1,
+          order: -1,
+        });
+      }
+    }
     this.entries().forEach((entry, order) => {
       if (andesCommandIsSeparator(entry)) {
         if (!filtering) {
@@ -311,6 +407,9 @@ export class AndesCommand {
     if (this.loading()) {
       return this.loadingText();
     }
+    if (this.failed()) {
+      return this.errorText();
+    }
     if (!this.hasItems()) {
       return this.emptyText();
     }
@@ -338,6 +437,36 @@ export class AndesCommand {
       if (this.autoFocus()) {
         this.focus();
       }
+    });
+
+    // Storage is the browser's, so it is read once rendered there.
+    afterRenderEffect(() => {
+      const key = this.recentKey();
+      const stored = key ? andesCommandReadRecents(this.view, key) : [];
+      if (stored.length > 0) {
+        // They arrive after the first rows: the list starts over, on the latest one.
+        this.lastSearch = null;
+      }
+      this.recents.set(stored);
+    });
+
+    // The search the debounce last reported; the one it starts with is nobody's typing.
+    let settled: string | undefined;
+    effect((onCleanup) => {
+      const search = this.search();
+      const delay = this.searchDebounce();
+      if (settled === undefined) {
+        settled = search;
+        return;
+      }
+      if (search === settled) {
+        return;
+      }
+      const timer = setTimeout(() => {
+        settled = search;
+        this.searchSettled.emit(search);
+      }, delay);
+      onCleanup(() => clearTimeout(timer));
     });
 
     // Rows are created anew whenever the list changes, so the active row is chosen again each
@@ -441,14 +570,53 @@ export class AndesCommand {
     if (item.disabled) {
       return;
     }
+    // A recent item is picked on the first page, though it may live on a nested one.
+    const pages = this.pages().length
+      ? this.pages()
+      : (andesCommandWalk(this.items()).find((hit) => hit.item === item)
+          ?.pages ?? []);
+    this.run(item, pages);
+  }
+
+  private run(
+    item: AndesCommandItem,
+    pages: readonly AndesCommandItem[],
+  ): void {
     if (item.children) {
-      this.pages.update((pages) => [...pages, item]);
+      this.pages.set([...pages, item]);
       this.search.set('');
       this.focus();
       return;
     }
+    const key = this.recentKey();
+    if (key) {
+      this.recents.set(
+        andesCommandRememberRecent(
+          this.view,
+          key,
+          this.recents(),
+          item.value,
+          this.maxRecent(),
+        ),
+      );
+    }
     item.action?.(item);
-    this.itemSelected.emit({ item, pages: this.pages() });
+    this.itemSelected.emit({ item, pages });
+  }
+
+  protected onDocumentKeydown(event: KeyboardEvent): void {
+    if (!this.itemShortcuts() || andesCommandIsBehindModal(event, this.host)) {
+      return;
+    }
+    // A command on screen is an open palette: sequences stay with whoever is typing in it.
+    const hit = this.findShortcut(event, this.items(), {
+      sequences: false,
+      platform: this.apple ? 'mac' : 'windows',
+    });
+    if (hit) {
+      event.preventDefault();
+      this.run(hit.item, hit.pages);
+    }
   }
 
   protected isTemplate(value: unknown): value is TemplateRef<unknown> {

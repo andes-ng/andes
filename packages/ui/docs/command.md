@@ -29,6 +29,8 @@ import { AndesCommand, AndesCommandDialog } from '@andes-ng/ui';
   [(open)]="paletteOpen"
   [items]="commands"
   hotkey="mod+k"
+  recentKey="app.commands"
+  showHints
 />
 ```
 
@@ -74,6 +76,14 @@ to the ends, `Enter` selects. The list is announced as a combobox with
 | `highlight` | input | `boolean` | `true` | Highlight the part of each label the search matched. Default `true`. |
 | `vimBindings` | input | `boolean` | `false` | Also move with Ctrl+N / Ctrl+J (next) and Ctrl+P / Ctrl+K (previous). |
 | `autoFocus` | input | `boolean` | `true` | Focus the search box when the command first renders. Default `true`. |
+| `itemShortcuts` | input | `boolean` | `true` | Run an item when its `shortcut` is pressed. A combination with `Mod`, `Ctrl`, `Meta` or `Alt` runs from anywhere on the page; a sequence (`'G D'`) only runs in the dialog while it is closed and nothing is being typed. Default `true`. |
+| `showHints` | input | `boolean` | `false` | Show the keys that move, select and leave under the list. |
+| `hintLabels` | input | `AndesCommandHintLabels` | `{}` | Other words for the key hints. |
+| `errorText` | input | `string \| null` | `null` | Set it when a search failed: it is shown and announced in place of the list, and cleared by setting it to `null`. While `loading` the loading row shows instead. |
+| `searchDebounce` | input | `number` | `300` | How long typing has to pause before `searchSettled`, in milliseconds. |
+| `recentKey` | input | `string \| null` | `null` | Set it to list the items picked lately above the others while the search is empty. It is the key they are kept under in the browser's local storage, so give each palette its own. |
+| `maxRecent` | input | `number` | `5` | How many recent items are kept. |
+| `recentHeading` | input | `string` | `'Recent'` | The heading of the recent items. |
 | `placeholder` | input | `string` | `'Type a command or search…'` | — |
 | `emptyText` | input | `string` | `'No results found.'` | — |
 | `loadingText` | input | `string` | `'Loading…'` | — |
@@ -82,6 +92,7 @@ to the ends, `Enter` selects. The list is announced as a combobox with
 | `resultsLabel` | input | `(count: number) => string` | `(count) => count === 1 ? '1 result' : `${count} results`` | What assistive tech hears as the results change. |
 | `itemTemplate` | input | `TemplateRef<AndesCommandItemContext> \| null \| undefined` | `undefined` | Custom markup for the content of a row. |
 | `itemSelected` | output | `AndesCommandSelectEvent<unknown>` | — | An item was selected (an item that opens a page is not "selected", the page opens). |
+| `searchSettled` | output | `string` | — | The search after typing paused: what to send to a server. |
 
 ### `AndesCommandDialog`
 
@@ -121,6 +132,14 @@ It takes the same inputs as `andes-command` and passes them through.
 | `loading` | input | `boolean` | `false` | — |
 | `highlight` | input | `boolean` | `true` | — |
 | `vimBindings` | input | `boolean` | `false` | — |
+| `itemShortcuts` | input | `boolean` | `true` | As on `andes-command`; closed, the dialog also takes sequences such as `'G D'`. |
+| `showHints` | input | `boolean` | `false` | — |
+| `hintLabels` | input | `AndesCommandHintLabels` | `{}` | — |
+| `errorText` | input | `string \| null` | `null` | — |
+| `searchDebounce` | input | `number` | `300` | — |
+| `recentKey` | input | `string \| null` | `null` | — |
+| `maxRecent` | input | `number` | `5` | — |
+| `recentHeading` | input | `string` | `'Recent'` | — |
 | `placeholder` | input | `string` | `'Type a command or search…'` | — |
 | `emptyText` | input | `string` | `'No results found.'` | — |
 | `loadingText` | input | `string` | `'Loading…'` | — |
@@ -129,6 +148,7 @@ It takes the same inputs as `andes-command` and passes them through.
 | `resultsLabel` | input | `(count: number) => string` | `(count) => count === 1 ? '1 result' : `${count} results`` | — |
 | `itemTemplate` | input | `TemplateRef<AndesCommandItemContext> \| null \| undefined` | `undefined` | — |
 | `itemSelected` | output | `AndesCommandSelectEvent<unknown>` | — | An item was selected. |
+| `searchSettled` | output | `string` | — | The search after typing paused, as on `andes-command`. |
 
 ## Types
 
@@ -148,6 +168,15 @@ interface AndesCommandGroup {
   readonly key?: string;
 }
 
+interface AndesCommandHintLabels {
+  readonly navigate?: string;
+  readonly select?: string;
+  /** Escape on a nested page. Defaults to `backLabel`. */
+  readonly back?: string;
+  /** Escape in a dialog, on the first page. */
+  readonly close?: string;
+}
+
 interface AndesCommandItem<D = unknown> {
   /** Unique within its page. Identifies the item and is the active-item value. */
   readonly value: string;
@@ -161,7 +190,8 @@ interface AndesCommandItem<D = unknown> {
   readonly icon?: string | TemplateRef<unknown>;
   /**
    * The keyboard shortcut shown at the end of the row: `'Mod+K'` (`Mod` is Command on Apple
-   * platforms and Control elsewhere) or the keys as an array. Display only.
+   * platforms and Control elsewhere) or the keys as an array. `'G D'` or `['G', 'D']` is a
+   * sequence. Pressing it runs the item unless `itemShortcuts` is off.
    */
   readonly shortcut?: string | readonly string[];
   /** Shown but not selectable, and skipped by the arrow keys. */
@@ -216,4 +246,4 @@ interface AndesCommandSeparator {
 
 ## Tokens it reads
 
-`--andes-color-accent`, `--andes-color-accent-foreground`, `--andes-color-accent-hover`, `--andes-color-background`, `--andes-color-border`, `--andes-color-focus-ring`, `--andes-color-foreground`, `--andes-color-input`, `--andes-color-muted`, `--andes-color-muted-foreground`, `--andes-color-popover`, `--andes-color-popover-foreground`, `--andes-color-primary`, `--andes-command-border`, `--andes-command-dialog-top`, `--andes-command-list-max-height`, `--andes-command-radius`, `--andes-command-shadow`, `--andes-control-height-md`, `--andes-control-padding-x-md`, `--andes-control-radius-md`, `--andes-em-1`, `--andes-font-family`, `--andes-font-size-xs`, `--andes-font-weight-medium`, `--andes-font-weight-semibold`, `--andes-line-height-sm`, `--andes-motion-duration-1500ms`, `--andes-motion-duration-cycle`, `--andes-motion-duration-fast`, `--andes-motion-duration-mid`, `--andes-motion-ease-in`, `--andes-motion-ease-out`, `--andes-px-1`, `--andes-px-2`, `--andes-radius-full`, `--andes-radius-lg`, `--andes-radius-sm`, `--andes-shadow-lg`, `--andes-size-0-5`, `--andes-size-1-25`, `--andes-size-1-5`, `--andes-size-24`, `--andes-size-3`, `--andes-size-4`, `--andes-size-4-5`, `--andes-size-5`, `--andes-size-6`, `--andes-space-1`, `--andes-space-2`, `--andes-space-3`, `--andes-space-5`, `--andes-text-font-size`, `--andes-text-line-height`
+`--andes-color-accent-foreground`, `--andes-color-accent-hover`, `--andes-color-background`, `--andes-color-border`, `--andes-color-danger-text`, `--andes-color-foreground`, `--andes-color-input`, `--andes-color-muted-foreground`, `--andes-color-popover`, `--andes-color-popover-foreground`, `--andes-color-primary`, `--andes-command-border`, `--andes-command-dialog-top`, `--andes-command-list-max-height`, `--andes-command-radius`, `--andes-command-shadow`, `--andes-control-height-md`, `--andes-control-padding-x-md`, `--andes-control-radius-md`, `--andes-font-family`, `--andes-font-size-xs`, `--andes-font-weight-medium`, `--andes-font-weight-semibold`, `--andes-line-height-sm`, `--andes-motion-duration-fast`, `--andes-motion-duration-mid`, `--andes-motion-ease-in`, `--andes-motion-ease-out`, `--andes-px-1`, `--andes-px-2`, `--andes-radius-lg`, `--andes-radius-sm`, `--andes-shadow-lg`, `--andes-size-0-5`, `--andes-size-1-25`, `--andes-size-1-5`, `--andes-size-24`, `--andes-size-3`, `--andes-size-4`, `--andes-space-1`, `--andes-space-2`, `--andes-space-3`, `--andes-space-5`, `--andes-text-font-size`, `--andes-text-line-height`

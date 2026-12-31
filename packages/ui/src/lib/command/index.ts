@@ -34,6 +34,7 @@ export type {
   AndesCommandEntry,
   AndesCommandFilter,
   AndesCommandGroup,
+  AndesCommandHintLabels,
   AndesCommandItem,
   AndesCommandItemContext,
   AndesCommandSelectEvent,

@@ -5,3 +5,8 @@ import { InjectionToken } from '@angular/core';
  * imports the row). Typed `unknown`; callers cast to `AndesCommand` with a type-only import.
  */
 export const ANDES_COMMAND = new InjectionToken<unknown>('ANDES_COMMAND');
+
+/** Provided by the dialog, so the command inside knows Escape also closes it. */
+export const ANDES_COMMAND_IN_DIALOG = new InjectionToken<boolean>(
+  'ANDES_COMMAND_IN_DIALOG',
+);

@@ -468,26 +468,36 @@ describe('AndesCommandDialog', () => {
     });
   });
 
+  describe('motion while navigating', () => {
+    it('moves nothing while the keyboard moves through the list', () => {
+      const item = /\.andes-command__item\s*\{([\s\S]*?)\}/.exec(
+        readFileSync('packages/ui/src/lib/command/command.css', 'utf8'),
+      )?.[1];
+
+      expect(item).not.toMatch(/transition|animation/);
+    });
+  });
+
   describe('styling contract', () => {
     const css = () =>
       readFileSync('packages/ui/src/lib/command/command-dialog.css', 'utf8');
 
-    it('enters with a 150ms fade and a scale from 0.97 to 1', () => {
+    it('enters with a 120ms fade and a scale from 0.97 to 1', () => {
       const rule =
         /\.andes-command-dialog\s*\{([\s\S]*?)\n\}/.exec(css())?.[1] ?? '';
       expect(rule).toContain('andes-command-dialog-in');
-      expect(rule).toContain('var(--andes-motion-duration-mid, 150ms)');
+      expect(rule).toContain('var(--andes-motion-duration-fast, 120ms)');
       expect(rule).toContain('cubic-bezier(0.2, 0, 0, 1)');
       expect(css()).toMatch(
         /@keyframes andes-command-dialog-in\s*\{[^@]*scale\(0\.97\)[^@]*scale\(1\)/,
       );
     });
 
-    it('fades the scrim in the same 150ms instead of the 400ms default', () => {
+    it('fades the scrim in the same 120ms instead of the 400ms default', () => {
       const rule =
         /\.andes-command-backdrop\s*\{([\s\S]*?)\n\}/.exec(css())?.[1] ?? '';
       expect(rule).toContain(
-        'transition-duration: var(--andes-motion-duration-mid, 150ms)',
+        'transition-duration: var(--andes-motion-duration-fast, 120ms)',
       );
     });
 

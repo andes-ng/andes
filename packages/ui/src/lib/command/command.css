@@ -40,31 +40,7 @@
 }
 
 .andes-command__back {
-  display: inline-flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--andes-size-6, 1.5rem);
-  height: var(--andes-size-6, 1.5rem);
-  padding: 0;
-  border: 0;
-  border-radius: var(--andes-radius-sm, 0.25rem);
-  background: transparent;
-  color: var(--andes-color-muted-foreground);
-  cursor: pointer;
-  transition: background-color var(--andes-motion-duration-mid, 150ms) ease;
-}
-
-@media (hover: hover) {
-  .andes-command__back:hover {
-    background-color: var(--andes-color-accent);
-    color: var(--andes-color-accent-foreground);
-  }
-}
-
-.andes-command__back:focus-visible {
-  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
-  outline-offset: var(--andes-px-1, 1px);
 }
 
 /* Every icon is a lucide glyph in an `ng-icon`; as a flex box its svg never sits on a text
@@ -144,8 +120,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .andes-command__field,
-  .andes-command__back {
+  .andes-command__field {
     transition: none;
   }
 }
@@ -298,20 +273,6 @@
   margin-inline-start: auto;
 }
 
-.andes-command__key {
-  box-sizing: border-box;
-  min-width: var(--andes-size-5, 1.25rem);
-  padding: 0 var(--andes-size-1-25, 0.3125rem);
-  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
-  border-radius: var(--andes-radius-sm, 0.25rem);
-  background-color: var(--andes-color-muted);
-  color: var(--andes-color-muted-foreground);
-  font-family: inherit;
-  font-size: var(--andes-font-size-xs, 0.75rem);
-  line-height: var(--andes-size-4-5, 1.125rem);
-  text-align: center;
-}
-
 .andes-command__status {
   display: flex;
   align-items: center;
@@ -322,29 +283,34 @@
   text-align: center;
 }
 
-.andes-command__spinner {
-  display: inline-block;
+.andes-command__error {
+  color: var(--andes-color-danger-text);
+}
+
+.andes-command__error ng-icon {
+  display: flex;
   flex: none;
-  box-sizing: border-box;
-  width: var(--andes-em-1, 1em);
-  height: var(--andes-em-1, 1em);
-  border: var(--andes-px-2, 2px) solid currentcolor;
-  border-inline-end-color: transparent;
-  border-radius: var(--andes-radius-full, 9999px);
-  animation: andes-command-spin var(--andes-motion-duration-cycle, 1s) linear
-    infinite;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .andes-command__spinner {
-    animation-duration: var(--andes-motion-duration-1500ms, 1.5s);
-  }
+/* What the keys do, pinned under the list. */
+.andes-command__hints {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--andes-space-1, 0.25rem) var(--andes-space-3, 0.75rem);
+  padding: var(--andes-space-2, 0.5rem) var(--andes-space-3, 0.75rem);
+  border-block-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
-@keyframes andes-command-spin {
-  to {
-    transform: rotate(360deg);
-  }
+.andes-command__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--andes-space-1, 0.25rem);
 }
 
 /* Announced to assistive tech, never seen. */

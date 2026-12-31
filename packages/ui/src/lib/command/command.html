@@ -1,15 +1,16 @@
 <div class="andes-command" data-slot="command">
   @if (pages().length > 0) {
   <div class="andes-command__pages" data-slot="command-pages">
-    <button
-      type="button"
+    <andes-button
       class="andes-command__back"
-      [attr.aria-label]="backLabel()"
+      variant="ghost"
+      size="icon-sm"
+      [aria-label]="backLabel()"
       (mousedown)="$event.preventDefault()"
       (click)="goBack()"
     >
       <ng-icon name="lucideChevronLeft" aria-hidden="true" />
-    </button>
+    </andes-button>
     <ol class="andes-command__crumbs">
       @for (page of pages(); track $index) {
       <li
@@ -32,6 +33,7 @@
     <input
       #input
       class="andes-command__input"
+      cdkFocusInitial
       type="text"
       role="combobox"
       aria-expanded="true"
@@ -79,7 +81,11 @@
       }
     </div>
     } @else if (row.kind === 'separator') {
-    <div class="andes-command__separator" role="separator"></div>
+    <div
+      class="andes-command__separator"
+      role="presentation"
+      aria-hidden="true"
+    ></div>
     } @else {
     <ng-container *ngTemplateOutlet="itemRow; context: { $implicit: row }" />
     } }
@@ -87,11 +93,43 @@
 
   @if (loading()) {
   <div class="andes-command__status" aria-hidden="true">
-    <span class="andes-command__spinner"></span>
+    <andes-spinner size="1em" />
     {{ loadingText() }}
+  </div>
+  } @else if (failed()) {
+  <div
+    class="andes-command__status andes-command__error"
+    data-slot="command-error"
+    aria-hidden="true"
+  >
+    <ng-icon name="lucideCircleAlert" />
+    {{ errorText() }}
   </div>
   } @else if (!hasItems()) {
   <div class="andes-command__status" aria-hidden="true">{{ emptyText() }}</div>
+  } @if (showHints()) {
+  <div class="andes-command__hints" data-slot="command-hints">
+    <span class="andes-command__hint">
+      <andes-kbd size="sm" key="ArrowUp" />
+      <andes-kbd size="sm" key="ArrowDown" />
+      {{ hintLabels().navigate ?? 'Navigate' }}
+    </span>
+    <span class="andes-command__hint">
+      <andes-kbd size="sm" key="Enter" />
+      {{ hintLabels().select ?? 'Select' }}
+    </span>
+    @if (pages().length > 0) {
+    <span class="andes-command__hint">
+      <andes-kbd size="sm" key="Esc" />
+      {{ hintLabels().back ?? backLabel() }}
+    </span>
+    } @else if (inDialog) {
+    <span class="andes-command__hint">
+      <andes-kbd size="sm" key="Esc" />
+      {{ hintLabels().close ?? 'Close' }}
+    </span>
+    }
+  </div>
   }
 
   <span class="andes-command__live" role="status" aria-live="polite"
@@ -139,7 +177,7 @@
     } @else if (row.keys.length) {
     <span class="andes-command__shortcut" aria-hidden="true">
       @for (key of row.keys; track $index) {
-      <kbd class="andes-command__key">{{ key }}</kbd>
+      <andes-kbd size="sm">{{ key }}</andes-kbd>
       }
     </span>
     } }

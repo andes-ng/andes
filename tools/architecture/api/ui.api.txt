@@ -1478,24 +1478,33 @@ class AndesCommand
   .autoFocus
   .backLabel
   .emptyText
+  .errorText
   .filter
   .focus
   .goBack
   .highlight
+  .hintLabels
   .itemSelected
+  .itemShortcuts
   .itemTemplate
   .items
   .label
   .loading
   .loadingText
   .loop
+  .maxRecent
   .pages
   .placeholder
+  .recentHeading
+  .recentKey
   .reset
   .resultsLabel
   .search
+  .searchDebounce
+  .searchSettled
   .selectItem
   .shouldFilter
+  .showHints
   .value
   .vimBindings
 function andesCommandAriaShortcut
@@ -1503,26 +1512,35 @@ class AndesCommandDialog
   .backLabel
   .closeOnSelect
   .emptyText
+  .errorText
   .filter
   .hide
   .highlight
+  .hintLabels
   .hotkey
   .itemSelected
+  .itemShortcuts
   .itemTemplate
   .items
   .label
   .loading
   .loadingText
   .loop
+  .maxRecent
   .open
   .pages
   .panelClass
   .placeholder
+  .recentHeading
+  .recentKey
   .resetOnClose
   .resultsLabel
   .search
+  .searchDebounce
+  .searchSettled
   .shouldFilter
   .show
+  .showHints
   .toggle
   .value
   .vimBindings
@@ -1540,6 +1558,11 @@ interface AndesCommandGroupRow
   .key
   .kind
   .score
+interface AndesCommandHintLabels
+  .back
+  .close
+  .navigate
+  .select
 interface AndesCommandHotkey
   .alt
   .ctrl

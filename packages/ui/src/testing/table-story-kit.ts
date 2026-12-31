@@ -53,7 +53,7 @@ import {
   lucideUsers,
   lucideX,
 } from '@ng-icons/lucide';
-import { type Decorator, moduleMetadata } from '@storybook/angular';
+import { type Decorator, moduleMetadata } from '@storybook/angular-vite';
 
 import { AndesAlert } from '../lib/alert/alert';
 import { AndesAvatar } from '../lib/avatar/avatar';

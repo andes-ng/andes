@@ -5,7 +5,11 @@ import {
   lucideTrash2,
   lucideUserRound,
 } from '@ng-icons/lucide';
-import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import {
+  type Meta,
+  moduleMetadata,
+  type StoryObj,
+} from '@storybook/angular-vite';
 import { action } from 'storybook/actions';
 
 import {

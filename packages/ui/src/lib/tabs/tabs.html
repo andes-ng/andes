@@ -13,7 +13,8 @@
   <div class="andes-tabs__nav-group">
     <!-- Pointer-only affordances: keyboard users reach every tab with the arrow keys, and
          focusing a tab scrolls it into view natively, so these stay out of the tab order
-         and the accessibility tree. -->
+         and the accessibility tree. Cancelling mousedown keeps a press from focusing a hidden
+         button. -->
     @if (overflowing()) {
     <button
       type="button"
@@ -21,6 +22,7 @@
       tabindex="-1"
       aria-hidden="true"
       [disabled]="!canScrollPrev()"
+      (mousedown)="$event.preventDefault()"
       (click)="scrollByPage(-1)"
     >
       <ng-icon class="andes-tabs__icon-glyph" name="lucideChevronLeft" />
@@ -77,6 +79,7 @@
       tabindex="-1"
       aria-hidden="true"
       [disabled]="!canScrollNext()"
+      (mousedown)="$event.preventDefault()"
       (click)="scrollByPage(1)"
     >
       <ng-icon class="andes-tabs__icon-glyph" name="lucideChevronRight" />

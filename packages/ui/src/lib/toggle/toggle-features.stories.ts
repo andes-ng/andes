@@ -5,7 +5,11 @@ import {
   lucideItalic,
   lucideStar,
 } from '@ng-icons/lucide';
-import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import {
+  type Meta,
+  moduleMetadata,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
 import { AndesToggle } from './toggle';
 import { AndesToggleGroup } from './toggle-group';

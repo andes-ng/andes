@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { readdirSync, readFileSync } from 'node:fs';
 
 import * as alertAccessibilityStories from './alert-dialog-6-accessibility.stories';

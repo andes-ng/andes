@@ -12,6 +12,7 @@ import { AndesShortcut } from './kbd-shortcut';
       [andesShortcut]="shortcut()"
       andesShortcutPlatform="windows"
       [disabled]="disabled()"
+      [andesShortcutInFields]="inFields()"
       (andesShortcutPressed)="count.set(count() + 1)"
       >Save</andes-button
     >
@@ -25,6 +26,7 @@ import { AndesShortcut } from './kbd-shortcut';
 class HostComponent {
   readonly shortcut = signal('Mod+S');
   readonly disabled = signal(false);
+  readonly inFields = signal(false);
   readonly count = signal(0);
 }
 
@@ -86,6 +88,25 @@ describe('AndesShortcut', () => {
       expect(count()).toBe(0);
     },
   );
+
+  it('runs a modifier shortcut from a text field when asked to', () => {
+    fixture.componentInstance.inFields.set(true);
+    fixture.detectChanges();
+
+    press('s', save, 'input');
+
+    expect(count()).toBe(1);
+  });
+
+  it('never takes a plain key from a text field, even when asked to', () => {
+    fixture.componentInstance.inFields.set(true);
+    fixture.componentInstance.shortcut.set('S');
+    fixture.detectChanges();
+
+    press('s', {}, 'input');
+
+    expect(count()).toBe(0);
+  });
 
   it('still runs from a checkbox, which takes no text', () => {
     press('s', save, 'input[type="checkbox"]');

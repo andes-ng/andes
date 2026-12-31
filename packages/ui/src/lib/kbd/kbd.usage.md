@@ -30,6 +30,9 @@ keyboard.
 in the page. It takes nothing typed in a text field, stays off while its host is disabled or inert, and cancels the
 browser's own action for the keys it takes.
 
+`andesShortcutInFields` also runs a shortcut from a text field, as a search palette on `Mod+K` needs. It only applies
+when every step holds a modifier.
+
 ```html
 <andes-button
   andesShortcut="Mod+S"

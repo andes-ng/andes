@@ -1,4 +1,11 @@
-import { Directive, ElementRef, inject, input, output } from '@angular/core';
+import {
+  booleanAttribute,
+  Directive,
+  ElementRef,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 
 import { andesMatchShortcut } from './kbd-match';
 import {
@@ -28,7 +35,8 @@ const DISABLED =
  * Runs `andesShortcutPressed` when its combination or sequence is pressed anywhere in the page:
  * `<andes-button andesShortcut="Mod+S" (andesShortcutPressed)="save()">`.
  *
- * Keys typed in a text field are never taken. It does nothing while its host, or the control its
+ * Keys typed in a text field are not taken, unless `andesShortcutInFields` is set and every step
+ * holds `Mod`, `Ctrl`, `Meta` or `Alt`, so that nothing being typed is lost. It does nothing while its host, or the control its
  * host renders, is disabled or inside an inert region. A match cancels the browser's own action
  * for those keys, and a key another handler has already cancelled is left to it.
  */
@@ -45,13 +53,22 @@ export class AndesShortcut {
   readonly platform = input<AndesKeyPlatformInput>('auto', {
     alias: 'andesShortcutPlatform',
   });
+  /** Also run from a text field. Ignored unless every step holds a modifier. */
+  readonly inFields = input(false, {
+    alias: 'andesShortcutInFields',
+    transform: booleanAttribute,
+  });
   readonly andesShortcutPressed = output<KeyboardEvent>();
 
   protected onKeydown(event: KeyboardEvent): void {
     if (event.repeat || event.isComposing) {
       return;
     }
-    if (event.defaultPrevented || this.isDisabled() || isTextEntry(event)) {
+    if (
+      event.defaultPrevented ||
+      this.isDisabled() ||
+      (isTextEntry(event) && !this.runsInFields())
+    ) {
       this.recent = [];
       return;
     }
@@ -77,6 +94,17 @@ export class AndesShortcut {
       event.preventDefault();
       this.andesShortcutPressed.emit(event);
     }
+  }
+
+  private runsInFields(): boolean {
+    return (
+      this.inFields() &&
+      andesParseShortcut(this.shortcut()).every((step) =>
+        step.some((key) =>
+          ['mod', 'ctrl', 'meta', 'alt'].includes(canonicalKey(key)),
+        ),
+      )
+    );
   }
 
   private isDisabled(): boolean {

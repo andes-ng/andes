@@ -4498,6 +4498,7 @@ class AndesSeparator
   .variant
 class AndesShortcut
   .andesShortcutPressed
+  .inFields
   .platform
   .shortcut
 type AndesShortcutMatch

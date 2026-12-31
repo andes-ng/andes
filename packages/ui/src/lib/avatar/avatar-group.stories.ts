@@ -1,4 +1,8 @@
-import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import {
+  type Meta,
+  moduleMetadata,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
 import { AndesAvatar } from './avatar';
 import { AndesAvatarFallback } from './avatar-fallback';

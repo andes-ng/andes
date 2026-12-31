@@ -24,7 +24,7 @@ import {
   lucideUser,
   lucideX,
 } from '@ng-icons/lucide';
-import { moduleMetadata, type Decorator } from '@storybook/angular';
+import { moduleMetadata, type Decorator } from '@storybook/angular-vite';
 
 import { ANDES_POPOVER_PLACEMENTS } from '../lib/popover/popover-types';
 

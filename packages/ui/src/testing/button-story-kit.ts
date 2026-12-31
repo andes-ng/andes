@@ -19,7 +19,7 @@ import {
   lucideZoomIn,
   lucideZoomOut,
 } from '@ng-icons/lucide';
-import { moduleMetadata, type Decorator } from '@storybook/angular';
+import { moduleMetadata, type Decorator } from '@storybook/angular-vite';
 
 import { AndesButton } from '../lib/button/button';
 import { AndesButtonGroup } from '../lib/button/button-group';

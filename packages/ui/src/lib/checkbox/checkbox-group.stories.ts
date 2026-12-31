@@ -1,6 +1,6 @@
 import { JsonPipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { AndesCheckbox } from './checkbox';
 import { AndesCheckboxGroup } from './checkbox-group';

@@ -6,18 +6,26 @@
  * still strip it. It stops casual edits in the element inspector and accidental overrides.
  */
 
+import type { AndesWatermarkLayout } from './watermark-canvas';
+
 export interface AndesWatermarkPaint {
   url: string;
-  /** Width and height of the repeating pattern, in CSS pixels. */
+  /** Width and height of the repeating pattern or single stamp, in CSS pixels. */
   width: number;
   height: number;
   offset: readonly [number, number];
   zIndex: number;
+  /** Default `repeat`. */
+  layout?: AndesWatermarkLayout | undefined;
+  /** Default `true`: the mark is printed. `false` leaves only the content on paper. */
+  print?: boolean | undefined;
 }
 
 const OVERLAY_ATTRIBUTES: Record<string, string> = {
   'data-slot': 'watermark-overlay',
   'aria-hidden': 'true',
+  // What the component sheet targets under `@media print`.
+  class: 'andes-watermark-overlay',
 };
 
 export function andesWatermarkOverlayStyle(
@@ -28,17 +36,47 @@ export function andesWatermarkOverlayStyle(
   return [
     `position: ${fixed ? 'fixed' : 'absolute'} !important`,
     'inset: 0 !important',
-    'display: block !important',
+    // A browser that leaves backgrounds off the paper paints a box that has one white, over the
+    // content. So the mark is either printed exactly or its box is taken off the paper, by the
+    // property the component sheet sets under `@media print`.
+    paint.print === false
+      ? 'display: var(--_andes-watermark-on-paper, block) !important'
+      : 'display: block !important',
     'visibility: visible !important',
     'opacity: 1 !important',
     'pointer-events: none !important',
     'user-select: none !important',
     `z-index: ${paint.zIndex} !important`,
-    'background-repeat: repeat !important',
     `background-image: url("${paint.url}") !important`,
-    `background-size: ${paint.width}px ${paint.height}px !important`,
-    `background-position: ${paint.offset[0]}px ${paint.offset[1]}px !important`,
+    ...backgroundDeclarations(paint),
+    ...(paint.print === false
+      ? []
+      : [
+          '-webkit-print-color-adjust: exact !important',
+          'print-color-adjust: exact !important',
+        ]),
   ].join('; ');
+}
+
+function backgroundDeclarations({
+  layout,
+  width,
+  height,
+  offset: [x, y],
+}: AndesWatermarkPaint): string[] {
+  if (layout === 'single') {
+    return [
+      'background-repeat: no-repeat !important',
+      // A narrow container shrinks the stamp instead of cutting it off.
+      `background-size: min(${width}px, 100%) auto !important`,
+      `background-position: calc(50% + ${x}px) calc(50% + ${y}px) !important`,
+    ];
+  }
+  return [
+    'background-repeat: repeat !important',
+    `background-size: ${width}px ${height}px !important`,
+    `background-position: ${x}px ${y}px !important`,
+  ];
 }
 
 export class AndesWatermarkOverlay {
@@ -51,6 +89,8 @@ export class AndesWatermarkOverlay {
   constructor(
     private readonly parent: HTMLElement,
     private readonly doc: Document,
+    /** Called after the overlay was removed or edited from outside, and put back. */
+    private readonly onTamper?: () => void,
   ) {}
 
   /** The overlay node, once painted. */
@@ -63,7 +103,7 @@ export class AndesWatermarkOverlay {
     this.fixed = fixed;
     this.expectedStyle = andesWatermarkOverlayStyle(paint, fixed);
     if (!this.element) {
-      this.element = this.doc.createElement('div');
+      this.element = this.doc.createElement('andes-watermark-overlay');
     }
     this.restore();
     this.observe();
@@ -137,8 +177,10 @@ export class AndesWatermarkOverlay {
 
   private restoreIfTampered(): void {
     const element = this.element;
-    if (!element || !this.isIntact(element)) {
+    // Both observers fire for one edit: the second finds the overlay intact and stays quiet.
+    if (element && !this.isIntact(element)) {
       this.restore();
+      this.onTamper?.();
     }
   }
 

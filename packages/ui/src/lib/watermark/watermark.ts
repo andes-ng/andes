@@ -11,6 +11,7 @@ import {
   inject,
   input,
   numberAttribute,
+  output,
   PLATFORM_ID,
   untracked,
 } from '@angular/core';
@@ -20,20 +21,15 @@ import {
   ANDES_WATERMARK_DEFAULT_ROTATE,
   andesWatermarkTile,
   type AndesWatermarkFont,
+  type AndesWatermarkLayout,
   type AndesWatermarkOptions,
+  type AndesWatermarkVars,
 } from './watermark-canvas';
 import {
   AndesWatermarkOverlay,
   type AndesWatermarkPaint,
 } from './watermark-overlay';
 import { AndesWatermarkService } from './watermark.service';
-
-export type {
-  AndesWatermarkFont,
-  AndesWatermarkOptions,
-  AndesWatermarkTile,
-} from './watermark-canvas';
-export type { AndesWatermarkPaint } from './watermark-overlay';
 
 /**
  * Overlays a repeating watermark on its content. The overlay never intercepts the pointer,
@@ -62,9 +58,16 @@ export class AndesWatermark {
 
   /** Text to repeat; an array draws several lines. */
   readonly content = input<string | readonly string[] | undefined>(undefined);
+  /**
+   * Values for the `{name}` placeholders of `content`, such as the viewer and the date. Dates are
+   * passed already formatted, so the screen decides their format.
+   */
+  readonly vars = input<AndesWatermarkVars | undefined>(undefined);
   /** Image URL to repeat instead of text. */
   readonly image = input<string | undefined>(undefined);
   readonly font = input<AndesWatermarkFont | undefined>(undefined);
+  /** `repeat` tiles the mark; `single` stamps it once in the centre. */
+  readonly layout = input<AndesWatermarkLayout>('repeat');
   readonly rotate = input(ANDES_WATERMARK_DEFAULT_ROTATE, {
     transform: numberAttribute,
   });
@@ -79,10 +82,21 @@ export class AndesWatermark {
     transform: optionalNumber,
   });
   readonly zIndex = input(9, { transform: numberAttribute });
+  /**
+   * The mark goes to paper and exported PDFs too; `false` prints the content without it. The
+   * default colour follows the theme: under a dark theme set `font.color` for paper.
+   */
+  readonly print = input(true, { transform: booleanAttribute });
   /** Lets content rendered outside this element (dialogs, menus) show the same watermark. */
   readonly inherit = input(true, { transform: booleanAttribute });
   /** Covers the whole viewport instead of just this element. */
   readonly fullPage = input(false, { transform: booleanAttribute });
+
+  /**
+   * The mark was removed, hidden or edited from outside (and has been put back): a chance to
+   * record it. Editing the content under the mark, or removing this whole element, is not seen.
+   */
+  readonly tampered = output<void>();
 
   private overlay: AndesWatermarkOverlay | null = null;
   private overlayParent: HTMLElement | null = null;
@@ -92,8 +106,10 @@ export class AndesWatermark {
 
   private readonly options = computed<AndesWatermarkOptions>(() => ({
     content: this.content(),
+    vars: this.vars(),
     image: this.image(),
     font: this.font(),
+    layout: this.layout(),
     rotate: this.rotate(),
     gap: this.gap(),
     offset: this.offset(),
@@ -113,6 +129,7 @@ export class AndesWatermark {
       this.zIndex();
       this.fullPage();
       this.inherit();
+      this.print();
       untracked(() => {
         if (this.ready) {
           void this.render();
@@ -168,12 +185,16 @@ export class AndesWatermark {
       height: tile.height,
       offset: this.offset(),
       zIndex: this.zIndex(),
+      layout: this.layout(),
+      print: this.print(),
     };
     const fullPage = this.fullPage();
     const parent = fullPage ? doc.body : el;
     if (!this.overlay || this.overlayParent !== parent) {
       this.overlay?.destroy();
-      this.overlay = new AndesWatermarkOverlay(parent, doc);
+      this.overlay = new AndesWatermarkOverlay(parent, doc, () =>
+        this.tampered.emit(),
+      );
       this.overlayParent = parent;
     }
     this.overlay.paint(paint, fullPage);

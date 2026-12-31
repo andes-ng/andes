@@ -69,6 +69,9 @@ async function flush() {
   template: `
     <andes-watermark
       [content]="content()"
+      [vars]="vars()"
+      [layout]="layout()"
+      [print]="print()"
       [image]="image()"
       [font]="font()"
       [rotate]="rotate()"
@@ -79,6 +82,7 @@ async function flush() {
       [zIndex]="zIndex()"
       [inherit]="inherit()"
       [fullPage]="fullPage()"
+      (tampered)="tampers = tampers + 1"
     >
       <button type="button" id="action" (click)="clicks = clicks + 1">
         Action
@@ -91,7 +95,10 @@ class HostComponent {
   readonly content = signal<string | readonly string[] | undefined>(
     'Confidential',
   );
+  readonly vars = signal<Record<string, string> | undefined>(undefined);
   readonly image = signal<string | undefined>(undefined);
+  readonly print = signal(true);
+  readonly layout = signal<'repeat' | 'single'>('repeat');
   readonly font = signal<AndesWatermarkFont | undefined>(undefined);
   readonly rotate = signal(-22);
   readonly gap = signal<readonly [number, number]>([100, 100]);
@@ -102,6 +109,7 @@ class HostComponent {
   readonly inherit = signal(true);
   readonly fullPage = signal(false);
   clicks = 0;
+  tampers = 0;
 }
 
 async function setup(configure?: (host: HostComponent) => void) {
@@ -316,10 +324,12 @@ describe('AndesWatermark', () => {
 
       node.setAttribute('hidden', '');
       node.setAttribute('class', 'gone');
+      node.setAttribute('title', 'gone');
       await flush();
 
       expect(node.hasAttribute('hidden')).toBe(false);
-      expect(node.hasAttribute('class')).toBe(false);
+      expect(node.hasAttribute('title')).toBe(false);
+      expect(node.getAttribute('class')).toBe('andes-watermark-overlay');
     });
 
     it('restores an aria-hidden that was changed and empties added children', async () => {
@@ -369,6 +379,51 @@ describe('AndesWatermark', () => {
       await flush();
 
       expect(node.isConnected).toBe(true);
+    });
+  });
+
+  describe('tampered output', () => {
+    it('reports once that the mark was removed', async () => {
+      const { overlay, component } = await setup();
+
+      overlay()?.remove();
+      await flush();
+
+      expect(component.tampers).toBe(1);
+    });
+
+    it('reports a mark hidden by a style or an attribute', async () => {
+      const { overlay, component } = await setup();
+      const node = overlay() as HTMLElement;
+
+      node.style.display = 'none';
+      await flush();
+      node.setAttribute('hidden', '');
+      await flush();
+
+      expect(component.tampers).toBe(2);
+    });
+
+    it('reports the removal of a full-page mark', async () => {
+      const { component } = await setup((h) => h.fullPage.set(true));
+
+      bodyOverlay()?.remove();
+      await flush();
+
+      expect(component.tampers).toBe(1);
+    });
+
+    it('stays quiet when the component repaints or removes the mark itself', async () => {
+      const { fixture, component, update } = await setup();
+
+      await update((h) => h.gap.set([40, 40]));
+      await update((h) => h.fullPage.set(true));
+      await update((h) => h.content.set(undefined));
+      await update((h) => h.content.set('Draft'));
+      fixture.destroy();
+      await flush();
+
+      expect(component.tampers).toBe(0);
     });
   });
 
@@ -448,6 +503,127 @@ describe('AndesWatermark', () => {
       await flush();
 
       expect(node.isConnected).toBe(true);
+    });
+  });
+
+  describe('template variables', () => {
+    it('fills each {name} of the text with its value', async () => {
+      await setup((h) => {
+        h.content.set(['Viewed by {user}', '{date}']);
+        h.vars.set({ user: 'Sam Rivera', date: '14 Mar 2026' });
+      });
+
+      expect(
+        context.fillText.mock.calls.slice(0, 2).map(([text]) => text),
+      ).toEqual(['Viewed by Sam Rivera', '14 Mar 2026']);
+    });
+
+    it('leaves a name without a value as written', async () => {
+      await setup((h) => {
+        h.content.set('{user} {constructor}');
+        h.vars.set({});
+      });
+
+      expect(context.fillText.mock.calls[0]?.[0]).toBe('{user} {constructor}');
+    });
+
+    it('repaints when a value changes', async () => {
+      const { update } = await setup((h) => {
+        h.content.set('{user}');
+        h.vars.set({ user: 'Sam' });
+      });
+      context.fillText.mockClear();
+
+      await update((h) => h.vars.set({ user: 'Robin' }));
+
+      expect(context.fillText.mock.calls[0]?.[0]).toBe('Robin');
+    });
+  });
+
+  describe('single layout', () => {
+    it('stamps one mark in the centre instead of repeating it', async () => {
+      const { overlay } = await setup((h) => {
+        h.layout.set('single');
+        h.rotate.set(0);
+        h.offset.set([8, -4]);
+      });
+
+      const style = overlay()?.getAttribute('style') ?? '';
+      expect(style).toContain('background-repeat: no-repeat !important');
+      expect(style).toContain(
+        'background-position: calc(50% + 8px) calc(50% + -4px) !important',
+      );
+      // Never wider than the content it stamps.
+      expect(style).toContain('background-size: min(96px, 100%) auto');
+      expect(context.fillText).toHaveBeenCalledTimes(1);
+    });
+
+    it('sizes the stamp to hold the rotated mark', async () => {
+      const tile = await andesWatermarkTile(
+        {
+          content: 'Draft',
+          layout: 'single',
+          rotate: 90,
+          width: 100,
+          height: 50,
+        },
+        { document, pixelRatio: 1 },
+      );
+
+      expect(tile).toMatchObject({ width: 50, height: 100 });
+      expect(context.translate).toHaveBeenCalledWith(25, 50);
+    });
+
+    it('goes back to repeating', async () => {
+      const { overlay, update } = await setup((h) => h.layout.set('single'));
+
+      await update((h) => h.layout.set('repeat'));
+
+      expect(overlay()?.getAttribute('style')).toContain(
+        'background-repeat: repeat !important',
+      );
+    });
+  });
+
+  describe('printing', () => {
+    it('prints when the input is not set at all', async () => {
+      @Component({
+        imports: [AndesWatermark],
+        template: '<andes-watermark content="Draft">Body</andes-watermark>',
+      })
+      class Bare {}
+      const fixture = TestBed.createComponent(Bare);
+      fixture.detectChanges();
+      await flush();
+
+      expect(
+        (fixture.nativeElement as HTMLElement)
+          .querySelector('andes-watermark-overlay')
+          ?.getAttribute('style'),
+      ).toContain('print-color-adjust: exact !important');
+    });
+
+    it('keeps the mark on paper by default', async () => {
+      const { overlay, root } = await setup();
+
+      for (const node of [
+        overlay(),
+        root.querySelector('#portal [data-slot="watermark-overlay"]'),
+      ]) {
+        expect(node?.getAttribute('style')).toContain(
+          '-webkit-print-color-adjust: exact !important; print-color-adjust: exact !important',
+        );
+      }
+    });
+
+    // A browser leaving backgrounds off the paper paints such a box white, over the content.
+    it('takes the whole box off the paper, not the content, when print is off', async () => {
+      const { overlay } = await setup((h) => h.print.set(false));
+
+      expect(overlay()?.localName).toBe('andes-watermark-overlay');
+      expect(overlay()?.getAttribute('style')).toContain(
+        'display: var(--_andes-watermark-on-paper, block) !important',
+      );
     });
   });
 
@@ -590,7 +766,7 @@ describe('AndesWatermark', () => {
       );
 
       expect(context.drawImage).toHaveBeenCalledTimes(2);
-      expect(context.drawImage.mock.calls[0].slice(1)).toEqual([
+      expect(context.drawImage.mock.calls[0]?.slice(1)).toEqual([
         -60, -30, 120, 60,
       ]);
       expect(tile).toMatchObject({ width: 440, height: 320 });
@@ -602,7 +778,7 @@ describe('AndesWatermark', () => {
         { document, pixelRatio: 1 },
       );
 
-      expect(context.drawImage.mock.calls[0].slice(3)).toEqual([80, 40]);
+      expect(context.drawImage.mock.calls[0]?.slice(3)).toEqual([80, 40]);
     });
 
     it('prefers the image over text', async () => {

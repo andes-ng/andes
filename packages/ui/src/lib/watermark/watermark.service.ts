@@ -1,7 +1,13 @@
-import { Injectable, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  DOCUMENT,
+  inject,
+  Injectable,
+  PLATFORM_ID,
+  signal,
+} from '@angular/core';
 
 import {
-  andesWatermarkDataUrl,
   andesWatermarkTile,
   type AndesWatermarkEnvironment,
   type AndesWatermarkOptions,
@@ -20,23 +26,31 @@ interface Published {
  */
 @Injectable({ providedIn: 'root' })
 export class AndesWatermarkService {
+  private readonly document = inject(DOCUMENT);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly published = signal<readonly Published[]>([]);
 
   /** The watermark inheriting content should currently show, or `null`. */
   readonly active = () => this.published().at(-1)?.paint ?? null;
 
+  /** Resolves to `null` on the server, where there is no canvas. */
   tile(
     options: AndesWatermarkOptions,
-    environment?: AndesWatermarkEnvironment,
+    environment?: Partial<AndesWatermarkEnvironment>,
   ): Promise<AndesWatermarkTile | null> {
-    return andesWatermarkTile(options, environment);
+    return this.browser
+      ? andesWatermarkTile(options, {
+          document: this.document,
+          ...environment,
+        })
+      : Promise.resolve(null);
   }
 
-  dataUrl(
+  async dataUrl(
     options: AndesWatermarkOptions,
-    environment?: AndesWatermarkEnvironment,
+    environment?: Partial<AndesWatermarkEnvironment>,
   ): Promise<string | null> {
-    return andesWatermarkDataUrl(options, environment);
+    return (await this.tile(options, environment))?.url ?? null;
   }
 
   /** Makes `paint` available to `andesWatermarkInherit` content. The latest publisher wins. */

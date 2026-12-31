@@ -407,6 +407,19 @@ export class AndesSplitter {
       : 'expanded';
   }
 
+  /**
+   * The edge of the splitter a handle sits against, when every pane on that side is folded to
+   * nothing. The grip is centred on the line, so there it has to move inwards or half of it,
+   * the button that unfolds the pane included, is clipped by the host.
+   */
+  protected flushSide(handle: number): 'start' | 'end' | null {
+    const folded = this.specs().map((_, i) => this.panelInert(i));
+    if (folded.slice(0, handle + 1).every(Boolean)) {
+      return 'start';
+    }
+    return folded.slice(handle + 1).every(Boolean) ? 'end' : null;
+  }
+
   protected panelInert(index: number): boolean {
     const spec = this.specs()[index];
     return (

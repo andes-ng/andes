@@ -36,7 +36,7 @@
   (dblclick)="onHandleDoubleClick(i)"
 ></div>
 <!-- Beside the separator, never inside it: a control cannot hold other controls. -->
-<div class="andes-splitter__anchor">
+<div class="andes-splitter__anchor" [attr.data-flush]="flushSide(i)">
   <span class="andes-splitter__grip" aria-hidden="true">
     @if (h.startCollapsible) {
     <button

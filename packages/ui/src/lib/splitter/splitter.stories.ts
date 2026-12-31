@@ -58,9 +58,9 @@ export const Layouts: Story = {
       <div style="display: grid; gap: 1rem;">
         <div style="${frame}">
           <andes-splitter>
-            <andes-splitter-panel size="200" min="120"><div style="${pane}">Filters (200px)</div></andes-splitter-panel>
-            <andes-splitter-panel><div style="${pane}">Results (takes the rest)</div></andes-splitter-panel>
-            <andes-splitter-panel size="25%" min="160"><div style="${pane}">Preview (25%)</div></andes-splitter-panel>
+            <andes-splitter-panel size="200" min="80"><div style="${pane}">Filters (200px)</div></andes-splitter-panel>
+            <andes-splitter-panel min="110"><div style="${pane}">Results (takes the rest)</div></andes-splitter-panel>
+            <andes-splitter-panel size="25%" min="120"><div style="${pane}">Preview (25%)</div></andes-splitter-panel>
           </andes-splitter>
         </div>
         <div style="${frame}">

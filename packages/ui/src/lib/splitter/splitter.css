@@ -166,6 +166,27 @@
   height: 0;
 }
 
+/* Against an edge of the splitter the grip grows inwards from the line instead of straddling it. */
+/* prettier-ignore */
+:host([data-orientation='horizontal']) > .andes-splitter__anchor[data-flush='start'] {
+  justify-content: flex-start;
+}
+
+/* prettier-ignore */
+:host([data-orientation='horizontal']) > .andes-splitter__anchor[data-flush='end'] {
+  justify-content: flex-end;
+}
+
+/* prettier-ignore */
+:host([data-orientation='vertical']) > .andes-splitter__anchor[data-flush='start'] {
+  align-items: flex-start;
+}
+
+/* prettier-ignore */
+:host([data-orientation='vertical']) > .andes-splitter__anchor[data-flush='end'] {
+  align-items: flex-end;
+}
+
 .andes-splitter__grip {
   display: flex;
   flex: none;

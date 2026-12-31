@@ -59,6 +59,20 @@ class HostComponent {
   readonly collapseEvents: string[] = [];
 }
 
+@Component({
+  imports: [AndesSplitter, AndesSplitterPanel],
+  template: `
+    <andes-splitter>
+      <andes-splitter-panel>First</andes-splitter-panel>
+      <andes-splitter-panel>Second</andes-splitter-panel>
+      <andes-splitter-panel collapsible [collapsed]="true"
+        >Third</andes-splitter-panel
+      >
+    </andes-splitter>
+  `,
+})
+class LastPaneFoldedComponent {}
+
 /** Length of the container along the active axis; jsdom does no layout. */
 let axisLength = 1001;
 let resizeCallbacks: ResizeObserverCallback[] = [];
@@ -630,6 +644,34 @@ describe('AndesSplitter', () => {
       expect(sizes()).toEqual([300, 700]);
       expect(component.firstCollapsed()).toBe(false);
       expect(component.collapseEvents).toEqual(['0:true', '0:false']);
+    });
+
+    it('keeps the grip inside the splitter when the first pane folds to nothing', () => {
+      const { root, refresh, component } = createHost(collapsible);
+      const anchor = () =>
+        must(root.querySelector('.andes-splitter__anchor'), 'the grip anchor');
+      expect(anchor().getAttribute('data-flush')).toBeNull();
+
+      component.firstCollapsed.set(true);
+      refresh();
+      expect(anchor().getAttribute('data-flush')).toBe('start');
+
+      // A pane folded to a rail leaves room for half of the grip.
+      component.firstCollapsedSize.set(48);
+      refresh();
+      expect(anchor().getAttribute('data-flush')).toBeNull();
+    });
+
+    it('keeps the grip inside the splitter when the last pane folds to nothing', () => {
+      const fixture = TestBed.createComponent(LastPaneFoldedComponent);
+      fixture.detectChanges();
+      fixture.detectChanges();
+      const anchors = (fixture.nativeElement as HTMLElement).querySelectorAll(
+        '.andes-splitter__anchor',
+      );
+
+      expect(anchors[0]?.getAttribute('data-flush')).toBeNull();
+      expect(anchors[1]?.getAttribute('data-flush')).toBe('end');
     });
 
     it('points the chevron towards where the pane goes', () => {

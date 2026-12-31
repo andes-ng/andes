@@ -1,4 +1,4 @@
-/**
+import { present } from './present'; /**
  * Links: what a stored or pasted link may point at, and how typed text becomes one.
  *
  * Two functions, one rule. `andesRichTextSanitizeUrl` is the strict gate every link passes on
@@ -244,8 +244,8 @@ export function andesRichTextSanitizeImageSrc(
     if (
       comma === -1 ||
       encoding !== 'base64' ||
-      !type.startsWith('image/') ||
-      !IMAGE_DATA_TYPES.includes(type.slice(6))
+      !present(type).startsWith('image/') ||
+      !IMAGE_DATA_TYPES.includes(present(type).slice(6))
     ) {
       return null;
     }
@@ -253,9 +253,9 @@ export function andesRichTextSanitizeImageSrc(
     for (let i = 0; i < body.length; i++) {
       const c = body[i];
       const ok =
-        (c >= 'A' && c <= 'Z') ||
-        (c >= 'a' && c <= 'z') ||
-        (c >= '0' && c <= '9') ||
+        (present(c) >= 'A' && present(c) <= 'Z') ||
+        (present(c) >= 'a' && present(c) <= 'z') ||
+        (present(c) >= '0' && present(c) <= '9') ||
         c === '+' ||
         c === '/' ||
         c === '=';
@@ -301,15 +301,18 @@ export function andesRichTextSanitizeColor(
   if (/^#[0-9a-f]{3}$/.test(value)) {
     return `#${value[1]}${value[1]}${value[2]}${value[2]}${value[3]}${value[3]}`;
   }
-  const match =
-    /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(
-      value,
-    );
-  if (match) {
-    if (match[4] !== undefined && Number(match[4]) === 0) {
+  const inside = /^rgba?\(([^()]*)\)$/.exec(value)?.[1];
+  const parts = inside?.split(',').map((part) => part.trim()) ?? [];
+  const [red, green, blue, alpha] = parts;
+  const channels = [red, green, blue].filter(
+    (part): part is string => !!part && /^\d{1,3}$/.test(part),
+  );
+  const alphaIsNumber = alpha === undefined || /^[\d.]+$/.test(alpha);
+  if (parts.length <= 4 && channels.length === 3 && alphaIsNumber) {
+    if (alpha !== undefined && Number(alpha) === 0) {
       return null;
     }
-    return `#${hex(Number(match[1]))}${hex(Number(match[2]))}${hex(Number(match[3]))}`;
+    return `#${channels.map((channel) => hex(Number(channel))).join('')}`;
   }
   return null;
 }

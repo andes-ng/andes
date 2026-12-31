@@ -8,20 +8,20 @@ import {
   lucideSend,
   lucideSmile,
 } from '@ng-icons/lucide';
-import { type Decorator, moduleMetadata } from '@storybook/angular';
+import { type Decorator, moduleMetadata } from '@storybook/angular-vite';
 
-import { AndesAvatar } from '../lib/avatar/avatar';
-import { AndesAvatarFallback } from '../lib/avatar/avatar-fallback';
-import { AndesBadge } from '../lib/badge/badge';
-import { AndesButton } from '../lib/button/button';
-import { AndesForm } from '../lib/form-field/form';
-import { AndesFormDescription } from '../lib/form-field/form-description';
-import { AndesFormError } from '../lib/form-field/form-error';
-import { AndesFormField } from '../lib/form-field/form-field';
-import { AndesInput } from '../lib/input/input';
-import { AndesRichTextEditor } from '../lib/rich-text-editor/rich-text-editor';
-import { AndesSwitch } from '../lib/switch/switch';
-import { AndesTag } from '../lib/tag/tag';
+import { AndesAvatar } from '../lib/avatar';
+import { AndesAvatarFallback } from '../lib/avatar';
+import { AndesBadge } from '../lib/badge';
+import { AndesButton } from '../lib/button';
+import { AndesForm } from '../lib/form-field';
+import { AndesFormDescription } from '../lib/form-field';
+import { AndesFormError } from '../lib/form-field';
+import { AndesFormField } from '../lib/form-field';
+import { AndesInput } from '../lib/input';
+import { AndesRichTextEditor } from '../lib/rich-text-editor';
+import { AndesSwitch } from '../lib/switch';
+import { AndesTag } from '../lib/tag';
 
 /*
  * What the Rich Text Editor stories share: the layout and text styles, the helpers that write a

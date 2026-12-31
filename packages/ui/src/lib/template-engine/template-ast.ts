@@ -203,7 +203,7 @@ export interface TemplateIssue {
   start: TemplatePosition;
   end: TemplatePosition;
   /** The variable the issue is about, when there is one. */
-  path?: string;
+  path?: string | undefined;
 }
 
 /** A parsed template: the nodes, the source they came from and the syntax errors found. */

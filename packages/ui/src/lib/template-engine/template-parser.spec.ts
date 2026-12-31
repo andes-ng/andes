@@ -4,6 +4,7 @@ import type { TemplateAst, TemplateNode } from './template-ast';
 import { TemplateSyntaxError } from './template-errors';
 import { parseTemplate, parseTemplateExpression } from './template-parser';
 import { printTemplate, printTemplateExpression } from './template-printer';
+import { present } from './present';
 
 /** The tree without positions, so two parses of equal text compare equal. */
 function shape(value: unknown): unknown {
@@ -189,8 +190,9 @@ describe('parseTemplate: whitespace', () => {
     expect((ast.body[0] as { value: string }).value).toBe('a\n');
     expect(
       (
-        (ast.body[1] as Extract<TemplateNode, { type: 'if' }>).branches[0]
-          .body[0] as { value: string }
+        present(
+          (ast.body[1] as Extract<TemplateNode, { type: 'if' }>).branches[0],
+        ).body[0] as { value: string }
       ).value,
     ).toBe('\nb\n');
   });
@@ -202,19 +204,26 @@ describe('parseTemplate: whitespace', () => {
   });
 });
 
+/** What a call throws, so the assertions on it never sit inside a branch. */
+function thrownBy(run: () => unknown): unknown {
+  try {
+    run();
+  } catch (error) {
+    return error;
+  }
+  return undefined;
+}
+
 describe('parseTemplate: errors and positions', () => {
   it('throws a TemplateSyntaxError with the line and column', () => {
     expect(() => parseTemplate('Hi\n  {{#if a}}x')).toThrow(
       TemplateSyntaxError,
     );
-    try {
-      parseTemplate('Hi\n  {{#if a}}x');
-    } catch (error) {
-      const syntax = error as TemplateSyntaxError;
-      expect(syntax.position).toMatchObject({ line: 2, column: 3 });
-      expect(syntax.issues[0].code).toBe('unclosed-block');
-      expect(syntax.message).toContain('2:3');
-    }
+    const caught = thrownBy(() => parseTemplate('Hi\n  {{#if a}}x'));
+    const syntax = caught as TemplateSyntaxError;
+    expect(syntax.position).toMatchObject({ line: 2, column: 3 });
+    expect(present(syntax.issues[0]).code).toBe('unclosed-block');
+    expect(syntax.message).toContain('2:3');
   });
 
   it.each([
@@ -265,9 +274,9 @@ describe('parseTemplate: errors and positions', () => {
   ])('%s gives %s', (source, code, message, offset) => {
     const errors = errorsOf(source);
     expect(errors.length).toBeGreaterThan(0);
-    expect(errors[0].code).toBe(code);
-    expect(errors[0].message).toContain(message);
-    expect(errors[0].start.offset).toBe(offset);
+    expect(present(errors[0]).code).toBe(code);
+    expect(present(errors[0]).message).toContain(message);
+    expect(present(errors[0]).start.offset).toBe(offset);
   });
 
   it('collects several errors in tolerant mode and keeps bad tags as text', () => {
@@ -281,7 +290,7 @@ describe('parseTemplate: errors and positions', () => {
 
   it('counts lines and columns across \\r\\n and multi-line tags', () => {
     const errors = errorsOf('one\r\ntwo\r\n  {{ x |\n  }}');
-    expect(errors[0].start).toMatchObject({ line: 4, column: 3 });
+    expect(present(errors[0]).start).toMatchObject({ line: 4, column: 3 });
   });
 });
 

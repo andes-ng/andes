@@ -9,6 +9,7 @@ import {
   validateTemplate,
   variablesToSchema,
 } from './template-variables';
+import { present } from './present';
 
 const INVOICE = `<h1>Invoice {{ invoice.number }}</h1>
 <p>{{ customer.name | titleCase }} — {{ customer.email ?? 'no email' }}</p>
@@ -87,26 +88,28 @@ describe('extractVariables', () => {
   });
 
   it('tells required from optional', () => {
-    expect(byPath['invoice.number'].required).toBe(true);
-    expect(byPath['customer.email'].required).toBe(false);
-    expect(byPath['customer.company.taxId'].required).toBe(false);
-    expect(byPath['invoice.lines[].discount.label'].required).toBe(false);
-    expect(byPath['customer.address.city'].required).toBe(false);
-    expect(byPath['invoice.total'].required).toBe(false);
-    expect(byPath['invoice.lines'].required).toBe(true);
+    expect(present(byPath['invoice.number']).required).toBe(true);
+    expect(present(byPath['customer.email']).required).toBe(false);
+    expect(present(byPath['customer.company.taxId']).required).toBe(false);
+    expect(present(byPath['invoice.lines[].discount.label']).required).toBe(
+      false,
+    );
+    expect(present(byPath['customer.address.city']).required).toBe(false);
+    expect(present(byPath['invoice.total']).required).toBe(false);
+    expect(present(byPath['invoice.lines']).required).toBe(true);
   });
 
   it('infers types from formatters, blocks, URL attributes and comparisons', () => {
-    expect(byPath['invoice.lines[].price'].type).toBe('number');
-    expect(byPath['invoice.dueDate'].type).toBe('date');
-    expect(byPath['invoice.lines'].type).toBe('list');
-    expect(byPath['invoice.payUrl'].type).toBe('url');
-    expect(byPath['invoice.paid'].type).toBe('boolean');
-    expect(byPath['invoice.total'].type).toBe('number');
-    expect(byPath['customer.address'].type).toBe('object');
-    expect(byPath['customer.name'].type).toBe('text');
-    expect(byPath['invoice.lines[].price'].inLoop).toBe(true);
-    expect(byPath['invoice.currency'].kinds).toEqual(['argument']);
+    expect(present(byPath['invoice.lines[].price']).type).toBe('number');
+    expect(present(byPath['invoice.dueDate']).type).toBe('date');
+    expect(present(byPath['invoice.lines']).type).toBe('list');
+    expect(present(byPath['invoice.payUrl']).type).toBe('url');
+    expect(present(byPath['invoice.paid']).type).toBe('boolean');
+    expect(present(byPath['invoice.total']).type).toBe('number');
+    expect(present(byPath['customer.address']).type).toBe('object');
+    expect(present(byPath['customer.name']).type).toBe('text');
+    expect(present(byPath['invoice.lines[].price']).inLoop).toBe(true);
+    expect(present(byPath['invoice.currency']).kinds).toEqual(['argument']);
   });
 
   it('leaves out brand.* and system.* unless asked', () => {
@@ -116,7 +119,7 @@ describe('extractVariables', () => {
   });
 
   it('keeps positions of every use', () => {
-    const usage = extractVariableUsages('a\n  {{ user.name }}')[0];
+    const usage = present(extractVariableUsages('a\n  {{ user.name }}')[0]);
     expect(usage.loc.start).toMatchObject({ line: 2, column: 6 });
     expect(usage.written).toBe('user.name');
   });
@@ -137,7 +140,7 @@ describe('extractVariables', () => {
   it('builds a schema from what a template uses', () => {
     const built = variablesToSchema(extractVariables(INVOICE));
     expect(built['invoice']).toMatchObject({ type: 'object', required: true });
-    expect(built['invoice'].properties?.['lines']).toMatchObject({
+    expect(present(built['invoice']).properties?.['lines']).toMatchObject({
       type: 'list',
       items: {
         type: 'object',
@@ -175,14 +178,16 @@ describe('validateTemplate', () => {
       code: 'unknown-variable',
       path: 'custmer.name',
     });
-    expect(issue.message).toBe(
+    expect(present(issue).message).toBe(
       'Unknown variable "custmer"; did you mean "customer"?',
     );
-    expect(issue.start).toMatchObject({ offset: 6, column: 7 });
+    expect(present(issue).start).toMatchObject({ offset: 6, column: 7 });
     expect(
-      validateTemplate('{{ customer.nmae }}', schema, {
-        reportUnused: false,
-      })[0].message,
+      present(
+        validateTemplate('{{ customer.nmae }}', schema, {
+          reportUnused: false,
+        })[0],
+      ).message,
     ).toBe('"customer" has no field "nmae"; did you mean "name"?');
   });
 
@@ -208,7 +213,8 @@ describe('validateTemplate', () => {
       ),
     ).toEqual([]);
     expect(
-      validateTemplate('{{ invoice.number | currency }}', schema)[0].message,
+      present(validateTemplate('{{ invoice.number | currency }}', schema)[0])
+        .message,
     ).toBe('"currency" expects number, but "invoice.number" is text');
   });
 
@@ -217,9 +223,11 @@ describe('validateTemplate', () => {
       'unknown-formatter',
     ]);
     expect(
-      validateTemplate('{{ invoice.total | curency }}', schema, {
-        reportUnused: false,
-      })[0].message,
+      present(
+        validateTemplate('{{ invoice.total | curency }}', schema, {
+          reportUnused: false,
+        })[0],
+      ).message,
     ).toContain('did you mean "currency"?');
     expect(
       codes(

@@ -7,36 +7,39 @@
   (mousedown)="keep($event)"
 >
   @if (columns()) { @let region = regionState();
-  <andes-dropdown-menu
-    trigger="click"
-    [items]="presetItems()"
-    (itemClick)="onPreset($event)"
+  <andes-tooltip
+    [content]="labels().columnsLayout"
+    side="bottom"
+    [openDelay]="400"
   >
-    <andes-button
-      andesDropdownMenuTrigger
-      variant="ghost"
-      size="sm"
-      [ripple]="false"
-      [aria-label]="labels().columnsLayout"
+    <andes-dropdown-menu
+      trigger="click"
+      [items]="presetItems()"
+      (itemClick)="onPreset($event)"
     >
-      <ng-icon name="lucideColumns3" slot="icon-start" />
-      {{ labels().columnsLayout }}
-    </andes-button>
-  </andes-dropdown-menu>
+      <andes-button
+        andesDropdownMenuTrigger
+        andesTooltipTrigger
+        variant="ghost"
+        size="icon-sm"
+        [ripple]="false"
+        [aria-label]="labels().columnsLayout"
+      >
+        <ng-icon name="lucideColumns3" />
+      </andes-button>
+    </andes-dropdown-menu>
+  </andes-tooltip>
   <span class="andes-rte-bar__sep" aria-hidden="true"></span>
-  @for (option of [['top', 'lucideAlignVerticalJustifyStart',
-  labels().columnsTop], ['middle', 'lucideAlignVerticalJustifyCenter',
-  labels().columnsMiddle], ['bottom', 'lucideAlignVerticalJustifyEnd',
-  labels().columnsBottom]]; track option[0]) {
-  <andes-tooltip [content]="option[2]" side="bottom" [openDelay]="400">
+  @for (option of valignOptions(); track option.value) {
+  <andes-tooltip [content]="option.label" side="bottom" [openDelay]="400">
     <andes-toggle
       andesTooltipTrigger
       size="sm"
-      [pressed]="(region?.valign ?? 'top') === option[0]"
-      [aria-label]="option[2]"
-      (click)="editor.columnsAction(option[0])"
+      [pressed]="(region?.valign ?? 'top') === option.value"
+      [aria-label]="option.label"
+      (click)="editor.columnsAction(option.value)"
     >
-      <ng-icon [name]="option[1]" />
+      <ng-icon [name]="option.icon" />
     </andes-toggle>
   </andes-tooltip>
   }
@@ -82,6 +85,7 @@
       variant="ghost"
       size="icon-sm"
       [ripple]="false"
+      color="danger"
       [aria-label]="labels().columnsDelete"
       (click)="editor.columnsAction('delete')"
     >
@@ -168,7 +172,7 @@
             [value]="repeatList()"
             [placeholder]="labels().logicList"
             [aria-label]="labels().logicList"
-            (selectionChange)="repeatList.set($any($event))"
+            (selectionChange)="chooseRepeatList($event)"
           />
           <andes-input
             size="sm"
@@ -204,7 +208,7 @@
     *ngTemplateOutlet="iconButton; context: { icon: 'lucideColumns2', label: labels().tableDeleteColumn, run: 'deleteColumn' }"
   />
   <ng-container
-    *ngTemplateOutlet="iconButton; context: { icon: 'lucideTrash2', label: labels().tableDelete, run: 'deleteTable' }"
+    *ngTemplateOutlet="iconButton; context: { icon: 'lucideTrash2', label: labels().tableDelete, run: 'deleteTable', color: 'danger' }"
   />
   } @else { @let b = block(); @if (b) { @switch (b.type) { @case ('image') {
   @for (option of imageAligns(); track option.value) {
@@ -232,22 +236,24 @@
     [placeholder]="labels().imageWidth"
     (valueChange)="setImageWidth($event)"
   />
-  <andes-tooltip [content]="labels().imageEdit" side="bottom" [openDelay]="400">
+  <andes-tooltip
+    [content]="b.image?.alt ? labels().imageEdit : labels().imageAltMissing"
+    side="bottom"
+    [openDelay]="400"
+  >
     <andes-popover [(open)]="detailsOpen" side="bottom" align="center">
       <andes-button
         andesPopoverTrigger
         andesTooltipTrigger
         variant="ghost"
-        size="sm"
+        size="icon-sm"
         [ripple]="false"
-        [aria-label]="labels().imageEdit"
+        [aria-label]="b.image?.alt ? labels().imageEdit : labels().imageAltMissing"
       >
         <ng-icon
-          slot="icon-start"
           [name]="b.image?.alt ? 'lucidePencil' : 'lucideTriangleAlert'"
           [class.andes-rte-bar__warn]="!b.image?.alt"
         />
-        {{ b.image?.alt ? labels().imageAlt : labels().imageAltMissing }}
       </andes-button>
 
       <andes-popover-content>
@@ -316,136 +322,148 @@
     *ngTemplateOutlet="removeButton; context: { label: labels().imageRemove }"
   />
   } @case ('button') {
-  <andes-popover [(open)]="detailsOpen" side="bottom" align="center">
-    <andes-button
-      andesPopoverTrigger
-      variant="ghost"
-      size="sm"
-      [ripple]="false"
-      [aria-label]="labels().objectEdit"
-    >
-      <ng-icon name="lucidePencil" slot="icon-start" />
-      {{ labels().objectEdit }}
-    </andes-button>
-    <andes-popover-content>
-      <div
-        class="andes-rte-bar__form"
-        role="group"
-        [attr.aria-label]="labels().button"
+  <andes-tooltip
+    [content]="labels().objectEdit"
+    side="bottom"
+    [openDelay]="400"
+  >
+    <andes-popover [(open)]="detailsOpen" side="bottom" align="center">
+      <andes-button
+        andesPopoverTrigger
+        andesTooltipTrigger
+        variant="ghost"
+        size="icon-sm"
+        [ripple]="false"
+        [aria-label]="labels().objectEdit"
       >
-        <andes-input
-          size="sm"
-          [value]="label()"
-          [aria-label]="labels().buttonLabel"
-          [placeholder]="labels().buttonLabel"
-          (valueChange)="label.set($event)"
-          (pressEnter)="applyButton()"
-        />
-        <andes-input
-          size="sm"
-          [value]="href()"
-          [aria-label]="labels().buttonLink"
-          [placeholder]="labels().linkPlaceholder"
-          (valueChange)="href.set($event)"
-          (pressEnter)="applyButton()"
-        />
-        <div class="andes-rte-bar__actions">
-          <andes-button size="sm" (click)="applyButton()"
-            >{{ labels().done }}</andes-button
-          >
+        <ng-icon name="lucidePencil" />
+      </andes-button>
+      <andes-popover-content>
+        <div
+          class="andes-rte-bar__form"
+          role="group"
+          [attr.aria-label]="labels().button"
+        >
+          <andes-input
+            size="sm"
+            [value]="label()"
+            [aria-label]="labels().buttonLabel"
+            [placeholder]="labels().buttonLabel"
+            (valueChange)="label.set($event)"
+            (pressEnter)="applyButton()"
+          />
+          <andes-input
+            size="sm"
+            [value]="href()"
+            [aria-label]="labels().buttonLink"
+            [placeholder]="labels().linkPlaceholder"
+            (valueChange)="href.set($event)"
+            (pressEnter)="applyButton()"
+          />
+          <div class="andes-rte-bar__actions">
+            <andes-button size="sm" (click)="applyButton()"
+              >{{ labels().done }}</andes-button
+            >
+          </div>
         </div>
-      </div>
-    </andes-popover-content>
-  </andes-popover>
-  <andes-select
-    class="andes-rte-bar__select"
-    size="sm"
-    [options]="buttonAlignOptions()"
-    [value]="b.button?.align ?? 'center'"
-    [aria-label]="labels().buttonAlign"
-    [matchTriggerWidth]="false"
-    (selectionChange)="setButtonAlign($event)"
+      </andes-popover-content>
+    </andes-popover>
+  </andes-tooltip>
+  <ng-container
+    *ngTemplateOutlet="alignToggles; context: { current: b.button?.align ?? 'center', kind: 'button' }"
   />
   <ng-container
     *ngTemplateOutlet="removeButton; context: { label: labels().objectRemove }"
   />
   } @case ('signature') {
-  <andes-popover [(open)]="detailsOpen" side="bottom" align="center">
-    <andes-button
-      andesPopoverTrigger
-      variant="ghost"
-      size="sm"
-      [ripple]="false"
-      [aria-label]="labels().objectEdit"
-    >
-      <ng-icon name="lucidePencil" slot="icon-start" />
-      {{ labels().objectEdit }}
-    </andes-button>
-    <andes-popover-content>
-      <div
-        class="andes-rte-bar__form"
-        role="group"
-        [attr.aria-label]="labels().signature"
-      >
-        <andes-input
-          size="sm"
-          [value]="sigName()"
-          [aria-label]="labels().signatureName"
-          [placeholder]="labels().signatureName"
-          (valueChange)="sigName.set($event)"
-          (pressEnter)="applySignature()"
-        />
-        <andes-input
-          size="sm"
-          [value]="sigRole()"
-          [aria-label]="labels().signatureRole"
-          [placeholder]="labels().signatureRole"
-          (valueChange)="sigRole.set($event)"
-          (pressEnter)="applySignature()"
-        />
-        <andes-input
-          size="sm"
-          [value]="sigDate()"
-          [aria-label]="labels().signatureDate"
-          [placeholder]="labels().signatureDate"
-          (valueChange)="sigDate.set($event)"
-          (pressEnter)="applySignature()"
-        />
-        <andes-input
-          size="sm"
-          [value]="sigImage()"
-          [aria-label]="labels().signatureImage"
-          [placeholder]="labels().signatureImage"
-          (valueChange)="sigImage.set($event)"
-          (pressEnter)="applySignature()"
-        />
-        <div class="andes-rte-bar__actions">
-          <andes-button size="sm" (click)="applySignature()"
-            >{{ labels().done }}</andes-button
-          >
-        </div>
-      </div>
-    </andes-popover-content>
-  </andes-popover>
-  <andes-select
-    class="andes-rte-bar__select"
-    size="sm"
-    [options]="lineOptions()"
-    [value]="b.signature?.line ?? 'solid'"
-    [aria-label]="labels().signatureLine"
-    [matchTriggerWidth]="false"
-    (selectionChange)="setSignature({ line: $event })"
-  />
-  @for (option of imageAligns().slice(0, 3); track option.value) {
-  <andes-toggle
-    size="sm"
-    [pressed]="(b.signature?.align ?? 'left') === option.value"
-    [aria-label]="option.label"
-    (click)="setSignature({ align: option.value })"
+  <andes-tooltip
+    [content]="labels().objectEdit"
+    side="bottom"
+    [openDelay]="400"
   >
-    <ng-icon [name]="option.icon" />
-  </andes-toggle>
-  }
+    <andes-popover [(open)]="detailsOpen" side="bottom" align="center">
+      <andes-button
+        andesPopoverTrigger
+        andesTooltipTrigger
+        variant="ghost"
+        size="icon-sm"
+        [ripple]="false"
+        [aria-label]="labels().objectEdit"
+      >
+        <ng-icon name="lucidePencil" />
+      </andes-button>
+      <andes-popover-content>
+        <div
+          class="andes-rte-bar__form"
+          role="group"
+          [attr.aria-label]="labels().signature"
+        >
+          <andes-input
+            size="sm"
+            [value]="sigName()"
+            [aria-label]="labels().signatureName"
+            [placeholder]="labels().signatureName"
+            (valueChange)="sigName.set($event)"
+            (pressEnter)="applySignature()"
+          />
+          <andes-input
+            size="sm"
+            [value]="sigRole()"
+            [aria-label]="labels().signatureRole"
+            [placeholder]="labels().signatureRole"
+            (valueChange)="sigRole.set($event)"
+            (pressEnter)="applySignature()"
+          />
+          <andes-input
+            size="sm"
+            [value]="sigDate()"
+            [aria-label]="labels().signatureDate"
+            [placeholder]="labels().signatureDate"
+            (valueChange)="sigDate.set($event)"
+            (pressEnter)="applySignature()"
+          />
+          <andes-input
+            size="sm"
+            [value]="sigImage()"
+            [aria-label]="labels().signatureImage"
+            [placeholder]="labels().signatureImage"
+            (valueChange)="sigImage.set($event)"
+            (pressEnter)="applySignature()"
+          />
+          <div class="andes-rte-bar__actions">
+            <andes-button size="sm" (click)="applySignature()"
+              >{{ labels().done }}</andes-button
+            >
+          </div>
+        </div>
+      </andes-popover-content>
+    </andes-popover>
+  </andes-tooltip>
+  <andes-tooltip
+    [content]="labels().signatureLine"
+    side="bottom"
+    [openDelay]="400"
+  >
+    <andes-dropdown-menu
+      trigger="click"
+      [items]="lineItems()"
+      (itemClick)="setSignature({ line: $event.key })"
+    >
+      <andes-button
+        andesDropdownMenuTrigger
+        andesTooltipTrigger
+        variant="ghost"
+        size="icon-sm"
+        [ripple]="false"
+        [aria-label]="labels().signatureLine"
+      >
+        <ng-icon name="lucideMinus" />
+      </andes-button>
+    </andes-dropdown-menu>
+  </andes-tooltip>
+  <ng-container
+    *ngTemplateOutlet="alignToggles; context: { current: b.signature?.align ?? 'left', kind: 'signature' }"
+  />
   <ng-container
     *ngTemplateOutlet="removeButton; context: { label: labels().objectRemove }"
   />
@@ -463,17 +481,10 @@
   <ng-container
     *ngTemplateOutlet="removeButton; context: { label: labels().objectRemove }"
   />
-  } @case ('social') { @for (option of imageAligns().slice(0, 3); track
-  option.value) {
-  <andes-toggle
-    size="sm"
-    [pressed]="(b.align ?? 'center') === option.value"
-    [aria-label]="option.label"
-    (click)="setSocialAlign($any(option.value))"
-  >
-    <ng-icon [name]="option.icon" />
-  </andes-toggle>
-  }
+  } @case ('social') {
+  <ng-container
+    *ngTemplateOutlet="alignToggles; context: { current: b.align ?? 'center', kind: 'social' }"
+  />
   <ng-container
     *ngTemplateOutlet="removeButton; context: { label: labels().objectRemove }"
   />
@@ -484,12 +495,19 @@
   } } } }
 </div>
 
-<ng-template #iconButton let-icon="icon" let-label="label" let-run="run">
+<ng-template
+  #iconButton
+  let-icon="icon"
+  let-label="label"
+  let-run="run"
+  let-color="color"
+>
   <andes-tooltip [content]="label" side="bottom" [openDelay]="400">
     <andes-button
       andesTooltipTrigger
       variant="ghost"
       size="icon-sm"
+      [color]="color"
       [ripple]="false"
       [aria-label]="label"
       (click)="editor.tableAction(run)"
@@ -500,11 +518,13 @@
 </ng-template>
 
 <ng-template #removeButton let-label="label">
+  <span class="andes-rte-bar__sep" aria-hidden="true"></span>
   <andes-tooltip [content]="label" side="bottom" [openDelay]="400">
     <andes-button
       andesTooltipTrigger
       variant="ghost"
       size="icon-sm"
+      color="danger"
       [ripple]="false"
       [aria-label]="label"
       (click)="remove()"
@@ -512,4 +532,20 @@
       <ng-icon name="lucideTrash2" />
     </andes-button>
   </andes-tooltip>
+</ng-template>
+
+<ng-template #alignToggles let-current="current" let-kind="kind">
+  @for (option of imageAligns().slice(0, 3); track option.value) {
+  <andes-tooltip [content]="option.label" side="bottom" [openDelay]="400">
+    <andes-toggle
+      andesTooltipTrigger
+      size="sm"
+      [pressed]="current === option.value"
+      [aria-label]="option.label"
+      (click)="setAlign(kind, option.value)"
+    >
+      <ng-icon [name]="option.icon" />
+    </andes-toggle>
+  </andes-tooltip>
+  }
 </ng-template>

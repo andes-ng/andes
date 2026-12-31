@@ -7,6 +7,8 @@ import { lucideBold, lucideItalic } from '@ng-icons/lucide';
 import { lucideName } from '../../testing/lucide';
 import { AndesRichTextEditor } from './rich-text-editor';
 import type { AndesRichTextToolbarItem } from './rich-text-editor-types';
+import { present } from './present';
+import { vi } from 'vitest';
 
 @Component({
   imports: [AndesRichTextEditor],
@@ -35,7 +37,7 @@ class Host {
   readonly readonly = signal(false);
   readonly links = signal(true);
   readonly bubble = signal(false);
-  readonly layout = signal<'wrap' | 'scroll'>('wrap');
+  readonly layout = signal<'collapse' | 'wrap' | 'scroll'>('collapse');
   readonly blocks = signal<
     readonly (
       | 'h1'
@@ -150,7 +152,7 @@ describe('AndesRichTextEditor toolbar', () => {
     const stops = () => tools().filter((button) => button.tabIndex === 0);
 
     expect(stops()).toHaveLength(1);
-    tools()[3].focus();
+    present(tools()[3]).focus();
     await flush();
 
     expect(stops()).toEqual([tools()[3]]);
@@ -160,7 +162,7 @@ describe('AndesRichTextEditor toolbar', () => {
     const { tools, flush } = await setup();
     // Undo and redo start disabled, so the first reachable control is the block select.
     const enabled = () => tools().filter((button) => !button.disabled);
-    enabled()[0].focus();
+    present(enabled()[0]).focus();
     const press = async (key: string) => {
       (document.activeElement as HTMLElement).dispatchEvent(
         new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
@@ -344,11 +346,11 @@ describe('AndesRichTextEditor toolbar', () => {
     ).toBe('sm');
   });
 
-  it('wraps onto more rows by default and scrolls sideways only when asked to', async () => {
+  it('keeps one row by default, and wraps or scrolls only when asked to', async () => {
     const { root, host, flush, surface } = await setup();
     const bar = () =>
       root.querySelector('andes-rich-text-toolbar') as HTMLElement;
-    expect(bar().getAttribute('data-layout')).toBe('wrap');
+    expect(bar().getAttribute('data-layout')).toBe('collapse');
     host.layout.set('scroll');
     await flush();
     expect(bar().getAttribute('data-layout')).toBe('scroll');
@@ -360,13 +362,13 @@ describe('AndesRichTextEditor toolbar', () => {
     const buttons = Array.from(
       bar().querySelectorAll<HTMLButtonElement>('[role="toolbar"] button'),
     ).filter((button) => !button.disabled);
-    buttons[0].focus();
-    buttons[0].dispatchEvent(
+    present(buttons[0]).focus();
+    present(buttons[0]).dispatchEvent(
       new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
     );
     await flush();
     expect(document.activeElement).toBe(buttons[1]);
-    buttons[1].dispatchEvent(
+    present(buttons[1]).dispatchEvent(
       new KeyboardEvent('keydown', { key: 'End', bubbles: true }),
     );
     await flush();
@@ -404,7 +406,7 @@ describe('AndesRichTextEditor link popover', () => {
     editor.focus();
     named('Link').click();
     await flush();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await vi.waitFor(() => expect(linkForm()).not.toBeNull());
     await flush();
 
     expect(linkForm()).not.toBeNull();
@@ -431,7 +433,7 @@ describe('AndesRichTextEditor link popover', () => {
     editor.focus({ cursor: 'all' });
     editor.linkOpen.set(true);
     await flush();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await vi.waitFor(() => expect(linkForm()).not.toBeNull());
     await flush();
     const set = async (value: string) => {
       field().value = value;
@@ -477,7 +479,7 @@ describe('AndesRichTextEditor link popover', () => {
     await flush();
     editor.linkOpen.set(true);
     await flush();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await vi.waitFor(() => expect(linkForm()).not.toBeNull());
     await flush();
 
     expect(field().value).toBe('https://x.example');
@@ -533,5 +535,74 @@ describe('AndesRichTextEditor selection toolbar', () => {
     await flush();
 
     expect(root.querySelector('.andes-rte__bubble')).toBeNull();
+  });
+
+  describe('in a row too narrow for every control', () => {
+    const sizes = ['offsetWidth', 'clientWidth'] as const;
+
+    beforeEach(() => {
+      for (const size of sizes) {
+        Object.defineProperty(HTMLElement.prototype, size, {
+          configurable: true,
+          get(this: HTMLElement) {
+            return this.classList.contains('andes-rte-toolbar__rows')
+              ? 200
+              : 30;
+          },
+        });
+      }
+    });
+
+    afterEach(() => {
+      for (const size of sizes) {
+        Reflect.deleteProperty(HTMLElement.prototype, size);
+      }
+    });
+
+    const more = (root: HTMLElement) =>
+      present(root.querySelector<HTMLButtonElement>('[data-rte-more] button'));
+    const panel = (root: HTMLElement) =>
+      root.querySelector<HTMLElement>('.andes-rte-toolbar__more');
+
+    it('puts the rest behind a button that opens and closes them', async () => {
+      const { root, flush } = await setup();
+      await flush();
+      expect(more(root).getAttribute('aria-label')).toBe('More tools');
+      expect(more(root).getAttribute('aria-expanded')).toBe('false');
+      expect(panel(root)).toBeNull();
+      expect(root.querySelector('[aria-label="Quote"]')).toBeNull();
+
+      more(root).click();
+      await flush();
+      expect(more(root).getAttribute('aria-expanded')).toBe('true');
+      expect(panel(root)?.id).toBe(more(root).getAttribute('aria-controls'));
+      expect(panel(root)?.querySelector('[aria-label="Quote"]')).not.toBeNull();
+
+      document.body.dispatchEvent(new Event('pointerdown'));
+      await flush();
+      expect(panel(root)).toBeNull();
+    });
+
+    it('closes with Escape and hands the focus back to the button', async () => {
+      const { root, flush } = await setup();
+      await flush();
+      more(root).focus();
+      more(root).click();
+      await flush();
+      more(root).dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+      await flush();
+      expect(panel(root)).toBeNull();
+      expect(document.activeElement).toBe(more(root));
+    });
+
+    it('shows every control again in several rows when asked to', async () => {
+      const { root, host, flush } = await setup();
+      host.layout.set('wrap');
+      await flush();
+      expect(root.querySelector('[data-rte-more]')).toBeNull();
+      expect(root.querySelector('[aria-label="Quote"]')).not.toBeNull();
+    });
   });
 });

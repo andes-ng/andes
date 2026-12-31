@@ -7,6 +7,7 @@ import {
   blockShortcutOnSpace,
   inlineShortcut,
 } from './rich-text-shortcuts';
+import { present } from './present';
 
 const policy = ANDES_RICH_TEXT_FULL_POLICY;
 
@@ -85,7 +86,7 @@ describe('block shortcuts on Enter', () => {
     const typed = blockShortcutOnEnter(rawState('```ts‸'), policy);
 
     expect(plain && outline(plain)).toEqual(['code:']);
-    expect(typed?.blocks[0].language).toBe('ts');
+    expect(present(typed?.blocks[0]).language).toBe('ts');
   });
 
   it('does nothing for other text, a bad language or a forbidden block', () => {
@@ -109,10 +110,12 @@ describe('inline shortcuts', () => {
 
     expect(next && show(next)).toBe('say **hello‸**');
     expect(next?.pending).toEqual([]);
-    expect(next?.blocks[0].runs.map((r) => [r.text, r.marks])).toEqual([
-      ['say ', []],
-      ['hello', ['bold']],
-    ]);
+    expect(present(next?.blocks[0]).runs.map((r) => [r.text, r.marks])).toEqual(
+      [
+        ['say ', []],
+        ['hello', ['bold']],
+      ],
+    );
   });
 
   it.each([
@@ -124,9 +127,9 @@ describe('inline shortcuts', () => {
   ])('%s', (text, mark, inner) => {
     const next = type(`${text.slice(0, -1)}‸`, text.slice(-1));
 
-    expect(next?.blocks[0].runs.find((r) => r.text === inner)?.marks).toContain(
-      mark,
-    );
+    expect(
+      present(next?.blocks[0]).runs.find((r) => r.text === inner)?.marks,
+    ).toContain(mark);
   });
 
   it('leaves text that merely contains the marker', () => {
@@ -151,7 +154,7 @@ describe('inline shortcuts', () => {
   it('turns [label](url) into a link when the closing parenthesis is typed', () => {
     const next = type('see [docs](https://x.example‸', ')');
 
-    expect(next?.blocks[0].runs.map((r) => [r.text, r.href])).toEqual([
+    expect(present(next?.blocks[0]).runs.map((r) => [r.text, r.href])).toEqual([
       ['see ', undefined],
       ['docs', 'https://x.example'],
     ]);
@@ -178,7 +181,9 @@ describe('autoLinkWord', () => {
   ])('%s', (text, href) => {
     const next = autoLinkWord(rawState(text), policy);
 
-    expect(next?.blocks[0].runs.some((r) => r.href === href)).toBe(true);
+    expect(present(next?.blocks[0]).runs.some((r) => r.href === href)).toBe(
+      true,
+    );
   });
 
   it('leaves trailing punctuation out of the link', () => {
@@ -187,7 +192,9 @@ describe('autoLinkWord', () => {
     expect(next).toBeNull();
     const dotted = autoLinkWord(rawState('https://example.com.‸'), policy);
 
-    expect(dotted?.blocks[0].runs.map((r) => [r.text, r.href])).toEqual([
+    expect(
+      present(dotted?.blocks[0]).runs.map((r) => [r.text, r.href]),
+    ).toEqual([
       ['https://example.com', 'https://example.com'],
       ['.', undefined],
     ]);

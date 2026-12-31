@@ -131,6 +131,7 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-z-index-popover` | `1060` |
 | `--andes-z-index-tooltip` | `1070` |
 | `--andes-z-index-toast` | `1080` |
+| `--andes-size-0-25` | `0.0625rem` |
 | `--andes-size-0-5` | `0.125rem` |
 | `--andes-size-0-75` | `0.1875rem` |
 | `--andes-size-1` | `0.25rem` |
@@ -165,6 +166,7 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-size-18` | `4.5rem` |
 | `--andes-size-24` | `6rem` |
 | `--andes-size-25` | `6.25rem` |
+| `--andes-size-26` | `6.5rem` |
 | `--andes-size-30` | `7.5rem` |
 | `--andes-size-32` | `8rem` |
 | `--andes-size-36` | `9rem` |
@@ -176,11 +178,13 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-size-56` | `14rem` |
 | `--andes-size-60` | `15rem` |
 | `--andes-size-64` | `16rem` |
+| `--andes-size-72` | `18rem` |
 | `--andes-size-80` | `20rem` |
 | `--andes-size-90` | `22.5rem` |
 | `--andes-size-96` | `24rem` |
 | `--andes-size-112` | `28rem` |
 | `--andes-size-128` | `32rem` |
+| `--andes-size-160` | `40rem` |
 | `--andes-px-0-25` | `0.25px` |
 | `--andes-px-0-5` | `0.5px` |
 | `--andes-px-1` | `1px` |
@@ -207,12 +211,15 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-px-100` | `100px` |
 | `--andes-px-180` | `180px` |
 | `--andes-px-378` | `378px` |
+| `--andes-px-600` | `600px` |
 | `--andes-px-9999` | `9999px` |
 | `--andes-em-0-01` | `0.01em` |
+| `--andes-em-0-04` | `0.04em` |
 | `--andes-em-0-12` | `0.12em` |
 | `--andes-em-0-125` | `0.125em` |
 | `--andes-em-0-75` | `0.75em` |
 | `--andes-em-0-875` | `0.875em` |
+| `--andes-em-0-9` | `0.9em` |
 | `--andes-em-1` | `1em` |
 | `--andes-em-6-5625` | `6.5625em` |
 | `--andes-motion-duration-0-01ms` | `0.01ms` |
@@ -241,6 +248,8 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-z-index-behind` | `-1` |
 | `--andes-z-index-lifted` | `1` |
 | `--andes-swatch-0f172a` | `#0f172a` |
+| `--andes-swatch-15-23-42-12` | `rgb(15 23 42 / 12%)` |
+| `--andes-swatch-15-23-42-18` | `rgb(15 23 42 / 18%)` |
 | `--andes-swatch-15-23-42-45` | `rgb(15 23 42 / 45%)` |
 | `--andes-swatch-15803d` | `#15803d` |
 | `--andes-swatch-16a34a` | `#16a34a` |

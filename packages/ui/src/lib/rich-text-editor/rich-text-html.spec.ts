@@ -5,6 +5,7 @@ import {
   andesRichTextToHtml,
 } from './rich-text-html';
 import { makeBlock, makeRun, paragraph } from './rich-text-model';
+import { present } from './present';
 
 const read = (html: string) => ({
   blocks: andesRichTextFromHtml(html),
@@ -104,8 +105,10 @@ describe('reading HTML', () => {
     );
 
     expect(blocks.map((b) => b.type)).toEqual(['heading', 'paragraph']);
-    expect(blocks[0].level).toBe(2);
-    expect(blocks[1].runs.map((r) => [r.text, r.marks, r.href])).toEqual([
+    expect(present(blocks[0]).level).toBe(2);
+    expect(
+      present(blocks[1]).runs.map((r) => [r.text, r.marks, r.href]),
+    ).toEqual([
       ['a ', [], undefined],
       ['b', ['bold'], undefined],
       [' ', [], undefined],
@@ -116,10 +119,12 @@ describe('reading HTML', () => {
   });
 
   it('maps deeper headings to level 3 and the other emphasis tags to marks', () => {
-    expect(read('<h5>x</h5>').blocks[0].level).toBe(3);
-    const runs = read(
-      '<p><b>b</b><i>i</i><u>u</u><s>s</s><del>d</del><strike>k</strike><code>c</code></p>',
-    ).blocks[0].runs;
+    expect(present(read('<h5>x</h5>').blocks[0]).level).toBe(3);
+    const runs = present(
+      read(
+        '<p><b>b</b><i>i</i><u>u</u><s>s</s><del>d</del><strike>k</strike><code>c</code></p>',
+      ).blocks[0],
+    ).runs;
 
     expect(runs.map((r) => [r.text, r.marks[0]])).toEqual([
       ['b', 'bold'],
@@ -131,12 +136,14 @@ describe('reading HTML', () => {
   });
 
   it('reads styles that word processors use for emphasis', () => {
-    const run = read(
-      '<p><span style="font-weight:700">a</span><span style="font-style:italic;text-decoration:underline line-through">b</span></p>',
-    ).blocks[0].runs;
+    const run = present(
+      read(
+        '<p><span style="font-weight:700">a</span><span style="font-style:italic;text-decoration:underline line-through">b</span></p>',
+      ).blocks[0],
+    ).runs;
 
-    expect(run[0].marks).toEqual(['bold']);
-    expect(run[1].marks).toEqual(['italic', 'underline', 'strike']);
+    expect(present(run[0]).marks).toEqual(['bold']);
+    expect(present(run[1]).marks).toEqual(['italic', 'underline', 'strike']);
   });
 
   it('does not make a word processor wrapper bold', () => {
@@ -144,7 +151,7 @@ describe('reading HTML', () => {
       '<b style="font-weight:normal" id="docs-internal-guid-1"><p>text</p></b>',
     );
 
-    expect(blocks[0].runs).toEqual([makeRun('text')]);
+    expect(present(blocks[0]).runs).toEqual([makeRun('text')]);
   });
 
   it('reads nested lists, task lists and numbered lists', () => {
@@ -178,7 +185,8 @@ describe('reading HTML', () => {
       ),
     ).toEqual(['quote:a', 'quote:b', 'code:x\ny', 'divider:']);
     expect(
-      read('<pre><code class="language-ts">x</code></pre>').blocks[0].language,
+      present(read('<pre><code class="language-ts">x</code></pre>').blocks[0])
+        .language,
     ).toBe('ts');
   });
 
@@ -315,7 +323,7 @@ describe('sanitising HTML', () => {
       'a',
     ]);
 
-    expect([...tags].filter((tag) => !allowed.has(tag))).toEqual([]);
+    expect([...tags].filter((tag) => !allowed.has(present(tag)))).toEqual([]);
     expect(clean).toContain(
       '<a href="https://x.example" target="_blank" rel="noopener noreferrer">l</a>',
     );

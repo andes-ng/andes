@@ -9,6 +9,7 @@ import type { AndesRichTextBlockKey } from './rich-text-commands';
 import { AndesRichTextEditor } from './rich-text-editor';
 import type { AndesRichTextToolbarItem } from './rich-text-editor-types';
 import type { AndesRichTextMark } from './rich-text-model';
+import { present } from './present';
 
 type Format = 'html' | 'markdown' | 'json';
 
@@ -133,7 +134,7 @@ async function setup() {
   ) => {
     const event = new InputEvent('beforeinput', {
       inputType,
-      data,
+      ...(data === undefined ? {} : { data }),
       cancelable: true,
       bubbles: true,
       ...init,
@@ -182,8 +183,8 @@ async function setup() {
       return { node: holder as Node, offset: 0 };
     };
     surface().focus();
-    const a = place(elements[block], offset);
-    const f = end ? place(elements[end.block], end.offset) : a;
+    const a = place(present(elements[block]), offset);
+    const f = end ? place(present(elements[end.block]), end.offset) : a;
     document
       .getSelection()
       ?.setBaseAndExtent(a.node, a.offset, f.node, f.offset);

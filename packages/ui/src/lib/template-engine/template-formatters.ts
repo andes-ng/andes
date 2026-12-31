@@ -6,6 +6,7 @@ import {
   TemplateSafeHtml,
 } from './template-escape';
 import type { TemplateVariableType } from './template-schema';
+import { present } from './present';
 
 /*
  * Formatters are the functions after a `|`. The built-in set formats with `Intl` for the render
@@ -17,7 +18,7 @@ export interface TemplateFormatterContext {
   /** A BCP 47 locale, e.g. `es-PE`. */
   locale: string;
   /** An IANA time zone, e.g. `America/Lima`; the runtime's own when left out. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   /** The currency `currency` uses when it is given none. */
   currency: string;
   /** "Now", for `relativeTime` (fixed in tests and previews). */
@@ -34,15 +35,15 @@ export type TemplateFormatterFunction = (
 export interface TemplateFormatterDefinition {
   format: TemplateFormatterFunction;
   /** The value types it takes; validation warns when a variable of another type is piped in. */
-  input?: readonly TemplateVariableType[];
+  input?: readonly TemplateVariableType[] | undefined;
   /** The type it returns. */
-  output?: TemplateVariableType;
-  minArgs?: number;
-  maxArgs?: number;
+  output?: TemplateVariableType | undefined;
+  minArgs?: number | undefined;
+  maxArgs?: number | undefined;
   /** One line for a formatter picker. */
-  description?: string;
+  description?: string | undefined;
   /** A usage sample, e.g. `{{ total | currency:'PEN' }}`. */
-  example?: string;
+  example?: string | undefined;
 }
 
 export type TemplateFormatter =
@@ -472,10 +473,11 @@ export const TEMPLATE_FORMATTERS: TemplateFormatterRegistry = Object.freeze({
       }
       const diff = date.getTime() - context.now.getTime();
       const forced = RELATIVE_UNITS.find(([unit]) => unit === args[0]);
-      const [unit, size] =
+      const [unit, size] = present(
         forced ??
-        RELATIVE_UNITS.find(([, ms]) => Math.abs(diff) >= ms) ??
-        RELATIVE_UNITS[RELATIVE_UNITS.length - 1];
+          RELATIVE_UNITS.find(([, ms]) => Math.abs(diff) >= ms) ??
+          RELATIVE_UNITS[RELATIVE_UNITS.length - 1],
+      );
       const formatter = cached(
         `r|${context.locale}`,
         () => new Intl.RelativeTimeFormat(context.locale, { numeric: 'auto' }),

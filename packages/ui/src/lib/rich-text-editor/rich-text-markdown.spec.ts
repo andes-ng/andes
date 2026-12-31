@@ -10,6 +10,7 @@ import {
   paragraph,
   type AndesRichTextBlock,
 } from './rich-text-model';
+import { present } from './present';
 
 const parse = (md: string) => andesRichTextFromMarkdown(md);
 const lines = (md: string) =>
@@ -37,7 +38,7 @@ describe('reading Markdown', () => {
       'divider:',
       'code:code',
     ]);
-    expect(parse('```ts\nx\n```')[0].language).toBe('ts');
+    expect(present(parse('```ts\nx\n```')[0]).language).toBe('ts');
   });
 
   it('reads lists, nested by indentation of any width', () => {
@@ -75,9 +76,9 @@ describe('reading Markdown', () => {
   });
 
   it('reads inline marks and links', () => {
-    const runs = parse(
-      '**b** *i* ~~s~~ `c` <u>u</u> [l](https://x.example) ***bi***',
-    )[0].runs;
+    const runs = present(
+      parse('**b** *i* ~~s~~ `c` <u>u</u> [l](https://x.example) ***bi***')[0],
+    ).runs;
 
     expect(
       runs
@@ -96,22 +97,22 @@ describe('reading Markdown', () => {
 
   it('leaves unmatched markers and escaped characters as text', () => {
     expect(
-      parse('2 * 3 and snake_case_name and \\*literal\\*')[0].runs,
+      present(parse('2 * 3 and snake_case_name and \\*literal\\*')[0]).runs,
     ).toEqual([makeRun('2 * 3 and snake_case_name and *literal*')]);
   });
 
   it('refuses an unsafe link and keeps the text', () => {
     expect(
-      parse('[x](javascript:alert(1))')[0].runs.every(
+      present(parse('[x](javascript:alert(1))')[0]).runs.every(
         (r) => r.href === undefined,
       ),
     ).toBe(true);
   });
 
   it('keeps raw HTML as literal text', () => {
-    expect(parse('<script>alert(1)</script>')[0].runs[0].text).toBe(
-      '<script>alert(1)</script>',
-    );
+    expect(
+      present(present(parse('<script>alert(1)</script>')[0]).runs[0]).text,
+    ).toBe('<script>alert(1)</script>');
   });
 
   it('always returns a block', () => {

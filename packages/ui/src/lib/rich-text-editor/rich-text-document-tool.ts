@@ -31,22 +31,22 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import {
   AndesDropdownMenu,
   AndesDropdownMenuClickEvent,
   AndesDropdownMenuItemDef,
   AndesDropdownMenuTrigger,
 } from '../dropdown-menu';
-import { provideAndesFieldBoundary } from '../form-field/field-binding';
-import { AndesInput } from '../input/input';
-import { AndesPopover } from '../popover/popover';
-import { AndesPopoverContent } from '../popover/popover-content';
-import { AndesPopoverTrigger } from '../popover/popover-trigger';
-import { AndesToggle } from '../toggle/toggle';
-import { AndesTooltip } from '../tooltip/tooltip';
-import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
-import { AndesUploadDragger } from '../upload/upload';
+import { provideAndesFieldBoundary } from '../form-field';
+import { AndesInput } from '../input';
+import { AndesPopover } from '../popover';
+import { AndesPopoverContent } from '../popover';
+import { AndesPopoverTrigger } from '../popover';
+import { AndesToggle } from '../toggle';
+import { AndesTooltip } from '../tooltip';
+import { AndesTooltipTrigger } from '../tooltip';
+import { AndesUploadDragger } from '../upload';
 import {
   ANDES_RICH_TEXT_HOST,
   AndesRichTextDocumentHost,
@@ -438,6 +438,25 @@ export class AndesRichTextDocumentTool {
   protected hoverCell(row: number, col: number): void {
     this.gridRows.set(row);
     this.gridCols.set(col);
+  }
+
+  /** The pointer and the keyboard mark one rectangle: a focused cell follows the pointer. */
+  protected pointAt(event: Event, row: number, col: number): void {
+    const cell = event.currentTarget as HTMLElement;
+    this.hoverCell(row, col);
+    if (cell.parentElement?.contains(cell.ownerDocument.activeElement)) {
+      cell.querySelector('button')?.focus();
+    }
+  }
+
+  protected leaveGrid(event: Event): void {
+    const grid = event.currentTarget as HTMLElement;
+    const focused = grid
+      .querySelector(':focus')
+      ?.closest('[data-cell]')
+      ?.getAttribute('data-cell');
+    const [row, col] = focused?.split('-').map(Number) ?? [0, 0];
+    this.hoverCell(row ?? 0, col ?? 0);
   }
 
   protected onGridKey(event: KeyboardEvent, row: number, col: number): void {

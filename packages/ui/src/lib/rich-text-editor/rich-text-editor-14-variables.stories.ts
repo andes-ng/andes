@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import {
   CONTRACT_HTML,
@@ -123,7 +123,7 @@ export const VariableLogic: Story = {
 export const VariableChecks: Story = {
   name: 'Unknown variables and checks',
   parameters: about(
-    'A variable the catalogue does not have is underlined in red, and the variableIssues output lists every problem - unknown variables and formats, unclosed blocks, missing fallbacks and images without alternative text.',
+    'A variable the catalogue does not have is outlined in red, and the variableIssues output lists every problem - unknown variables and formats, unclosed blocks, missing fallbacks and images without alternative text.',
   ),
   render: () => ({
     props: {

@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import {
   about,
@@ -221,7 +221,7 @@ export const WrappingToolbar: Story = {
     },
     template: `
       <div [style]="narrow">
-        <andes-rich-text-editor aria-label="Wrapping" mode="document" [variables]="catalogue" [(value)]="html" minHeight="6rem" [showHeader]="false" [showFooter]="false" />
+        <andes-rich-text-editor aria-label="Wrapping" toolbarLayout="wrap" mode="document" [variables]="catalogue" [(value)]="html" minHeight="6rem" [showHeader]="false" [showFooter]="false" />
         <andes-rich-text-editor aria-label="Sliding row" toolbarLayout="scroll" [(value)]="html" minHeight="4rem" />
       </div>`,
   }),

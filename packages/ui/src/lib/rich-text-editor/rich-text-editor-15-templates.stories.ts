@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import {
   SAMPLE_SNIPPETS,
@@ -14,6 +14,7 @@ import {
 } from '../../testing/rich-text-story-kit';
 import { AndesRichTextEditor } from './rich-text-editor';
 import type { AndesRichTextTemplateSave } from './rich-text-editor-types';
+import { present } from './present';
 
 /* Starter templates, saving a template and reusable snippets. */
 
@@ -69,7 +70,7 @@ export const TemplateSave: Story = {
       ...shared,
       starters: SAMPLE_TEMPLATES.slice(0, 2),
       catalogue: SAMPLE_VARIABLES,
-      doc: signal(SAMPLE_TEMPLATES[1].content),
+      doc: signal(present(SAMPLE_TEMPLATES[1]).content),
       saved: signal<AndesRichTextTemplateSave | null>(null),
     },
     template: `

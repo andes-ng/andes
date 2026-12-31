@@ -46,6 +46,7 @@ import {
   paragraph,
   runsTemplateText,
 } from './rich-text-model';
+import { present } from './present';
 
 function at(
   blocks: AndesRichTextBlock[],
@@ -64,8 +65,12 @@ describe('variables in the text', () => {
     state = insertVariable(state, { kind: 'variable', path: 'user.name' });
     state = insertText(state, '!');
 
-    expect(blockText(state.blocks[0])).toBe(`Hi ${ANDES_RICH_TEXT_ATOM}!`);
-    expect(runsTemplateText(state.blocks[0].runs)).toBe('Hi {{ user.name }}!');
+    expect(blockText(present(state.blocks[0]))).toBe(
+      `Hi ${ANDES_RICH_TEXT_ATOM}!`,
+    );
+    expect(runsTemplateText(present(state.blocks[0]).runs)).toBe(
+      'Hi {{ user.name }}!',
+    );
     expect(state.selection.focus.offset).toBe(5);
   });
 
@@ -74,7 +79,7 @@ describe('variables in the text', () => {
     state = insertVariable(state, { kind: 'variable', path: 'user.name' });
     state = deleteBackward(state);
 
-    expect(runsTemplateText(state.blocks[0].runs)).toBe('Hi ');
+    expect(runsTemplateText(present(state.blocks[0]).runs)).toBe('Hi ');
   });
 
   it('never merges two chips or a chip with text', () => {
@@ -95,7 +100,7 @@ describe('variables in the text', () => {
       fallback: "it's free",
     });
 
-    expect(runsTemplateText(state.blocks[0].runs)).toBe(
+    expect(runsTemplateText(present(state.blocks[0]).runs)).toBe(
       "{{ order.total | currency:'USD' ?? 'it\\'s free' }}",
     );
   });
@@ -105,16 +110,18 @@ describe('variables in the text', () => {
       kind: 'variable',
       path: 'a',
     });
-    const id = state.blocks[0].id;
+    const id = present(state.blocks[0]).id;
     state = updateVariable(state, id, 0, {
       kind: 'variable',
       path: 'a',
       filters: 'upper',
     });
-    expect(runsTemplateText(state.blocks[0].runs)).toBe('{{ a | upper }}');
+    expect(runsTemplateText(present(state.blocks[0]).runs)).toBe(
+      '{{ a | upper }}',
+    );
 
     state = updateVariable(state, id, 0, null);
-    expect(runsTemplateText(state.blocks[0].runs)).toBe('');
+    expect(runsTemplateText(present(state.blocks[0]).runs)).toBe('');
   });
 
   it('finds the query typed after two braces and completes it', () => {
@@ -122,11 +129,11 @@ describe('variables in the text', () => {
     const query = variableQuery(state);
 
     expect(query).toEqual({ index: 0, from: 5, query: 'cust' });
-    const done = completeVariable(state, query!, {
+    const done = completeVariable(state, present(query), {
       kind: 'variable',
       path: 'customer.name',
     });
-    expect(runsTemplateText(done.blocks[0].runs)).toBe(
+    expect(runsTemplateText(present(done.blocks[0]).runs)).toBe(
       'Dear {{ customer.name }}',
     );
   });
@@ -147,19 +154,19 @@ describe('variables in the text', () => {
     const chip = convertTypedToken(
       at([paragraph('Hi {{ user.name }}')], 0, 18),
     );
-    expect(chip && runsTemplateText(chip.blocks[0].runs)).toBe(
+    expect(chip && runsTemplateText(present(chip.blocks[0]).runs)).toBe(
       'Hi {{ user.name }}',
     );
-    expect(chip?.blocks[0].runs.some((run) => run.atom)).toBe(true);
+    expect(present(chip?.blocks[0]).runs.some((run) => run.atom)).toBe(true);
 
     const marker = convertTypedToken(
       at([paragraph('{{#if user.vip}}')], 0, 16),
     );
-    expect(marker?.blocks[0].template).toEqual({
+    expect(present(marker?.blocks[0]).template).toEqual({
       kind: 'if',
       expr: 'user.vip',
     });
-    expect(marker?.blocks[1].type).toBe('paragraph');
+    expect(present(marker?.blocks[1]).type).toBe('paragraph');
 
     expect(convertTypedToken(at([paragraph('{{ 1 + }}')], 0, 9))).toBeNull();
   });
@@ -174,7 +181,7 @@ describe('variables in the text', () => {
       variables: false,
     });
 
-    expect(cleaned[0].runs).toEqual([{ text: '{{ a }}', marks: [] }]);
+    expect(present(cleaned[0]).runs).toEqual([{ text: '{{ a }}', marks: [] }]);
   });
 
   it('never makes a chip from a typed object character', () => {
@@ -182,7 +189,7 @@ describe('variables in the text', () => {
       at([paragraph('')], 0, 0),
       `a${ANDES_RICH_TEXT_ATOM}b`,
     );
-    expect(blockText(state.blocks[0])).toBe('ab');
+    expect(blockText(present(state.blocks[0]))).toBe('ab');
   });
 });
 
@@ -210,17 +217,17 @@ describe('logic blocks', () => {
     const table = makeTable(2, 2);
     const state = at([paragraph('x'), ...table], 2, 0);
     const wrapped = wrapInLogic(state, 'each', 'items as item');
-    expect(wrapped.blocks[1].template?.kind).toBe('each');
-    expect(wrapped.blocks[6].template?.kind).toBe('end');
+    expect(present(wrapped.blocks[1]).template?.kind).toBe('each');
+    expect(present(wrapped.blocks[6]).template?.kind).toBe('end');
   });
 
   it('removes a block and keeps its content', () => {
     const wrapped = wrapInLogic(at([paragraph('a')], 0, 0), 'if', 'x');
     const opener = wrapped.blocks.find((b) => b.template?.kind === 'if');
-    const unwrapped = unwrapLogic(wrapped, opener!.id);
+    const unwrapped = unwrapLogic(wrapped, present(opener).id);
 
     expect(unwrapped.blocks.some((b) => b.template)).toBe(false);
-    expect(blockText(unwrapped.blocks[0])).toBe('a');
+    expect(blockText(present(unwrapped.blocks[0]))).toBe('a');
   });
 });
 
@@ -229,8 +236,10 @@ describe('tables', () => {
     const state = insertTable(at([paragraph('')], 0, 0), 2, 3);
 
     expect(state.blocks.filter((b) => b.cell)).toHaveLength(6);
-    expect(state.blocks[0].cell?.header).toBe(true);
-    expect(state.blocks[state.blocks.length - 1].type).toBe('paragraph');
+    expect(present(state.blocks[0]).cell?.header).toBe(true);
+    expect(present(state.blocks[state.blocks.length - 1]).type).toBe(
+      'paragraph',
+    );
     expect(state.selection.focus.index).toBe(0);
   });
 
@@ -244,7 +253,7 @@ describe('tables', () => {
 
     state = splitBlock(at(table, 0, 1));
     expect(state.blocks).toHaveLength(4);
-    expect(blockText(state.blocks[0])).toBe('a\n');
+    expect(blockText(present(state.blocks[0]))).toBe('a\n');
 
     state = deleteSelection(
       createState(table, {
@@ -287,7 +296,7 @@ describe('tables', () => {
     const next = moveCell(state, 1);
     expect(next?.selection.focus.index).toBe(1);
     const added = moveCell({ ...state, selection: caret(1, 0) }, 1);
-    expect(tableAt(added!)?.rows).toBe(2);
+    expect(tableAt(present(added))?.rows).toBe(2);
     expect(moveCell(at([paragraph('x')], 0, 0), 1)).toBeNull();
   });
 
@@ -302,12 +311,12 @@ describe('tables', () => {
       paragraph('x'),
       paragraph('y'),
     ]);
-    expect(blockText(state.blocks[0])).toBe('x\ny');
+    expect(blockText(present(state.blocks[0]))).toBe('x\ny');
   });
 
   it('repairs a broken grid', () => {
     const [a, b, c] = makeTable(2, 2);
-    const fixed = normalizeTables([a, b, c]);
+    const fixed = normalizeTables([present(a), present(b), present(c)]);
     expect(fixed).toHaveLength(4);
   });
 });
@@ -336,12 +345,12 @@ describe('images, alignment and colour', () => {
       focus: { index: 0, offset: 5 },
     });
     state = setAlign(state, 'center');
-    expect(state.blocks[0].align).toBe('center');
+    expect(present(state.blocks[0]).align).toBe('center');
     state = setColor(state, 'color', '#1d4ed8');
-    expect(state.blocks[0].runs[0].color).toBe('#1d4ed8');
+    expect(present(present(state.blocks[0]).runs[0]).color).toBe('#1d4ed8');
     state = setColor(state, 'color', null);
-    expect(state.blocks[0].runs[0].color).toBeUndefined();
+    expect(present(present(state.blocks[0]).runs[0]).color).toBeUndefined();
     state = setAlign(state, 'left');
-    expect(state.blocks[0].align).toBeUndefined();
+    expect(present(state.blocks[0]).align).toBeUndefined();
   });
 });

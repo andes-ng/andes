@@ -33,6 +33,7 @@ import * as layoutStories from './rich-text-editor-19-layout.stories';
 import * as headerStories from './rich-text-editor-20-header-footer.stories';
 import * as signatureStories from './rich-text-editor-21-signatures.stories';
 import * as useCaseStories from './rich-text-editor-22-use-cases.stories';
+import * as allOptionsStories from './rich-text-editor-23-all-options.stories';
 
 /*
  * Mounts every story of the Rich Text Editor, grouped by topic in the sidebar, through
@@ -155,6 +156,11 @@ const modules = [
     'Data Entry/Rich Text Editor/Use cases',
     asModule(useCaseStories),
     'rich-text-editor-22-use-cases',
+  ],
+  [
+    'Data Entry/Rich Text Editor/All options',
+    asModule(allOptionsStories),
+    'rich-text-editor-23-all-options',
   ],
 ] as const;
 

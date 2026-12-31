@@ -39,26 +39,26 @@ export type AndesRichTextUploadHandler = (
 export interface AndesRichTextTemplate {
   readonly id: string;
   readonly name: string;
-  readonly category?: string;
-  readonly locale?: string;
-  readonly description?: string;
+  readonly category?: string | undefined;
+  readonly locale?: string | undefined;
+  readonly description?: string | undefined;
   /** An image of the template for the gallery card. */
-  readonly thumbnail?: string;
+  readonly thumbnail?: string | undefined;
   /** The content, written in `format` (HTML unless said). */
   readonly content: string;
-  readonly format?: 'html' | 'markdown' | 'json';
+  readonly format?: 'html' | 'markdown' | 'json' | undefined;
   /** The header and footer regions (HTML) the template brings. */
-  readonly header?: string;
-  readonly footer?: string;
+  readonly header?: string | undefined;
+  readonly footer?: string | undefined;
 }
 
 /** A reusable piece (signature, footer, legal text) inserted at the caret. */
 export interface AndesRichTextSnippet {
   readonly id: string;
   readonly label: string;
-  readonly description?: string;
+  readonly description?: string | undefined;
   readonly content: string;
-  readonly format?: 'html' | 'markdown' | 'json';
+  readonly format?: 'html' | 'markdown' | 'json' | undefined;
 }
 
 /** What "Save as template" hands to the application. */
@@ -74,7 +74,7 @@ export interface AndesRichTextUpload {
   readonly id: string;
   readonly name: string;
   readonly progress: number;
-  readonly error?: string;
+  readonly error?: string | undefined;
 }
 
 export type AndesRichTextEditorSize = 'sm' | 'md' | 'lg';
@@ -83,6 +83,26 @@ export type AndesRichTextEditorStatus = 'error' | 'warning';
 /** How the `value` is written: HTML, Markdown, or JSON (a string of `AndesRichTextJson`). */
 export type AndesRichTextFormat = 'html' | 'markdown' | 'json';
 export type AndesRichTextToolbarPosition = 'top' | 'bottom';
+
+/**
+ * How the fixed toolbar fits its width: one row with the rest behind "More", more rows, or one
+ * row that scrolls sideways.
+ */
+export type AndesRichTextToolbarLayout = 'collapse' | 'wrap' | 'scroll';
+
+/**
+ * The choices the email preview offers: which widths, themes and formats, and how wide each
+ * width is. A list left out offers them all; a list of one shows no control for it.
+ */
+export interface AndesRichTextPreviewControls {
+  readonly devices?: readonly ('desktop' | 'mobile')[] | undefined;
+  readonly themes?: readonly ('light' | 'dark')[] | undefined;
+  readonly formats?: readonly ('html' | 'text')[] | undefined;
+  /** In pixels; `emailWidth` when unset. */
+  readonly desktopWidth?: number | undefined;
+  /** In pixels; 375 when unset. */
+  readonly mobileWidth?: number | undefined;
+}
 
 /** Everything the toolbar can show; `'separator'` draws a divider between groups. */
 export type AndesRichTextToolbarItem =
@@ -168,6 +188,7 @@ export const ANDES_RICH_TEXT_BUBBLE_TOOLBAR: readonly AndesRichTextToolbarItem[]
 export interface AndesRichTextLabels {
   toolbar: string;
   bubbleToolbar: string;
+  toolbarMore: string;
   undo: string;
   redo: string;
   blockType: string;
@@ -354,6 +375,10 @@ export interface AndesRichTextLabels {
   previewPlainText: string;
   previewEmail: string;
   previewLabel: string;
+  previewInbox: string;
+  previewWidth: string;
+  previewTheme: string;
+  previewFormat: string;
   pageHeader: string;
   pageFooter: string;
   issues: string;
@@ -421,6 +446,7 @@ export interface AndesRichTextLabels {
 export const ANDES_RICH_TEXT_LABELS: AndesRichTextLabels = {
   toolbar: 'Text formatting',
   bubbleToolbar: 'Selection formatting',
+  toolbarMore: 'More tools',
   undo: 'Undo',
   redo: 'Redo',
   blockType: 'Text style',
@@ -595,10 +621,14 @@ export const ANDES_RICH_TEXT_LABELS: AndesRichTextLabels = {
   previewDesktop: 'Desktop',
   previewMobile: 'Mobile',
   previewLight: 'Light',
-  previewDark: 'Dark',
+  previewDark: 'Dark (approx.)',
   previewPlainText: 'Plain text',
   previewEmail: 'Email',
   previewLabel: 'Preview with sample data',
+  previewInbox: 'Inbox preview',
+  previewWidth: 'Preview width',
+  previewTheme: 'Preview theme',
+  previewFormat: 'Preview format',
   pageHeader: 'Page header',
   pageFooter: 'Page footer',
   issues: '{count} issues',

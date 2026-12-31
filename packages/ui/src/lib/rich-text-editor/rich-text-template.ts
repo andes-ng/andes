@@ -20,6 +20,7 @@ import {
   AndesRichTextTemplateMarker,
   AndesRichTextVariableAtom,
 } from './rich-text-model';
+import { present } from './present';
 
 export type AndesTemplateVariableType =
   | 'text'
@@ -40,14 +41,14 @@ export type AndesTemplateVariableType =
  */
 export interface AndesTemplateVariable {
   readonly label: string;
-  readonly path?: string;
-  readonly type?: AndesTemplateVariableType;
+  readonly path?: string | undefined;
+  readonly type?: AndesTemplateVariableType | undefined;
   /** A value to show in the editor and in previews when no `previewData` has one. */
-  readonly sample?: unknown;
-  readonly description?: string;
+  readonly sample?: unknown | undefined;
+  readonly description?: string | undefined;
   /** The merged document is incomplete without it (a chip without a fallback is flagged). */
-  readonly required?: boolean;
-  readonly children?: readonly AndesTemplateVariable[];
+  readonly required?: boolean | undefined;
+  readonly children?: readonly AndesTemplateVariable[] | undefined;
 }
 
 /** A catalogue entry with its full path and the group it sits in, for lists and lookups. */
@@ -56,8 +57,8 @@ export interface AndesTemplateVariableEntry {
   readonly label: string;
   readonly type: AndesTemplateVariableType;
   readonly group: string;
-  readonly sample?: unknown;
-  readonly description?: string;
+  readonly sample?: unknown | undefined;
+  readonly description?: string | undefined;
   readonly required: boolean;
   /** For a list: its item fields, relative to the item. */
   readonly fields: readonly AndesTemplateVariable[];
@@ -79,7 +80,7 @@ export interface AndesTemplateIssue {
   /** The block it is in. */
   readonly blockId: string;
   /** The variable path or expression concerned. */
-  readonly path?: string;
+  readonly path?: string | undefined;
   readonly message: string;
   readonly severity: 'error' | 'warning';
 }
@@ -89,9 +90,9 @@ export interface AndesTemplateFormatter {
   readonly name: string;
   readonly label: string;
   /** The argument written after `:` when the formatter is picked (`'USD'`, `'long'`). */
-  readonly argument?: string;
+  readonly argument?: string | undefined;
   /** The types it is offered for; every type when left out. */
-  readonly types?: readonly AndesTemplateVariableType[];
+  readonly types?: readonly AndesTemplateVariableType[] | undefined;
 }
 
 export const ANDES_TEMPLATE_FORMATTERS: readonly AndesTemplateFormatter[] = [
@@ -146,11 +147,11 @@ export function andesTemplateIsPath(path: string): boolean {
   while (i < path.length) {
     const char = path[i];
     if (expectName) {
-      if (!isIdentStart(char) || (char === '@' && i > 0)) {
+      if (!isIdentStart(present(char)) || (char === '@' && i > 0)) {
         return false;
       }
       i += 1;
-      while (i < path.length && isIdentPart(path[i]) && path[i] !== '@') {
+      while (i < path.length && isIdentPart(path[i] ?? '') && path[i] !== '@') {
         i += 1;
       }
       expectName = false;
@@ -167,7 +168,7 @@ export function andesTemplateIsPath(path: string): boolean {
         return false;
       }
       for (let j = i + 1; j < close; j++) {
-        if (path[j] < '0' || path[j] > '9') {
+        if ((path[j] ?? '') < '0' || (path[j] ?? '') > '9') {
           return false;
         }
       }
@@ -244,13 +245,16 @@ export function andesTemplateParseVariable(
   inner: string,
 ): AndesRichTextVariableAtom | null {
   const text = inner.trim();
-  if (text === '' || '#/^!>'.includes(text[0]) || text === 'else') {
+  if (text === '' || '#/^!>'.includes(text[0] ?? '') || text === 'else') {
     return null;
   }
   const [expression, ...rest] = splitOutsideQuotes(text, '??');
   const fallbackText = rest.join('??').trim();
-  const [pathPart, ...filterParts] = splitOutsideQuotes(expression, '|');
-  const path = pathPart.trim();
+  const [pathPart, ...filterParts] = splitOutsideQuotes(
+    present(expression),
+    '|',
+  );
+  const path = present(pathPart).trim();
   if (!andesTemplateIsPath(path)) {
     return null;
   }
@@ -262,7 +266,7 @@ export function andesTemplateParseVariable(
     if (filter === '') {
       return null;
     }
-    const name = filter.split(':')[0].trim();
+    const name = (filter.split(':')[0] ?? '').trim();
     if (name === 'default' && fallback === undefined) {
       fallback = andesTemplateUnquote(filter.slice(filter.indexOf(':') + 1));
       continue;
@@ -584,7 +588,7 @@ export function andesTemplateCheck(
       use(path);
       return null;
     }
-    const head = path.split(/[.[]/)[0];
+    const head = path.split(/[.[]/)[0] ?? '';
     const scope = [...scopes].reverse().find((s) => s.alias === head);
     if (scope) {
       const rest = path.slice(head.length + 1);
@@ -730,7 +734,7 @@ export function andesTemplateCheck(
       const entry = resolve(run.atom.path, block.id);
       if (formatters && run.atom.filters) {
         for (const filter of splitOutsideQuotes(run.atom.filters, '|')) {
-          const name = filter.split(':')[0].trim();
+          const name = (filter.split(':')[0] ?? '').trim();
           if (!known.has(name)) {
             issues.push({
               kind: 'unknown-formatter',
@@ -809,7 +813,7 @@ export function andesTemplateShortPath(path: string, max = 24): string {
     if (next.length + 1 > max) break;
     out = next;
   }
-  return `…${out.slice(-(max - 1))}`;
+  return `…${present(out).slice(-(max - 1))}`;
 }
 
 /** The values every render has (from the renderer, not the data), as a picker group. */

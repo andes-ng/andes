@@ -52,6 +52,7 @@ import {
   ANDES_RICH_TEXT_MAX_LIST_DEPTH,
 } from './rich-text-model';
 import { andesRichTextSanitizeUrl } from './rich-text-url';
+import { present } from './present';
 
 /** The block kinds the toolbar's block menu and the shortcuts choose between. */
 export type AndesRichTextBlockKey =
@@ -121,7 +122,7 @@ export function blockKeyOf(block: AndesRichTextBlock): AndesRichTextBlockKey {
 export function currentBlockKey(
   state: AndesRichTextState,
 ): AndesRichTextBlockKey {
-  return blockKeyOf(state.blocks[state.selection.focus.index]);
+  return blockKeyOf(present(state.blocks[state.selection.focus.index]));
 }
 
 /** The marks that are on for the caret, or on across the whole selection. */
@@ -130,14 +131,14 @@ export function activeMarks(
 ): readonly AndesRichTextMark[] {
   const { start, end } = orderedSelection(state.selection);
   if (isCollapsed(state.selection)) {
-    const block = state.blocks[start.index];
+    const block = present(state.blocks[start.index]);
     return block.type === 'code'
       ? []
       : (state.pending ?? marksAt(block.runs, start.offset));
   }
   let common: readonly AndesRichTextMark[] | null = null;
   for (let i = start.index; i <= end.index; i++) {
-    const block = state.blocks[i];
+    const block = present(state.blocks[i]);
     if (block.type === 'code' || !isTextBlock(block)) {
       continue;
     }
@@ -171,7 +172,7 @@ export function linkAtSelection(
   if (start.index !== end.index) {
     return null;
   }
-  const block = state.blocks[start.index];
+  const block = present(state.blocks[start.index]);
   if (!isTextBlock(block)) {
     return null;
   }
@@ -192,7 +193,11 @@ export function selectedText(state: AndesRichTextState): string {
     return '';
   }
   return runsText(
-    sliceRuns(state.blocks[start.index].runs, start.offset, end.offset),
+    sliceRuns(
+      present(state.blocks[start.index]).runs,
+      start.offset,
+      end.offset,
+    ),
   );
 }
 
@@ -204,8 +209,8 @@ export function deleteSelection(state: AndesRichTextState): AndesRichTextState {
     return state;
   }
   const { start, end } = orderedSelection(state.selection);
-  const first = state.blocks[start.index];
-  const last = state.blocks[end.index];
+  const first = present(state.blocks[start.index]);
+  const last = present(state.blocks[end.index]);
   if (start.index === end.index) {
     if (!isTextBlock(first)) {
       return state;
@@ -234,7 +239,7 @@ export function deleteSelection(state: AndesRichTextState): AndesRichTextState {
   const merged: AndesRichTextBlock = {
     ...base,
     runs:
-      base.type === 'code'
+      present(base).type === 'code'
         ? codeRuns([...head, ...tail])
         : normalizeRuns([...head, ...tail]),
   };
@@ -286,7 +291,10 @@ function removeBlock(
     return done([paragraph()], caret(0, 0));
   }
   if (index > 0) {
-    return done(blocks, caret(index - 1, blockLength(blocks[index - 1])));
+    return done(
+      blocks,
+      caret(index - 1, blockLength(present(blocks[index - 1]))),
+    );
   }
   return done(blocks, caret(0, 0));
 }
@@ -297,7 +305,7 @@ function removeRange(
   from: number,
   to: number,
 ): AndesRichTextState {
-  const block = state.blocks[index];
+  const block = present(state.blocks[index]);
   const runs = spliceRuns(block.runs, from, to, []);
   return done(
     replaceAt(state.blocks, index, { ...block, runs }),
@@ -314,7 +322,7 @@ export function deleteBackward(
     return deleteSelection(state);
   }
   const { index, offset } = state.selection.focus;
-  const block = state.blocks[index];
+  const block = present(state.blocks[index]);
   if (!isTextBlock(block)) {
     return removeBlock(state, index);
   }
@@ -336,7 +344,10 @@ export function deleteBackward(
     // Below a table: an empty line goes and the caret moves into the last cell.
     if (blockLength(block) === 0 && block.type === 'paragraph') {
       const blocks = state.blocks.filter((_, i) => i !== index);
-      return done(blocks, caret(index - 1, blockLength(blocks[index - 1])));
+      return done(
+        blocks,
+        caret(index - 1, blockLength(present(blocks[index - 1]))),
+      );
     }
     return state;
   }
@@ -366,13 +377,13 @@ export function deleteBackward(
   }
   if (block.tone) {
     const plain = { ...block };
-    delete (plain as { tone?: unknown }).tone;
+    delete (plain as { tone?: unknown | undefined }).tone;
     return done(replaceAt(state.blocks, index, plain), caret(index, 0));
   }
   if (index === 0) {
     return state;
   }
-  const previous = state.blocks[index - 1];
+  const previous = present(state.blocks[index - 1]);
   if (!sameContainer(previous, block)) {
     // A column's start is a wall: an empty line goes, text stays.
     const column = state.blocks.filter((b) => sameContainer(b, block));
@@ -416,7 +427,7 @@ export function deleteForward(
     return deleteSelection(state);
   }
   const { index, offset } = state.selection.focus;
-  const block = state.blocks[index];
+  const block = present(state.blocks[index]);
   if (!isTextBlock(block)) {
     return removeBlock(state, index);
   }
@@ -433,7 +444,7 @@ export function deleteForward(
   if (index === state.blocks.length - 1) {
     return state;
   }
-  const next = state.blocks[index + 1];
+  const next = present(state.blocks[index + 1]);
   if (isCell(block) || isCell(next) || !sameContainer(block, next)) {
     return state;
   }
@@ -460,7 +471,7 @@ function insertRaw(
 ): AndesRichTextState {
   const cleared = deleteSelection(state);
   const { index, offset } = cleared.selection.focus;
-  const block = cleared.blocks[index];
+  const block = present(cleared.blocks[index]);
   if (!isTextBlock(block)) {
     const created = makeBlock('paragraph', [], { region: block.region });
     const blocks = [...cleared.blocks];
@@ -509,7 +520,7 @@ export function insertLineBreak(state: AndesRichTextState): AndesRichTextState {
 export function splitBlock(state: AndesRichTextState): AndesRichTextState {
   const cleared = deleteSelection(state);
   const { index, offset } = cleared.selection.focus;
-  const block = cleared.blocks[index];
+  const block = present(cleared.blocks[index]);
   const blocks = [...cleared.blocks];
 
   if (!isTextBlock(block)) {
@@ -585,7 +596,7 @@ export function insertFragment(
   }
   const cleared = deleteSelection(state);
   const { index, offset } = cleared.selection.focus;
-  const block = cleared.blocks[index];
+  const block = present(cleared.blocks[index]);
   const tables = new Map<string, string>();
   const copies = fragment.map((item): AndesRichTextBlock => {
     if (!item.cell) {
@@ -610,7 +621,7 @@ export function insertFragment(
   if (block.region) {
     // Into a column: the pasted blocks join it (a pasted columns row is flattened).
     for (let i = 0; i < copies.length; i++) {
-      copies[i] = { ...copies[i], region: block.region };
+      copies[i] = { ...present(copies[i]), region: block.region };
     }
   }
 
@@ -637,21 +648,31 @@ export function insertFragment(
     const blocks = [...cleared.blocks];
     blocks.splice(index + 1, 0, ...copies);
     const lastIndex = index + copies.length;
-    return done(blocks, caret(lastIndex, endOf(copies[copies.length - 1])));
+    return done(
+      blocks,
+      caret(lastIndex, endOf(present(copies[copies.length - 1]))),
+    );
   }
 
   if (blockLength(block) === 0) {
     const blocks = [...cleared.blocks];
     blocks.splice(index, 1, ...copies);
     const lastIndex = index + copies.length - 1;
-    return done(blocks, caret(lastIndex, endOf(copies[copies.length - 1])));
+    return done(
+      blocks,
+      caret(lastIndex, endOf(present(copies[copies.length - 1]))),
+    );
   }
 
-  if (copies.length === 1 && isTextBlock(copies[0]) && !isCell(copies[0])) {
+  if (
+    copies.length === 1 &&
+    isTextBlock(present(copies[0])) &&
+    !isCell(copies[0])
+  ) {
     const inline =
-      copies[0].type === 'code'
-        ? [makeRun(blockText(copies[0]))]
-        : copies[0].runs;
+      present(copies[0]).type === 'code'
+        ? [makeRun(blockText(present(copies[0])))]
+        : present(copies[0]).runs;
     const runs = spliceRuns(block.runs, offset, offset, inline);
     return done(
       replaceAt(cleared.blocks, index, { ...block, runs }),
@@ -663,7 +684,7 @@ export function insertFragment(
   // text joins the head, the last block's text joins the tail, the ones between stay whole.
   const head = sliceRuns(block.runs, 0, offset);
   const tail = sliceRuns(block.runs, offset);
-  const first = copies[0];
+  const first = present(copies[0]);
   const out: AndesRichTextBlock[] = [];
   let rest: AndesRichTextBlock[];
   if (isTextBlock(first) && !isCell(first)) {
@@ -687,7 +708,10 @@ export function insertFragment(
     caretIndex = out.length - 1;
     caretOffset = 0;
   } else {
-    out[0] = { ...out[0], runs: normalizeRuns([...out[0].runs, ...tail]) };
+    out[0] = {
+      ...present(out[0]),
+      runs: normalizeRuns([...present(out[0]).runs, ...tail]),
+    };
     caretIndex = 0;
     caretOffset = offset + blockLength(first);
   }
@@ -721,7 +745,7 @@ export function toggleMark(
   mark: AndesRichTextMark,
 ): AndesRichTextState {
   if (isCollapsed(state.selection)) {
-    const block = state.blocks[state.selection.focus.index];
+    const block = present(state.blocks[state.selection.focus.index]);
     if (block.type === 'code' || !isTextBlock(block)) {
       return state;
     }
@@ -748,7 +772,7 @@ export function setMark(
   const { start, end } = orderedSelection(state.selection);
   const blocks = [...state.blocks];
   for (let i = start.index; i <= end.index; i++) {
-    const block = blocks[i];
+    const block = present(blocks[i]);
     if (block.type === 'code' || !isTextBlock(block)) {
       continue;
     }
@@ -770,7 +794,7 @@ export function clearFormatting(state: AndesRichTextState): AndesRichTextState {
   const { start, end } = orderedSelection(state.selection);
   const blocks = [...state.blocks];
   for (let i = start.index; i <= end.index; i++) {
-    const block = blocks[i];
+    const block = present(blocks[i]);
     if (!isTextBlock(block)) {
       continue;
     }
@@ -803,7 +827,7 @@ export function setLink(
   }
   if (isCollapsed(state.selection)) {
     const { index, offset } = state.selection.focus;
-    const block = state.blocks[index];
+    const block = present(state.blocks[index]);
     if (block.type === 'code' || !isTextBlock(block)) {
       return state;
     }
@@ -831,7 +855,7 @@ export function setLink(
   const { start, end } = orderedSelection(state.selection);
   const blocks = [...state.blocks];
   for (let i = start.index; i <= end.index; i++) {
-    const block = blocks[i];
+    const block = present(blocks[i]);
     if (block.type === 'code' || !isTextBlock(block)) {
       continue;
     }
@@ -853,7 +877,7 @@ export function removeLink(state: AndesRichTextState): AndesRichTextState {
       : makeRun(run.text, run.marks, undefined, runStyle(run));
   if (isCollapsed(state.selection)) {
     const { index, offset } = state.selection.focus;
-    const block = state.blocks[index];
+    const block = present(state.blocks[index]);
     if (!isTextBlock(block)) {
       return state;
     }
@@ -870,7 +894,7 @@ export function removeLink(state: AndesRichTextState): AndesRichTextState {
   const { start, end } = orderedSelection(state.selection);
   const blocks = [...state.blocks];
   for (let i = start.index; i <= end.index; i++) {
-    const block = blocks[i];
+    const block = present(blocks[i]);
     if (!isTextBlock(block)) {
       continue;
     }
@@ -948,8 +972,8 @@ export function setBlockKind(
     });
   }
   for (let i = from; i <= to; i++) {
-    if (isTextBlock(blocks[i]) && !isCell(blocks[i])) {
-      blocks[i] = retypeToKey(blocks[i], key);
+    if (isTextBlock(present(blocks[i])) && !isCell(blocks[i])) {
+      blocks[i] = retypeToKey(present(blocks[i]), key);
     }
   }
   return done(blocks, state.selection, state.pending);
@@ -984,7 +1008,7 @@ export function insertDivider(state: AndesRichTextState): AndesRichTextState {
   }
   const cleared = deleteSelection(state);
   const { index, offset } = cleared.selection.focus;
-  const block = cleared.blocks[index];
+  const block = present(cleared.blocks[index]);
   const blocks = [...cleared.blocks];
   const divider = makeBlock('divider');
   if (!isTextBlock(block)) {
@@ -993,14 +1017,20 @@ export function insertDivider(state: AndesRichTextState): AndesRichTextState {
   }
   if (blockLength(block) === 0 && block.type === 'paragraph') {
     blocks.splice(index, 1, divider);
-    if (blocks[index + 1] === undefined || !isTextBlock(blocks[index + 1])) {
+    if (
+      blocks[index + 1] === undefined ||
+      !isTextBlock(present(blocks[index + 1]))
+    ) {
       blocks.splice(index + 1, 0, paragraph());
     }
     return done(blocks, caret(index + 1, 0));
   }
   if (offset >= blockLength(block)) {
     blocks.splice(index + 1, 0, divider);
-    if (blocks[index + 2] === undefined || !isTextBlock(blocks[index + 2])) {
+    if (
+      blocks[index + 2] === undefined ||
+      !isTextBlock(present(blocks[index + 2]))
+    ) {
       blocks.splice(index + 2, 0, paragraph());
     }
     return done(blocks, caret(index + 2, 0));
@@ -1045,12 +1075,12 @@ function subtreeEnd(
   blocks: readonly AndesRichTextBlock[],
   index: number,
 ): number {
-  const depth = blocks[index].depth ?? 0;
+  const depth = present(blocks[index]).depth ?? 0;
   let end = index;
   while (
     end + 1 < blocks.length &&
-    blocks[end + 1].type === 'list-item' &&
-    (blocks[end + 1].depth ?? 0) > depth
+    present(blocks[end + 1]).type === 'list-item' &&
+    (present(blocks[end + 1]).depth ?? 0) > depth
   ) {
     end += 1;
   }
@@ -1071,7 +1101,7 @@ function shiftDepth(
   const moving = new Set<number>();
   let first = -1;
   for (let i = from; i <= to; i++) {
-    if (state.blocks[i].type !== 'list-item' || moving.has(i)) {
+    if (present(state.blocks[i]).type !== 'list-item' || moving.has(i)) {
       continue;
     }
     first = first === -1 ? i : first;
@@ -1086,12 +1116,12 @@ function shiftDepth(
     // The first item may go one level below the item above it; its sub-items follow it.
     const above = state.blocks[first - 1];
     const limit = above?.type === 'list-item' ? (above.depth ?? 0) + 1 : 0;
-    if ((state.blocks[first].depth ?? 0) + 1 > limit) {
+    if ((present(state.blocks[first]).depth ?? 0) + 1 > limit) {
       return state;
     }
     for (const i of moving) {
       if (
-        (state.blocks[i].depth ?? 0) + 1 >
+        (present(state.blocks[i]).depth ?? 0) + 1 >
         ANDES_RICH_TEXT_MAX_LIST_DEPTH - 1
       ) {
         return state;
@@ -1122,7 +1152,7 @@ export function selectAll(state: AndesRichTextState): AndesRichTextState {
     ...state,
     selection: {
       anchor: point(0, 0),
-      focus: point(last, blockLength(state.blocks[last])),
+      focus: point(last, blockLength(present(state.blocks[last]))),
     },
     pending: null,
   };
@@ -1134,5 +1164,5 @@ export function setBlocks(
 ): AndesRichTextState {
   const list = blocks.length > 0 ? blocks : [paragraph()];
   const last = list.length - 1;
-  return done(list, caret(last, blockLength(list[last])));
+  return done(list, caret(last, blockLength(present(list[last]))));
 }

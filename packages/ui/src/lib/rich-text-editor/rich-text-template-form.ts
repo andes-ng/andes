@@ -15,10 +15,10 @@ import {
   lucideTriangleAlert,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
-import { provideAndesFieldBoundary } from '../form-field/field-binding';
-import { AndesInput } from '../input/input';
-import { AndesSelect } from '../select/select';
+import { AndesButton } from '../button';
+import { provideAndesFieldBoundary } from '../form-field';
+import { AndesInput } from '../input';
+import { AndesSelect } from '../select';
 import {
   ANDES_RICH_TEXT_HOST,
   AndesRichTextDocumentHost,

@@ -6,6 +6,7 @@ import {
   writeDomSelection,
 } from './rich-text-dom';
 import { makeBlock, makeRun, paragraph } from './rich-text-model';
+import { present } from './present';
 
 const blocks = [
   { ...paragraph('Hello'), id: 'a' },
@@ -33,7 +34,7 @@ afterEach(() => {
 describe('DOM <-> model positions', () => {
   it('counts the text in front of a position, across inline elements', () => {
     const root = build();
-    const bold = root.querySelectorAll('span[data-rte-run]')[1]
+    const bold = present(root.querySelectorAll('span[data-rte-run]')[1])
       .firstChild as Node;
 
     expect(domPointToModel(root, blocks, bold, 1)).toEqual({

@@ -1,8 +1,11 @@
 .andes-rte-tool__panel {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  width: min(20rem, calc(100vw - 2rem));
+  gap: var(--andes-size-2, 0.5rem);
+  width: min(
+    var(--andes-size-80, 20rem),
+    calc(100vw - var(--andes-size-8, 2rem))
+  );
   font-family: var(--andes-font-family), sans-serif;
 }
 
@@ -13,7 +16,7 @@
 .andes-rte-tool__row {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--andes-size-1, 0.25rem);
 }
 
 .andes-rte-tool__grow {
@@ -24,50 +27,55 @@
 .andes-rte-tool__actions {
   display: flex;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: var(--andes-size-2, 0.5rem);
 }
 
 .andes-rte-tool__error {
   margin: 0;
-  color: var(--andes-color-danger-text, #b91c1c);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  color: var(--andes-color-danger-text);
+  font-size: var(--andes-size-3, 0.75rem);
+  line-height: var(--andes-size-4, 1rem);
 }
 
 .andes-rte-tool__caption {
   margin: 0;
-  color: var(--andes-color-muted-foreground, #5f6f86);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-size-3, 0.75rem);
+  line-height: var(--andes-size-4, 1rem);
 }
 
 .andes-rte-tool__grid {
   display: grid;
-  grid-template-columns: repeat(6, 1.375rem);
-  gap: 0.25rem;
+  grid-template-columns: repeat(6, var(--andes-size-5-5, 1.375rem));
+  gap: var(--andes-size-1, 0.25rem);
 }
 
 .andes-rte-tool__cell {
   display: block;
-  width: 1.375rem;
-  height: 1.375rem;
+  width: var(--andes-size-5-5, 1.375rem);
+  height: var(--andes-size-5-5, 1.375rem);
 }
 
 .andes-rte-tool__cell andes-button {
-  --andes-button-size: 1.375rem;
+  --andes-button-size: var(--andes-size-5-5, 1.375rem);
+  /* The cell paints itself: the button's own hover fill would leave a hovered cell half
+     painted, and its ring is drawn thin so it never covers the neighbours. */
+  --andes-color-accent: transparent;
+  --andes-color-accent-hover: transparent;
+  --andes-px-2: var(--andes-px-1, 1px);
 
   display: block;
-  width: 1.375rem;
-  height: 1.375rem;
-  border: 1px solid var(--andes-color-border, #d1d5db);
-  border-radius: 0.1875rem;
+  width: var(--andes-size-5-5, 1.375rem);
+  height: var(--andes-size-5-5, 1.375rem);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-size-0-75, 0.1875rem);
 }
 
 .andes-rte-tool__cell andes-button[data-on] {
-  border-color: var(--andes-color-primary, #2563eb);
+  border-color: var(--andes-color-primary);
   background-color: color-mix(
     in srgb,
-    var(--andes-color-primary, #2563eb) 14%,
+    var(--andes-color-primary) 14%,
     transparent
   );
 }
@@ -76,20 +84,20 @@
   display: grid;
   grid-template-columns: repeat(8, auto);
   justify-content: start;
-  gap: 0.125rem;
+  gap: var(--andes-size-0-5, 0.125rem);
 }
 
 .andes-rte-tool__chip {
   display: block;
-  width: 1rem;
-  height: 1rem;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 18%);
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+  border-radius: var(--andes-radius-full, 9999px);
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px) var(--andes-swatch-15-23-42-18);
 }
 
 .andes-rte-tool__text {
-  margin-inline-start: 0.25rem;
-  font-size: 0.8125rem;
+  margin-inline-start: var(--andes-size-1, 0.25rem);
+  font-size: var(--andes-size-3-25, 0.8125rem);
 }
 
 .andes-rte-tool__drop {

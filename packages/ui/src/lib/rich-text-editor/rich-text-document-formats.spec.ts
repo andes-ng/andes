@@ -1,6 +1,7 @@
 import { makeTable } from './rich-text-document';
 import {
   andesRichTextBrandTokens,
+  andesRichTextEmailDarkRules,
   andesRichTextToEmailHtml,
   andesRichTextToInlineHtml,
   andesRichTextToPlainText,
@@ -32,6 +33,7 @@ import {
   andesRichTextSanitizeImageSrc,
   andesRichTextSanitizeLink,
 } from './rich-text-url';
+import { present } from './present';
 
 const chip = (path: string, extra = {}) =>
   makeAtomRun({ kind: 'variable', path, ...extra });
@@ -45,7 +47,7 @@ function sampleDocument(): AndesRichTextBlock[] {
       ? cell
       : {
           ...cell,
-          cell: { ...cell.cell!, each: 'items as item' },
+          cell: { ...present(cell.cell), each: 'items as item' },
           runs: [
             chip(
               i === 2 ? 'item.name' : 'item.price',
@@ -161,7 +163,7 @@ describe('document nodes in HTML', () => {
 describe('document nodes in JSON and Markdown', () => {
   it('keeps typed nodes in JSON', () => {
     const json = andesRichTextToJson(sampleDocument());
-    expect(json.blocks[0].runs[1]).toEqual({
+    expect(present(json.blocks[0]).runs[1]).toEqual({
       type: 'variable',
       path: 'user.name',
       fallback: 'there',
@@ -241,8 +243,12 @@ describe('the template engine behind the editor', () => {
         children: [{ path: 'name', label: 'Name' }],
       },
     ]);
-    expect(schema['order'].properties?.['total'].type).toBe('number');
-    expect(schema['items'].items?.properties?.['name'].type).toBe('text');
+    expect(present(present(schema['order']).properties?.['total']).type).toBe(
+      'number',
+    );
+    expect(
+      present(present(schema['items']).items?.properties?.['name']).type,
+    ).toBe('text');
     expect(
       andesTemplateEngineRenderer.variables?.(
         '{{ a.b }}{{#each items as i}}{{ i.name }}{{/each}}',
@@ -300,5 +306,78 @@ describe('exports', () => {
     });
     expect(tokens.primary).toBe('#2563eb');
     expect(tokens.bodyFont).not.toContain('<');
+  });
+});
+
+describe('email and print that survive limited clients', () => {
+  const callout = makeBlock('paragraph', [makeRun('Payment received.')], {
+    tone: 'success',
+  });
+  const darkDocument = () => [callout, ...sampleDocument()];
+
+  it('writes a callout as a one-cell presentation table with a thin line', () => {
+    const html = andesRichTextToEmailHtml([callout]);
+    expect(html).toMatch(
+      /<table role="presentation"[^>]*><tr><td class="andes-email-callout andes-email-callout-success" bgcolor="#f0fdf4" style="[^"]*padding:12px 16px[^"]*">/,
+    );
+    expect(html).toContain('border:1px solid #bbf7d0');
+    expect(html).not.toContain('border-left');
+  });
+
+  it('rounds the frame of a table and draws each inner line once', () => {
+    const html = andesRichTextToInlineHtml(sampleDocument());
+    expect(html).toContain('border-collapse:separate;border-spacing:0');
+    expect(html).toContain('border:1px solid #e5e7eb;border-radius:6px');
+    expect(html).toContain('border-top-left-radius:5px');
+    expect(html).toContain('border-bottom-right-radius:5px');
+  });
+
+  it('gives every light surface a dark one in dark mode', () => {
+    const html = andesRichTextToEmailHtml(darkDocument(), { darkMode: true });
+    const rules = andesRichTextEmailDarkRules();
+    expect(html).toContain(`@media (prefers-color-scheme: dark){${rules}}`);
+    expect(rules).toMatch(/\.andes-email-th\{background-color:#[0-9a-f]{6}/);
+    expect(rules).toMatch(
+      /\.andes-email-callout-success\{background-color:#[0-9a-f]{6}/,
+    );
+    expect(html).toContain('class="andes-email-th"');
+  });
+
+  const counted = makeBlock('paragraph', [
+    makeRun('Page '),
+    makeAtomRun({ kind: 'variable', path: 'system.page' }),
+  ]);
+  const legal = makeBlock('paragraph', [makeRun('Legal notice')]);
+  const brandLine = makeBlock('paragraph', [makeRun('Northwind')]);
+
+  it('keeps the parts without a page number in the repeated table groups', () => {
+    const page = andesRichTextToPrintHtml([callout], {
+      header: [brandLine],
+      footer: [legal, counted],
+    });
+    expect(page).toMatch(/<thead>.*Northwind.*<\/thead>/);
+    expect(page).toMatch(/<tfoot>.*Legal notice.*<\/tfoot>/);
+    expect(page).toContain('@bottom-center{content:"Page " counter(page)');
+    expect(page).not.toContain('content:"Legal');
+  });
+
+  it('keeps the header visible with a first-page variant where margin boxes are missing', () => {
+    const page = andesRichTextToPrintHtml([callout], {
+      header: [brandLine],
+      footer: [counted],
+      firstHeader: [],
+    });
+    expect(page).toMatch(/<thead>.*Northwind.*<\/thead>/);
+  });
+
+  it('writes the first-page variant in the margin boxes where they exist', () => {
+    const page = andesRichTextToPrintHtml([callout], {
+      header: [brandLine],
+      footer: [counted],
+      firstHeader: [makeBlock('paragraph', [makeRun('Cover')])],
+      marginBoxes: true,
+    });
+    expect(page).not.toContain('<thead>');
+    expect(page).toContain('@page :first{@top-center{content:"Cover"');
   });
 });

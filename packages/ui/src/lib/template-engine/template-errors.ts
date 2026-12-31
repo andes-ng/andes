@@ -3,6 +3,7 @@ import type {
   TemplateLocation,
   TemplatePosition,
 } from './template-ast';
+import { present } from './present';
 
 /** Turns offsets into line and column numbers (both from 1) for one source text. */
 export class TemplateLineMap {
@@ -22,7 +23,7 @@ export class TemplateLineMap {
     let high = this.starts.length - 1;
     while (low < high) {
       const mid = (low + high + 1) >> 1;
-      if (this.starts[mid] <= clamped) {
+      if (present(this.starts[mid]) <= clamped) {
         low = mid;
       } else {
         high = mid - 1;
@@ -31,7 +32,7 @@ export class TemplateLineMap {
     return {
       offset: clamped,
       line: low + 1,
-      column: clamped - this.starts[low] + 1,
+      column: clamped - present(this.starts[low]) + 1,
     };
   }
 
@@ -51,7 +52,7 @@ export class TemplateSyntaxError extends Error {
   readonly position: TemplatePosition;
 
   constructor(issues: readonly TemplateIssue[]) {
-    const first = issues[0];
+    const first = present(issues[0]);
     super(
       issues.length === 1
         ? `${first.message} (${formatTemplatePosition(first.start)})`

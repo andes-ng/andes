@@ -6,8 +6,8 @@ import {
   output,
 } from '@angular/core';
 
-import { AndesCheckbox } from '../checkbox/checkbox';
-import { provideAndesFieldBoundary } from '../form-field/field-binding';
+import { AndesCheckbox } from '../checkbox';
+import { provideAndesFieldBoundary } from '../form-field';
 
 /**
  * The checkbox of a task item. A separate component so the form field around the editor does

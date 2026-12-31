@@ -138,7 +138,7 @@
     [attr.data-valign]="group.region?.valign ?? null"
     [attr.data-border]="group.region?.border ? '' : null"
     [style.--_logic]="group.logic"
-    [style.grid-template-columns]="columnTemplate(group)"
+    [style.--_cols]="columnTemplate(group)"
     [style.column-gap.px]="group.region?.gap ?? 24"
     [style.--_col-gap.px]="group.region?.gap ?? 24"
   >
@@ -468,11 +468,14 @@
     <andes-rich-text-toolbar
       variant="bar"
       [layout]="toolbarLayout()"
+      [placement]="toolbarPosition()"
       [items]="toolbarItems()"
       [size]="toolbarSizeResolved()"
       [label]="resolvedLabels().toolbar"
     />
-    <ng-content select="[slot=toolbar-end]" />
+    <div class="andes-rte__toolbar-end">
+      <ng-content select="[slot=toolbar-end]" />
+    </div>
   </div>
   } @if (uploads().length > 0) {
   <div class="andes-rte__uploads" role="status" aria-live="polite">
@@ -510,46 +513,55 @@
   </div>
   } @if (previewOn() && mode() === 'email') {
   <div class="andes-rte__preview-bar">
+    @if (deviceOptions().length > 1) {
     <andes-segmented
       size="sm"
       [options]="deviceOptions()"
-      [value]="previewDevice()"
-      (valueChange)="previewDevice.set($any($event))"
-      [aria-label]="resolvedLabels().preview"
+      [value]="shownDevice()"
+      (valueChange)="choosePreviewDevice($event)"
+      [aria-label]="resolvedLabels().previewWidth"
     />
+    } @if (themeOptions().length > 1) {
     <andes-segmented
       size="sm"
       [options]="themeOptions()"
-      [value]="previewTheme()"
-      (valueChange)="previewTheme.set($any($event))"
-      [aria-label]="resolvedLabels().preview"
+      [value]="shownTheme()"
+      (valueChange)="choosePreviewTheme($event)"
+      [aria-label]="resolvedLabels().previewTheme"
     />
+    } @if (formatOptions().length > 1) {
     <andes-segmented
       size="sm"
       [options]="formatOptions()"
-      [value]="previewFormat()"
-      (valueChange)="previewFormat.set($any($event))"
-      [aria-label]="resolvedLabels().preview"
+      [value]="shownFormat()"
+      (valueChange)="choosePreviewFormat($event)"
+      [aria-label]="resolvedLabels().previewFormat"
     />
+    }
   </div>
   <div
     class="andes-rte__email-preview"
-    [attr.data-device]="previewDevice()"
-    [attr.data-theme]="previewTheme()"
+    [attr.data-device]="shownDevice()"
+    [attr.data-theme]="shownTheme()"
+    [style.--_preview-width.px]="previewWidth()"
   >
+    @if (mergedSubject() && (emailFrom() ?? brand()?.name)) {
     <div class="andes-rte__inbox">
       <span class="andes-rte__inbox-avatar" aria-hidden="true"
-        >{{ (emailFrom() ?? brand()?.name ?? '?').charAt(0) }}</span
+        >{{ (emailFrom() ?? brand()?.name ?? '').charAt(0) }}</span
       >
       <span class="andes-rte__inbox-lines">
+        <span class="andes-rte__inbox-label"
+          >{{ resolvedLabels().previewInbox }}</span
+        >
         <span class="andes-rte__inbox-from"
-          >{{ emailFrom() ?? brand()?.name ?? '' }}</span
+          >{{ emailFrom() ?? brand()?.name }}</span
         >
         <span class="andes-rte__inbox-subject">{{ mergedSubject() }}</span>
         <span class="andes-rte__inbox-pre">{{ mergedPreheader() }}</span>
       </span>
     </div>
-    @if (previewFormat() === 'text') {
+    } @if (shownFormat() === 'text') {
     <pre class="andes-rte__plain">{{ emailPreviewText() }}</pre>
     } @else {
     <iframe
@@ -748,8 +760,9 @@
   } @if (touched() && editable() && (selectedObject() || inTable() ||
   regionInfo()) && objectBarAt(); as at) {
   <div
+    #objectBarBox
     class="andes-rte__object-bar"
-    [attr.data-below]="!selectedObject() && inTable() ? '' : null"
+    [attr.data-side]="at.side"
     [style.left.px]="at.left"
     [style.top.px]="at.top"
     (mousedown)="onToolbarPointerDown($event)"
@@ -857,7 +870,7 @@
         size="sm"
         [options]="templateCategories()"
         [value]="templateCategory()"
-        (valueChange)="templateCategory.set($any($event) ?? '')"
+        (valueChange)="chooseTemplateCategory($event)"
       />
       }
     </div>

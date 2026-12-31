@@ -1,4 +1,5 @@
 import type { TemplateSchema } from './template-schema';
+import { present } from './present';
 
 /*
  * A template store model with no backend: the record a template is saved as, versions and their
@@ -17,17 +18,17 @@ export interface AndesTemplate {
   /** BCP 47 locale of this translation, e.g. `es-PE`. */
   locale: string;
   /** Email subject, push title or document title (a template too). */
-  subject?: string;
+  subject?: string | undefined;
   body: string;
   /** Email preview text shown after the subject in an inbox. */
-  preheader?: string;
+  preheader?: string | undefined;
   variables: TemplateSchema;
   /** The id of the brand it is drawn with. */
-  brand?: string;
+  brand?: string | undefined;
   /** Starts at 1 and goes up by one on every saved change. */
   version: number;
-  updatedAt?: string;
-  description?: string;
+  updatedAt?: string | undefined;
+  description?: string | undefined;
 }
 
 /** The names data cannot use: the render fills them. */
@@ -42,17 +43,17 @@ export interface AndesTemplateChange {
   /** `name`, `body`, `variables.customer`... */
   field: string;
   kind: 'added' | 'removed' | 'changed';
-  before?: unknown;
-  after?: unknown;
+  before?: unknown | undefined;
+  after?: unknown | undefined;
 }
 
 export interface TemplateLineChange {
   type: 'equal' | 'added' | 'removed';
   text: string;
   /** Line number in the old text (from 1), for `equal` and `removed`. */
-  oldLine?: number;
+  oldLine?: number | undefined;
   /** Line number in the new text (from 1), for `equal` and `added`. */
-  newLine?: number;
+  newLine?: number | undefined;
 }
 
 export interface AndesTemplateDiff {
@@ -89,7 +90,12 @@ export function diffTemplateLines(
   }
   const out: TemplateLineChange[] = [];
   for (let i = 0; i < head; i++) {
-    out.push({ type: 'equal', text: a[i], oldLine: i + 1, newLine: i + 1 });
+    out.push({
+      type: 'equal',
+      text: a[i] ?? '',
+      oldLine: i + 1,
+      newLine: i + 1,
+    });
   }
   const midA = a.slice(head, a.length - tail);
   const midB = b.slice(head, b.length - tail);
@@ -108,10 +114,13 @@ export function diffTemplateLines(
     );
     for (let i = n - 1; i >= 0; i--) {
       for (let j = m - 1; j >= 0; j--) {
-        table[i][j] =
+        present(table[i])[j] =
           midA[i] === midB[j]
-            ? table[i + 1][j + 1] + 1
-            : Math.max(table[i + 1][j], table[i][j + 1]);
+            ? present(present(table[i + 1])[j + 1]) + 1
+            : Math.max(
+                present(present(table[i + 1])[j]),
+                present(present(table[i])[j + 1]),
+              );
       }
     }
     let i = 0;
@@ -120,17 +129,26 @@ export function diffTemplateLines(
       if (i < n && j < m && midA[i] === midB[j]) {
         out.push({
           type: 'equal',
-          text: midA[i],
+          text: midA[i] ?? '',
           oldLine: head + i + 1,
           newLine: head + j + 1,
         });
         i++;
         j++;
-      } else if (i < n && (j >= m || table[i + 1][j] >= table[i][j + 1])) {
-        out.push({ type: 'removed', text: midA[i], oldLine: head + i + 1 });
+      } else if (
+        i < n &&
+        (j >= m ||
+          present(present(table[i + 1])[j]) >=
+            present(present(table[i])[j + 1]))
+      ) {
+        out.push({
+          type: 'removed',
+          text: midA[i] ?? '',
+          oldLine: head + i + 1,
+        });
         i++;
       } else {
-        out.push({ type: 'added', text: midB[j], newLine: head + j + 1 });
+        out.push({ type: 'added', text: midB[j] ?? '', newLine: head + j + 1 });
         j++;
       }
     }
@@ -140,7 +158,7 @@ export function diffTemplateLines(
     const newIndex = b.length - tail + k;
     out.push({
       type: 'equal',
-      text: a[oldIndex],
+      text: a[oldIndex] ?? '',
       oldLine: oldIndex + 1,
       newLine: newIndex + 1,
     });
@@ -261,9 +279,9 @@ export function templateLocaleChain(
 
 export interface TemplateLocaleOptions {
   /** Locales to try after the requested one and its parents. */
-  fallbackLocales?: readonly string[];
+  fallbackLocales?: readonly string[] | undefined;
   /** The last locale to try. Default `en`. */
-  defaultLocale?: string;
+  defaultLocale?: string | undefined;
 }
 
 /**
@@ -283,7 +301,7 @@ export function resolveTemplateLocale<T extends { id: string; locale: string }>(
   }
   const find = (wanted: string) =>
     candidates.find((t) => t.locale.toLowerCase() === wanted.toLowerCase());
-  const language = locale.split('-')[0].toLowerCase();
+  const language = (locale.split('-')[0] ?? '').toLowerCase();
   for (const wanted of templateLocaleChain(locale, [], '')) {
     const hit = find(wanted);
     if (hit) {
@@ -291,7 +309,7 @@ export function resolveTemplateLocale<T extends { id: string; locale: string }>(
     }
   }
   const sibling = candidates.find(
-    (t) => t.locale.split('-')[0].toLowerCase() === language,
+    (t) => (t.locale.split('-')[0] ?? '').toLowerCase() === language,
   );
   if (sibling) {
     return sibling;
@@ -304,7 +322,8 @@ export function resolveTemplateLocale<T extends { id: string; locale: string }>(
     const hit =
       find(wanted) ??
       candidates.find(
-        (t) => t.locale.split('-')[0].toLowerCase() === wanted.toLowerCase(),
+        (t) =>
+          (t.locale.split('-')[0] ?? '').toLowerCase() === wanted.toLowerCase(),
       );
     if (hit) {
       return hit;
@@ -328,7 +347,7 @@ const RTL_LANGUAGES = [
 
 /** `rtl` for Arabic, Hebrew, Persian, Urdu and the other right-to-left languages. */
 export function templateDirection(locale: string): 'ltr' | 'rtl' {
-  return RTL_LANGUAGES.includes(locale.split('-')[0].toLowerCase())
+  return RTL_LANGUAGES.includes((locale.split('-')[0] ?? '').toLowerCase())
     ? 'rtl'
     : 'ltr';
 }
@@ -336,30 +355,30 @@ export function templateDirection(locale: string): 'ltr' | 'rtl' {
 /* -------------------------------------------------------------------------------------- brand */
 
 export interface AndesBrandColors {
-  primary?: string;
+  primary?: string | undefined;
   /** Text on the primary color. */
-  onPrimary?: string;
-  text?: string;
-  muted?: string;
-  background?: string;
-  surface?: string;
-  border?: string;
+  onPrimary?: string | undefined;
+  text?: string | undefined;
+  muted?: string | undefined;
+  background?: string | undefined;
+  surface?: string | undefined;
+  border?: string | undefined;
 }
 
 /** A brand as configured: everything is optional and `resolveBrand` fills the rest. */
 export interface AndesBrand {
   name: string;
-  logoUrl?: string;
-  logoAlt?: string;
-  logoWidth?: number;
-  colors?: AndesBrandColors;
-  fontFamily?: string;
-  headingFontFamily?: string;
-  footer?: string;
-  address?: string;
-  websiteUrl?: string;
-  supportEmail?: string;
-  social?: readonly { label: string; url: string }[];
+  logoUrl?: string | undefined;
+  logoAlt?: string | undefined;
+  logoWidth?: number | undefined;
+  colors?: AndesBrandColors | undefined;
+  fontFamily?: string | undefined;
+  headingFontFamily?: string | undefined;
+  footer?: string | undefined;
+  address?: string | undefined;
+  websiteUrl?: string | undefined;
+  supportEmail?: string | undefined;
+  social?: readonly { label: string; url: string }[] | undefined;
 }
 
 /** What templates read under `brand.*`. */
@@ -416,15 +435,15 @@ export function resolveBrand(
 /* ------------------------------------------------------------------------------------- system */
 
 export interface AndesSystemVariableOptions {
-  now?: Date | string | number;
-  locale?: string;
-  timeZone?: string;
-  unsubscribeUrl?: string;
-  preferencesUrl?: string;
-  viewInBrowserUrl?: string;
-  appName?: string;
-  appUrl?: string;
-  recipientEmail?: string;
+  now?: Date | string | number | undefined;
+  locale?: string | undefined;
+  timeZone?: string | undefined;
+  unsubscribeUrl?: string | undefined;
+  preferencesUrl?: string | undefined;
+  viewInBrowserUrl?: string | undefined;
+  appName?: string | undefined;
+  appUrl?: string | undefined;
+  recipientEmail?: string | undefined;
 }
 
 /** What templates read under `system.*`. */
@@ -474,8 +493,8 @@ export function systemVariables(
 export function withTemplateContext(
   data: unknown,
   context: {
-    brand?: AndesBrand | null;
-    system?: AndesSystemVariableOptions;
+    brand?: AndesBrand | null | undefined;
+    system?: AndesSystemVariableOptions | undefined;
   } = {},
 ): Record<string, unknown> {
   const base =

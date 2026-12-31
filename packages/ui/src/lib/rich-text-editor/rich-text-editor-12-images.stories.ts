@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { HERO_SRC, LOGO_SRC } from '../../testing/rich-text-document-kit';
 import {
@@ -63,7 +63,7 @@ export const ImageWrap: Story = {
 };
 
 const slowUpload: AndesRichTextUploadHandler = (
-  file,
+  _file,
   { signal: abort, progress },
 ) =>
   new Promise((resolve, reject) => {

@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { readdirSync, readFileSync } from 'node:fs';
+import { present } from './present';
 
 /*
  * The editor draws every control with the library's own components - toggles, buttons, a
@@ -113,7 +114,8 @@ function tagsOf(markup: string): [string, string][] {
       }
       const tag = markup.slice(from, end + 1);
       let nameEnd = 1;
-      while (nameEnd < tag.length && /[a-z0-9-]/i.test(tag[nameEnd])) nameEnd++;
+      while (nameEnd < tag.length && /[a-z0-9-]/i.test(tag[nameEnd] ?? ''))
+        nameEnd++;
       found.push([tag.slice(1, nameEnd).toLowerCase(), tag]);
     }
     from = markup.indexOf('<', from + 1);
@@ -204,8 +206,8 @@ describe('the rich text editor draws no native control', () => {
     );
 
     expect(anchors).toHaveLength(1);
-    expect(anchors[0][0]).toBe('rich-text-editor.html');
-    expect(anchors[0][1]).toContain('andes-rte__link');
+    expect(present(anchors[0])[0]).toBe('rich-text-editor.html');
+    expect(present(anchors[0])[1]).toContain('andes-rte__link');
   });
 
   it.each(sources.filter(([file]) => file.endsWith('.ts')))(

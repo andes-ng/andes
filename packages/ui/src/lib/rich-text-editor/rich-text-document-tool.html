@@ -132,11 +132,12 @@
         role="group"
         [attr.aria-label]="labels().tableInsert"
       >
-        <div class="andes-rte-tool__grid" (pointerleave)="hoverCell(0, 0)">
+        <div class="andes-rte-tool__grid" (pointerleave)="leaveGrid($event)">
           @for (cell of grid; track $index) {
           <span
             class="andes-rte-tool__cell"
             [attr.data-cell]="cell.row + '-' + cell.col"
+            (pointerenter)="pointAt($event, cell.row, cell.col)"
           >
             <andes-button
               variant="ghost"
@@ -145,7 +146,6 @@
               [pressScale]="false"
               [attr.data-on]="cell.row <= gridRows() && cell.col <= gridCols() ? '' : null"
               [aria-label]="labels().tableSize.replace('{rows}', '' + cell.row).replace('{cols}', '' + cell.col)"
-              (pointerenter)="hoverCell(cell.row, cell.col)"
               (focus)="hoverCell(cell.row, cell.col)"
               (keydown)="onGridKey($event, cell.row, cell.col)"
               (click)="insertTable(cell.row, cell.col)"

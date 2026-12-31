@@ -26,6 +26,7 @@ import {
   type AndesBrandVariables,
   type AndesSystemVariableOptions,
 } from './template-store';
+import { present } from './present';
 
 /*
  * Output targets built on `renderTemplate`: escaped HTML, plain text, Markdown, a table-based
@@ -41,9 +42,9 @@ export interface TemplateOutputOptions extends Omit<
   'escape'
 > {
   /** The brand behind `brand.*`. */
-  brand?: AndesBrand | null;
+  brand?: AndesBrand | null | undefined;
   /** The values behind `system.*` (`now` and `locale` default to the render's). */
-  system?: AndesSystemVariableOptions;
+  system?: AndesSystemVariableOptions | undefined;
 }
 
 export interface TemplateOutputResult {
@@ -118,26 +119,26 @@ export function renderMarkdown(
 
 export interface AndesEmailTemplate {
   /** The subject (a plain-text template). */
-  subject?: Template;
+  subject?: Template | undefined;
   /** The inbox preview text (a plain-text template). */
-  preheader?: Template;
+  preheader?: Template | undefined;
   /** The content (an HTML template), placed in the branded layout. */
   body: Template;
   /** A text alternative written by hand; by default it is made from the HTML. */
-  text?: Template;
+  text?: Template | undefined;
   /** Extra CSS by selector (`p`, `.button`, `td.total`), inlined after the brand styles. */
-  styles?: TemplateStyleMap;
+  styles?: TemplateStyleMap | undefined;
   /** `branded` (default) wraps the body with the logo header and the footer; `none` sends the body alone. */
-  layout?: 'branded' | 'none';
+  layout?: 'branded' | 'none' | undefined;
   /** Content width in pixels. Default 600. */
-  width?: number;
+  width?: number | undefined;
 }
 
 export interface AndesEmailOptions extends TemplateOutputOptions {
   /** Base URL that makes relative image and link URLs absolute (email clients need absolute ones). */
-  baseUrl?: string;
+  baseUrl?: string | undefined;
   /** Which images may be used. Default: https only, data images not allowed (most clients block them). */
-  imagePolicy?: TemplateImagePolicy;
+  imagePolicy?: TemplateImagePolicy | undefined;
 }
 
 export interface AndesEmailResult extends TemplateOutputResult {
@@ -316,9 +317,8 @@ export function renderEmailHtml(
     ...template.styles,
   };
   const content = inlineStyles(body.output, styles);
-  const language = String(
-    (values['system'] as { locale: string }).locale,
-  ).split('-')[0];
+  const language =
+    String((values['system'] as { locale: string }).locale).split('-')[0] ?? '';
   const unsubscribeLabel =
     UNSUBSCRIBE_LABELS[language] ?? UNSUBSCRIBE_LABELS['en'];
   let html: string;
@@ -372,27 +372,32 @@ export function renderEmailHtml(
 
 /** One message, written once per channel. Every field is a template. */
 export interface AndesNotificationTemplate {
-  email?: AndesEmailTemplate;
+  email?: AndesEmailTemplate | undefined;
   /** Plain text for SMS or a text-only channel. */
-  text?: Template;
-  push?: {
-    title: Template;
-    body: Template;
-    url?: Template;
-    imageUrl?: Template;
-  };
-  inApp?: {
-    title?: Template;
-    body: Template;
-    actionUrl?: Template;
-    actionLabel?: Template;
-    avatarUrl?: Template;
-  };
+  text?: Template | undefined;
+  push?:
+    | {
+        title: Template;
+        body: Template;
+        url?: Template | undefined;
+        imageUrl?: Template | undefined;
+      }
+    | undefined;
+  inApp?:
+    | {
+        title?: Template | undefined;
+        body: Template;
+        actionUrl?: Template | undefined;
+        actionLabel?: Template | undefined;
+        avatarUrl?: Template | undefined;
+      }
+    | undefined;
 }
 
 export interface AndesNotificationOptions extends AndesEmailOptions {
   /** Character limits for push. Default: title 65, body 240. */
-  pushLimits?: { title?: number; body?: number };
+  pushLimits?:
+    { title?: number | undefined; body?: number | undefined } | undefined;
 }
 
 export interface AndesNotificationResult extends TemplateOutputResult {
@@ -468,9 +473,9 @@ export function renderNotification(
     result.push = {
       title: cut(
         plain(template.push.title).split('\n').join(' '),
-        limits.title,
+        present(limits.title),
       ),
-      body: cut(plain(template.push.body), limits.body),
+      body: cut(plain(template.push.body), present(limits.body)),
       url: url(template.push.url),
       imageUrl: url(template.push.imageUrl),
     };
@@ -497,27 +502,36 @@ export type AndesPageSize =
 
 export interface AndesDocumentTemplate {
   /** The document title (a plain-text template), also the PDF title when printed. */
-  title?: Template;
+  title?: Template | undefined;
   /** The content (an HTML template). */
   body: Template;
   /** Repeated at the top of every printed page (an HTML template). */
-  header?: Template;
+  header?: Template | undefined;
   /** Repeated at the bottom of every printed page (an HTML template). */
-  footer?: Template;
-  page?: {
-    size?: AndesPageSize;
-    orientation?: 'portrait' | 'landscape';
-    /** A CSS length for all sides, or one per side. Default `18mm 16mm`. */
-    margin?:
-      string | { top?: string; right?: string; bottom?: string; left?: string };
-  };
+  footer?: Template | undefined;
+  page?:
+    | {
+        size?: AndesPageSize | undefined;
+        orientation?: 'portrait' | 'landscape' | undefined;
+        /** A CSS length for all sides, or one per side. Default `18mm 16mm`. */
+        margin?:
+          | string
+          | {
+              top?: string | undefined;
+              right?: string | undefined;
+              bottom?: string | undefined;
+              left?: string | undefined;
+            }
+          | undefined;
+      }
+    | undefined;
   /**
    * The page number in the page margin, `{page}` and `{pages}` replaced: e.g. `Page {page} of {pages}`.
    * Empty for none.
    */
-  pageNumbers?: string;
+  pageNumbers?: string | undefined;
   /** Extra CSS for the document (your own, trusted). */
-  css?: string;
+  css?: string | undefined;
 }
 
 export interface AndesDocumentResult extends TemplateOutputResult {
@@ -626,7 +640,7 @@ export function renderDocument(
     legal: ['8.5in', '14in'],
     ledger: ['11in', '17in'],
   };
-  const [w, h] = pageWidth[size as string];
+  const [w, h] = present(pageWidth[size as string]);
   const screenWidth = orientation === 'landscape' ? h : w;
   const css = `
 @page { size: ${size} ${orientation}; margin: ${margin};${numbers ? ` @bottom-center { content: ${pageCounterContent(numbers)}; font: 9pt ${brand.fontFamily}; color: ${brand.colors.muted}; }` : ''} }

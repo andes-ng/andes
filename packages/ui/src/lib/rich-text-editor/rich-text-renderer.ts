@@ -28,11 +28,11 @@ import {
 
 export interface AndesTemplateRenderOptions {
   /** `html` (the default) escapes every value for where it lands; `none` writes values as they are. */
-  readonly escape?: 'html' | 'text' | 'none';
+  readonly escape?: 'html' | 'text' | 'none' | undefined;
   /** The locale for dates, numbers and currencies. */
-  readonly locale?: string;
+  readonly locale?: string | undefined;
   /** What a missing value without a fallback becomes: nothing (default) or its token. */
-  readonly missing?: 'empty' | 'keep';
+  readonly missing?: 'empty' | 'keep' | undefined;
 }
 
 /** An engine-side finding, without the block it is in (the editor finds that itself). */

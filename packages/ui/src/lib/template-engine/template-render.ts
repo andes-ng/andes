@@ -32,6 +32,7 @@ import {
 } from './template-formatters';
 import { parseTemplate, TEMPLATE_FORBIDDEN_KEYS } from './template-parser';
 import { printTemplate, printTemplatePath } from './template-printer';
+import { present } from './present';
 
 /** What a render writes for a variable the data does not have. */
 export type TemplateMissingPolicy = 'error' | 'empty' | 'keep' | 'placeholder';
@@ -43,35 +44,35 @@ export interface TemplateRenderOptions {
    * attribute or URL part; `text` writes plain text (control characters removed); `markdown`
    * escapes Markdown; `none` writes values as they are.
    */
-  escape?: TemplateEscapeMode;
+  escape?: TemplateEscapeMode | undefined;
   /** `empty` (default) writes nothing; `keep` writes the tag back; `placeholder` writes `[path]`; `error` throws. */
-  missing?: TemplateMissingPolicy;
+  missing?: TemplateMissingPolicy | undefined;
   /** The text `placeholder` writes for a missing variable. Default: `[path]`. */
-  placeholder?: (path: string) => string;
+  placeholder?: ((path: string) => string) | undefined;
   /** BCP 47 locale for the formatters. Default `en`. */
-  locale?: string;
+  locale?: string | undefined;
   /** IANA time zone for dates and times. Default: the runtime's. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   /** The currency `currency` uses without an argument. Default `USD`. */
-  currency?: string;
+  currency?: string | undefined;
   /** "Now" for `relativeTime`. Default: the moment of the render. */
-  now?: Date | string | number;
+  now?: Date | string | number | undefined;
   /** Formatters to add to (or replace in) the built-in set. */
-  formatters?: TemplateFormatterRegistry;
+  formatters?: TemplateFormatterRegistry | undefined;
   /** Templates `{{> name}}` can include, as source or parsed. */
-  partials?: Readonly<Record<string, string | TemplateAst>>;
+  partials?: Readonly<Record<string, string | TemplateAst>> | undefined;
   /** Write `{{{ raw }}}` values unescaped (default). Off: they are escaped like any value. */
-  allowRaw?: boolean;
+  allowRaw?: boolean | undefined;
   /** Which links are allowed in `href` and other URL attributes. */
-  urlPolicy?: TemplateUrlPolicy;
+  urlPolicy?: TemplateUrlPolicy | undefined;
   /** Which images are allowed in `src`. */
-  imagePolicy?: TemplateImagePolicy;
+  imagePolicy?: TemplateImagePolicy | undefined;
   /** Loop iterations allowed in one render. Default 10 000. */
-  maxIterations?: number;
+  maxIterations?: number | undefined;
   /** Characters a render may write. Default 1 000 000. */
-  maxOutputSize?: number;
+  maxOutputSize?: number | undefined;
   /** Nesting of blocks and partials. Default 32. */
-  maxDepth?: number;
+  maxDepth?: number | undefined;
 }
 
 export interface TemplateRenderResult {
@@ -528,7 +529,7 @@ class Renderer {
     } else {
       let found = false;
       for (let i = this.frames.length - 1; i >= 0 && !found; i--) {
-        const frame = this.frames[i];
+        const frame = present(this.frames[i]);
         if (frame.names.has(root)) {
           value = frame.names.get(root);
           found = true;

@@ -10,8 +10,8 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBraces, lucideSearch } from '@ng-icons/lucide';
 
-import { provideAndesFieldBoundary } from '../form-field/field-binding';
-import { AndesInput } from '../input/input';
+import { provideAndesFieldBoundary } from '../form-field';
+import { AndesInput } from '../input';
 import {
   ANDES_RICH_TEXT_HOST,
   AndesRichTextDocumentHost,

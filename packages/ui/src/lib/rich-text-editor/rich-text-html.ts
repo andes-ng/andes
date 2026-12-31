@@ -67,10 +67,11 @@ import {
   andesRichTextSanitizeImageSrc,
   andesRichTextSanitizeLink,
 } from './rich-text-url';
+import { present } from './present';
 
 export interface AndesRichTextHtmlOptions {
   /** Links open in a new tab (`target="_blank" rel="noopener noreferrer"`). Default `true`. */
-  readonly newTabLinks?: boolean;
+  readonly newTabLinks?: boolean | undefined;
 }
 
 /** Escapes a template token for HTML text, leaving its quotes as they are for the engine. */
@@ -177,7 +178,7 @@ export function andesRichTextToHtml(
 
   const closers = andesTemplateClosers(blocks);
   for (let i = 0; i < blocks.length; i++) {
-    const block = blocks[i];
+    const block = present(blocks[i]);
     if (block.type !== 'list-item' || block.region) {
       closeAll();
     }
@@ -185,7 +186,7 @@ export function andesRichTextToHtml(
       let end = i;
       while (
         end < blocks.length &&
-        blocks[end].region?.id === block.region.id
+        present(blocks[end]).region?.id === block.region.id
       ) {
         end += 1;
       }
@@ -214,8 +215,8 @@ export function andesRichTextToHtml(
         let end = i;
         while (
           end + 1 < blocks.length &&
-          blocks[end + 1].type === 'table-cell' &&
-          blocks[end + 1].cell?.table === table
+          present(blocks[end + 1]).type === 'table-cell' &&
+          present(blocks[end + 1]).cell?.table === table
         ) {
           end += 1;
         }
@@ -266,7 +267,7 @@ export function andesRichTextToHtml(
         while (open.length > depth + 1) {
           closeList();
         }
-        if (open.length === depth + 1 && open[depth].kind !== kind) {
+        if (open.length === depth + 1 && present(open[depth]).kind !== kind) {
           closeList();
         }
         if (open.length === depth + 1) {
@@ -311,7 +312,7 @@ function layoutStyle(block: AndesRichTextBlock): (string | undefined)[] {
 
 function withoutRegion(block: AndesRichTextBlock): AndesRichTextBlock {
   const copy = { ...block };
-  delete (copy as { region?: unknown }).region;
+  delete (copy as { region?: unknown | undefined }).region;
   return copy;
 }
 
@@ -320,7 +321,7 @@ function columnsHtml(
   group: readonly AndesRichTextBlock[],
   options: AndesRichTextHtmlOptions,
 ): string {
-  const region = group[0].region;
+  const region = present(group[0]).region;
   if (!region) return '';
   const widths =
     region.widths ?? new Array(region.cols).fill(100 / region.cols);
@@ -545,9 +546,9 @@ const MAX_DEPTH = 64;
 
 interface Format {
   readonly marks: readonly AndesRichTextMark[];
-  readonly href?: string;
-  readonly color?: string;
-  readonly highlight?: string;
+  readonly href?: string | undefined;
+  readonly color?: string | undefined;
+  readonly highlight?: string | undefined;
 }
 
 function styleOf(format: Format): AndesRichTextRunStyle {
@@ -820,15 +821,15 @@ class Collector {
       return;
     }
     // A paragraph holding nothing but a logic token is that marker.
-    if (runs.length === 1 && !runs[0].atom) {
-      const text = runs[0].text.trim();
+    if (runs.length === 1 && !present(runs[0]).atom) {
+      const text = present(runs[0]).text.trim();
       const tokens = andesTemplateTokens(text);
       if (
         tokens.length === 1 &&
-        tokens[0].start === 0 &&
-        tokens[0].end === text.length
+        present(tokens[0]).start === 0 &&
+        present(tokens[0]).end === text.length
       ) {
-        const marker = andesTemplateParseBlock(tokens[0].inner);
+        const marker = andesTemplateParseBlock(present(tokens[0]).inner);
         if (marker) {
           this.blocks.push(makeBlock('template', [], { template: marker }));
           return;
@@ -883,7 +884,7 @@ export function textToRuns(text: string, format: Format): AndesRichTextRun[] {
 function trimRuns(runs: readonly AndesRichTextRun[]): AndesRichTextRun[] {
   const out = normalizeRuns(runs);
   while (out.length > 0) {
-    const last = out[out.length - 1];
+    const last = present(out[out.length - 1]);
     if (last.atom) break;
     const trimmed = last.text.replace(/[ \n]+$/, '');
     if (trimmed === '') {
@@ -894,7 +895,7 @@ function trimRuns(runs: readonly AndesRichTextRun[]): AndesRichTextRun[] {
     }
   }
   while (out.length > 0) {
-    const first = out[0];
+    const first = present(out[0]);
     if (first.atom) break;
     const trimmed = first.text.replace(/^[ \n]+/, '');
     if (trimmed === '') {
@@ -911,14 +912,16 @@ interface Context {
   readonly format: Format;
   readonly quote: boolean;
   readonly depth: number;
-  readonly align?: AndesRichTextAlign;
-  readonly layout?: AndesRichTextBlockExtra;
+  readonly align?: AndesRichTextAlign | undefined;
+  readonly layout?: AndesRichTextBlockExtra | undefined;
 }
 
 /** A logic marker written as a comment (`<!-- {{#if x}} -->`), or `null`. */
 function commentMarker(text: string) {
   const tokens = andesTemplateTokens(text.trim());
-  return tokens.length === 1 ? andesTemplateParseBlock(tokens[0].inner) : null;
+  return tokens.length === 1
+    ? andesTemplateParseBlock(present(tokens[0]).inner)
+    : null;
 }
 
 class HtmlReader {
@@ -1226,7 +1229,7 @@ class HtmlReader {
       }
       for (let i = start; i < this.out.blocks.length; i++) {
         this.out.blocks[i] = {
-          ...this.out.blocks[i],
+          ...present(this.out.blocks[i]),
           region: {
             id,
             col,
@@ -1311,7 +1314,7 @@ class HtmlReader {
 
   private readTable(table: Element, ctx: Context): void {
     const id = andesRichTextBlockId();
-    const rows: { element: Element; each?: string }[] = [];
+    const rows: { element: Element; each?: string | undefined }[] = [];
     let each: string | undefined;
     const visit = (parent: Element) => {
       for (const child of Array.from(parent.childNodes)) {
@@ -1394,7 +1397,10 @@ class HtmlReader {
       tag === 'pre' ||
       tag === 'blockquote' ||
       tag === 'hr' ||
-      (tag.length === 2 && tag[0] === 'h' && tag[1] >= '1' && tag[1] <= '6')
+      (tag.length === 2 &&
+        tag[0] === 'h' &&
+        (tag[1] ?? '') >= '1' &&
+        (tag[1] ?? '') <= '6')
     );
   }
 

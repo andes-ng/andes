@@ -1,4 +1,4 @@
-/**
+import { present } from './present'; /**
  * The document model of the rich text editor: plain data and pure functions, no DOM.
  *
  * A document is a flat list of blocks. A block has a type (paragraph, heading, quote, list
@@ -55,9 +55,9 @@ export interface AndesRichTextVariableAtom {
   /** A dot path with optional indexes: `user.name`, `items[0].price`. */
   readonly path: string;
   /** The formatter chain as written after the first `|`, e.g. `currency:'USD' | upper`. */
-  readonly filters?: string;
+  readonly filters?: string | undefined;
   /** What the merged document shows when the value is missing. */
-  readonly fallback?: string;
+  readonly fallback?: string | undefined;
 }
 
 export type AndesRichTextAtom = AndesRichTextVariableAtom;
@@ -68,13 +68,13 @@ export interface AndesRichTextRun {
   /** Sorted in `ANDES_RICH_TEXT_MARKS` order, without repeats. */
   readonly marks: readonly AndesRichTextMark[];
   /** A safe link target (see `andesRichTextSanitizeUrl`). */
-  readonly href?: string;
+  readonly href?: string | undefined;
   /** Text colour, a `#rrggbb` value. */
-  readonly color?: string;
+  readonly color?: string | undefined;
   /** Highlight (background) colour, a `#rrggbb` value. */
-  readonly highlight?: string;
+  readonly highlight?: string | undefined;
   /** An inline object; the run's text is then exactly `ANDES_RICH_TEXT_ATOM`. */
-  readonly atom?: AndesRichTextAtom;
+  readonly atom?: AndesRichTextAtom | undefined;
 }
 
 export type AndesRichTextAlign = 'left' | 'center' | 'right' | 'justify';
@@ -86,11 +86,11 @@ export interface AndesRichTextImage {
   readonly src: string;
   readonly alt: string;
   /** Width in CSS pixels; the natural width (up to the column) when left out. */
-  readonly width?: number;
-  readonly align?: AndesRichTextImageAlign;
-  readonly caption?: string;
+  readonly width?: number | undefined;
+  readonly align?: AndesRichTextImageAlign | undefined;
+  readonly caption?: string | undefined;
   /** Where a click on the image goes. */
-  readonly href?: string;
+  readonly href?: string | undefined;
 }
 
 export interface AndesRichTextCell {
@@ -99,11 +99,11 @@ export interface AndesRichTextCell {
   readonly row: number;
   readonly col: number;
   /** A header cell (`th`). The first row is the header row when all its cells are headers. */
-  readonly header?: boolean;
+  readonly header?: boolean | undefined;
   /** The loop a row repeats for, `items as item`; held by every cell of that row. */
-  readonly each?: string;
+  readonly each?: string | undefined;
   /** The column's width in percent, held by the cells of the first row. */
-  readonly width?: number;
+  readonly width?: number | undefined;
 }
 
 export type AndesRichTextTemplateKind = 'if' | 'else' | 'end' | 'each';
@@ -112,16 +112,16 @@ export type AndesRichTextTemplateKind = 'if' | 'else' | 'end' | 'each';
 export interface AndesRichTextTemplateMarker {
   readonly kind: AndesRichTextTemplateKind;
   /** The condition (`if`) or the loop (`each`: `items as item`). */
-  readonly expr?: string;
+  readonly expr?: string | undefined;
 }
 
 export interface AndesRichTextButton {
   readonly label: string;
   readonly href: string;
-  readonly align?: 'left' | 'center' | 'right';
+  readonly align?: 'left' | 'center' | 'right' | undefined;
   /** Background colour; the brand's button colour when left out. */
-  readonly color?: string;
-  readonly textColor?: string;
+  readonly color?: string | undefined;
+  readonly textColor?: string | undefined;
 }
 
 export interface AndesRichTextSocialLink {
@@ -139,23 +139,23 @@ export interface AndesRichTextRegion {
   readonly col: number;
   readonly cols: number;
   /** Column widths in percent (they are normalised to add up to 100); equal when left out. */
-  readonly widths?: readonly number[];
+  readonly widths?: readonly number[] | undefined;
   /** Space between the columns in pixels. */
-  readonly gap?: number;
-  readonly valign?: 'top' | 'middle' | 'bottom';
+  readonly gap?: number | undefined;
+  readonly valign?: 'top' | 'middle' | 'bottom' | undefined;
   /** A thin line around each column. */
-  readonly border?: boolean;
+  readonly border?: boolean | undefined;
 }
 
 /** A signer: a line, the name, role and date (each may hold variables), an optional image. */
 export interface AndesRichTextSignature {
   readonly name: string;
-  readonly role?: string;
-  readonly date?: string;
+  readonly role?: string | undefined;
+  readonly date?: string | undefined;
   /** A scanned signature or a stamp. */
-  readonly image?: string;
-  readonly line?: 'solid' | 'dashed' | 'none';
-  readonly align?: 'left' | 'center' | 'right';
+  readonly image?: string | undefined;
+  readonly line?: 'solid' | 'dashed' | 'none' | undefined;
+  readonly align?: 'left' | 'center' | 'right' | undefined;
 }
 
 /** The look of a highlighted paragraph (a callout). */
@@ -166,40 +166,40 @@ export interface AndesRichTextBlock {
   readonly id: string;
   readonly type: AndesRichTextBlockType;
   /** Text alignment of a paragraph, heading or table cell. */
-  readonly align?: AndesRichTextAlign;
-  readonly image?: AndesRichTextImage;
-  readonly cell?: AndesRichTextCell;
-  readonly template?: AndesRichTextTemplateMarker;
-  readonly button?: AndesRichTextButton;
+  readonly align?: AndesRichTextAlign | undefined;
+  readonly image?: AndesRichTextImage | undefined;
+  readonly cell?: AndesRichTextCell | undefined;
+  readonly template?: AndesRichTextTemplateMarker | undefined;
+  readonly button?: AndesRichTextButton | undefined;
   /** A spacer's height in pixels. */
-  readonly height?: number;
-  readonly social?: readonly AndesRichTextSocialLink[];
-  readonly signature?: AndesRichTextSignature;
+  readonly height?: number | undefined;
+  readonly social?: readonly AndesRichTextSocialLink[] | undefined;
+  readonly signature?: AndesRichTextSignature | undefined;
   /** The columns row the block sits in. */
-  readonly region?: AndesRichTextRegion;
+  readonly region?: AndesRichTextRegion | undefined;
   /** Indentation of a paragraph or heading, in steps of 2em (0 to 8). */
-  readonly indent?: number;
+  readonly indent?: number | undefined;
   /** A hanging indent: the first line starts one step left of the rest. */
-  readonly hanging?: boolean;
+  readonly hanging?: boolean | undefined;
   /** Space before and after the block, in pixels. */
-  readonly spaceBefore?: number;
-  readonly spaceAfter?: number;
+  readonly spaceBefore?: number | undefined;
+  readonly spaceAfter?: number | undefined;
   /** Printed on the same page as the block after it. */
-  readonly keepNext?: boolean;
+  readonly keepNext?: boolean | undefined;
   /** Printed at the top of a new page. */
-  readonly breakBefore?: boolean;
+  readonly breakBefore?: boolean | undefined;
   /** A callout: the paragraph on a soft tinted background. */
-  readonly tone?: AndesRichTextTone;
+  readonly tone?: AndesRichTextTone | undefined;
   /** Heading level. */
-  readonly level?: AndesRichTextHeadingLevel;
+  readonly level?: AndesRichTextHeadingLevel | undefined;
   /** List item kind. */
-  readonly list?: AndesRichTextListKind;
+  readonly list?: AndesRichTextListKind | undefined;
   /** List item nesting, from 0. */
-  readonly depth?: number;
+  readonly depth?: number | undefined;
   /** Task list item state. */
-  readonly checked?: boolean;
+  readonly checked?: boolean | undefined;
   /** Code block language, as typed after the opening fence. */
-  readonly language?: string;
+  readonly language?: string | undefined;
   readonly runs: readonly AndesRichTextRun[];
 }
 
@@ -248,8 +248,8 @@ export function sameMarks(
 }
 
 export interface AndesRichTextRunStyle {
-  readonly color?: string;
-  readonly highlight?: string;
+  readonly color?: string | undefined;
+  readonly highlight?: string | undefined;
 }
 
 export function makeRun(
@@ -468,10 +468,12 @@ function graphemeSegmenter() {
     segmenterTried = true;
     const Segmenter = (
       Intl as unknown as {
-        Segmenter?: new (
-          locale?: string,
-          options?: { granularity: 'grapheme' },
-        ) => { segment(text: string): Iterable<{ index: number }> };
+        Segmenter?:
+          | (new (
+              locale?: string,
+              options?: { granularity: 'grapheme' },
+            ) => { segment(text: string): Iterable<{ index: number }> })
+          | undefined;
       }
     ).Segmenter;
     segmenter = Segmenter
@@ -531,17 +533,17 @@ export function stepWord(
   let position = offset;
   const at = (i: number) => text[direction === 1 ? i : i - 1];
   const inside = (i: number) => (direction === 1 ? i < text.length : i > 0);
-  while (inside(position) && /\s/.test(at(position))) {
+  while (inside(position) && /\s/.test(present(at(position)))) {
     position += direction;
   }
   if (!inside(position)) {
     return position;
   }
-  const word = isWordCharacter(at(position));
+  const word = isWordCharacter(present(at(position)));
   while (
     inside(position) &&
-    !/\s/.test(at(position)) &&
-    isWordCharacter(at(position)) === word
+    !/\s/.test(present(at(position))) &&
+    isWordCharacter(present(at(position))) === word
   ) {
     position += direction;
   }
@@ -787,7 +789,7 @@ export function normalizeRegions(
     if (block.region) return block;
     const before = blocks[i - 1]?.region;
     let j = i + 1;
-    while (j < blocks.length && !blocks[j].region) j += 1;
+    while (j < blocks.length && !present(blocks[j]).region) j += 1;
     const after = blocks[j]?.region;
     return before && after && before.id === after.id
       ? { ...block, region: before }
@@ -796,7 +798,7 @@ export function normalizeRegions(
   const out: AndesRichTextBlock[] = [];
   let i = 0;
   while (i < adopted.length) {
-    const block = adopted[i];
+    const block = present(adopted[i]);
     if (!block.region) {
       out.push(block);
       i += 1;
@@ -804,11 +806,11 @@ export function normalizeRegions(
     }
     const id = block.region.id;
     const group: AndesRichTextBlock[] = [];
-    while (i < adopted.length && adopted[i].region?.id === id) {
-      group.push(adopted[i]);
+    while (i < adopted.length && present(adopted[i]).region?.id === id) {
+      group.push(present(adopted[i]));
       i += 1;
     }
-    const first = group[0].region as AndesRichTextRegion;
+    const first = present(group[0]).region as AndesRichTextRegion;
     const cols = Math.max(1, Math.min(Math.trunc(first.cols) || 1, 4));
     const widths = normalizeWidths(first.widths, cols);
     const shared: AndesRichTextRegion = {
@@ -912,7 +914,7 @@ export function clampSelection(
 ): AndesRichTextSelection {
   const fit = (p: AndesRichTextPoint): AndesRichTextPoint => {
     const index = Math.max(0, Math.min(p.index, blocks.length - 1));
-    const length = blockLength(blocks[index]);
+    const length = blockLength(present(blocks[index]));
     return point(index, Math.max(0, Math.min(p.offset, length)));
   };
   return { anchor: fit(selection.anchor), focus: fit(selection.focus) };
@@ -934,7 +936,7 @@ export function endOfDocument(
   blocks: readonly AndesRichTextBlock[],
 ): AndesRichTextSelection {
   const index = blocks.length - 1;
-  return caret(index, blockLength(blocks[index]));
+  return caret(index, blockLength(present(blocks[index])));
 }
 
 /** The plain text of the document, one line per block. */
@@ -973,8 +975,8 @@ export function isDocumentEmpty(
   return (
     blocks.length === 0 ||
     (blocks.length === 1 &&
-      blocks[0].type === 'paragraph' &&
-      blockLength(blocks[0]) === 0)
+      present(blocks[0]).type === 'paragraph' &&
+      blockLength(present(blocks[0])) === 0)
   );
 }
 
@@ -983,7 +985,7 @@ export function plainTextOfSelection(state: AndesRichTextState): string {
   const { start, end } = orderedSelection(state.selection);
   const lines: string[] = [];
   for (let i = start.index; i <= end.index; i++) {
-    const block = state.blocks[i];
+    const block = present(state.blocks[i]);
     lines.push(
       runsText(
         sliceRuns(
@@ -1002,7 +1004,7 @@ export function sliceBlocks(state: AndesRichTextState): AndesRichTextBlock[] {
   const { start, end } = orderedSelection(state.selection);
   const out: AndesRichTextBlock[] = [];
   for (let i = start.index; i <= end.index; i++) {
-    const block = state.blocks[i];
+    const block = present(state.blocks[i]);
     const runs = sliceRuns(
       block.runs,
       i === start.index ? start.offset : 0,
@@ -1034,13 +1036,13 @@ export interface AndesRichTextPolicy {
   readonly code: boolean;
   readonly divider: boolean;
   readonly links: boolean;
-  readonly images?: boolean;
-  readonly tables?: boolean;
-  readonly variables?: boolean;
+  readonly images?: boolean | undefined;
+  readonly tables?: boolean | undefined;
+  readonly variables?: boolean | undefined;
   /** Buttons, spacers, social links and page breaks. */
-  readonly layout?: boolean;
-  readonly colors?: boolean;
-  readonly align?: boolean;
+  readonly layout?: boolean | undefined;
+  readonly colors?: boolean | undefined;
+  readonly align?: boolean | undefined;
 }
 
 export const ANDES_RICH_TEXT_FULL_POLICY: AndesRichTextPolicy = {
@@ -1144,7 +1146,7 @@ export function applyPolicy(
       ? out.map((block) => {
           if (!block.region) return block;
           const copy = { ...block };
-          delete (copy as { region?: AndesRichTextRegion }).region;
+          delete (copy as { region?: AndesRichTextRegion | undefined }).region;
           return copy;
         })
       : out;
@@ -1166,7 +1168,7 @@ export function normalizeTables(
   const out: AndesRichTextBlock[] = [];
   let i = 0;
   while (i < blocks.length) {
-    const block = blocks[i];
+    const block = present(blocks[i]);
     if (block.type !== 'table-cell' || !block.cell) {
       out.push(block);
       i += 1;
@@ -1176,10 +1178,10 @@ export function normalizeTables(
     const group: AndesRichTextBlock[] = [];
     while (
       i < blocks.length &&
-      blocks[i].type === 'table-cell' &&
-      blocks[i].cell?.table === table
+      present(blocks[i]).type === 'table-cell' &&
+      present(blocks[i]).cell?.table === table
     ) {
-      group.push(blocks[i]);
+      group.push(present(blocks[i]));
       i += 1;
     }
     out.push(...gridOf(group));
@@ -1197,7 +1199,7 @@ function gridOf(cells: readonly AndesRichTextBlock[]): AndesRichTextBlock[] {
   }
   const ordered = [...rows.entries()].sort((a, b) => a[0] - b[0]);
   const width = Math.max(...ordered.map(([, list]) => list.length));
-  const table = cells[0].cell?.table ?? andesRichTextBlockId();
+  const table = present(cells[0]).cell?.table ?? andesRichTextBlockId();
   const out: AndesRichTextBlock[] = [];
   ordered.forEach(([, list], r) => {
     const sorted = [...list].sort(
@@ -1208,7 +1210,7 @@ function gridOf(cells: readonly AndesRichTextBlock[]): AndesRichTextBlock[] {
       const source = sorted[c];
       const first =
         r === 0
-          ? ordered[0][1].find((cell) => cell.cell?.col === c)
+          ? present(ordered[0])[1].find((cell) => cell.cell?.col === c)
           : undefined;
       const cell: AndesRichTextCell = {
         table,

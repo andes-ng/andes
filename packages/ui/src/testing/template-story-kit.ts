@@ -9,7 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { moduleMetadata, type Decorator } from '@storybook/angular';
+import { moduleMetadata, type Decorator } from '@storybook/angular-vite';
 
 import { AndesAlert } from '../lib/alert';
 import { AndesButton } from '../lib/button';
@@ -1123,11 +1123,13 @@ export const INVOICE_DOCUMENT: AndesDocumentTemplate = {
 /** The invoice with enough lines to fill more than one page, so the header row repeats. */
 export const INVOICE_DOCUMENT_DATA = {
   ...INVOICE_DATA,
-  rows: Array.from({ length: 36 }, (_, index) => {
-    const line =
-      INVOICE_DATA.invoice.lines[index % INVOICE_DATA.invoice.lines.length];
-    return { ...line, amount: Math.round(line.qty * line.price * 100) / 100 };
-  }),
+  rows: Array.from({ length: 36 }, () => INVOICE_DATA.invoice.lines)
+    .flat()
+    .slice(0, 36)
+    .map((line) => ({
+      ...line,
+      amount: Math.round(line.qty * line.price * 100) / 100,
+    })),
 };
 
 export const LETTER_DOCUMENT: AndesDocumentTemplate = {

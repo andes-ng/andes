@@ -27,6 +27,7 @@ import {
   selectedText,
 } from './rich-text-commands';
 import { makeBlock, paragraph, plainTextToBlocks } from './rich-text-model';
+import { present } from './present';
 
 describe('insertText', () => {
   it('types at the caret', () => {
@@ -336,7 +337,9 @@ describe('marks', () => {
   it('ignores marks in code blocks and on dividers', () => {
     const code = setBlockKind(stateOf('⟦ab⟧'), 'code');
 
-    expect(toggleMark(code, 'bold').blocks[0].runs[0].marks).toEqual([]);
+    expect(
+      present(present(toggleMark(code, 'bold').blocks[0]).runs[0]).marks,
+    ).toEqual([]);
     expect(activeMarks(code)).toEqual([]);
   });
 
@@ -445,7 +448,7 @@ describe('block kinds', () => {
   it('strips marks and links when text becomes code', () => {
     const next = setBlockKind(stateOf('**a** [b](https://x.example)‸'), 'code');
 
-    expect(next.blocks[0].runs).toEqual([{ text: 'a b', marks: [] }]);
+    expect(present(next.blocks[0]).runs).toEqual([{ text: 'a b', marks: [] }]);
   });
 
   it('sets a task and flips its checkbox', () => {

@@ -32,6 +32,8 @@ export type {
   AndesRichTextFormat,
   AndesRichTextLabels,
   AndesRichTextToolbarItem,
+  AndesRichTextToolbarLayout,
+  AndesRichTextPreviewControls,
   AndesRichTextToolbarPosition,
 } from './rich-text-editor-types';
 export type { AndesRichTextBlockKey } from './rich-text-commands';

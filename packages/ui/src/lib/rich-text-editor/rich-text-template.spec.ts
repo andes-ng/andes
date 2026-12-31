@@ -20,6 +20,7 @@ import {
   andesTemplateTokens,
   AndesTemplateVariable,
 } from './rich-text-template';
+import { present } from './present';
 
 const CATALOGUE: AndesTemplateVariable[] = [
   {
@@ -163,7 +164,7 @@ describe('template checks', () => {
   it('checks repeated table rows', () => {
     const table = makeTable(1, 1).map((cell) => ({
       ...cell,
-      cell: { ...cell.cell!, each: 'items as row' },
+      cell: { ...present(cell.cell), each: 'items as row' },
       runs: [chip('row.name')],
     }));
     expect(andesTemplateCheck(table, CATALOGUE).issues).toEqual([]);
@@ -190,7 +191,7 @@ describe('template checks', () => {
       'unexpected-block',
     ]);
     expect(
-      andesTemplateCheck([blocks[0]], null).issues.map((i) => i.kind),
+      andesTemplateCheck([present(blocks[0])], null).issues.map((i) => i.kind),
     ).toEqual(['unclosed-block']);
   });
 

@@ -27,6 +27,7 @@ import {
   lucideColumns2,
   lucideImageUp,
   lucideMaximize2,
+  lucideMinus,
   lucidePanelTop,
   lucidePencil,
   lucideRepeat,
@@ -36,24 +37,24 @@ import {
   lucideWrapText,
 } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import {
   AndesDropdownMenu,
   AndesDropdownMenuClickEvent,
   AndesDropdownMenuItemDef,
   AndesDropdownMenuTrigger,
 } from '../dropdown-menu';
-import { provideAndesFieldBoundary } from '../form-field/field-binding';
-import { AndesInput } from '../input/input';
-import { AndesInputNumber } from '../input-number/input-number';
-import { AndesPopover } from '../popover/popover';
-import { AndesPopoverContent } from '../popover/popover-content';
-import { AndesPopoverTrigger } from '../popover/popover-trigger';
-import { AndesSelect } from '../select/select';
-import { AndesToggle } from '../toggle/toggle';
-import { AndesTooltip } from '../tooltip/tooltip';
-import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
-import { AndesUpload } from '../upload/upload';
+import { provideAndesFieldBoundary } from '../form-field';
+import { AndesInput } from '../input';
+import { AndesInputNumber } from '../input-number';
+import { AndesPopover } from '../popover';
+import { AndesPopoverContent } from '../popover';
+import { AndesPopoverTrigger } from '../popover';
+import { AndesSelect } from '../select';
+import { AndesToggle } from '../toggle';
+import { AndesTooltip } from '../tooltip';
+import { AndesTooltipTrigger } from '../tooltip';
+import { AndesUpload } from '../upload';
 import {
   ANDES_RICH_TEXT_HOST,
   AndesRichTextDocumentHost,
@@ -135,6 +136,7 @@ export interface AndesRichTextObjectHost extends AndesRichTextDocumentHost {
       lucideColumns2,
       lucideImageUp,
       lucideMaximize2,
+      lucideMinus,
       lucidePanelTop,
       lucidePencil,
       lucideRepeat,
@@ -177,12 +179,33 @@ export class AndesRichTextObjectBar {
     ];
   });
 
-  protected readonly lineOptions = computed(() => {
+  protected readonly valignOptions = computed(() => {
     const l = this.labels();
     return [
-      { value: 'solid', label: l.signatureLineSolid },
-      { value: 'dashed', label: l.signatureLineDashed },
-      { value: 'none', label: l.signatureLineNone },
+      {
+        value: 'top',
+        icon: 'lucideAlignVerticalJustifyStart',
+        label: l.columnsTop,
+      },
+      {
+        value: 'middle',
+        icon: 'lucideAlignVerticalJustifyCenter',
+        label: l.columnsMiddle,
+      },
+      {
+        value: 'bottom',
+        icon: 'lucideAlignVerticalJustifyEnd',
+        label: l.columnsBottom,
+      },
+    ];
+  });
+
+  protected readonly lineItems = computed<AndesDropdownMenuItemDef[]>(() => {
+    const l = this.labels();
+    return [
+      { key: 'solid', label: l.signatureLineSolid },
+      { key: 'dashed', label: l.signatureLineDashed },
+      { key: 'none', label: l.signatureLineNone },
     ];
   });
 
@@ -284,15 +307,6 @@ export class AndesRichTextObjectBar {
     },
   );
 
-  protected readonly buttonAlignOptions = computed(() => {
-    const l = this.labels();
-    return [
-      { value: 'left', label: l.alignLeft },
-      { value: 'center', label: l.alignCenter },
-      { value: 'right', label: l.alignRight },
-    ];
-  });
-
   protected readonly tableState = computed(() =>
     this.table() ? this.editor.tableInfo() : null,
   );
@@ -376,12 +390,22 @@ export class AndesRichTextObjectBar {
     this.detailsOpen.set(false);
   }
 
-  protected setButtonAlign(value: unknown): void {
+  protected setAlign(
+    kind: 'button' | 'signature' | 'social',
+    value: AndesRichTextImageAlign,
+  ): void {
     const block = this.block();
     if (
-      block?.button &&
-      (value === 'left' || value === 'center' || value === 'right')
+      !block ||
+      (value !== 'left' && value !== 'center' && value !== 'right')
     ) {
+      return;
+    }
+    if (kind === 'signature') {
+      this.setSignature({ align: value });
+    } else if (kind === 'social') {
+      this.editor.updateObject(block.id, { align: value });
+    } else if (block.button) {
       this.editor.updateObject(block.id, {
         button: { ...block.button, align: value },
       });
@@ -398,11 +422,6 @@ export class AndesRichTextObjectBar {
     }
   }
 
-  protected setSocialAlign(align: AndesRichTextAlign): void {
-    const block = this.block();
-    if (block) this.editor.updateObject(block.id, { align });
-  }
-
   protected remove(): void {
     const block = this.block();
     if (block) this.editor.removeObject(block.id);
@@ -416,6 +435,10 @@ export class AndesRichTextObjectBar {
 
   protected onCellAlign(event: AndesDropdownMenuClickEvent): void {
     this.editor.run({ type: 'align', align: event.key as AndesRichTextAlign });
+  }
+
+  protected chooseRepeatList(value: unknown): void {
+    this.repeatList.set(typeof value === 'string' ? value : null);
   }
 
   protected applyRepeat(): void {

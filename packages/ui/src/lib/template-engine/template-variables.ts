@@ -32,6 +32,7 @@ import {
   TEMPLATE_RESERVED_NAMESPACES,
   type AndesBrand,
 } from './template-store';
+import { present } from './present';
 
 /*
  * What a template uses: the variables (with loop scopes mapped back to their lists), whether each
@@ -147,7 +148,7 @@ const TYPE_FROM_LITERAL = (value: unknown): TemplateVariableType | null =>
         : null;
 
 interface WalkOptions {
-  formatters?: TemplateFormatterRegistry;
+  formatters?: TemplateFormatterRegistry | undefined;
 }
 
 interface Walked {
@@ -184,7 +185,7 @@ class UsageWalker {
       return all.length ? all : null;
     }
     for (let i = this.scopes.length - 1; i >= 0; i--) {
-      const scope = this.scopes[i];
+      const scope = present(this.scopes[i]);
       if (scope.alias === root) {
         return scope.base ? [...scope.base, ...steps] : null;
       }
@@ -266,11 +267,11 @@ class UsageWalker {
     const fallback = formatters.includes('default');
     let impliedType: TemplateVariableType | null = null;
     if (chain.length) {
-      const formatter = this.formatters[chain[0].formatter];
+      const formatter = this.formatters[present(chain[0]).formatter];
       const input = formatter
         ? templateFormatterDefinition(formatter).input
         : undefined;
-      impliedType = input && input.length === 1 ? input[0] : null;
+      impliedType = input && input.length === 1 ? present(input[0]) : null;
     }
     if (kind === 'iterable') {
       impliedType = 'list';
@@ -404,7 +405,9 @@ class UsageWalker {
         if (node.alternate) {
           this.guardedBody(
             node.alternate.body,
-            node.unless ? this.guardSet(node.branches[0].condition) : null,
+            node.unless
+              ? this.guardSet(present(node.branches[0]).condition)
+              : null,
           );
         }
         return;
@@ -481,7 +484,7 @@ const TYPE_RANK: Record<TemplateVariableType, number> = {
 
 export interface TemplateExtractOptions extends WalkOptions {
   /** Leave out `brand.*` and `system.*`. Default true. */
-  skipReserved?: boolean;
+  skipReserved?: boolean | undefined;
 }
 
 /**
@@ -497,7 +500,7 @@ export function extractVariables(
   for (const usage of extractVariableUsages(template, options)) {
     if (
       options.skipReserved !== false &&
-      TEMPLATE_RESERVED_NAMESPACES.includes(usage.segments[0])
+      TEMPLATE_RESERVED_NAMESPACES.includes(usage.segments[0] ?? '')
     ) {
       continue;
     }
@@ -506,7 +509,7 @@ export function extractVariables(
       variable = {
         path: usage.path,
         segments: usage.segments,
-        root: usage.segments[0],
+        root: usage.segments[0] ?? '',
         required: false,
         type: null,
         kinds: [],
@@ -607,9 +610,9 @@ export function variablesToSchema(
 
 export interface TemplateValidateOptions extends WalkOptions {
   /** The partials `{{> name}}` may use; when given, other names are errors. */
-  partials?: readonly string[];
+  partials?: readonly string[] | undefined;
   /** Report schema variables marked `required` that the template never uses. Default true. */
-  reportUnused?: boolean;
+  reportUnused?: boolean | undefined;
 }
 
 interface SchemaHit {
@@ -618,7 +621,7 @@ interface SchemaHit {
   failure: {
     index: number;
     reason: 'unknown' | 'not-object' | 'not-list';
-    type?: TemplateVariableType;
+    type?: TemplateVariableType | undefined;
     siblings: string[];
   } | null;
   open: boolean;
@@ -664,7 +667,7 @@ function lookupSchema(
     if (
       node &&
       node.type !== 'object' &&
-      !(node.type === 'list' && /^\d+$/.test(step))
+      !(node.type === 'list' && /^\d+$/.test(present(step)))
     ) {
       return {
         node: null,
@@ -673,8 +676,9 @@ function lookupSchema(
       };
     }
     const next: TemplateVariableSchema | undefined =
-      properties && Object.prototype.hasOwnProperty.call(properties, step)
-        ? properties[step]
+      properties &&
+      Object.prototype.hasOwnProperty.call(properties, present(step))
+        ? properties[present(step)]
         : undefined;
     if (!next) {
       if (node?.open || (node && node.type === 'object' && !node.properties)) {
@@ -704,14 +708,17 @@ function editDistance(a: string, b: string): number {
     for (let j = 1; j <= b.length; j++) {
       const current = row[j];
       row[j] = Math.min(
-        row[j] + 1,
-        row[j - 1] + 1,
-        previous + (a[i - 1].toLowerCase() === b[j - 1].toLowerCase() ? 0 : 1),
+        present(row[j]) + 1,
+        present(row[j - 1]) + 1,
+        present(previous) +
+          ((a[i - 1] ?? '').toLowerCase() === (b[j - 1] ?? '').toLowerCase()
+            ? 0
+            : 1),
       );
       previous = current;
     }
   }
-  return row[b.length];
+  return present(row[b.length]);
 }
 
 function suggestion(name: string, candidates: readonly string[]): string {
@@ -810,7 +817,7 @@ export function validateTemplate(
     if (hit.failure) {
       const { index, reason } = hit.failure;
       const prefix = templatePathFromSegments(usage.segments.slice(0, index));
-      const step = usage.segments[index];
+      const step = usage.segments[index] ?? '';
       if (reason === 'unknown') {
         add(
           'error',
@@ -871,7 +878,7 @@ export function validateTemplate(
       );
     }
     if (usage.formatters.length) {
-      const formatter = formatters[usage.formatters[0]];
+      const formatter = formatters[usage.formatters[0] ?? ''];
       const input = formatter
         ? templateFormatterDefinition(formatter).input
         : undefined;
@@ -1072,13 +1079,13 @@ export function validateTemplate(
 
 export interface TemplateSampleOptions {
   /** Items in each sample list. Default 2. */
-  listLength?: number;
+  listLength?: number | undefined;
   /** Add `brand` and `system`. Default true. */
-  includeReserved?: boolean;
+  includeReserved?: boolean | undefined;
   /** The brand to preview with. */
-  brand?: AndesBrand | null;
+  brand?: AndesBrand | null | undefined;
   /** The fixed moment sample dates are built from. */
-  now?: Date | string | number;
+  now?: Date | string | number | undefined;
 }
 
 /** A light grey pixel: a neutral picture that stretches to any image slot in a preview. */
@@ -1096,7 +1103,7 @@ function words(name: string): string {
           : ch;
   }
   out = out.trim();
-  return out ? out[0].toUpperCase() + out.slice(1) : 'Value';
+  return out ? (out[0] ?? '').toUpperCase() + out.slice(1) : 'Value';
 }
 
 function clone(value: unknown): unknown {

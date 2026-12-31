@@ -9,11 +9,11 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideUnlink, lucideX } from '@ng-icons/lucide';
 
-import { AndesButton } from '../button/button';
-import { provideAndesFieldBoundary } from '../form-field/field-binding';
-import { AndesInput } from '../input/input';
-import { AndesTooltip } from '../tooltip/tooltip';
-import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
+import { AndesButton } from '../button';
+import { provideAndesFieldBoundary } from '../form-field';
+import { AndesInput } from '../input';
+import { AndesTooltip } from '../tooltip';
+import { AndesTooltipTrigger } from '../tooltip';
 import { ANDES_RICH_TEXT_HOST } from './rich-text-editor-types';
 
 let nextId = 0;

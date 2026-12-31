@@ -23,6 +23,7 @@ import {
   spliceRuns,
 } from './rich-text-model';
 import { andesRichTextSanitizeUrl } from './rich-text-url';
+import { present } from './present';
 
 function replaceAt(
   blocks: readonly AndesRichTextBlock[],
@@ -44,7 +45,7 @@ function onlyPrefix(state: AndesRichTextState): {
     return null;
   }
   const { index, offset } = state.selection.focus;
-  const block = state.blocks[index];
+  const block = present(state.blocks[index]);
   if (block.type === 'divider' || block.type === 'code') {
     return null;
   }
@@ -198,7 +199,7 @@ export function inlineShortcut(
     return null;
   }
   const { index, offset } = state.selection.focus;
-  const block = state.blocks[index];
+  const block = present(state.blocks[index]);
   if (block.type === 'divider' || block.type === 'code') {
     return null;
   }
@@ -271,7 +272,7 @@ function linkShortcut(
   offset: number,
   text: string,
 ): AndesRichTextState | null {
-  const block = state.blocks[index];
+  const block = present(state.blocks[index]);
   const middle = text.lastIndexOf('](', offset - 1);
   if (middle === -1) {
     return null;
@@ -311,17 +312,17 @@ export function autoLinkWord(
     return null;
   }
   const { index, offset } = state.selection.focus;
-  const block = state.blocks[index];
+  const block = present(state.blocks[index]);
   if (block.type === 'divider' || block.type === 'code') {
     return null;
   }
   const text = blockText(block);
   let start = offset;
-  while (start > 0 && !/\s/.test(text[start - 1])) {
+  while (start > 0 && !/\s/.test(text[start - 1] ?? '')) {
     start -= 1;
   }
   let end = offset;
-  while (end > start && TRAILING_PUNCTUATION.includes(text[end - 1])) {
+  while (end > start && TRAILING_PUNCTUATION.includes(text[end - 1] ?? '')) {
     end -= 1;
   }
   const word = text.slice(start, end);

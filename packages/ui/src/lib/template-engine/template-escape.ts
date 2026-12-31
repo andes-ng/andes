@@ -93,20 +93,20 @@ export function cleanPlainText(value: string): string {
 
 export interface TemplateUrlPolicy {
   /** Schemes a link may use. Default: `http`, `https`, `mailto`, `tel`. */
-  allowedSchemes?: readonly string[];
+  allowedSchemes?: readonly string[] | undefined;
   /** Allow relative URLs (`/path`, `#top`, `?q=1`). Default true. */
-  allowRelative?: boolean;
+  allowRelative?: boolean | undefined;
 }
 
 export interface TemplateImagePolicy {
   /** Only `https:` images (the default), or also `http:`. */
-  requireHttps?: boolean;
+  requireHttps?: boolean | undefined;
   /** Allow `data:image/png|jpeg|gif|webp|svg+xml` images. Default true. */
-  allowDataImages?: boolean;
+  allowDataImages?: boolean | undefined;
   /** When set, only images on these hosts (or their subdomains) are allowed. */
-  allowedHosts?: readonly string[];
+  allowedHosts?: readonly string[] | undefined;
   /** Allow relative image URLs (fine in a page, never in an email). Default true. */
-  allowRelative?: boolean;
+  allowRelative?: boolean | undefined;
 }
 
 export const TEMPLATE_DEFAULT_URL_SCHEMES: readonly string[] = [

@@ -20,6 +20,7 @@ import {
   truncateBlocks,
   mapRuns,
 } from './rich-text-model';
+import { present } from './present';
 
 const bold = (text: string) => makeRun(text, ['bold']);
 const plain = (text: string) => makeRun(text);
@@ -39,7 +40,7 @@ describe('runs', () => {
     ]);
 
     expect(runs).toHaveLength(2);
-    expect(runs[0].text).toBe('ab');
+    expect(present(runs[0]).text).toBe('ab');
   });
 
   it('slices, splices and maps by offset', () => {
@@ -209,9 +210,9 @@ describe('policy', () => {
       'paragraph',
       'paragraph',
     ]);
-    expect(out[0].runs).toEqual([plain('Title')]);
-    expect(out[1].runs).toEqual([makeRun('q', ['italic'])]);
-    expect(blockText(out[3])).toBe('c');
+    expect(present(out[0]).runs).toEqual([plain('Title')]);
+    expect(present(out[1]).runs).toEqual([makeRun('q', ['italic'])]);
+    expect(blockText(present(out[3]))).toBe('c');
   });
 
   it('never returns an empty document', () => {

@@ -12,6 +12,7 @@ import type {
   TemplateTrim,
 } from './template-ast';
 import { TemplateLineMap, TemplateSyntaxError } from './template-errors';
+import { present } from './present';
 
 /*
  * A hand-written scanner and recursive-descent parser: no regular expressions built at run time,
@@ -23,12 +24,12 @@ export interface TemplateParseOptions {
    * Return the tree and its `errors` instead of throwing a `TemplateSyntaxError`. A tag that does
    * not parse is kept as text, so an editor can still show (and print back) everything typed.
    */
-  tolerant?: boolean;
+  tolerant?: boolean | undefined;
   /**
    * Remove the line a block tag (`{{#if}}`, `{{else}}`, `{{/each}}`, a comment) stands alone on,
    * so a plain-text template does not fill with blank lines. On by default.
    */
-  standaloneLines?: boolean;
+  standaloneLines?: boolean | undefined;
 }
 
 /** Names a path may never step through: they reach an object's prototype. */
@@ -216,6 +217,18 @@ function tokenize(source: string, from: number, to: number): Token[] {
 
 /* ------------------------------------------------------------------------------ expression parser */
 
+/** The comparison each spelling stands for. */
+const COMPARISONS: Record<string, TemplateComparisonOperator> = {
+  '==': '==',
+  '===': '==',
+  '!=': '!=',
+  '!==': '!=',
+  '<': '<',
+  '<=': '<=',
+  '>': '>',
+  '>=': '>=',
+};
+
 class ExpressionParser {
   private index = 0;
   private readonly tokens: Token[];
@@ -230,7 +243,7 @@ class ExpressionParser {
   }
 
   get peek(): Token {
-    return this.tokens[this.index];
+    return present(this.tokens[this.index]);
   }
 
   atEnd(): boolean {
@@ -238,7 +251,7 @@ class ExpressionParser {
   }
 
   next(): Token {
-    const token = this.tokens[this.index];
+    const token = present(this.tokens[this.index]);
     if (token.type !== 'eof') {
       this.index++;
     }
@@ -307,7 +320,9 @@ class ExpressionParser {
           args.push(this.argument(name.text));
         }
       }
-      const end = args.length ? args[args.length - 1].loc.end.offset : name.end;
+      const end = args.length
+        ? present(args[args.length - 1]).loc.end.offset
+        : name.end;
       expression = {
         type: 'pipe',
         input: expression,
@@ -364,18 +379,7 @@ class ExpressionParser {
     const left = this.coalesce();
     const token = this.peek;
     if (token.type === 'punct') {
-      const operator = (
-        {
-          '==': '==',
-          '===': '==',
-          '!=': '!=',
-          '!==': '!=',
-          '<': '<',
-          '<=': '<=',
-          '>': '>',
-          '>=': '>=',
-        } as Record<string, TemplateComparisonOperator>
-      )[token.text];
+      const operator = COMPARISONS[token.text];
       if (operator) {
         this.next();
         const right = this.coalesce();
@@ -539,7 +543,7 @@ class ExpressionParser {
     } else if (
       key.type === 'punct' &&
       key.text === '-' &&
-      this.tokens[this.index + 1].type === 'number'
+      present(this.tokens[this.index + 1]).type === 'number'
     ) {
       this.next();
       value = -(this.peek.value as number);
@@ -611,14 +615,14 @@ interface TagToken {
   start: number;
   end: number;
   trim: TemplateTrim;
-  raw?: boolean;
-  block?: BlockName;
-  expression?: TemplateExpression | null;
-  item?: string | null;
-  index?: string | null;
-  partial?: string;
-  comment?: string;
-  dashed?: boolean;
+  raw?: boolean | undefined;
+  block?: BlockName | undefined;
+  expression?: TemplateExpression | null | undefined;
+  item?: string | null | undefined;
+  index?: string | null | undefined;
+  partial?: string | undefined;
+  comment?: string | undefined;
+  dashed?: boolean | undefined;
 }
 
 type LexToken = TextToken | TagToken;
@@ -948,7 +952,7 @@ class TemplateParser {
   whitespace(tokens: LexToken[]): void {
     const standalone = this.options.standaloneLines !== false;
     for (let i = 0; i < tokens.length; i++) {
-      const token = tokens[i];
+      const token = present(tokens[i]);
       if (token.kind !== 'tag') {
         continue;
       }
@@ -1005,7 +1009,8 @@ class TemplateParser {
     }
     const root: TemplateNode[] = [];
     const stack: Frame[] = [];
-    const body = () => (stack.length ? stack[stack.length - 1].body : root);
+    const body = () =>
+      stack.length ? present(stack[stack.length - 1]).body : root;
     const loc = (start: number, end: number) => this.lines.location(start, end);
 
     const closeFrame = (frame: Frame, end: number) => {

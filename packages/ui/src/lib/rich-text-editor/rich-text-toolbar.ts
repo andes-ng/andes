@@ -1,9 +1,13 @@
 import { Directionality } from '@angular/cdk/bidi';
+import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  effect,
   ElementRef,
   inject,
   input,
@@ -13,6 +17,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBold,
+  lucideEllipsis,
   lucideIndentDecrease,
   lucideIndentIncrease,
   lucideItalic,
@@ -31,21 +36,22 @@ import {
   lucideCode,
 } from '@ng-icons/lucide';
 
-import { provideAndesFieldBoundary } from '../form-field/field-binding';
-import { AndesButton } from '../button/button';
-import { AndesPopover } from '../popover/popover';
-import { AndesPopoverContent } from '../popover/popover-content';
-import { AndesPopoverTrigger } from '../popover/popover-trigger';
-import { AndesSelect } from '../select/select';
-import { AndesToggle } from '../toggle/toggle';
-import { AndesTooltip } from '../tooltip/tooltip';
-import { AndesTooltipTrigger } from '../tooltip/tooltip-trigger';
+import { provideAndesFieldBoundary } from '../form-field';
+import { AndesButton } from '../button';
+import { AndesPopover } from '../popover';
+import { AndesPopoverContent } from '../popover';
+import { AndesPopoverTrigger } from '../popover';
+import { AndesSelect } from '../select';
+import { AndesToggle } from '../toggle';
+import { AndesTooltip } from '../tooltip';
+import { AndesTooltipTrigger } from '../tooltip';
 import type { AndesRichTextBlockKey } from './rich-text-commands';
 import {
   ANDES_RICH_TEXT_HOST,
   AndesRichTextAction,
   AndesRichTextLabels,
   AndesRichTextToolbarItem,
+  AndesRichTextToolbarLayout,
 } from './rich-text-editor-types';
 import {
   ANDES_RICH_TEXT_DOCUMENT_TOOLS,
@@ -54,16 +60,20 @@ import {
 } from './rich-text-document-tool';
 import { AndesRichTextLinkForm } from './rich-text-link-form';
 import type { AndesRichTextMark } from './rich-text-model';
+import { andesRichTextToolbarFit } from './rich-text-toolbar-fit';
+import { present } from './present';
 
 type ToolbarSize = 'sm' | 'md';
+
+let nextToolbar = 0;
 
 interface ToggleEntry {
   readonly kind: 'toggle';
   readonly key: AndesRichTextToolbarItem;
   readonly icon: string;
   readonly label: keyof AndesRichTextLabels;
-  readonly mark?: AndesRichTextMark;
-  readonly block?: AndesRichTextBlockKey;
+  readonly mark?: AndesRichTextMark | undefined;
+  readonly block?: AndesRichTextBlockKey | undefined;
 }
 
 interface ButtonEntry {
@@ -252,11 +262,13 @@ const SHORTCUT_NAMES: Partial<Record<AndesRichTextToolbarItem, string>> = {
     AndesTooltip,
     AndesTooltipTrigger,
     NgIcon,
+    NgTemplateOutlet,
   ],
   viewProviders: [
     provideAndesFieldBoundary(),
     provideIcons({
       lucideBold,
+      lucideEllipsis,
       lucideCode,
       lucideIndentDecrease,
       lucideIndentIncrease,
@@ -283,6 +295,7 @@ const SHORTCUT_NAMES: Partial<Record<AndesRichTextToolbarItem, string>> = {
     '[attr.data-variant]': 'variant()',
     '[attr.data-size]': 'size()',
     '[attr.data-layout]': 'layout()',
+    '[attr.data-placement]': 'placement()',
   },
 })
 export class AndesRichTextToolbar {
@@ -296,12 +309,24 @@ export class AndesRichTextToolbar {
   readonly variant = input<'bar' | 'bubble'>('bar');
   readonly label = input('Text formatting');
   /**
-   * `wrap` (the default) puts the controls that do not fit on more rows, a group of related
-   * controls moving as a whole; `scroll` keeps one row that scrolls sideways.
+   * `collapse` keeps one row and puts the controls that do not fit behind a "More" button;
+   * `wrap` puts them on more rows, a group of related controls moving as a whole; `scroll`
+   * keeps one row that scrolls sideways.
    */
-  readonly layout = input<'wrap' | 'scroll'>('wrap');
+  readonly layout = input<AndesRichTextToolbarLayout>('wrap');
+  /** Where the bar sits, so the "More" panel opens towards the text. */
+  readonly placement = input<'top' | 'bottom'>('top');
 
   private readonly activeIndex = signal(0);
+  /** How many controls the row holds; the rest are behind "More". */
+  private readonly fit = signal(Number.POSITIVE_INFINITY);
+  /** The width of each control by position, kept while it is not in the row. */
+  private widths: number[] = [];
+  private measuredFor: readonly Entry[] | null = null;
+  protected readonly moreOpen = signal(false);
+  protected readonly moreId = `andes-rte-toolbar-more-${nextToolbar++}`;
+  private readonly destroyRef = inject(DestroyRef);
+  private refocus: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly entries = computed<Entry[]>(() => {
     const policy = this.editor.policy();
@@ -353,7 +378,10 @@ export class AndesRichTextToolbar {
     for (const item of this.items()) {
       if (item === 'separator') {
         // Never two in a row, and none at the ends.
-        if (out.length > 0 && out[out.length - 1].kind !== 'separator') {
+        if (
+          out.length > 0 &&
+          present(out[out.length - 1]).kind !== 'separator'
+        ) {
           out.push({ kind: 'separator', key: 'separator' });
         }
       } else if (item === 'blockType') {
@@ -370,7 +398,10 @@ export class AndesRichTextToolbar {
         out.push(TOOLS[item as keyof typeof TOOLS]);
       }
     }
-    while (out.length > 0 && out[out.length - 1].kind === 'separator') {
+    while (
+      out.length > 0 &&
+      present(out[out.length - 1]).kind === 'separator'
+    ) {
       out.pop();
     }
     return out;
@@ -383,11 +414,33 @@ export class AndesRichTextToolbar {
       if (entry.kind === 'separator') {
         groups.push([]);
       } else {
-        groups[groups.length - 1].push(entry);
+        present(groups[groups.length - 1]).push(entry);
       }
     }
     return groups.filter((group) => group.length > 0);
   });
+
+  protected readonly rowGroups = computed(() => this.split(0, this.fit()));
+
+  protected readonly moreGroups = computed(() =>
+    this.split(this.fit(), Number.POSITIVE_INFINITY),
+  );
+
+  /** The controls from position `from` up to `to`, still in their groups. */
+  private split(from: number, to: number): Entry[][] {
+    let index = 0;
+    const out: Entry[][] = [];
+    for (const group of this.groups()) {
+      const start = index;
+      index += group.length;
+      const part = group.slice(
+        Math.max(from - start, 0),
+        Math.max(to - start, 0),
+      );
+      if (part.length > 0) out.push(part);
+    }
+    return out;
+  }
 
   protected readonly blockOptions = computed(() => {
     const labels = this.editor.labelStrings();
@@ -412,12 +465,110 @@ export class AndesRichTextToolbar {
   });
 
   constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.refocus));
     afterRenderEffect(() => {
       this.entries();
       this.activeIndex();
       this.editor.editable();
+      this.fit();
+      this.moreOpen();
       untracked(() => this.syncTabStops());
     });
+    afterRenderEffect(() => {
+      this.entries();
+      this.layout();
+      this.fit();
+      // The block select is as wide as the style it names.
+      this.editor.blockKey();
+      untracked(() => this.measure());
+    });
+    // A link asked for from the keyboard opens from its control, wherever that control is.
+    effect(() => {
+      if (
+        this.editor.linkOpen() &&
+        this.moreGroups().some((g) => g.some((e) => e.key === 'link'))
+      ) {
+        untracked(() => this.moreOpen.set(true));
+      }
+    });
+    afterNextRender(() => {
+      const element = this.host.nativeElement;
+      const doc = element.ownerDocument;
+      const outside = (event: Event) => {
+        const target = event.target as Element;
+        // The pickers of the panel open in an overlay outside the bar: they are still inside.
+        if (
+          this.moreOpen() &&
+          !element.contains(target) &&
+          !target.closest('.cdk-overlay-container')
+        ) {
+          this.moreOpen.set(false);
+        }
+      };
+      doc.addEventListener('pointerdown', outside, true);
+      const Observer = doc.defaultView?.ResizeObserver;
+      const resize = Observer ? new Observer(() => this.measure()) : null;
+      resize?.observe(element);
+      this.destroyRef.onDestroy(() => {
+        doc.removeEventListener('pointerdown', outside, true);
+        resize?.disconnect();
+      });
+    });
+  }
+
+  private measure(): void {
+    if (this.layout() !== 'collapse') {
+      this.fit.set(Number.POSITIVE_INFINITY);
+      return;
+    }
+    const entries = this.entries();
+    if (this.measuredFor !== entries) {
+      // Every control goes back to the row once, to be measured.
+      this.measuredFor = entries;
+      this.widths = [];
+      if (this.fit() !== Number.POSITIVE_INFINITY) {
+        this.measuredFor = null;
+        this.fit.set(Number.POSITIVE_INFINITY);
+        return;
+      }
+    }
+    const rows = this.host.nativeElement.querySelector<HTMLElement>(
+      '.andes-rte-toolbar__rows',
+    );
+    const rendered = rows?.querySelectorAll<HTMLElement>(
+      ':scope > .andes-rte-toolbar__group:not([data-more]) > *',
+    );
+    rendered?.forEach((control, i) => {
+      // A tool whose host generates no box is as wide as what it renders.
+      const box = control.offsetWidth
+        ? control
+        : (control.firstElementChild as HTMLElement | null);
+      if (box?.offsetWidth) this.widths[i] = box.offsetWidth;
+    });
+    const groups = this.groups();
+    let index = 0;
+    const measured = groups.map((group) =>
+      group.map(() => this.widths[index++] ?? 0),
+    );
+    const view = this.host.nativeElement.ownerDocument.defaultView;
+    const group = rows?.querySelectorAll<HTMLElement>(
+      ':scope > .andes-rte-toolbar__group',
+    )[1];
+    const style = group && view?.getComputedStyle(group);
+    const gap = parseFloat(style?.columnGap ?? '') || 0;
+    const separator = parseFloat(style?.paddingInlineStart ?? '') || 0;
+    const more = this.size() === 'sm' ? 24 : 32;
+    this.fit.set(
+      andesRichTextToolbarFit(
+        { groups: measured, gap, separator },
+        rows?.clientWidth ?? 0,
+        more,
+      ),
+    );
+  }
+
+  protected toggleMore(): void {
+    this.moreOpen.update((open) => !open);
   }
 
   protected labelOf(entry: ToggleEntry | ButtonEntry): string {
@@ -471,7 +622,8 @@ export class AndesRichTextToolbar {
 
   protected onBlockChange(key: unknown): void {
     this.editor.run({ type: 'block', key: key as AndesRichTextBlockKey });
-    setTimeout(() => this.editor.focusEditor());
+    clearTimeout(this.refocus);
+    this.refocus = setTimeout(() => this.editor.focusEditor());
   }
 
   // ------------------------------------------------------------ roving tabindex
@@ -493,12 +645,19 @@ export class AndesRichTextToolbar {
   }
 
   private syncTabStops(): void {
+    // The button component forwards no `aria-expanded`, so it is set on its real button.
+    const more = this.host.nativeElement.querySelector(
+      '[data-rte-more] button',
+    );
+    more?.setAttribute('aria-expanded', String(this.moreOpen()));
+    if (this.moreOpen()) more?.setAttribute('aria-controls', this.moreId);
+    else more?.removeAttribute('aria-controls');
     const tools = this.tools();
     if (tools.length === 0) {
       return;
     }
     let active = Math.min(this.activeIndex(), tools.length - 1);
-    if (tools[active].disabled) {
+    if (present(tools[active]).disabled) {
       const enabled = tools.findIndex((button) => !button.disabled);
       active = enabled === -1 ? 0 : enabled;
     }
@@ -537,6 +696,13 @@ export class AndesRichTextToolbar {
     }
     if (event.key === 'Escape') {
       event.preventDefault();
+      if (this.moreOpen()) {
+        this.moreOpen.set(false);
+        this.host.nativeElement
+          .querySelector<HTMLButtonElement>('[data-rte-more] button')
+          ?.focus();
+        return;
+      }
       this.editor.focusEditor();
       return;
     }
@@ -567,7 +733,7 @@ export class AndesRichTextToolbar {
     for (let tries = 0; tries < tools.length; tries++) {
       if (index < 0) index = tools.length - 1;
       if (index >= tools.length) index = 0;
-      if (!tools[index].disabled) {
+      if (!present(tools[index]).disabled) {
         break;
       }
       index += step;

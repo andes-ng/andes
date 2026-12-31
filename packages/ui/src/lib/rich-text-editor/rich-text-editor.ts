@@ -32,11 +32,8 @@ import {
 } from '@ng-icons/lucide';
 import clsx from 'clsx';
 
-import {
-  andesIdRefs,
-  injectAndesFieldBinding,
-} from '../form-field/field-binding';
-import { AndesButton } from '../button/button';
+import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
+import { AndesButton } from '../button';
 import {
   AndesDialog,
   AndesDialogContent,
@@ -44,14 +41,14 @@ import {
   AndesDialogFooter,
   AndesDialogHeader,
   AndesDialogTitle,
-} from '../dialog/dialog';
-import { AndesInput } from '../input/input';
-import { AndesPopover } from '../popover/popover';
-import { AndesSegmented } from '../segmented/segmented';
-import { AndesTag } from '../tag/tag';
-import { AndesUpload } from '../upload/upload';
-import { AndesPopoverContent } from '../popover/popover-content';
-import { AndesPopoverTrigger } from '../popover/popover-trigger';
+} from '../dialog';
+import { AndesInput } from '../input';
+import { AndesPopover } from '../popover';
+import { AndesSegmented } from '../segmented';
+import { AndesTag } from '../tag';
+import { AndesUpload } from '../upload';
+import { AndesPopoverContent } from '../popover';
+import { AndesPopoverTrigger } from '../popover';
 import {
   activeMarks as activeMarksOf,
   AndesRichTextBlockKey,
@@ -136,6 +133,8 @@ import type {
   AndesRichTextLabels,
   AndesRichTextToolbarHost,
   AndesRichTextToolbarItem,
+  AndesRichTextToolbarLayout,
+  AndesRichTextPreviewControls,
   AndesRichTextToolbarPosition,
 } from './rich-text-editor-types';
 import {
@@ -163,6 +162,7 @@ import {
   andesRichTextToEmailHtml,
   andesRichTextToInlineHtml,
   andesRichTextToPlainText,
+  andesRichTextEmailDarkRules,
   andesRichTextToPrintHtml,
 } from './rich-text-export';
 import {
@@ -215,6 +215,10 @@ import {
   truncateBlocks,
 } from './rich-text-model';
 import {
+  AndesRichTextFloatingPlace,
+  andesRichTextPlaceFloating,
+} from './rich-text-floating';
+import {
   autoLinkWord,
   blockShortcutOnEnter,
   blockShortcutOnSpace,
@@ -258,6 +262,7 @@ import {
   andesRichTextSanitizeImageSrc,
   andesRichTextSanitizeUrl,
 } from './rich-text-url';
+import { present } from './present';
 
 export interface AndesRichTextCountInfo {
   value: string;
@@ -271,7 +276,7 @@ export type AndesRichTextCountFormatter = (
 export type AndesRichTextCountStrategy = (text: string) => number;
 
 export interface AndesRichTextFocusOptions extends FocusOptions {
-  cursor?: 'start' | 'end' | 'all';
+  cursor?: 'start' | 'end' | 'all' | undefined;
 }
 
 /** What `formatChange` reports when the caret or the formats under it change. */
@@ -297,30 +302,32 @@ interface RenderGroup {
   /** How deep the group sits in logic blocks. */
   readonly logic: number;
   /** A table's rows (cells in order) and column widths. */
-  readonly rows?: readonly {
-    readonly key: string;
-    readonly each: string | null;
-    readonly cells: readonly RenderItem[];
-  }[];
-  readonly widths?: readonly (number | null)[];
+  readonly rows?:
+    | readonly {
+        readonly key: string;
+        readonly each: string | null;
+        readonly cells: readonly RenderItem[];
+      }[]
+    | undefined;
+  readonly widths?: readonly (number | null)[] | undefined;
   /** A columns row: its layout and each column's own groups. */
-  readonly region?: AndesRichTextRegion;
-  readonly columns?: readonly (readonly RenderGroup[])[];
+  readonly region?: AndesRichTextRegion | undefined;
+  readonly columns?: readonly (readonly RenderGroup[])[] | undefined;
 }
 
 /** What `getHtml()` can write besides the plain stored HTML. */
 export interface AndesRichTextGetHtmlOptions {
   /** Styles written inline on every element (no classes), with the brand's colours and fonts. */
-  readonly inlineStyles?: boolean;
+  readonly inlineStyles?: boolean | undefined;
   /** A whole email: doctype, head, preheader, a centred table layout and inline styles. */
-  readonly emailSafe?: boolean;
+  readonly emailSafe?: boolean | undefined;
   /** Merges this data first (through the renderer), so the result is the final message. */
-  readonly data?: unknown;
-  readonly title?: string;
-  readonly preheader?: string;
-  readonly darkMode?: boolean;
+  readonly data?: unknown | undefined;
+  readonly title?: string | undefined;
+  readonly preheader?: string | undefined;
+  readonly darkMode?: boolean | undefined;
   /** Rewrites every image source (an absolute address, or a `cid:` reference). */
-  readonly imageUrl?: (src: string) => string;
+  readonly imageUrl?: ((src: string) => string) | undefined;
 }
 
 const DEFAULT_SWATCHES: readonly { color: string; label: string }[] = [
@@ -464,10 +471,10 @@ function orderedMarker(depth: number, n: number): string {
   return `${style === 0 ? n : style === 1 ? letters(n) : roman(n)}.`;
 }
 
-function isMac(): boolean {
+function isMac(view: Window | null): boolean {
+  const agent = view?.navigator;
   return (
-    typeof navigator !== 'undefined' &&
-    /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)
+    !!agent && /Mac|iPhone|iPad|iPod/.test(agent.platform || agent.userAgent)
   );
 }
 
@@ -504,10 +511,12 @@ function readAsDataUrl(file: File, signal: AbortSignal): Promise<string> {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
     reader.onerror = () => reject(reader.error);
-    signal.addEventListener('abort', () => {
+    const abort = () => {
       reader.abort();
       reject(new Error('aborted'));
-    });
+    };
+    signal.addEventListener('abort', abort);
+    reader.onloadend = () => signal.removeEventListener('abort', abort);
     reader.readAsDataURL(file);
   });
 }
@@ -538,6 +547,26 @@ function numberOrString(
  * shortcuts while typing (`# `, `- `, `1. `, `> `, `[] `, three backticks, `---`, `**bold**`),
  * Tab in lists, Alt+F10 to reach the toolbar and Escape then Tab to leave the editor.
  */
+/** The options a control offers: the ones asked for, in their own order. */
+function offered<T extends { readonly value: string }>(
+  asked: readonly string[] | undefined,
+  all: T[],
+): T[] {
+  const chosen = asked
+    ? all.filter((option) => asked.includes(option.value))
+    : all;
+  return chosen.length > 0 ? chosen : all;
+}
+
+function shown<T extends string>(
+  value: T,
+  options: readonly { readonly value: string }[],
+): T {
+  return options.some((option) => option.value === value)
+    ? value
+    : (options[0]?.value as T);
+}
+
 @Component({
   selector: 'andes-rich-text-editor',
   imports: [
@@ -613,6 +642,7 @@ export class AndesRichTextEditor
     AndesRichTextDocumentHost
 {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly pending = new Set<ReturnType<typeof setTimeout>>();
   private readonly destroyRef = inject(DestroyRef);
   private readonly surfaceRef =
     viewChild.required<ElementRef<HTMLElement>>('surface');
@@ -649,7 +679,7 @@ export class AndesRichTextEditor
   readonly toolbarSticky = input(false, { transform: booleanAttribute });
   readonly toolbarSize = input<'sm' | 'md'>('sm');
   /** `wrap` (default): controls that do not fit go to more rows; `scroll`: one sideways row. */
-  readonly toolbarLayout = input<'wrap' | 'scroll'>('wrap');
+  readonly toolbarLayout = input<AndesRichTextToolbarLayout>('collapse');
   /** A shorter, tighter bar (bold, italic, underline, link, lists, undo and redo). */
   readonly compact = input(false, { transform: booleanAttribute });
   /** A small bar of inline formats that floats over a selection. */
@@ -743,6 +773,8 @@ export class AndesRichTextEditor
   readonly previewTheme = model<'light' | 'dark'>('light');
   /** The email preview as HTML or as its plain-text alternative. */
   readonly previewFormat = model<'html' | 'text'>('html');
+  /** Which widths, themes and formats the email preview offers. */
+  readonly previewControls = input<AndesRichTextPreviewControls>({});
   /** The template engine (the library's own one unless set here or by `ANDES_TEMPLATE_RENDERER`). */
   readonly renderer = input<AndesTemplateRenderer | undefined>(undefined);
   /** The locale previews format dates, numbers and currencies in. */
@@ -968,14 +1000,17 @@ export class AndesRichTextEditor
     const out: RenderGroup[] = [];
     const counters: number[] = [];
     for (let index = 0; index < blocks.length; index++) {
-      const block = blocks[index];
+      const block = present(blocks[index]);
       const last = out[out.length - 1];
       const key = `${block.id}:${revisions[block.id] ?? 0}`;
       const logic = depths.get(block.id) ?? 0;
       if (top && block.region) {
         const region = block.region;
         let end = index;
-        while (end < blocks.length && blocks[end].region?.id === region.id)
+        while (
+          end < blocks.length &&
+          present(blocks[end]).region?.id === region.id
+        )
           end += 1;
         const row = blocks.slice(index, end);
         out.push({
@@ -1008,8 +1043,11 @@ export class AndesRichTextEditor
         }[] = [];
         const widths: (number | null)[] = [];
         let end = index;
-        while (end < blocks.length && blocks[end].cell?.table === table) {
-          const cell = blocks[end];
+        while (
+          end < blocks.length &&
+          present(blocks[end]).cell?.table === table
+        ) {
+          const cell = present(blocks[end]);
           const r = cell.cell?.row ?? 0;
           rows[r] ??= {
             key: `${table}:${r}`,
@@ -1047,7 +1085,10 @@ export class AndesRichTextEditor
           marker = orderedMarker(depth, counters[depth]);
         } else {
           counters[depth] = 0;
-          marker = block.list === 'task' ? '' : BULLETS[depth % BULLETS.length];
+          marker =
+            block.list === 'task'
+              ? ''
+              : present(BULLETS[depth % BULLETS.length]);
         }
         const item: RenderItem = { block, marker, key };
         if (last?.kind === 'list' && last.logic === logic) {
@@ -1321,7 +1362,7 @@ export class AndesRichTextEditor
   /** The brand as CSS custom properties on the editor (and literal values in the exports). */
   protected readonly brandStyle = computed<Record<string, string>>(() => {
     const brand = this.brand();
-    if (!brand) return {} as Record<string, string>;
+    if (!brand) return {};
     const t = andesRichTextBrandTokens(brand);
     return {
       '--andes-rte-brand-primary': t.primary,
@@ -1345,13 +1386,15 @@ export class AndesRichTextEditor
         '--andes-rte-email-width': `${Math.max(320, Math.min(this.emailWidth(), 1200))}px`,
       };
     }
-    if (this.mode() !== 'document') return {} as Record<string, string>;
+    if (this.mode() !== 'document') return {};
     const size = andesRichTextPageSize(this.page());
     const m = andesRichTextPageMargins(this.page());
     return {
       '--andes-rte-page-width': `${size.width}mm`,
       '--andes-rte-page-height': `${size.height}mm`,
       '--andes-rte-page-margin': `${m.top}mm ${m.right}mm ${m.bottom}mm ${m.left}mm`,
+      '--andes-rte-page-margin-top': `${m.top}mm`,
+      '--andes-rte-page-margin-inline': `${m.left}mm ${m.right}mm`,
       '--andes-rte-region-padding': `0.5rem ${m.right}mm 0.5rem ${m.left}mm`,
     };
   });
@@ -1391,24 +1434,22 @@ export class AndesRichTextEditor
   /** The email preview: the merged message as email-safe HTML, or its plain text. */
   protected readonly emailPreview = computed(() => {
     if (!this.previewOn() || this.mode() !== 'email') return '';
-    if (this.previewFormat() === 'text') return '';
+    if (this.shownFormat() === 'text') return '';
     return this.getHtml({
       emailSafe: true,
       data: this.sampleData(),
       title: this.emailSubject(),
       preheader: this.emailPreheader(),
-      darkMode: this.previewTheme() === 'dark',
+      darkMode: this.shownTheme() === 'dark',
     }).replace(
       '</head>',
-      this.previewTheme() === 'dark'
-        ? '<style>.andes-email-bg{background-color:#0b0f19 !important}.andes-email-canvas{background-color:#111827 !important}.andes-email-canvas p,.andes-email-canvas li,.andes-email-canvas h1,.andes-email-canvas h2,.andes-email-canvas h3,.andes-email-canvas td,.andes-email-canvas th{color:#e5e7eb !important}</style></head>'
+      this.shownTheme() === 'dark'
+        ? `<style>${andesRichTextEmailDarkRules()}</style></head>`
         : '</head>',
     );
   });
   protected readonly emailPreviewText = computed(() =>
-    this.previewOn() &&
-    this.mode() === 'email' &&
-    this.previewFormat() === 'text'
+    this.previewOn() && this.mode() === 'email' && this.shownFormat() === 'text'
       ? this.getPlainText(this.sampleData())
       : '',
   );
@@ -1529,9 +1570,12 @@ export class AndesRichTextEditor
   );
   /** The editor has had the focus once: from then on the object and table bars show. */
   protected readonly touched = signal(false);
-  protected readonly objectBarAt = signal<{ left: number; top: number } | null>(
+  protected readonly objectBarAt = signal<AndesRichTextFloatingPlace | null>(
     null,
   );
+  private readonly objectBarBox =
+    viewChild<ElementRef<HTMLElement>>('objectBarBox');
+  private objectTarget: Element | null = null;
   protected readonly resizing = signal<{ id: string; width: number } | null>(
     null,
   );
@@ -1574,6 +1618,11 @@ export class AndesRichTextEditor
     viewChild<ElementRef<HTMLIFrameElement>>('emailFrame');
 
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      for (const timer of this.pending) {
+        clearTimeout(timer);
+      }
+    });
     // The value was set from outside (a binding or a form): load it, unless it is what the
     // editor itself just wrote.
     effect(() => {
@@ -1660,6 +1709,8 @@ export class AndesRichTextEditor
       const suggest = this.suggest();
       const email = this.emailPreview();
       const print = this.printHtml();
+      // The bar is measured once it exists.
+      this.objectBarBox();
       untracked(() => {
         this.placeObjectBar(object, table);
         if (suggest) this.placeSuggest();
@@ -1678,6 +1729,16 @@ export class AndesRichTextEditor
       this.destroyRef.onDestroy(() =>
         doc.removeEventListener('selectionchange', onSelection),
       );
+      // The object moves with any scroll around it, and with the size of the window.
+      const follow = () => {
+        if (this.objectBarAt()) this.positionObjectBar();
+      };
+      doc.addEventListener('scroll', follow, true);
+      doc.defaultView?.addEventListener('resize', follow);
+      this.destroyRef.onDestroy(() => {
+        doc.removeEventListener('scroll', follow, true);
+        doc.defaultView?.removeEventListener('resize', follow);
+      });
       if (isDevMode() && !this.ariaLabel() && !this.labelledBy()) {
         console.warn(
           '<andes-rich-text-editor> has no accessible name: set aria-label, aria-labelledby or place it in an <andes-form-field> with a label.',
@@ -1706,7 +1767,7 @@ export class AndesRichTextEditor
       this.state.set(selectAll(state));
     }
     this.surfaceRef().nativeElement.focus({
-      preventScroll: options?.preventScroll,
+      preventScroll: options?.preventScroll ?? false,
     });
     this.writeSelection();
     this.requestFocus = false;
@@ -1876,7 +1937,7 @@ export class AndesRichTextEditor
     if (!key) {
       return '';
     }
-    const mac = isMac();
+    const mac = isMac(this.host.nativeElement.ownerDocument.defaultView);
     const parts = key
       .split('+')
       .map((part) =>
@@ -2037,7 +2098,7 @@ export class AndesRichTextEditor
 
   linkOpenChange(open: boolean): void {
     if (!open) {
-      setTimeout(() => this.focusEditor());
+      this.later(() => this.focusEditor());
     }
   }
 
@@ -2255,7 +2316,7 @@ export class AndesRichTextEditor
         ? end.offset - start.offset
         : plainText(state.blocks.slice(start.index, end.index + 1)).length -
           start.offset -
-          (blockLength(state.blocks[end.index]) - end.offset);
+          (blockLength(present(state.blocks[end.index])) - end.offset);
     return max - (plainText(state.blocks).length - selected);
   }
 
@@ -2492,7 +2553,7 @@ export class AndesRichTextEditor
     const state = this.state();
     if (!isCollapsed(state.selection)) return false;
     const { index, offset } = state.selection.focus;
-    const block = state.blocks[index];
+    const block = present(state.blocks[index]);
     const forward = event.key === 'ArrowDown' || event.key === 'ArrowRight';
     const backward = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
     if (!forward && !backward) return false;
@@ -2503,21 +2564,21 @@ export class AndesRichTextEditor
       forward &&
       offset === blockLength(block) &&
       state.blocks[index + 1] &&
-      !isTextBlock(state.blocks[index + 1])
+      !isTextBlock(present(state.blocks[index + 1]))
     ) {
       if (event.key === 'ArrowRight' || this.onLastLine()) target = index + 1;
     } else if (
       backward &&
       offset === 0 &&
       state.blocks[index - 1] &&
-      !isTextBlock(state.blocks[index - 1])
+      !isTextBlock(present(state.blocks[index - 1]))
     ) {
       if (event.key === 'ArrowLeft' || this.onFirstLine()) target = index - 1;
     }
     if (target === null || target < 0 || target >= state.blocks.length)
       return false;
     event.preventDefault();
-    const next = state.blocks[target];
+    const next = present(state.blocks[target]);
     const at = isTextBlock(next) && backward ? blockLength(next) : 0;
     this.state.set({ ...state, selection: caret(target, at), pending: null });
     this.selectionRequest.update((n) => n + 1);
@@ -2560,7 +2621,7 @@ export class AndesRichTextEditor
           this.undo();
           return true;
         case 'y':
-          if (!isMac()) {
+          if (!isMac(this.host.nativeElement.ownerDocument.defaultView)) {
             this.redo();
             return true;
           }
@@ -2616,7 +2677,7 @@ export class AndesRichTextEditor
       return;
     }
     const state = this.state();
-    const block = state.blocks[state.selection.focus.index];
+    const block = present(state.blocks[state.selection.focus.index]);
     if (block.type === 'code') {
       event.preventDefault();
       if (event.shiftKey) {
@@ -2658,7 +2719,7 @@ export class AndesRichTextEditor
       return;
     }
     const index = selection.focus.index;
-    const block = state.blocks[index];
+    const block = present(state.blocks[index]);
     const element = Array.from(
       root.querySelectorAll<HTMLElement>(`[${BLOCK_ATTRIBUTE}]`),
     ).find((candidate) => candidate.getAttribute(BLOCK_ATTRIBUTE) === block.id);
@@ -2798,11 +2859,14 @@ export class AndesRichTextEditor
       return;
     }
     const doc = this.host.nativeElement.ownerDocument as Document & {
-      caretPositionFromPoint?: (
-        x: number,
-        y: number,
-      ) => { offsetNode: Node; offset: number } | null;
-      caretRangeFromPoint?: (x: number, y: number) => Range | null;
+      caretPositionFromPoint?:
+        | ((
+            x: number,
+            y: number,
+          ) => { offsetNode: Node; offset: number } | null)
+        | undefined;
+      caretRangeFromPoint?:
+        ((x: number, y: number) => Range | null) | undefined;
     };
     const position = doc.caretPositionFromPoint?.(event.clientX, event.clientY);
     const range = position
@@ -2905,23 +2969,48 @@ export class AndesRichTextEditor
     }
     // Only a selected image is measured by its picture; a columns row may hold one in a column.
     const target = (object && element.querySelector('img')) || element;
-    const rect = target.getBoundingClientRect();
+    this.objectTarget = target;
+    this.positionObjectBar();
+  }
+
+  /** Puts the bar next to its object, inside what is visible of the editor. */
+  private positionObjectBar(): void {
+    const target = this.objectTarget;
+    if (!target?.isConnected) return;
+    const view = this.host.nativeElement.ownerDocument.defaultView;
     const frame = this.frameRef().nativeElement.getBoundingClientRect();
-    // An image's bar sits above it; a table's sits under it, clear of the text before it.
-    // A columns row's bar sits above its end corner, clear of the text it holds.
-    const columnsRow = !object && !this.inTable();
-    const next = {
-      left: columnsRow
-        ? Math.max(rect.right - frame.left - 340, 0)
-        : Math.max(rect.left - frame.left, 0),
-      top:
-        object || columnsRow
-          ? rect.top - frame.top
-          : rect.bottom - frame.top + 6,
-    };
+    const body = target.closest('.andes-rte__body')?.getBoundingClientRect();
+    const rect = target.getBoundingClientRect();
+    const box = this.objectBarBox()?.nativeElement;
+    const inset = 4;
+    const local = (x: number, y: number) => ({
+      x: x - frame.left,
+      y: y - frame.top,
+    });
+    const from = local(
+      Math.max(frame.left, 0) + inset,
+      Math.max(body?.top ?? frame.top, 0) + inset,
+    );
+    const to = local(
+      Math.min(frame.right, view?.innerWidth ?? frame.right) - inset,
+      Math.min(frame.bottom, view?.innerHeight ?? frame.bottom) - inset,
+    );
+    const start = local(rect.left, rect.top);
+    const end = local(rect.right, rect.bottom);
+    const place = andesRichTextPlaceFloating(
+      { left: start.x, top: start.y, right: end.x, bottom: end.y },
+      { width: box?.offsetWidth ?? 0, height: box?.offsetHeight ?? 0 },
+      { left: from.x, top: from.y, right: to.x, bottom: to.y },
+      8,
+    );
     const current = this.objectBarAt();
-    if (!current || current.left !== next.left || current.top !== next.top) {
-      this.objectBarAt.set(next);
+    if (
+      !current ||
+      current.left !== place.left ||
+      current.top !== place.top ||
+      current.side !== place.side
+    ) {
+      this.objectBarAt.set(place);
     }
   }
 
@@ -3056,7 +3145,7 @@ export class AndesRichTextEditor
     const parts = path.split('.');
     if (parts.length === 2) {
       const own = this.catalogueByPath().get(
-        this.loopAliases().get(parts[0]) ?? '',
+        this.loopAliases().get(parts[0] ?? '') ?? '',
       );
       const field = own?.fields.find((f) => f.path === parts[1]);
       if (field) return field.label;
@@ -3070,7 +3159,7 @@ export class AndesRichTextEditor
 
   protected chipFormatter(run: AndesRichTextRun): string {
     if (!run.atom?.filters || this.variableDisplay() === 'value') return '';
-    return run.atom.filters.split('|')[0].split(':')[0].trim();
+    return ((run.atom.filters.split('|')[0] ?? '').split(':')[0] ?? '').trim();
   }
 
   protected chipState(blockId: string, run: AndesRichTextRun): string | null {
@@ -3294,7 +3383,7 @@ export class AndesRichTextEditor
         block.template.kind === kind,
     );
     if (marker && kind !== 'else') {
-      setTimeout(() => this.openMarkerForm(marker.id));
+      this.later(() => this.openMarkerForm(marker.id));
     } else {
       this.focusEditor();
     }
@@ -3392,7 +3481,7 @@ export class AndesRichTextEditor
     const next = insertBlocks(this.state(), blocks);
     this.commit(next, 'structure');
     if (kind === 'button' || kind === 'logo') {
-      const id = blocks[0].id;
+      const id = present(blocks[0]).id;
       this.commit(selectBlock(this.state(), id), 'structure');
     }
     this.focusEditor();
@@ -3446,7 +3535,7 @@ export class AndesRichTextEditor
     this.templatesOpen.set(false);
     this.templateApplied.emit(template);
     this.announce(this.resolvedLabels().templatesApplied);
-    setTimeout(() => this.focusEditor());
+    this.later(() => this.focusEditor());
   }
 
   saveTemplate(name: string): void {
@@ -3755,8 +3844,7 @@ export class AndesRichTextEditor
       img?.getBoundingClientRect().width ?? block.image.width ?? 300;
     const max = this.surfaceRef().nativeElement.clientWidth;
     const startX = event.clientX;
-    const rtl =
-      getComputedStyle(this.surfaceRef().nativeElement).direction === 'rtl';
+    const rtl = this.isRightToLeft();
     const handle = event.target as HTMLElement;
     handle.setPointerCapture?.(event.pointerId);
     const move = (e: PointerEvent) => {
@@ -3930,8 +4018,21 @@ export class AndesRichTextEditor
         page: this.page(),
         title: this.emailSubject(),
         newTabLinks: this.newTabLinks(),
+        marginBoxes: this.drawsMarginBoxes(),
       }),
     );
+  }
+
+  /** Whether this engine draws `@page` margin boxes: one that does not drops the rule. */
+  private drawsMarginBoxes(): boolean {
+    const view = this.host.nativeElement.ownerDocument.defaultView;
+    try {
+      const sheet = view && new view.CSSStyleSheet();
+      sheet?.replaceSync("@page{@top-center{content:'x'}}");
+      return !!sheet?.cssRules[0]?.cssText.includes('@top-center');
+    } catch {
+      return false;
+    }
   }
 
   protected onPrintFrameLoad(): void {
@@ -3940,11 +4041,48 @@ export class AndesRichTextEditor
     try {
       frame.contentWindow.print();
     } finally {
-      setTimeout(() => this.printHtml.set(null), 1000);
+      this.later(() => this.printHtml.set(null), 1000);
     }
   }
 
   // ---------------------------------------------------------------- template helpers
+
+  /** Deferred work, cancelled with the component. */
+  private later(run: () => void, delay = 0): void {
+    const timer = setTimeout(() => {
+      this.pending.delete(timer);
+      run();
+    }, delay);
+    this.pending.add(timer);
+  }
+
+  private isRightToLeft(): boolean {
+    const surface = this.surfaceRef().nativeElement;
+    const view = surface.ownerDocument.defaultView;
+    return view?.getComputedStyle(surface).direction === 'rtl';
+  }
+
+  protected choosePreviewDevice(value: unknown): void {
+    if (value === 'desktop' || value === 'mobile') {
+      this.previewDevice.set(value);
+    }
+  }
+
+  protected choosePreviewTheme(value: unknown): void {
+    if (value === 'light' || value === 'dark') {
+      this.previewTheme.set(value);
+    }
+  }
+
+  protected choosePreviewFormat(value: unknown): void {
+    if (value === 'html' || value === 'text') {
+      this.previewFormat.set(value);
+    }
+  }
+
+  protected chooseTemplateCategory(value: unknown): void {
+    this.templateCategory.set(typeof value === 'string' ? value : '');
+  }
 
   protected marksOf(run: AndesRichTextRun): string {
     return run.marks.join(' ');
@@ -3967,6 +4105,7 @@ export class AndesRichTextEditor
       this.isDisabled() && 'andes-rte--disabled',
       this.readonly() && 'andes-rte--readonly',
       `andes-rte--mode-${this.mode()}`,
+      this.brand() && 'andes-rte--branded',
       this.previewOn() && 'andes-rte--preview',
       this.toolbarPosition() === 'bottom' && 'andes-rte--toolbar-bottom',
     ),
@@ -3980,18 +4119,40 @@ export class AndesRichTextEditor
     ...this.pageStyle(),
   }));
 
-  protected readonly deviceOptions = computed(() => [
-    { value: 'desktop', label: this.resolvedLabels().previewDesktop },
-    { value: 'mobile', label: this.resolvedLabels().previewMobile },
-  ]);
-  protected readonly themeOptions = computed(() => [
-    { value: 'light', label: this.resolvedLabels().previewLight },
-    { value: 'dark', label: this.resolvedLabels().previewDark },
-  ]);
-  protected readonly formatOptions = computed(() => [
-    { value: 'html', label: this.resolvedLabels().previewEmail },
-    { value: 'text', label: this.resolvedLabels().previewPlainText },
-  ]);
+  protected readonly deviceOptions = computed(() =>
+    offered(this.previewControls().devices, [
+      { value: 'desktop', label: this.resolvedLabels().previewDesktop },
+      { value: 'mobile', label: this.resolvedLabels().previewMobile },
+    ]),
+  );
+  protected readonly themeOptions = computed(() =>
+    offered(this.previewControls().themes, [
+      { value: 'light', label: this.resolvedLabels().previewLight },
+      { value: 'dark', label: this.resolvedLabels().previewDark },
+    ]),
+  );
+  protected readonly formatOptions = computed(() =>
+    offered(this.previewControls().formats, [
+      { value: 'html', label: this.resolvedLabels().previewEmail },
+      { value: 'text', label: this.resolvedLabels().previewPlainText },
+    ]),
+  );
+  /** What the preview shows: the chosen value while it is offered, else the first offered. */
+  protected readonly shownDevice = computed(() =>
+    shown(this.previewDevice(), this.deviceOptions()),
+  );
+  protected readonly shownTheme = computed(() =>
+    shown(this.previewTheme(), this.themeOptions()),
+  );
+  protected readonly shownFormat = computed(() =>
+    shown(this.previewFormat(), this.formatOptions()),
+  );
+  protected readonly previewWidth = computed(() => {
+    const controls = this.previewControls();
+    return this.shownDevice() === 'mobile'
+      ? (controls.mobileWidth ?? 375)
+      : (controls.desktopWidth ?? this.emailWidth());
+  });
 
   protected columnTemplate(group: RenderGroup): string {
     const region = group.region;
@@ -4029,8 +4190,7 @@ export class AndesRichTextEditor
       ? [...region.widths]
       : new Array(region.cols).fill(100 / region.cols);
     const startX = event.clientX;
-    const rtl =
-      getComputedStyle(this.surfaceRef().nativeElement).direction === 'rtl';
+    const rtl = this.isRightToLeft();
     handle.setPointerCapture?.(event.pointerId);
     const move = (e: PointerEvent) => {
       const delta = (((e.clientX - startX) * (rtl ? -1 : 1)) / total) * 100;

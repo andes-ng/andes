@@ -36,41 +36,41 @@ import {
 
 /** A run in JSON: text, or a typed inline node (`{ type: 'variable', path }`). */
 export interface AndesRichTextJsonRun {
-  text?: string;
-  type?: 'variable';
-  path?: string;
-  filters?: string;
-  fallback?: string;
-  marks?: AndesRichTextMark[];
-  href?: string;
-  color?: string;
-  highlight?: string;
+  text?: string | undefined;
+  type?: 'variable' | undefined;
+  path?: string | undefined;
+  filters?: string | undefined;
+  fallback?: string | undefined;
+  marks?: AndesRichTextMark[] | undefined;
+  href?: string | undefined;
+  color?: string | undefined;
+  highlight?: string | undefined;
 }
 
 /** The serialisable shape of a block: plain data, safe to store. */
 export interface AndesRichTextJsonBlock {
   type: AndesRichTextBlockType;
-  level?: AndesRichTextHeadingLevel;
-  list?: AndesRichTextListKind;
-  depth?: number;
-  checked?: boolean;
-  language?: string;
-  align?: AndesRichTextAlign;
-  image?: AndesRichTextImage;
-  cell?: AndesRichTextCell;
-  template?: AndesRichTextTemplateMarker;
-  button?: AndesRichTextButton;
-  height?: number;
-  social?: AndesRichTextSocialLink[];
-  signature?: AndesRichTextSignature;
-  region?: AndesRichTextRegion;
-  indent?: number;
-  hanging?: boolean;
-  spaceBefore?: number;
-  spaceAfter?: number;
-  keepNext?: boolean;
-  breakBefore?: boolean;
-  tone?: AndesRichTextTone;
+  level?: AndesRichTextHeadingLevel | undefined;
+  list?: AndesRichTextListKind | undefined;
+  depth?: number | undefined;
+  checked?: boolean | undefined;
+  language?: string | undefined;
+  align?: AndesRichTextAlign | undefined;
+  image?: AndesRichTextImage | undefined;
+  cell?: AndesRichTextCell | undefined;
+  template?: AndesRichTextTemplateMarker | undefined;
+  button?: AndesRichTextButton | undefined;
+  height?: number | undefined;
+  social?: AndesRichTextSocialLink[] | undefined;
+  signature?: AndesRichTextSignature | undefined;
+  region?: AndesRichTextRegion | undefined;
+  indent?: number | undefined;
+  hanging?: boolean | undefined;
+  spaceBefore?: number | undefined;
+  spaceAfter?: number | undefined;
+  keepNext?: boolean | undefined;
+  breakBefore?: boolean | undefined;
+  tone?: AndesRichTextTone | undefined;
   runs: AndesRichTextJsonRun[];
 }
 

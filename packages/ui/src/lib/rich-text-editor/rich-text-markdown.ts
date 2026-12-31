@@ -47,6 +47,7 @@ import {
   andesRichTextSanitizeImageSrc,
   andesRichTextSanitizeLink,
 } from './rich-text-url';
+import { present } from './present';
 
 // ---------------------------------------------------------------- output
 
@@ -84,7 +85,11 @@ function escapeLineStart(text: string): string {
     return `\\${text}`;
   }
   let digits = 0;
-  while (digits < text.length && text[digits] >= '0' && text[digits] <= '9') {
+  while (
+    digits < text.length &&
+    (text[digits] ?? '') >= '0' &&
+    (text[digits] ?? '') <= '9'
+  ) {
     digits += 1;
   }
   if (digits > 0 && (text[digits] === '.' || text[digits] === ')')) {
@@ -202,8 +207,8 @@ function inlineMarkdown(runs: readonly AndesRichTextRun[]): string {
       body = body.slice(lead.length);
     }
     for (let i = common; i < marks.length; i++) {
-      out += opener(marks[i]);
-      open.push(marks[i]);
+      out += opener(present(marks[i]));
+      open.push(present(marks[i]));
     }
     out += body;
   }
@@ -224,7 +229,7 @@ export function andesRichTextToMarkdown(
   const indentStack: number[] = [];
   const closers = andesTemplateClosers(blocks);
   for (let i = 0; i < blocks.length; i++) {
-    const block = blocks[i];
+    const block = present(blocks[i]);
     const previous = blocks[i - 1];
     const family = (item?: AndesRichTextBlock) =>
       item?.list === 'ordered' ? 'ordered' : 'bullet';
@@ -279,8 +284,8 @@ export function andesRichTextToMarkdown(
         let end = i;
         while (
           end + 1 < blocks.length &&
-          blocks[end + 1].type === 'table-cell' &&
-          blocks[end + 1].cell?.table === block.cell?.table
+          present(blocks[end + 1]).type === 'table-cell' &&
+          present(blocks[end + 1]).cell?.table === block.cell?.table
         ) {
           end += 1;
         }
@@ -372,14 +377,18 @@ function tableMarkdown(cells: readonly AndesRichTextBlock[]): string {
   const rule = `| ${new Array(width)
     .fill(0)
     .map((_, c) => {
-      const align = rows[0][c]?.align;
+      const align = present(rows[0])[c]?.align;
       return align === 'center' ? ':---:' : align === 'right' ? '---:' : '---';
     })
     .join(' | ')} |`;
-  const headed = rows[0].every((cell) => cell.cell?.header);
+  const headed = present(rows[0]).every((cell) => cell.cell?.header);
   const out: string[] = headed
-    ? [line(rows[0]), rule]
-    : [`| ${new Array(width).fill(' ').join(' | ')} |`, rule, line(rows[0])];
+    ? [line(present(rows[0])), rule]
+    : [
+        `| ${new Array(width).fill(' ').join(' | ')} |`,
+        rule,
+        line(present(rows[0])),
+      ];
   for (const row of rows.slice(1)) {
     const each = row[0]?.cell?.each;
     if (each) {
@@ -478,7 +487,7 @@ function parseInline(source: string): AndesRichTextRun[] {
           i += 2;
           continue;
         }
-        if (PUNCTUATION.includes(next)) {
+        if (PUNCTUATION.includes(present(next))) {
           buffer += next;
           i += 2;
           continue;
@@ -706,7 +715,11 @@ function listLine(line: string): ListLine | null {
     after = rest.slice(2);
   } else {
     let digits = 0;
-    while (digits < rest.length && rest[digits] >= '0' && rest[digits] <= '9') {
+    while (
+      digits < rest.length &&
+      (rest[digits] ?? '') >= '0' &&
+      (rest[digits] ?? '') <= '9'
+    ) {
       digits += 1;
     }
     if (
@@ -752,7 +765,7 @@ export function andesRichTextFromMarkdown(
     parts.forEach((part, i) => {
       const trimmedEnd = part.replace(/^[ \t]+/, '');
       if (i > 0) {
-        const previous = parts[i - 1];
+        const previous = parts[i - 1] ?? '';
         text += previous.endsWith('\\') || previous.endsWith('  ') ? '\n' : ' ';
       }
       text += trimmedEnd.endsWith('  ') ? trimmedEnd.trimEnd() : trimmedEnd;
@@ -817,7 +830,7 @@ export function andesRichTextFromMarkdown(
   };
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const line = lines[i] ?? '';
     const fence = isFence(line);
     if (fence) {
       flushAll();
@@ -826,7 +839,7 @@ export function andesRichTextFromMarkdown(
       const body: string[] = [];
       i += 1;
       while (i < lines.length) {
-        const close = isFence(lines[i]);
+        const close = isFence(lines[i] ?? '');
         if (
           close &&
           close.char === fence.char &&
@@ -837,13 +850,13 @@ export function andesRichTextFromMarkdown(
         }
         body.push(
           fence.indent > 0
-            ? lines[i].slice(
+            ? (lines[i] ?? '').slice(
                 Math.min(
                   fence.indent,
-                  lines[i].length - lines[i].trimStart().length,
+                  (lines[i] ?? '').length - (lines[i] ?? '').trimStart().length,
                 ),
               )
-            : lines[i],
+            : (lines[i] ?? ''),
         );
         i += 1;
       }
@@ -874,7 +887,7 @@ export function andesRichTextFromMarkdown(
     if (
       tableRow &&
       i + 1 < lines.length &&
-      isTableRule(lines[i + 1], tableRow.length)
+      isTableRule(lines[i + 1] ?? '', tableRow.length)
     ) {
       flushAll();
       listOpen = false;
@@ -950,10 +963,10 @@ function specialLine(line: string): AndesRichTextBlock | null {
   const tokens = andesTemplateTokens(line);
   if (
     tokens.length === 1 &&
-    tokens[0].start === 0 &&
-    tokens[0].end === line.length
+    present(tokens[0]).start === 0 &&
+    present(tokens[0]).end === line.length
   ) {
-    const marker = andesTemplateParseBlock(tokens[0].inner);
+    const marker = andesTemplateParseBlock(present(tokens[0]).inner);
     if (marker) {
       return makeBlock('template', [], { template: marker });
     }
@@ -1053,8 +1066,8 @@ function readTable(
   start: number,
   blocks: AndesRichTextBlock[],
 ): number {
-  const header = splitTableRow(lines[start]) ?? [];
-  const rule = splitTableRow(lines[start + 1]) ?? [];
+  const header = splitTableRow(lines[start] ?? '') ?? [];
+  const rule = splitTableRow(lines[start + 1] ?? '') ?? [];
   const aligns = rule.map((cell) =>
     cell.startsWith(':') && cell.endsWith(':')
       ? ('center' as const)
@@ -1063,21 +1076,25 @@ function readTable(
         : undefined,
   );
   const table = andesRichTextBlockId();
-  const rows: { cells: string[]; header: boolean; each?: string }[] = [];
+  const rows: {
+    cells: string[];
+    header: boolean;
+    each?: string | undefined;
+  }[] = [];
   if (header.some((cell) => cell.trim() !== '')) {
     rows.push({ cells: header, header: true });
   }
   let i = start + 2;
   let each: string | undefined;
   for (; i < lines.length; i++) {
-    const line = lines[i].trim();
+    const line = (lines[i] ?? '').trim();
     const tokens = andesTemplateTokens(line);
     if (
       tokens.length === 1 &&
-      tokens[0].start === 0 &&
-      tokens[0].end === line.length
+      present(tokens[0]).start === 0 &&
+      present(tokens[0]).end === line.length
     ) {
-      const marker = andesTemplateParseBlock(tokens[0].inner);
+      const marker = andesTemplateParseBlock(present(tokens[0]).inner);
       if (marker?.kind === 'each' && splitTableRow(lines[i + 1] ?? '')) {
         each = marker.expr;
         continue;
@@ -1087,7 +1104,7 @@ function readTable(
         continue;
       }
     }
-    const cells = splitTableRow(lines[i]);
+    const cells = splitTableRow(lines[i] ?? '');
     if (!cells) {
       break;
     }

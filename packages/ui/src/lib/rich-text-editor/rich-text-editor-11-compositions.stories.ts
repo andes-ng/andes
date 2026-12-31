@@ -1,5 +1,5 @@
 import { computed, signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import {
   about,
@@ -43,9 +43,9 @@ export const CommentComposer: Story = {
     template: `
       <div [style]="column">
         @for (comment of comments(); track $index) {
-        <div [style]="card" style="padding: 0.75rem 1rem; display: flex; gap: 0.75rem;">
+        <div [style]="card" style="padding: 0.75rem; display: flex; align-items: flex-start; gap: 0.5rem;">
           <andes-avatar size="sm"><andes-avatar-fallback>AB</andes-avatar-fallback></andes-avatar>
-          <andes-rich-text-editor aria-label="Comment {{ $index + 1 }}" [value]="comment" [readonly]="true" [toolbar]="false" variant="borderless" minHeight="0" style="flex: 1;" />
+          <andes-rich-text-editor aria-label="Comment {{ $index + 1 }}" [value]="comment" [readonly]="true" [toolbar]="false" variant="borderless" minHeight="0" style="flex: 1; --andes-rich-text-padding: 0.0625rem 0.25rem;" />
         </div>
         }
         <andes-rich-text-editor aria-label="New comment" [(value)]="html" toolbarPosition="bottom" [compact]="true"

@@ -1,4 +1,4 @@
-/*
+import { present } from './present'; /*
  * Small HTML helpers that need no DOM (they run on a server too): a tag scanner, an HTML to plain
  * text converter for email alternatives, a style inliner and an attribute rewriter.
  */
@@ -280,9 +280,9 @@ export function decodeHtmlEntities(text: string): string {
 
 export interface TemplateHtmlToTextOptions {
   /** Write a link as `text (url)`. Default true. */
-  linkUrls?: boolean;
+  linkUrls?: boolean | undefined;
   /** Write images as their `alt` text in brackets. Default true. */
-  imageAlt?: boolean;
+  imageAlt?: boolean | undefined;
 }
 
 const BLOCK_TAGS = new Set([
@@ -643,7 +643,7 @@ export function inlineStyles(html: string, styles: TemplateStyleMap): string {
       .filter(Boolean);
     const rules = selectors
       .filter((selector) => matches(selector, tag, classes))
-      .map((selector) => declarations(styles[selector]))
+      .map((selector) => declarations(present(styles[selector])))
       .filter(Boolean);
     if (!rules.length) {
       return undefined;

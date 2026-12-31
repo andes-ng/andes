@@ -48,6 +48,7 @@ import {
   andesTemplateParseVariable,
   andesTemplateTokens,
 } from './rich-text-template';
+import { present } from './present';
 
 function done(
   blocks: readonly AndesRichTextBlock[],
@@ -82,11 +83,14 @@ export function insertBlocks(
   const cleared = isCollapsed(state.selection) ? state : deleteSelection(state);
   const { index, offset } = cleared.selection.focus;
   const blocks = [...cleared.blocks];
-  const block = blocks[index];
+  const block = present(blocks[index]);
   let at: number;
   if (isCell(block)) {
     at = index + 1;
-    while (at < blocks.length && blocks[at].cell?.table === block.cell?.table) {
+    while (
+      at < blocks.length &&
+      present(blocks[at]).cell?.table === block.cell?.table
+    ) {
       at += 1;
     }
   } else if (block.type === 'paragraph' && blockLength(block) === 0) {
@@ -139,7 +143,9 @@ export function insertBlocks(
     blocks.splice(after, 0, makeBlock('paragraph', [], { region }));
   }
   const target =
-    isCell(placed[0]) || placed[0].region?.id !== region?.id ? at : after;
+    isCell(placed[0]) || present(placed[0]).region?.id !== region?.id
+      ? at
+      : after;
   return done(blocks, caret(target, 0));
 }
 
@@ -161,7 +167,7 @@ export function updateBlock(
     return state;
   }
   const blocks = [...state.blocks];
-  blocks[index] = { ...blocks[index], ...patch, id };
+  blocks[index] = { ...present(blocks[index]), ...patch, id };
   return done(blocks, state.selection);
 }
 
@@ -268,9 +274,9 @@ export function setColor(
     return {
       ...block,
       runs: mapRuns(block.runs, from, to, (run) => {
-        const next = { ...run } as {
+        const next: {
           -readonly [K in keyof AndesRichTextRun]: AndesRichTextRun[K];
-        };
+        } = { ...run };
         if (color) {
           next[kind] = color;
         } else {
@@ -292,7 +298,7 @@ export function insertVariable(
 ): AndesRichTextState {
   const cleared = deleteSelection(state);
   const { index, offset } = cleared.selection.focus;
-  const block = cleared.blocks[index];
+  const block = present(cleared.blocks[index]);
   if (!isTextBlock(block)) {
     const blocks = [...cleared.blocks];
     blocks.splice(index + 1, 0, paragraph());
@@ -376,7 +382,7 @@ export function variableQuery(
     return null;
   }
   // A single-character trigger such as `@` only starts at a word start.
-  if (trigger.length === 1 && from > 0 && !/\s/.test(text[from - 1]))
+  if (trigger.length === 1 && from > 0 && !/\s/.test(text[from - 1] ?? ''))
     return null;
   for (const char of query.trimStart()) {
     const ok = /[\p{L}\p{N}_.[\]@$ ]/u.test(char);
@@ -418,8 +424,8 @@ export function convertTypedToken(
   const open = text.lastIndexOf('{{', offset - 2);
   if (open === -1) return null;
   const tokens = andesTemplateTokens(text.slice(open, offset));
-  if (tokens.length !== 1 || tokens[0].start !== 0) return null;
-  const inner = tokens[0].inner;
+  if (tokens.length !== 1 || present(tokens[0]).start !== 0) return null;
+  const inner = present(tokens[0]).inner;
   const marker = andesTemplateParseBlock(inner);
   if (marker) {
     if (open !== 0 || offset !== text.length || block.type !== 'paragraph')
@@ -429,7 +435,10 @@ export function convertTypedToken(
       template: marker,
       id: block.id,
     });
-    if (index === blocks.length - 1 || !isTextBlock(blocks[index + 1])) {
+    if (
+      index === blocks.length - 1 ||
+      !isTextBlock(present(blocks[index + 1]))
+    ) {
       blocks.splice(index + 1, 0, paragraph());
     }
     return done(blocks, caret(index + 1, 0));
@@ -480,7 +489,7 @@ export function wrapInLogic(
   });
   blocks.splice(to + 1, 0, closer);
   blocks.splice(from, 0, opener);
-  const inside = blocks[from + 1];
+  const inside = present(blocks[from + 1]);
   if (to + 2 >= blocks.length - 1 && blocks[blocks.length - 1] === closer) {
     blocks.push(paragraph());
   }
@@ -532,7 +541,7 @@ export function unwrapLogic(
   if (block.template.kind === 'if' || block.template.kind === 'each') {
     let depth = 0;
     for (let i = index + 1; i < state.blocks.length; i++) {
-      const kind = state.blocks[i].template?.kind;
+      const kind = present(state.blocks[i]).template?.kind;
       if (kind === 'if' || kind === 'each') depth += 1;
       else if (kind === 'else' && depth === 0) drop.add(i);
       else if (kind === 'end') {
@@ -621,11 +630,12 @@ export function tableAt(
   if (!block?.cell) return null;
   const id = block.cell.table;
   let first = index;
-  while (first > 0 && state.blocks[first - 1].cell?.table === id) first -= 1;
+  while (first > 0 && present(state.blocks[first - 1]).cell?.table === id)
+    first -= 1;
   let last = index;
   while (
     last < state.blocks.length - 1 &&
-    state.blocks[last + 1].cell?.table === id
+    present(state.blocks[last + 1]).cell?.table === id
   )
     last += 1;
   const cells = state.blocks.slice(first, last + 1);
@@ -697,7 +707,7 @@ export function addRow(
   if (!info) return state;
   const grid = gridOf(info);
   const at = where === 'above' ? info.row : info.row + 1;
-  const template = grid[info.row];
+  const template = present(grid[info.row]);
   const fresh = template.map((cell) =>
     makeBlock('table-cell', [], {
       cell: {
@@ -737,7 +747,7 @@ export function addColumn(
     );
   });
   // Column widths no longer add up: let the table share the space again.
-  grid[0] = grid[0].map((cell) =>
+  grid[0] = present(grid[0]).map((cell) =>
     cell?.cell?.width
       ? { ...cell, cell: { ...cell.cell, width: undefined } }
       : cell,
@@ -885,7 +895,10 @@ export function moveCell(
     ...state,
     selection: {
       anchor: { index: target, offset: 0 },
-      focus: { index: target, offset: blockLength(state.blocks[target]) },
+      focus: {
+        index: target,
+        offset: blockLength(present(state.blocks[target])),
+      },
     },
     pending: null,
   };
@@ -915,7 +928,7 @@ export const ANDES_RICH_TEXT_COLUMN_PRESETS: readonly AndesRichTextColumnsPreset
 /** The number of columns and their widths for a preset. */
 export function columnsOf(preset: AndesRichTextColumnsPreset): {
   cols: number;
-  widths?: number[];
+  widths?: number[] | undefined;
 } {
   if (preset === '2' || preset === '3' || preset === '4') {
     return { cols: Number(preset) };
@@ -932,9 +945,9 @@ export function makeColumns(
   preset: AndesRichTextColumnsPreset,
   contents: readonly (readonly AndesRichTextBlock[])[] = [],
   extra: {
-    gap?: number;
-    valign?: 'top' | 'middle' | 'bottom';
-    border?: boolean;
+    gap?: number | undefined;
+    valign?: 'top' | 'middle' | 'bottom' | undefined;
+    border?: boolean | undefined;
   } = {},
 ): AndesRichTextBlock[] {
   const { cols, widths } = columnsOf(preset);
@@ -954,7 +967,7 @@ export function makeColumns(
     };
     const blocks = contents[col]?.length ? contents[col] : [paragraph()];
     const table = new Map<string, string>();
-    for (const block of blocks) {
+    for (const block of present(blocks)) {
       const cell = block.cell
         ? {
             ...block.cell,
@@ -990,7 +1003,7 @@ export function insertColumns(
   const columns = makeColumns(preset, contents);
   const next = insertBlocks(state, columns);
   const first = next.blocks.findIndex(
-    (b) => b.region?.id === columns[0].region?.id,
+    (b) => b.region?.id === present(columns[0]).region?.id,
   );
   return first === -1 ? next : { ...next, selection: caret(first, 0) };
 }
@@ -1011,12 +1024,12 @@ export function regionAt(
   const region = block?.region;
   if (!region) return null;
   let first = index;
-  while (first > 0 && state.blocks[first - 1].region?.id === region.id)
+  while (first > 0 && present(state.blocks[first - 1]).region?.id === region.id)
     first -= 1;
   let last = index;
   while (
     last < state.blocks.length - 1 &&
-    state.blocks[last + 1].region?.id === region.id
+    present(state.blocks[last + 1]).region?.id === region.id
   )
     last += 1;
   return {
@@ -1036,11 +1049,11 @@ export function setColumnsLayout(
   state: AndesRichTextState,
   id: string,
   patch: {
-    widths?: readonly number[] | null;
-    gap?: number;
-    valign?: 'top' | 'middle' | 'bottom';
-    border?: boolean;
-    preset?: AndesRichTextColumnsPreset;
+    widths?: readonly number[] | null | undefined;
+    gap?: number | undefined;
+    valign?: 'top' | 'middle' | 'bottom' | undefined;
+    border?: boolean | undefined;
+    preset?: AndesRichTextColumnsPreset | undefined;
   },
 ): AndesRichTextState {
   const preset = patch.preset ? columnsOf(patch.preset) : null;
@@ -1076,7 +1089,7 @@ export function removeColumns(
     ? state.blocks.map((block) => {
         if (block.region?.id !== id) return block;
         const copy = { ...block };
-        delete (copy as { region?: unknown }).region;
+        delete (copy as { region?: unknown | undefined }).region;
         return copy;
       })
     : state.blocks.filter((block) => block.region?.id !== id);
@@ -1103,11 +1116,11 @@ export function moveColumn(
     .filter((i) => i !== -1);
   if (indexes.length === 0) return null;
   const index = direction === 1 ? indexes[0] : indexes[indexes.length - 1];
-  const block = state.blocks[index];
+  const block = present(state.blocks[present(index)]);
   return {
     ...state,
     selection: caret(
-      index,
+      present(index),
       direction === 1 ? 0 : isTextBlock(block) ? blockLength(block) : 0,
     ),
     pending: null,
@@ -1117,13 +1130,13 @@ export function moveColumn(
 // ---------------------------------------------------------------- paragraph layout
 
 export interface AndesRichTextLayoutPatch {
-  readonly indent?: 1 | -1;
-  readonly hanging?: boolean;
-  readonly spaceBefore?: number | null;
-  readonly spaceAfter?: number | null;
-  readonly keepNext?: boolean;
-  readonly breakBefore?: boolean;
-  readonly tone?: AndesRichTextBlock['tone'] | null;
+  readonly indent?: 1 | -1 | undefined;
+  readonly hanging?: boolean | undefined;
+  readonly spaceBefore?: number | null | undefined;
+  readonly spaceAfter?: number | null | undefined;
+  readonly keepNext?: boolean | undefined;
+  readonly breakBefore?: boolean | undefined;
+  readonly tone?: AndesRichTextBlock['tone'] | null | undefined;
 }
 
 /** Changes the paragraph attributes of the selected paragraphs and headings. */
@@ -1173,5 +1186,5 @@ export function setLayout(
 
 /** The paragraph attributes of the caret's block. */
 export function layoutAt(state: AndesRichTextState): AndesRichTextBlock {
-  return state.blocks[state.selection.focus.index];
+  return present(state.blocks[state.selection.focus.index]);
 }

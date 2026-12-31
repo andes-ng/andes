@@ -18,22 +18,22 @@ export const TEMPLATE_VARIABLE_TYPES: readonly TemplateVariableType[] = [
 export interface TemplateVariableSchema {
   type: TemplateVariableType;
   /** A human name for pickers and forms ("Customer name"). */
-  label?: string;
-  description?: string;
+  label?: string | undefined;
+  description?: string | undefined;
   /** The data must provide it. */
-  required?: boolean;
+  required?: boolean | undefined;
   /** A value used for previews (`sampleDataFromSchema`) and shown in pickers. */
-  example?: unknown;
+  example?: unknown | undefined;
   /** Used when the data leaves it out. */
-  default?: unknown;
+  default?: unknown | undefined;
   /** The shape of each item, for a `list`. */
-  items?: TemplateVariableSchema;
+  items?: TemplateVariableSchema | undefined;
   /** The fields, for an `object` (or a `list` of objects through `items`). */
-  properties?: TemplateSchema;
+  properties?: TemplateSchema | undefined;
   /** An `object` that may hold fields the schema does not name. */
-  open?: boolean;
+  open?: boolean | undefined;
   /** A picker group ("Customer", "Order"). */
-  group?: string;
+  group?: string | undefined;
 }
 
 /** The variables of a template, by name. */

@@ -23,6 +23,7 @@ import {
   point,
   stripAtomCharacters,
 } from './rich-text-model';
+import { present } from './present';
 
 /** The colours a run element carries (`data-color`, `data-highlight`). */
 function runStyleOf(element: Node | null): AndesRichTextRunStyle {
@@ -185,7 +186,11 @@ function locate(
       return { element, before: true, after: false };
     }
   }
-  return { element: blocks[blocks.length - 1], before: false, after: true };
+  return {
+    element: present(blocks[blocks.length - 1]),
+    before: false,
+    after: true,
+  };
 }
 
 /** A DOM position as a model position, or `null` when it is outside the editor. */
@@ -211,15 +216,18 @@ export function domPointToModel(
     return point(index, 0);
   }
   if (found.after) {
-    return point(index, blockLength(blocks[index]));
+    return point(index, blockLength(present(blocks[index])));
   }
-  if (!isTextBlockType(blocks[index])) {
+  if (!isTextBlockType(present(blocks[index]))) {
     return point(index, 0);
   }
   const text = textElementOf(found.element);
   return point(
     index,
-    Math.min(offsetWithin(text, node, offset), blockLength(blocks[index])),
+    Math.min(
+      offsetWithin(text, node, offset),
+      blockLength(present(blocks[index])),
+    ),
   );
 }
 
@@ -284,7 +292,7 @@ export function modelPointToDom(
   };
   let seen = 0;
   for (let i = 0; i < list.length; i++) {
-    const unit = list[i];
+    const unit = present(list[i]);
     if (unit.nodeType === 3) {
       const node = unit as Text;
       if (target.offset <= seen + node.data.length) {
@@ -302,7 +310,7 @@ export function modelPointToDom(
       return beside(unit as HTMLElement, true);
     }
   }
-  const last = list[list.length - 1];
+  const last = present(list[list.length - 1]);
   return last.nodeType === 3
     ? { node: last, offset: (last as Text).data.length }
     : beside(last as HTMLElement, true);

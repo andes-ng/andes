@@ -45,6 +45,7 @@ import {
   paragraph,
 } from './rich-text-model';
 import { andesTemplateCheck } from './rich-text-template';
+import { present } from './present';
 
 const text = (t: string, extra = {}) =>
   makeBlock('paragraph', [makeRun(t)], extra);
@@ -74,12 +75,15 @@ describe('columns in the model', () => {
 
   it('keeps every column non-empty and adopts blocks made between two of them', () => {
     const [a, b] = makeColumns('2');
-    expect(shape(normalizeRegions([a]))).toEqual([
+    expect(shape(normalizeRegions([present(a)]))).toEqual([
       'paragraph::0/2',
       'paragraph::1/2',
     ]);
     const middle = paragraph('x');
-    expect(normalizeRegions([a, middle, b])[1].region?.col).toBe(0);
+    expect(
+      present(normalizeRegions([present(a), middle, present(b)])[1]).region
+        ?.col,
+    ).toBe(0);
   });
 
   it('keeps Enter in the column and Backspace and Delete at its edges', () => {
@@ -153,7 +157,7 @@ describe('columns in the model', () => {
     expect(
       moveColumn({ ...state, selection: caret(state.blocks.length - 1, 0) }, 1),
     ).toBeNull();
-    state = setColumnsLayout(state, info!.id, {
+    state = setColumnsLayout(state, present(info).id, {
       preset: '70-30',
       valign: 'middle',
       border: true,
@@ -165,10 +169,12 @@ describe('columns in the model', () => {
       border: true,
       gap: 32,
     });
-    const kept = removeColumns(state, info!.id, true);
+    const kept = removeColumns(state, present(info).id, true);
     expect(kept.blocks.some((b) => b.region)).toBe(false);
     expect(
-      removeColumns(state, info!.id, false).blocks.some((b) => b.region),
+      removeColumns(state, present(info).id, false).blocks.some(
+        (b) => b.region,
+      ),
     ).toBe(false);
   });
 
@@ -206,8 +212,8 @@ describe('paragraph layout', () => {
       spaceBefore: null,
       tone: null,
     });
-    expect(state.blocks[0].indent).toBeUndefined();
-    expect(state.blocks[0].tone).toBeUndefined();
+    expect(present(state.blocks[0]).indent).toBeUndefined();
+    expect(present(state.blocks[0]).tone).toBeUndefined();
   });
 
   it('carries layout into the next paragraph but not the page break', () => {
@@ -218,7 +224,7 @@ describe('paragraph layout', () => {
       ),
     );
     expect(state.blocks[1]).toMatchObject({ indent: 2, tone: 'warning' });
-    expect(state.blocks[1].breakBefore).toBeUndefined();
+    expect(present(state.blocks[1]).breakBefore).toBeUndefined();
   });
 
   it('outdents and removes a callout with Backspace at the start before joining', () => {
@@ -227,9 +233,9 @@ describe('paragraph layout', () => {
       caret(1, 0),
     );
     state = deleteBackward(state);
-    expect(state.blocks[1].indent).toBeUndefined();
+    expect(present(state.blocks[1]).indent).toBeUndefined();
     state = deleteBackward(state);
-    expect(state.blocks[1].tone).toBeUndefined();
+    expect(present(state.blocks[1]).tone).toBeUndefined();
   });
 });
 
@@ -314,7 +320,9 @@ describe('layout in the formats', () => {
     const email = andesRichTextToEmailHtml(layoutDocument());
     expect(email).toContain('class="andes-email-col" width="30%"');
     expect(email).toContain('@media only screen and (max-width:620px)');
-    expect(email).toContain('border-left:4px solid');
+    expect(email).toContain(
+      'class="andes-email-callout andes-email-callout-success"',
+    );
     const inline = andesRichTextToInlineHtml(layoutDocument());
     expect(inline).toContain('display:flex');
     expect(inline).toContain('break-before:page');

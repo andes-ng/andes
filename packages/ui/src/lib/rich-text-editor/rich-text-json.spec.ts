@@ -1,6 +1,7 @@
 import { andesRichTextFromJson, andesRichTextToJson } from './rich-text-json';
 import { andesRichTextFromMarkdown } from './rich-text-markdown';
 import { makeBlock, makeRun, paragraph } from './rich-text-model';
+import { present } from './present';
 
 describe('JSON', () => {
   it('writes plain data and reads it back', () => {
@@ -22,10 +23,12 @@ describe('JSON', () => {
 
   it('accepts an object as well as a string', () => {
     expect(
-      andesRichTextFromJson({
-        version: 1,
-        blocks: [{ type: 'paragraph', runs: [{ text: 'a' }] }],
-      })?.[0].runs,
+      present(
+        andesRichTextFromJson({
+          version: 1,
+          blocks: [{ type: 'paragraph', runs: [{ text: 'a' }] }],
+        })?.[0],
+      ).runs,
     ).toEqual([makeRun('a')]);
   });
 
@@ -69,13 +72,13 @@ describe('JSON', () => {
       'heading',
     ]);
     expect(blocks?.[0]).not.toHaveProperty('onclick');
-    expect(blocks?.[0].runs).toEqual([
+    expect(present(blocks?.[0]).runs).toEqual([
       makeRun('a', ['bold']),
       makeRun('b', [], 'https://x.example'),
     ]);
-    expect(blocks?.[1].language).toBeUndefined();
+    expect(present(blocks?.[1]).language).toBeUndefined();
     expect(blocks?.[2]).toMatchObject({ list: 'bullet', depth: 0 });
-    expect(blocks?.[3].level).toBe(1);
+    expect(present(blocks?.[3]).level).toBe(1);
   });
 
   it('keeps a document with no usable block as one empty paragraph', () => {

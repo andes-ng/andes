@@ -32,44 +32,58 @@ import {
   andesRichTextSanitizeImageSrc,
   andesRichTextSanitizeLink,
 } from './rich-text-url';
+import { present } from './present';
 
 /** A brand: what the brand blocks insert and what the exports write as literal styles. */
 export interface AndesRichTextBrand {
-  readonly name?: string;
-  readonly logo?: {
-    readonly src: string;
-    readonly alt?: string;
-    readonly width?: number;
-  };
-  readonly colors?: {
-    /** Buttons and accents. */
-    readonly primary?: string;
-    readonly secondary?: string;
-    readonly text?: string;
-    readonly muted?: string;
-    /** Links (the primary colour when left out). */
-    readonly link?: string;
-    /** The page behind the email column. */
-    readonly background?: string;
-    /** The email column itself. */
-    readonly canvas?: string;
-    /** Extra swatches for the colour menus. */
-    readonly palette?: readonly string[];
-  };
-  readonly fonts?: { readonly body?: string; readonly heading?: string };
-  readonly button?: {
-    readonly background?: string;
-    readonly color?: string;
-    /** Corner radius in pixels. */
-    readonly radius?: number;
-  };
+  readonly name?: string | undefined;
+  readonly logo?:
+    | {
+        readonly src: string;
+        readonly alt?: string | undefined;
+        readonly width?: number | undefined;
+      }
+    | undefined;
+  readonly colors?:
+    | {
+        /** Buttons and accents. */
+        readonly primary?: string | undefined;
+        readonly secondary?: string | undefined;
+        readonly text?: string | undefined;
+        readonly muted?: string | undefined;
+        /** Links (the primary colour when left out). */
+        readonly link?: string | undefined;
+        /** The page behind the email column. */
+        readonly background?: string | undefined;
+        /** The email column itself. */
+        readonly canvas?: string | undefined;
+        /** Extra swatches for the colour menus. */
+        readonly palette?: readonly string[] | undefined;
+      }
+    | undefined;
+  readonly fonts?:
+    | {
+        readonly body?: string | undefined;
+        readonly heading?: string | undefined;
+      }
+    | undefined;
+  readonly button?:
+    | {
+        readonly background?: string | undefined;
+        readonly color?: string | undefined;
+        /** Corner radius in pixels. */
+        readonly radius?: number | undefined;
+      }
+    | undefined;
   /** The footer line (company, legal) the footer block writes. */
-  readonly footer?: string;
-  readonly address?: string;
-  readonly social?: readonly {
-    readonly label: string;
-    readonly href: string;
-  }[];
+  readonly footer?: string | undefined;
+  readonly address?: string | undefined;
+  readonly social?:
+    | readonly {
+        readonly label: string;
+        readonly href: string;
+      }[]
+    | undefined;
 }
 
 /** The brand values in effect, each with its default. */
@@ -123,28 +137,28 @@ export function andesRichTextBrandTokens(
 }
 
 export interface AndesRichTextExportOptions {
-  readonly brand?: AndesRichTextBrand | null;
+  readonly brand?: AndesRichTextBrand | null | undefined;
   /** Links open in a new tab. Default `true`. */
-  readonly newTabLinks?: boolean;
+  readonly newTabLinks?: boolean | undefined;
   /** Rewrites every image source (make it absolute, or a `cid:` reference). */
-  readonly imageUrl?: (src: string) => string;
+  readonly imageUrl?: ((src: string) => string) | undefined;
 }
 
 export interface AndesRichTextEmailOptions extends AndesRichTextExportOptions {
   /** The `<title>`, usually the subject. */
-  readonly title?: string;
+  readonly title?: string | undefined;
   /** The preview text inbox lists show after the subject (hidden in the message). */
-  readonly preheader?: string;
+  readonly preheader?: string | undefined;
   /** The column width in pixels. Default 600. */
-  readonly width?: number;
+  readonly width?: number | undefined;
   /** Adds the colour-scheme meta and dark-mode rules for clients that honour them. */
-  readonly darkMode?: boolean;
+  readonly darkMode?: boolean | undefined;
   /** The `lang` and `dir` of the message. */
-  readonly lang?: string;
-  readonly dir?: 'ltr' | 'rtl';
+  readonly lang?: string | undefined;
+  readonly dir?: 'ltr' | 'rtl' | undefined;
   /** The header (logo bar, "view in browser") and footer (legal, unsubscribe) regions. */
-  readonly header?: readonly AndesRichTextBlock[];
-  readonly footer?: readonly AndesRichTextBlock[];
+  readonly header?: readonly AndesRichTextBlock[] | undefined;
+  readonly footer?: readonly AndesRichTextBlock[] | undefined;
 }
 
 // ---------------------------------------------------------------- inline pieces
@@ -193,7 +207,12 @@ function runHtml(
     run.highlight && `background-color:${run.highlight}`,
   ]);
   if (styles) {
-    html = `<span style="${styles}">${html}</span>`;
+    const surface = run.marks.includes('code')
+      ? ' class="andes-email-surface"'
+      : run.highlight
+        ? ' class="andes-email-highlight"'
+        : '';
+    html = `<span${surface} style="${styles}">${html}</span>`;
   }
   const href = run.href ? andesRichTextSanitizeLink(run.href) : null;
   if (href) {
@@ -245,27 +264,51 @@ function layoutStyles(block: AndesRichTextBlock): (string | undefined)[] {
   ];
 }
 
+/** A callout's surface and thin line, light and dark. */
 const TONES = {
-  neutral: ['#f3f4f6', '#9ca3af'],
-  info: ['#eff6ff', '#3b82f6'],
-  success: ['#f0fdf4', '#22c55e'],
-  warning: ['#fffbeb', '#f59e0b'],
-  danger: ['#fef2f2', '#ef4444'],
+  neutral: ['#f3f4f6', '#e5e7eb', '#1f2937', '#374151'],
+  info: ['#eff6ff', '#bfdbfe', '#172554', '#1e3a8a'],
+  success: ['#f0fdf4', '#bbf7d0', '#052e16', '#14532d'],
+  warning: ['#fffbeb', '#fde68a', '#451a03', '#78350f'],
+  danger: ['#fef2f2', '#fecaca', '#450a0a', '#7f1d1d'],
 } as const;
 
-/** A callout's background and accent line. */
-function toneStyles(
-  block: AndesRichTextBlock,
-  _tokens: AndesRichTextBrandTokens,
-): (string | undefined)[] {
-  if (!block.tone) return [];
-  const [background, accent] = TONES[block.tone];
+/**
+ * A callout is a one-cell table: clients that ignore padding, background and radius on a
+ * paragraph still honour `bgcolor`, the cell's padding and its border.
+ */
+function calloutHtml(
+  tone: keyof typeof TONES,
+  content: string,
+  frame: readonly (string | undefined)[],
+): string {
+  const [background, line] = TONES[tone];
+  return `<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="${css(['width:100%', 'margin:0 0 16px', 'border-collapse:separate', 'border-spacing:0', ...frame])}"><tr><td class="andes-email-callout andes-email-callout-${tone}" bgcolor="${background}" style="${css([`background-color:${background}`, `border:1px solid ${line}`, 'border-radius:6px', 'padding:12px 16px'])}">${content}</td></tr></table>`;
+}
+
+/**
+ * The dark colour scheme of an email, as CSS rules. One source for the message itself and for
+ * the editor's preview: every surface the message paints light gets a dark one, so the light
+ * text stays readable.
+ */
+export function andesRichTextEmailDarkRules(): string {
+  const canvas = '.andes-email-canvas';
+  const text = ['p', 'li', 'h1', 'h2', 'h3', 'td', 'th']
+    .map((tag) => `${canvas} ${tag}`)
+    .join(',');
   return [
-    `background-color:${background}`,
-    `border-left:4px solid ${accent}`,
-    'padding:12px 16px',
-    'border-radius:4px',
-  ];
+    '.andes-email-bg{background-color:#0b0f19 !important}',
+    `${canvas}{background-color:#111827 !important}`,
+    `${text}{color:#e5e7eb !important}`,
+    `${canvas} td,${canvas} th{border-color:#374151 !important}`,
+    '.andes-email-th{background-color:#1f2937 !important}',
+    '.andes-email-surface{background-color:#1f2937 !important;color:#e5e7eb !important}',
+    '.andes-email-highlight{color:#111827 !important}',
+    ...Object.entries(TONES).map(
+      ([tone, [, , background, line]]) =>
+        `.andes-email-callout-${tone}{background-color:${background} !important;border-color:${line} !important}`,
+    ),
+  ].join('');
 }
 
 function signatureHtml(
@@ -316,7 +359,7 @@ function columnsHtml(
   closers: Map<string, 'if' | 'each'>,
   email: boolean,
 ): string {
-  const region = group[0].region;
+  const region = present(group[0]).region;
   if (!region) return '';
   const cols = region.cols;
   const widths = region.widths ?? new Array(cols).fill(100 / cols);
@@ -328,7 +371,7 @@ function columnsHtml(
         .filter((b) => b.region?.col === c)
         .map((b) => {
           const copy = { ...b };
-          delete (copy as { region?: unknown }).region;
+          delete (copy as { region?: unknown | undefined }).region;
           return copy as AndesRichTextBlock;
         }),
       tokens,
@@ -387,10 +430,13 @@ function blockHtml(
   closers: Map<string, 'if' | 'each'>,
   email: boolean,
 ): { html: string; next: number } {
-  const block = blocks[i];
+  const block = present(blocks[i]);
   if (block.region) {
     let end = i;
-    while (end < blocks.length && blocks[end].region?.id === block.region.id)
+    while (
+      end < blocks.length &&
+      present(blocks[end]).region?.id === block.region.id
+    )
       end += 1;
     return {
       html: columnsHtml(blocks.slice(i, end), tokens, options, closers, email),
@@ -407,7 +453,13 @@ function blockHtml(
   switch (block.type) {
     case 'paragraph':
       return {
-        html: `<p style="${css([base, textAlign(block.align), ...layoutStyles(block), ...toneStyles(block, tokens)])}">${inline(block.runs, tokens, options) || '&nbsp;'}</p>`,
+        html: block.tone
+          ? calloutHtml(
+              block.tone,
+              `<p style="${css([base, 'margin:0', textAlign(block.align)])}">${inline(block.runs, tokens, options) || '&nbsp;'}</p>`,
+              layoutStyles(block),
+            )
+          : `<p style="${css([base, textAlign(block.align), ...layoutStyles(block)])}">${inline(block.runs, tokens, options) || '&nbsp;'}</p>`,
         next: i + 1,
       };
     case 'signature':
@@ -433,9 +485,9 @@ function blockHtml(
     case 'quote': {
       let end = i;
       const parts: string[] = [];
-      while (end < blocks.length && blocks[end].type === 'quote') {
+      while (end < blocks.length && present(blocks[end]).type === 'quote') {
         parts.push(
-          `<p style="${css(['margin:0 0 8px', `font-family:${tokens.bodyFont}`, 'font-size:16px', 'line-height:1.6', `color:${tokens.muted}`])}">${inline(blocks[end].runs, tokens, options)}</p>`,
+          `<p style="${css(['margin:0 0 8px', `font-family:${tokens.bodyFont}`, 'font-size:16px', 'line-height:1.6', `color:${tokens.muted}`])}">${inline(present(blocks[end]).runs, tokens, options)}</p>`,
         );
         end += 1;
       }
@@ -446,15 +498,15 @@ function blockHtml(
     }
     case 'code':
       return {
-        html: `<pre style="${css(['margin:0 0 16px', 'padding:12px 16px', 'background-color:#f3f4f6', 'border-radius:6px', "font-family:Menlo, Consolas, 'Courier New', monospace", 'font-size:14px', 'line-height:1.5', 'white-space:pre-wrap', `color:${tokens.text}`])}">${andesRichTextEscapeHtml(runsTemplateText(block.runs))}</pre>`,
+        html: `<pre class="andes-email-surface" style="${css(['margin:0 0 16px', 'padding:12px 16px', 'background-color:#f3f4f6', 'border-radius:6px', "font-family:Menlo, Consolas, 'Courier New', monospace", 'font-size:14px', 'line-height:1.5', 'white-space:pre-wrap', `color:${tokens.text}`])}">${andesRichTextEscapeHtml(runsTemplateText(block.runs))}</pre>`,
         next: i + 1,
       };
     case 'list-item': {
       let end = i;
       let html = '';
       const open: string[] = [];
-      while (end < blocks.length && blocks[end].type === 'list-item') {
-        const item = blocks[end];
+      while (end < blocks.length && present(blocks[end]).type === 'list-item') {
+        const item = present(blocks[end]);
         const depth = item.depth ?? 0;
         while (open.length > depth + 1) html += `</${open.pop()}>`;
         if (open.length < depth + 1) {
@@ -522,7 +574,7 @@ function blockHtml(
       let end = i;
       while (
         end + 1 < blocks.length &&
-        blocks[end + 1].cell?.table === block.cell?.table
+        present(blocks[end + 1]).cell?.table === block.cell?.table
       )
         end += 1;
       return {
@@ -589,18 +641,25 @@ function tableHtml(
   const rows: AndesRichTextBlock[][] = [];
   for (const cell of cells) (rows[cell.cell?.row ?? 0] ??= []).push(cell);
   const widths = (rows[0] ?? []).map((cell) => cell.cell?.width);
-  let html = `<table role="table" width="100%" border="0" cellpadding="0" cellspacing="0" style="${css(['width:100%', 'border-collapse:collapse', 'margin:0 0 16px'])}">`;
-  rows.forEach((row) => {
+  let html = `<table role="table" width="100%" border="0" cellpadding="0" cellspacing="0" style="${css(['width:100%', 'border-collapse:separate', 'border-spacing:0', `border:1px solid ${tokens.border}`, 'border-radius:6px', 'margin:0 0 16px'])}">`;
+  rows.forEach((row, r) => {
     const each = row[0]?.cell?.each;
     if (each) html += `<!-- {{#each ${each.split('--').join('- -')}}} -->`;
     html += '<tr>';
     row.forEach((cell, c) => {
       const header = !!cell.cell?.header;
       const tag = header ? 'th' : 'td';
-      html += `<${tag}${header ? ' scope="col"' : ''}${widths[c] ? ` width="${Math.round(widths[c] ?? 0)}%"` : ''} style="${css(
+      const lastColumn = c === row.length - 1;
+      const lastRow = r === rows.length - 1;
+      html += `<${tag}${header ? ' scope="col" class="andes-email-th"' : ''}${widths[c] ? ` width="${Math.round(widths[c] ?? 0)}%"` : ''} style="${css(
         [
           'padding:8px 12px',
-          `border:1px solid ${tokens.border}`,
+          !lastColumn && `border-right:1px solid ${tokens.border}`,
+          !lastRow && `border-bottom:1px solid ${tokens.border}`,
+          r === 0 && c === 0 && 'border-top-left-radius:5px',
+          r === 0 && lastColumn && 'border-top-right-radius:5px',
+          lastRow && c === 0 && 'border-bottom-left-radius:5px',
+          lastRow && lastColumn && 'border-bottom-right-radius:5px',
           `font-family:${tokens.bodyFont}`,
           'font-size:14px',
           'line-height:1.5',
@@ -658,7 +717,7 @@ export function andesRichTextToEmailHtml(
   };
   region(options.header, 'header');
   for (let i = 0; i < blocks.length;) {
-    const block = blocks[i];
+    const block = present(blocks[i]);
     const part = blockHtml(blocks, i, tokens, options, closers, true);
     if (block.type === 'template') {
       rows.push(part.html);
@@ -674,7 +733,7 @@ export function andesRichTextToEmailHtml(
     ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${tokens.background}">${andesRichTextEscapeToken(options.preheader)}${'&#847;&zwnj;&nbsp;'.repeat(20)}</div>`
     : '';
   const dark = options.darkMode
-    ? `<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (prefers-color-scheme: dark){.andes-email-bg{background-color:#0b0f19 !important}.andes-email-canvas{background-color:#111827 !important}.andes-email-canvas p,.andes-email-canvas li,.andes-email-canvas h1,.andes-email-canvas h2,.andes-email-canvas h3,.andes-email-canvas td,.andes-email-canvas th{color:#e5e7eb !important}}</style>`
+    ? `<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (prefers-color-scheme: dark){${andesRichTextEmailDarkRules()}}</style>`
     : '';
   const lang = (options.lang ?? 'en').replace(/[^A-Za-z-]/g, '') || 'en';
   const dir = options.dir === 'rtl' ? 'rtl' : 'ltr';
@@ -712,19 +771,24 @@ export function andesRichTextToEmailHtml(
 export interface AndesRichTextPage {
   /** `a4` (210 x 297 mm, the default), `letter` (8.5 x 11 in), or a custom size in mm. */
   readonly size?:
-    'a4' | 'letter' | { readonly width: number; readonly height: number };
-  readonly orientation?: 'portrait' | 'landscape';
+    | 'a4'
+    | 'letter'
+    | { readonly width: number; readonly height: number }
+    | undefined;
+  readonly orientation?: 'portrait' | 'landscape' | undefined;
   /** Margins in millimetres. Default 20 on every side. */
-  readonly margins?: {
-    readonly top?: number;
-    readonly right?: number;
-    readonly bottom?: number;
-    readonly left?: number;
-  };
+  readonly margins?:
+    | {
+        readonly top?: number | undefined;
+        readonly right?: number | undefined;
+        readonly bottom?: number | undefined;
+        readonly left?: number | undefined;
+      }
+    | undefined;
   /** Text repeated at the top of every printed page. */
-  readonly header?: string;
+  readonly header?: string | undefined;
   /** Text repeated at the bottom of every printed page; `{page}` and `{pages}` are numbers. */
-  readonly footer?: string;
+  readonly footer?: string | undefined;
 }
 
 /** The page size in millimetres. */
@@ -779,16 +843,18 @@ function cssString(text: string): string {
 export function andesRichTextToPrintHtml(
   blocks: readonly AndesRichTextBlock[],
   options: AndesRichTextExportOptions & {
-    readonly page?: AndesRichTextPage | null;
-    readonly title?: string;
-    readonly lang?: string;
-    readonly dir?: 'ltr' | 'rtl';
+    readonly page?: AndesRichTextPage | null | undefined;
+    readonly title?: string | undefined;
+    readonly lang?: string | undefined;
+    readonly dir?: 'ltr' | 'rtl' | undefined;
     /** The header and footer of every page (rich content), merged already. */
-    readonly header?: readonly AndesRichTextBlock[];
-    readonly footer?: readonly AndesRichTextBlock[];
+    readonly header?: readonly AndesRichTextBlock[] | undefined;
+    readonly footer?: readonly AndesRichTextBlock[] | undefined;
     /** A different header and footer for the first page (printed as text, see below). */
-    readonly firstHeader?: readonly AndesRichTextBlock[] | null;
-    readonly firstFooter?: readonly AndesRichTextBlock[] | null;
+    readonly firstHeader?: readonly AndesRichTextBlock[] | null | undefined;
+    readonly firstFooter?: readonly AndesRichTextBlock[] | null | undefined;
+    /** Whether the printing engine draws `@page` margin boxes. Default `false`. */
+    readonly marginBoxes?: boolean | undefined;
   } = {},
 ): string {
   const size = andesRichTextPageSize(options.page);
@@ -796,19 +862,19 @@ export function andesRichTextToPrintHtml(
   const lang = (options.lang ?? 'en').replace(/[^A-Za-z-]/g, '') || 'en';
   const tokens = andesRichTextBrandTokens(options.brand);
   /*
-   * Two ways to repeat a header and a footer on every printed page:
-   * - page margin boxes (`@top-center`, `@bottom-center`): text only, but they number pages
-   *   (`{{ system.page }}` and `{{ system.pages }}` become page counters) and can differ on the
-   *   first page; used when the region holds page numbers or a first-page variant is given;
-   * - otherwise the rich region (logo, colours, columns) goes in a table header and footer
-   *   group wrapped around the content, which browsers repeat on every page.
+   * A header or a footer repeats on every printed page in two ways, and each block takes the
+   * one that keeps it visible everywhere:
+   * - blocks with a page number (`{{ system.page }}`, `{{ system.pages }}`) need the page
+   *   counters, which only the page margin boxes (`@top-center`, `@bottom-center`) have;
+   * - every other block (logo, colours, columns, legal text) goes in a table header and footer
+   *   group around the content, which every engine repeats.
+   * A different first page can only be drawn with margin boxes, as text: where the engine has
+   * them the whole region goes there, elsewhere the common header and footer stay on page one.
    */
-  const marginText = (
-    region: readonly AndesRichTextBlock[] | null | undefined,
-  ) =>
-    region && region.length > 0 && !isDocumentEmpty(region)
-      ? andesRichTextToPlainText(region).replace(/\s*\n+\s*/g, '   ')
-      : '';
+  const marginText = (region: readonly AndesRichTextBlock[]) =>
+    isDocumentEmpty(region)
+      ? ''
+      : andesRichTextToPlainText(region).replace(/\s*\n+\s*/g, '   ');
   const counters = (text: string) =>
     text
       .split('{{ system.page }}')
@@ -819,30 +885,42 @@ export function andesRichTextToPrintHtml(
           .join(' counter(pages) '),
       )
       .join(' counter(page) ');
-  const usesPages = (region: readonly AndesRichTextBlock[] | undefined) =>
-    !!region && andesRichTextToPlainText(region).includes('{{ system.page');
+  const numbered = (block: AndesRichTextBlock) =>
+    andesRichTextToPlainText([block]).includes('{{ system.page');
   const first =
     options.firstHeader !== undefined || options.firstFooter !== undefined;
-  const headerAsText = first || usesPages(options.header);
-  const footerAsText = first || usesPages(options.footer);
+  const allInBoxes = first && !!options.marginBoxes;
+  const boxed = (region: readonly AndesRichTextBlock[] | null | undefined) =>
+    marginText(allInBoxes ? (region ?? []) : (region ?? []).filter(numbered));
+  const repeated = (region: readonly AndesRichTextBlock[] | undefined) => {
+    const plain = allInBoxes
+      ? []
+      : (region ?? []).filter((block) => !numbered(block));
+    return isDocumentEmpty(plain)
+      ? ''
+      : andesRichTextToInlineHtml(plain, options);
+  };
   const box = (where: string, text: string) =>
     text
       ? `@${where}{content:${counters(text)};font:10px sans-serif;color:${tokens.muted}}`
       : '';
-  const legacyFooter = options.page?.footer ?? '';
-  const legacyHeader = options.page?.header ?? '';
-  const pageRule = `@page{size:${size.width}mm ${size.height}mm;margin:${margins.top}mm ${margins.right}mm ${margins.bottom}mm ${margins.left}mm;${box('top-center', headerAsText ? marginText(options.header) : legacyHeader && !options.header ? legacyHeader : '')}${box('bottom-center', footerAsText ? marginText(options.footer) : legacyFooter && !options.footer ? legacyFooter.split('{page}').join('{{ system.page }}').split('{pages}').join('{{ system.pages }}') : '')}}`;
+  const legacyFooter = (options.page?.footer ?? '')
+    .split('{page}')
+    .join('{{ system.page }}')
+    .split('{pages}')
+    .join('{{ system.pages }}');
+  const headerBox = options.header
+    ? boxed(options.header)
+    : (options.page?.header ?? '');
+  const footerBox = options.footer ? boxed(options.footer) : legacyFooter;
+  const pageRule = `@page{size:${size.width}mm ${size.height}mm;margin:${margins.top}mm ${margins.right}mm ${margins.bottom}mm ${margins.left}mm;${box('top-center', headerBox)}${box('bottom-center', footerBox)}}`;
+  const firstBox = (where: string, text: string, common: string) =>
+    text ? box(where, text) : common ? `@${where}{content:none}` : '';
   const firstRule = first
-    ? `@page :first{${box('top-center', marginText(options.firstHeader ?? options.header))}${box('bottom-center', marginText(options.firstFooter ?? options.footer))}}`
+    ? `@page :first{${firstBox('top-center', boxed(options.firstHeader ?? options.header), headerBox)}${firstBox('bottom-center', boxed(options.firstFooter ?? options.footer), footerBox)}}`
     : '';
-  const richHeader =
-    !headerAsText && options.header && !isDocumentEmpty(options.header)
-      ? andesRichTextToInlineHtml(options.header, options)
-      : '';
-  const richFooter =
-    !footerAsText && options.footer && !isDocumentEmpty(options.footer)
-      ? andesRichTextToInlineHtml(options.footer, options)
-      : '';
+  const richHeader = repeated(options.header);
+  const richFooter = repeated(options.footer);
   const content = andesRichTextToInlineHtml(blocks, options);
   const body =
     richHeader || richFooter
@@ -938,7 +1016,7 @@ export function andesRichTextToPlainText(
     return out;
   };
   for (let i = 0; i < blocks.length; i++) {
-    const block = blocks[i];
+    const block = present(blocks[i]);
     if (block.type !== 'list-item') counters.length = 0;
     switch (block.type) {
       case 'heading':
@@ -1001,7 +1079,7 @@ export function andesRichTextToPlainText(
         let end = i;
         while (
           end + 1 < blocks.length &&
-          blocks[end + 1].cell?.table === block.cell?.table
+          present(blocks[end + 1]).cell?.table === block.cell?.table
         )
           end += 1;
         const rows: string[][] = [];

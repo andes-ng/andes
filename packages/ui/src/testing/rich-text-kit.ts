@@ -12,8 +12,10 @@ import {
   point,
   spliceRuns,
 } from '../lib/rich-text-editor/rich-text-model';
-import { andesRichTextFromMarkdown } from '../lib/rich-text-editor/rich-text-markdown';
-import { andesRichTextToMarkdown } from '../lib/rich-text-editor/rich-text-markdown';
+import {
+  andesRichTextFromMarkdown,
+  andesRichTextToMarkdown,
+} from '../lib/rich-text-editor';
 
 /*
  * Test helpers for the rich text model (internal, never published): a state is written as
@@ -48,10 +50,11 @@ function withMarkers(
         .map((marker) => ({ marker, at: text.indexOf(marker) }))
         .filter((entry) => entry.at !== -1)
         .sort((a, b) => a.at - b.at);
-      if (positions.length === 0) {
+      const [next] = positions;
+      if (!next) {
         break;
       }
-      const { marker, at } = positions[0];
+      const { marker, at } = next;
       found.push({
         kind: marker === CARET ? 'caret' : marker === START ? 'start' : 'end',
         at: point(index, at),

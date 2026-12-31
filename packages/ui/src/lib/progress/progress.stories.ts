@@ -1,6 +1,10 @@
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import {
+  moduleMetadata,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesProgress } from './progress';
 
 const meta: Meta<AndesProgress> = {

@@ -66,7 +66,7 @@ describe('AndesProgress', () => {
     const { indicator } = createHost();
 
     expect(getComputedStyle(indicator).animation).toContain(
-      'andes-progress-indeterminate 2s ease-in-out infinite',
+      'andes-progress-indeterminate var(--andes-motion-duration-2000ms, 2s) ease-in-out infinite',
     );
   });
 
@@ -200,17 +200,18 @@ describe('AndesProgress (extended options)', () => {
     const { q } = create({ type: 'circle', percent: 40, showInfo: true });
 
     expect(
-      getComputedStyle(q('.andes-progress__circle .andes-progress__info')!)
-        .fontWeight,
+      getComputedStyle(
+        q('.andes-progress__circle .andes-progress__info') as HTMLElement,
+      ).fontWeight,
     ).toBe('var(--andes-font-weight-medium, 500)');
   });
 
   it('keeps the line percentage in the regular body weight', () => {
     const { q } = create({ percent: 40, showInfo: true });
 
-    expect(getComputedStyle(q('.andes-progress__info')!).fontWeight).toMatch(
-      /^(400|normal)$/,
-    );
+    expect(
+      getComputedStyle(q('.andes-progress__info') as HTMLElement).fontWeight,
+    ).toMatch(/^(400|normal)$/);
   });
 
   describe('inner label ink', () => {
@@ -225,7 +226,9 @@ describe('AndesProgress (extended options)', () => {
         showInfo: true,
         percentPosition: { type: 'inner', align: 'end' },
       });
-      const label = q('.andes-progress__indicator .andes-progress__info')!;
+      const label = q(
+        '.andes-progress__indicator .andes-progress__info',
+      ) as HTMLElement;
       const color = getComputedStyle(label).color.replace(/\s+/g, ' ');
 
       expect(color).not.toContain('black');
@@ -243,7 +246,9 @@ describe('AndesProgress (extended options)', () => {
         showInfo: true,
         percentPosition: { type: 'inner', align: 'end' },
       });
-      const label = q('.andes-progress__indicator .andes-progress__info')!;
+      const label = q(
+        '.andes-progress__indicator .andes-progress__info',
+      ) as HTMLElement;
 
       expect(getComputedStyle(label).color).toBe(
         'var(--andes-color-success-foreground)',
@@ -486,7 +491,7 @@ describe('AndesProgress (extended options)', () => {
       const rail = q('.andes-progress__circle-rail');
 
       expect(arc).not.toBeNull();
-      expect(dash(arc)[0]).toBeCloseTo(dash(rail)[0] * 0.3, 3);
+      expect(dash(arc)[0]).toBeCloseTo(Number(dash(rail)[0]) * 0.3, 3);
     });
 
     it('omits the segment when success is not configured', () => {
@@ -524,8 +529,8 @@ describe('AndesProgress (extended options)', () => {
         railColor: 'rgb(1, 2, 3)',
       });
       const steps = qa('.andes-progress__step');
-      expect(steps[3].style.backgroundColor).toBe('rgb(1, 2, 3)');
-      expect(steps[0].style.backgroundColor).toBe('');
+      expect(steps[3]?.style.backgroundColor).toBe('rgb(1, 2, 3)');
+      expect(steps[0]?.style.backgroundColor).toBe('');
 
       set(fixture, { type: 'circle', steps: undefined });
       expect(q<SVGElement>('.andes-progress__circle-rail')?.style.stroke).toBe(
@@ -727,8 +732,8 @@ describe('AndesProgress (extended options)', () => {
       expect(qa('.andes-progress__step')).toHaveLength(5);
       // round(2.5) = 3
       expect(qa('.andes-progress__step--active')).toHaveLength(3);
-      expect(qa('.andes-progress__step')[0].style.width).toBe('14px');
-      expect(qa('.andes-progress__step')[0].style.height).toBe('8px');
+      expect(qa('.andes-progress__step')[0]?.style.width).toBe('14px');
+      expect(qa('.andes-progress__step')[0]?.style.height).toBe('8px');
     });
 
     it('supports a custom rounding function', () => {
@@ -751,7 +756,7 @@ describe('AndesProgress (extended options)', () => {
         'rgb(2, 2, 2)',
         'rgb(3, 3, 3)',
       ]);
-      expect(steps[0].style.width).toBe('2px');
+      expect(steps[0]?.style.width).toBe('2px');
     });
 
     it('segments circles too', () => {
@@ -896,11 +901,11 @@ describe('AndesProgress (extended options)', () => {
       );
 
       expect(gradients).toHaveLength(2);
-      expect(gradients[0].id).not.toBe(gradients[1].id);
-      expect(indicators[0].style.stroke).toContain(`#${gradients[0].id}`);
-      expect(indicators[1].style.stroke).toContain(`#${gradients[1].id}`);
+      expect(gradients[0]?.id).not.toBe(gradients[1]?.id);
+      expect(indicators[0]?.style.stroke).toContain(`#${gradients[0]?.id}`);
+      expect(indicators[1]?.style.stroke).toContain(`#${gradients[1]?.id}`);
       expect(
-        Array.from(gradients[0].querySelectorAll('stop')).map((stop) => [
+        Array.from(gradients[0]?.querySelectorAll('stop') ?? []).map((stop) => [
           stop.getAttribute('offset'),
           stop.getAttribute('stop-color'),
         ]),

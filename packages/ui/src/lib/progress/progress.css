@@ -10,6 +10,8 @@
   /* Sign for the physical `translate` the sweep animations use, so they travel in reading
      direction. Flipped under RTL below. */
   --_andes-progress-dir: 1;
+  /* Room for "100%" in the text's own size, shared by every place the info can sit. */
+  --_andes-progress-info-width: 2.75em;
 
   display: block;
   width: 100%;
@@ -31,8 +33,8 @@
 }
 
 .andes-progress--sm {
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
 /* ---------------------------------------------------------------- Line */
@@ -61,7 +63,7 @@
   height: 100%;
   border-radius: var(--andes-radius-full);
   background-color: var(--_andes-progress-color);
-  transition: width var(--andes-motion-duration-slow, 0.3s)
+  transition: width var(--andes-motion-duration-slower, 300ms)
     var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
 }
 
@@ -72,7 +74,7 @@
   inset-inline-start: 0;
   border-radius: var(--andes-radius-full);
   background-color: var(--andes-color-success);
-  transition: width var(--andes-motion-duration-slow, 0.3s)
+  transition: width var(--andes-motion-duration-slower, 300ms)
     var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
 }
 
@@ -86,15 +88,15 @@
 /* Sizes (track thickness) */
 
 .andes-progress--sm .andes-progress__track {
-  height: 0.375rem;
+  height: var(--andes-size-1-5, 0.375rem);
 }
 
 .andes-progress--md .andes-progress__track {
-  height: 0.5rem;
+  height: var(--andes-size-2, 0.5rem);
 }
 
 .andes-progress--lg .andes-progress__track {
-  height: 0.75rem;
+  height: var(--andes-size-3, 0.75rem);
 }
 
 /* Variants / statuses (fill color). Status classes come from `color()`, so `success` and
@@ -131,19 +133,19 @@
 
 .andes-progress--align-end .andes-progress__info {
   /* Reserves room for "100%" so the bar doesn't jump as the digits change. */
-  min-width: 2.75em;
+  min-width: var(--_andes-progress-info-width);
   margin-inline-start: var(--andes-space-2);
 }
 
 .andes-progress--steps .andes-progress__info {
-  min-width: 2.75em;
+  min-width: var(--_andes-progress-info-width);
   margin-inline-start: var(--andes-space-2);
 }
 
 .andes-progress--align-start .andes-progress__info {
   order: -1;
   justify-content: flex-end;
-  min-width: 2.75em;
+  min-width: var(--_andes-progress-info-width);
   margin-inline-end: var(--andes-space-2);
 }
 
@@ -162,7 +164,7 @@
 
 .andes-progress--inner .andes-progress__track {
   display: flex;
-  min-height: 1rem;
+  min-height: var(--andes-size-4, 1rem);
 }
 
 .andes-progress--inner .andes-progress__indicator {
@@ -176,8 +178,8 @@
 .andes-progress--inner .andes-progress__info {
   min-width: 0;
   margin: 0;
-  padding-inline: 0.375rem;
-  font-size: 0.75rem;
+  padding-inline: var(--andes-size-1-5, 0.375rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
   font-weight: var(--andes-font-weight-medium);
 }
 
@@ -226,8 +228,8 @@
    a custom `format` text stays in the foreground color. */
 
 .andes-progress__icon {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
   flex: none;
 }
 
@@ -250,7 +252,8 @@
 /* The mark on the line's disc is lucide's check or x in an `ng-icon`, in the foreground colour
    of the status. Its strokes keep the 1.75px weight the mark was drawn with at 16px. */
 .andes-progress__icon-mark {
-  --ng-icon__size: 0.7em;
+  --_andes-progress-mark-size: 0.7em;
+  --ng-icon__size: var(--_andes-progress-mark-size);
   --ng-icon__stroke-width: 3.5;
 
   display: flex;
@@ -277,13 +280,13 @@
 .andes-progress__steps {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--andes-px-2, 2px);
 }
 
 .andes-progress__step {
   flex: none;
   background-color: var(--_andes-progress-rail);
-  transition: background-color var(--andes-motion-duration-slow, 0.3s)
+  transition: background-color var(--andes-motion-duration-slower, 300ms)
     var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
 }
 
@@ -303,7 +306,8 @@
   inset-inline-start: 0;
   width: 40%;
   /* An unhurried sweep: it only has to say "still working". */
-  animation: andes-progress-indeterminate 2s ease-in-out infinite;
+  animation: andes-progress-indeterminate
+    var(--andes-motion-duration-2000ms, 2s) ease-in-out infinite;
 }
 
 @keyframes andes-progress-indeterminate {
@@ -325,7 +329,9 @@
   border-radius: inherit;
   background-color: var(--andes-color-background);
   opacity: 0;
-  animation: andes-progress-active 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  animation: andes-progress-active
+    var(--andes-motion-duration-cycle-reduced, 2.4s)
+    cubic-bezier(0.23, 1, 0.32, 1) infinite;
 }
 
 @keyframes andes-progress-active {
@@ -372,25 +378,25 @@
 .andes-progress__circle-indicator {
   stroke: var(--_andes-progress-color);
   transition:
-    stroke-dasharray var(--andes-motion-duration-slow, 0.3s)
+    stroke-dasharray var(--andes-motion-duration-slower, 300ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)),
-    stroke var(--andes-motion-duration-slow, 0.3s)
+    stroke var(--andes-motion-duration-slower, 300ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)),
-    opacity var(--andes-motion-duration-slow, 0.3s)
+    opacity var(--andes-motion-duration-slower, 300ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
 }
 
 .andes-progress__circle-success {
   stroke: var(--andes-color-success);
   transition:
-    stroke-dasharray var(--andes-motion-duration-slow, 0.3s)
+    stroke-dasharray var(--andes-motion-duration-slower, 300ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)),
-    opacity var(--andes-motion-duration-slow, 0.3s)
+    opacity var(--andes-motion-duration-slower, 300ms)
       var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
 }
 
 .andes-progress__circle-step {
-  transition: stroke var(--andes-motion-duration-slow, 0.3s)
+  transition: stroke var(--andes-motion-duration-slower, 300ms)
     var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1));
 }
 
@@ -413,14 +419,17 @@
 }
 
 .andes-progress__circle .andes-progress__icon {
-  width: 1.1666em;
-  height: 1.1666em;
+  --_andes-progress-ring-icon-size: 1.1666em;
+
+  width: var(--_andes-progress-ring-icon-size);
+  height: var(--_andes-progress-ring-icon-size);
 }
 
 /* Indeterminate ring: an arc that grows and shrinks while travelling along the drawn arc, so
    it never crosses a dashboard's opening. */
 .andes-progress__circle-indicator[data-indeterminate] {
-  animation: andes-progress-circle-indeterminate 2s ease-in-out infinite;
+  animation: andes-progress-circle-indeterminate
+    var(--andes-motion-duration-2000ms, 2s) ease-in-out infinite;
 }
 
 @keyframes andes-progress-circle-indeterminate {
@@ -444,13 +453,15 @@
 @media (prefers-reduced-motion: reduce) {
   .andes-progress__indicator[data-indeterminate] {
     width: 100%;
-    animation: andes-progress-breathe 2s ease-in-out infinite;
+    animation: andes-progress-breathe var(--andes-motion-duration-2000ms, 2s)
+      ease-in-out infinite;
   }
 
   .andes-progress__circle-indicator[data-indeterminate] {
     stroke-dasharray: calc(var(--_andes-progress-arc) * 0.25)
       var(--_andes-progress-perimeter);
-    animation: andes-progress-breathe 2s ease-in-out infinite;
+    animation: andes-progress-breathe var(--andes-motion-duration-2000ms, 2s)
+      ease-in-out infinite;
   }
 
   .andes-progress__indicator--active::after {

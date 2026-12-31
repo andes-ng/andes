@@ -6,6 +6,7 @@
   [attr.data-state]="panelState(i)"
   [attr.inert]="panelInert(i) ? '' : null"
   [style.flex]="panelFlex(i)"
+  (transitionend)="onPanelTransitionEnd($event)"
 >
   <ng-container [ngTemplateOutlet]="panel.content()" />
 </div>
@@ -32,6 +33,7 @@
   (pointercancel)="onHandlePointerCancel($event)"
   (lostpointercapture)="onHandlePointerCancel($event)"
   (keydown)="onHandleKeydown($event, i)"
+  (dblclick)="onHandleDoubleClick(i)"
 ></div>
 <!-- Beside the separator, never inside it: a control cannot hold other controls. -->
 <div class="andes-splitter__anchor">
@@ -78,10 +80,10 @@
   class="andes-splitter__preview"
   aria-hidden="true"
   [style.inset-inline-start.px]="
-    orientation() === 'horizontal' ? previewOffset() : null
+    direction() === 'horizontal' ? previewOffset() : null
   "
   [style.inset-block-start.px]="
-    orientation() === 'vertical' ? previewOffset() : null
+    direction() === 'vertical' ? previewOffset() : null
   "
 ></div>
 }

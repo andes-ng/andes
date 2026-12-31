@@ -12,6 +12,7 @@ import {
   inject,
   input,
   model,
+  numberAttribute,
   output,
   signal,
   untracked,
@@ -35,6 +36,7 @@ import {
   resizePair,
   resolveSizes,
   sizeAt,
+  snapDelta,
   specAt,
   splitterBounds,
   writeStoredLayout,
@@ -85,8 +87,9 @@ interface HandleModel {
   endCollapsed: boolean;
 }
 
-const KEYBOARD_STEP = 10;
-const KEYBOARD_STEP_LARGE = 50;
+const DEFAULT_STEP = 10;
+/** Shift moves the handle this many steps at once. */
+const LARGE_STEP_FACTOR = 5;
 const DEFAULT_HANDLE_LENGTH = 1;
 
 /**
@@ -109,10 +112,11 @@ const DEFAULT_HANDLE_LENGTH = 1;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     'data-slot': 'splitter',
-    '[attr.data-orientation]': 'orientation()',
+    '[attr.data-orientation]': 'direction()',
     '[attr.data-dir]': 'rtl() ? "rtl" : "ltr"',
     '[attr.data-dragging]': 'activeHandle() !== null ? "" : null',
     '[attr.data-lazy]': 'lazy() ? "" : null',
+    '[attr.data-folding]': 'folding() ? "" : null',
   },
 })
 export class AndesSplitter {
@@ -122,6 +126,14 @@ export class AndesSplitter {
   /** `horizontal` lays panes out side by side, `vertical` stacks them. */
   readonly orientation = input<AndesSplitterOrientation>('horizontal');
   /**
+   * Stacks the panes while the splitter itself is narrower than this many pixels. The splitter
+   * needs a height of its own for the stacked panes to share.
+   */
+  readonly stackBelow = input<number | undefined, unknown>(undefined, {
+    transform: (value) =>
+      value === undefined ? undefined : numberAttribute(value),
+  });
+  /**
    * Lazy mode keeps the panes still while dragging, shows a preview line and applies the new
    * size only when the pointer is released.
    */
@@ -130,6 +142,8 @@ export class AndesSplitter {
   readonly storageKey = input<string | undefined>(undefined);
   /** Two-way pixel size of every pane, in DOM order. */
   readonly sizes = model<number[] | undefined>(undefined);
+  /** Pixels an arrow key moves a handle; with Shift it moves five times as far. */
+  readonly step = input(DEFAULT_STEP, { transform: numberAttribute });
   /** Accessible name shared by the handles. */
   readonly handleLabel = input('Resize panels');
   readonly collapseLabel = input('Collapse panel');
@@ -156,13 +170,20 @@ export class AndesSplitter {
   });
   protected readonly activeHandle = signal<number | null>(null);
   protected readonly previewOffset = signal<number | null>(null);
+  /** True while a pane folds or unfolds, the only time the panes are animated. */
+  protected readonly folding = signal(false);
   private drag: DragState | null = null;
   /** Size a collapsed pane returns to when it is opened again. */
   private restore: (number | undefined)[] = [];
   private lastSpecSignature = '';
 
+  private readonly stacked = signal(false);
+  /** The orientation on screen: `orientation`, unless `stackBelow` has stacked the panes. */
+  protected readonly direction = computed<AndesSplitterOrientation>(() =>
+    this.stacked() ? 'vertical' : this.orientation(),
+  );
   protected readonly separatorOrientation = computed(() =>
-    this.orientation() === 'horizontal' ? 'vertical' : 'horizontal',
+    this.direction() === 'horizontal' ? 'vertical' : 'horizontal',
   );
 
   private readonly specs = computed<AndesSplitterPanelSpec[]>(() =>
@@ -236,6 +257,17 @@ export class AndesSplitter {
       const observer = new ResizeObserver(() => this.measureAndLayout());
       observer.observe(this.host.nativeElement);
       destroyRef.onDestroy(() => observer.disconnect());
+    });
+
+    // A new direction moves the panes to the other axis; the host size alone would not tell.
+    effect(() => {
+      this.orientation();
+      this.stackBelow();
+      untracked(() => {
+        if (this.layout()) {
+          this.measureAndLayout();
+        }
+      });
     });
 
     // Panels that open or close through their two-way `collapsed` model.
@@ -362,7 +394,7 @@ export class AndesSplitter {
   /** Rotation of a collapse chevron (drawn pointing at the inline start) towards its target. */
   protected chevronTurn(side: 'start' | 'end', collapsed: boolean): number {
     const towardsEnd = side === 'start' ? collapsed : !collapsed;
-    if (this.orientation() === 'vertical') {
+    if (this.direction() === 'vertical') {
       return towardsEnd ? -90 : 90;
     }
     return towardsEnd !== this.rtl() ? 180 : 0;
@@ -386,22 +418,30 @@ export class AndesSplitter {
 
   private axisLength(): number {
     const el = this.host.nativeElement;
-    return this.orientation() === 'horizontal'
-      ? el.clientWidth
-      : el.clientHeight;
+    return this.direction() === 'horizontal' ? el.clientWidth : el.clientHeight;
   }
 
   /** Space taken by the handles: measured where rendered, the default for any not yet drawn. */
   private handleLength(): number {
     const handles = this.handleElements();
-    const horizontal = this.orientation() === 'horizontal';
     const measured = handles.reduce((total, handle) => {
       const el = handle.nativeElement;
-      const length = horizontal ? el.offsetWidth : el.offsetHeight;
+      // The thin side of the line, so it reads right even before a change of direction renders.
+      const length = Math.min(el.offsetWidth, el.offsetHeight);
       return total + (length > 0 ? length : DEFAULT_HANDLE_LENGTH);
     }, 0);
     const missing = Math.max(0, this.panels().length - 1 - handles.length);
     return measured + missing * DEFAULT_HANDLE_LENGTH;
+  }
+
+  private updateStacked(): void {
+    const below = this.stackBelow();
+    const width = this.host.nativeElement.clientWidth;
+    if (below === undefined) {
+      this.stacked.set(false);
+    } else if (width > 0) {
+      this.stacked.set(width < below);
+    }
   }
 
   private detectRtl(): boolean {
@@ -417,6 +457,10 @@ export class AndesSplitter {
    */
   private measureAndLayout(force = false, ignoreStored = false): void {
     this.rtl.set(this.detectRtl());
+    // A drag keeps the axis it started on.
+    if (!this.drag) {
+      this.updateStacked();
+    }
     const length = this.axisLength();
     if (length <= 0 || this.panels().length === 0) {
       return;
@@ -430,6 +474,7 @@ export class AndesSplitter {
         return;
       }
       const sizes = rescaleSizes(current.sizes, specs, available);
+      this.folding.set(false);
       this.layout.set({ ...current, sizes, available });
       return;
     }
@@ -464,6 +509,7 @@ export class AndesSplitter {
       effective = specs.map((spec, i) => ({ ...spec, size: requested[i] }));
     }
     const sizes = resolveSizes(effective, available);
+    this.folding.set(false);
     this.layout.set({
       sizes,
       collapsed: effective.map((spec) => spec.collapsed),
@@ -501,6 +547,7 @@ export class AndesSplitter {
     ) {
       return;
     }
+    this.folding.set(false);
     this.layout.set({ ...layout, sizes });
     this.publish(sizes);
   }
@@ -546,7 +593,7 @@ export class AndesSplitter {
     }
     flags.forEach((flag, i) => {
       if (flag !== this.layout()?.collapsed[i]) {
-        this.applyCollapsed(i, flag, undefined, false);
+        this.applyCollapsed(i, flag, undefined, { writeModel: false });
       }
     });
   }
@@ -555,6 +602,7 @@ export class AndesSplitter {
     index: number,
     collapsed: boolean,
     partner?: number,
+    animate = true,
   ): void {
     const panel = this.panels()[index];
     if (!panel?.collapsible()) {
@@ -567,14 +615,17 @@ export class AndesSplitter {
     if (this.layout()?.collapsed[index] === collapsed) {
       return;
     }
-    this.applyCollapsed(index, collapsed, partner, true);
+    this.applyCollapsed(index, collapsed, partner, {
+      writeModel: true,
+      animate,
+    });
   }
 
   private applyCollapsed(
     index: number,
     collapsed: boolean,
     partner: number | undefined,
-    writeModel: boolean,
+    { writeModel, animate = true }: { writeModel: boolean; animate?: boolean },
   ): void {
     const layout = this.layout();
     const panel = this.panels()[index];
@@ -615,6 +666,11 @@ export class AndesSplitter {
     }
     flags[index] = collapsed;
     this.layout.set({ ...layout, sizes, collapsed: flags });
+    // A pane already at its folded size does not move, so no transition would ever end.
+    this.folding.set(
+      animate &&
+        sizes.some((size, i) => Math.abs(size - sizeAt(layout.sizes, i)) > 0.5),
+    );
     if (writeModel) {
       panel.collapsed.set(collapsed);
     }
@@ -656,17 +712,44 @@ export class AndesSplitter {
     const index = target === 'start' ? handleIndex : handleIndex + 1;
     const partner = target === 'start' ? handleIndex + 1 : handleIndex;
     const isCollapsed = layout?.collapsed[index] ?? false;
+    // Without a side the request came from Enter, and keyboard moves are never animated.
     this.setCollapsed(
       index,
       !isCollapsed,
       layout?.collapsed[partner] ? undefined : partner,
+      side !== undefined,
     );
+  }
+
+  /** A double click puts every pane back to its declared size and state, like `reset()`. */
+  protected onHandleDoubleClick(handleIndex: number): void {
+    const before = this.layout()?.sizes;
+    if (!before || !this.handles()[handleIndex]?.interactive) {
+      return;
+    }
+    this.reset();
+    const after = this.layout()?.sizes ?? before;
+    if (after.every((size, i) => Math.abs(size - sizeAt(before, i)) < 0.01)) {
+      return;
+    }
+    this.resizeStart.emit({ sizes: [...before], handleIndex });
+    this.resized.emit({ sizes: [...after], handleIndex });
+    this.resizeEnd.emit({ sizes: [...after], handleIndex });
+  }
+
+  protected onPanelTransitionEnd(event: TransitionEvent): void {
+    if (
+      event.target === event.currentTarget &&
+      event.propertyName === 'flex-basis'
+    ) {
+      this.folding.set(false);
+    }
   }
 
   // --- Pointer ----------------------------------------------------------------------------
 
   private pointerPosition(event: PointerEvent): number {
-    return this.orientation() === 'horizontal' ? event.clientX : event.clientY;
+    return this.direction() === 'horizontal' ? event.clientX : event.clientY;
   }
 
   protected onHandlePointerDown(event: PointerEvent, index: number): void {
@@ -692,6 +775,7 @@ export class AndesSplitter {
       startSizes: [...layout.sizes],
       pending: [...layout.sizes],
     };
+    this.folding.set(false);
     this.activeHandle.set(index);
     this.resizeStart.emit({ sizes: [...layout.sizes], handleIndex: index });
   }
@@ -703,14 +787,21 @@ export class AndesSplitter {
       return;
     }
     let delta = this.pointerPosition(event) - drag.startPosition;
-    if (this.orientation() === 'horizontal' && this.rtl()) {
+    if (this.direction() === 'horizontal' && this.rtl()) {
       delta = -delta;
     }
+    const panels = this.panels();
     const next = resizePair(
       drag.startSizes,
       this.bounds(layout),
       drag.index,
-      delta,
+      snapDelta(
+        drag.startSizes,
+        drag.index,
+        delta,
+        [panels[drag.index]?.snap(), panels[drag.index + 1]?.snap()],
+        layout.available,
+      ),
     );
     drag.pending = next;
     if (this.lazy()) {
@@ -773,8 +864,9 @@ export class AndesSplitter {
     if (!model.draggable) {
       return;
     }
-    const step = event.shiftKey ? KEYBOARD_STEP_LARGE : KEYBOARD_STEP;
-    const horizontal = this.orientation() === 'horizontal';
+    const unit = this.step() > 0 ? this.step() : DEFAULT_STEP;
+    const step = event.shiftKey ? unit * LARGE_STEP_FACTOR : unit;
+    const horizontal = this.direction() === 'horizontal';
     const flip = horizontal && this.rtl() ? -1 : 1;
     let delta: number | undefined;
     switch (event.key) {
@@ -816,6 +908,7 @@ export class AndesSplitter {
       return;
     }
     this.resizeStart.emit({ sizes: [...layout.sizes], handleIndex: index });
+    this.folding.set(false);
     this.layout.set({ ...layout, sizes: next });
     this.resized.emit({ sizes: [...next], handleIndex: index });
     this.commit(index);

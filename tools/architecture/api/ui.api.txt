@@ -4696,6 +4696,8 @@ class AndesSplitter
   .resizeStart
   .resized
   .sizes
+  .stackBelow
+  .step
   .storageKey
   .togglePanel
 interface AndesSplitterCollapseEvent
@@ -4713,6 +4715,7 @@ class AndesSplitterPanel
   .min
   .resizable
   .size
+  .snap
 interface AndesSplitterResizeEvent
   .handleIndex
   .sizes

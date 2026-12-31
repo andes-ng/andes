@@ -14,6 +14,8 @@ import type { AndesSplitterSize } from './splitter-layout';
       <andes-splitter
         [orientation]="orientation()"
         [lazy]="lazy()"
+        [step]="step()"
+        [stackBelow]="stackBelow()"
         [storageKey]="storageKey()"
         [(sizes)]="sizes"
         (resizeStart)="log.push('start')"
@@ -23,6 +25,7 @@ import type { AndesSplitterSize } from './splitter-layout';
       >
         <andes-splitter-panel
           [size]="firstSize()"
+          [snap]="firstSnap()"
           [min]="firstMin()"
           [max]="firstMax()"
           [collapsible]="firstCollapsible()"
@@ -39,10 +42,13 @@ import type { AndesSplitterSize } from './splitter-layout';
 class HostComponent {
   readonly orientation = signal<AndesSplitterOrientation>('horizontal');
   readonly lazy = signal(false);
+  readonly step = signal(10);
+  readonly stackBelow = signal<number | undefined>(undefined);
   readonly storageKey = signal<string | undefined>(undefined);
   readonly dir = signal<string | null>(null);
   readonly sizes = signal<number[] | undefined>(undefined);
   readonly firstSize = signal<AndesSplitterSize>('30%');
+  readonly firstSnap = signal<AndesSplitterSize[] | undefined>(undefined);
   readonly firstMin = signal<AndesSplitterSize>(undefined);
   readonly firstMax = signal<AndesSplitterSize>(undefined);
   readonly firstCollapsible = signal(false);
@@ -223,6 +229,60 @@ describe('AndesSplitter', () => {
     });
   });
 
+  describe('stacking below a width', () => {
+    const resizeContainer = (length: number) => {
+      axisLength = length;
+      resizeCallbacks.forEach((cb) => cb([], {} as ResizeObserver));
+    };
+
+    it('turns vertical while the container is narrower than stackBelow', () => {
+      const { host, handle, refresh } = createHost((h) =>
+        h.stackBelow.set(600),
+      );
+      expect(host.getAttribute('data-orientation')).toBe('horizontal');
+
+      resizeContainer(501);
+      refresh();
+      expect(host.getAttribute('data-orientation')).toBe('vertical');
+      expect(handle().getAttribute('aria-orientation')).toBe('horizontal');
+
+      resizeContainer(601);
+      refresh();
+      expect(host.getAttribute('data-orientation')).toBe('horizontal');
+    });
+
+    it('starts stacked in a narrow container and uses the vertical arrows', () => {
+      axisLength = 501;
+      const { host, handle, sizes, refresh } = createHost((h) =>
+        h.stackBelow.set(600),
+      );
+      expect(host.getAttribute('data-orientation')).toBe('vertical');
+
+      key(handle(), 'ArrowDown');
+      refresh();
+
+      expect(sizes()).toEqual([160, 340]);
+    });
+
+    it('keeps the proportions across the change of direction', () => {
+      const { sizes, refresh } = createHost((h) => h.stackBelow.set(600));
+
+      resizeContainer(501);
+      refresh();
+
+      expect(sizes()).toEqual([150, 350]);
+    });
+
+    it('follows a stackBelow that changes while the container stays put', () => {
+      const { host, component, refresh } = createHost();
+
+      component.stackBelow.set(1200);
+      refresh();
+
+      expect(host.getAttribute('data-orientation')).toBe('vertical');
+    });
+  });
+
   describe('separator semantics', () => {
     it('is a focusable separator whose orientation is opposite to the layout', () => {
       const { handle } = createHost();
@@ -283,6 +343,27 @@ describe('AndesSplitter', () => {
       key(handle(), 'ArrowLeft');
       refresh();
       expect(sizes()).toEqual([350, 650]);
+    });
+
+    it('moves by the step, and by five steps with shift', () => {
+      const { handle, sizes, refresh } = createHost((h) => h.step.set(20));
+
+      key(handle(), 'ArrowRight');
+      refresh();
+      expect(sizes()).toEqual([320, 680]);
+
+      key(handle(), 'ArrowLeft', true);
+      refresh();
+      expect(sizes()).toEqual([220, 780]);
+    });
+
+    it('falls back to the default step when the step is not a positive number', () => {
+      const { handle, sizes, refresh } = createHost((h) => h.step.set(0));
+
+      key(handle(), 'ArrowRight');
+      refresh();
+
+      expect(sizes()).toEqual([310, 690]);
     });
 
     it('goes to the limits with Home and End', () => {
@@ -440,6 +521,34 @@ describe('AndesSplitter', () => {
       pointer(handle(), 'pointerdown', { x: 300 });
 
       expect(host.hasAttribute('data-dragging')).toBe(false);
+    });
+
+    describe('snap sizes', () => {
+      it('holds the pane on a snap size while the pointer is near it', () => {
+        const { handle, sizes, refresh } = createHost((h) =>
+          h.firstSnap.set(['50%']),
+        );
+
+        pointer(handle(), 'pointerdown', { x: 300 });
+        pointer(handle(), 'pointermove', { x: 494 });
+        refresh();
+        expect(sizes()).toEqual([500, 500]);
+
+        pointer(handle(), 'pointermove', { x: 520 });
+        refresh();
+        expect(sizes()).toEqual([520, 480]);
+      });
+
+      it('leaves the keyboard steps exact', () => {
+        const { handle, sizes, refresh } = createHost((h) =>
+          h.firstSnap.set([305]),
+        );
+
+        key(handle(), 'ArrowRight');
+        refresh();
+
+        expect(sizes()).toEqual([310, 690]);
+      });
     });
 
     describe('lazy mode', () => {
@@ -630,6 +739,121 @@ describe('AndesSplitter', () => {
     });
   });
 
+  describe('collapse motion', () => {
+    const collapsible = (h: HostComponent) => h.firstCollapsible.set(true);
+    const clickCollapse = (root: HTMLElement) =>
+      root
+        .querySelector('.andes-splitter__collapse')
+        ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    it('marks the splitter as folding when a pane is folded from its button', () => {
+      const { host, root, refresh } = createHost(collapsible);
+      expect(host.hasAttribute('data-folding')).toBe(false);
+
+      clickCollapse(root);
+      refresh();
+
+      expect(host.hasAttribute('data-folding')).toBe(true);
+    });
+
+    it('marks it as folding when the collapsed model changes', () => {
+      const { host, component, refresh } = createHost(collapsible);
+
+      component.firstCollapsed.set(true);
+      refresh();
+
+      expect(host.hasAttribute('data-folding')).toBe(true);
+    });
+
+    it('stops once the panes have arrived', () => {
+      const { host, root, panels, refresh } = createHost(collapsible);
+      clickCollapse(root);
+      refresh();
+
+      must(panels()[0], 'panel 0').dispatchEvent(
+        Object.assign(new Event('transitionend', { bubbles: true }), {
+          propertyName: 'flex-basis',
+        }),
+      );
+      refresh();
+
+      expect(host.hasAttribute('data-folding')).toBe(false);
+    });
+
+    it('does not wait for a slide when folding changes no size', () => {
+      const { host, component, refresh } = createHost((h) => {
+        collapsible(h);
+        h.firstCollapsedSize.set(300);
+      });
+
+      component.firstCollapsed.set(true);
+      refresh();
+
+      expect(host.hasAttribute('data-folding')).toBe(false);
+    });
+
+    it('never folds with motion from the keyboard', () => {
+      const { host, handle, refresh } = createHost(collapsible);
+
+      key(handle(), 'Enter');
+      refresh();
+
+      expect(host.hasAttribute('data-folding')).toBe(false);
+    });
+
+    it('is over as soon as a handle is dragged', () => {
+      const { host, root, handle, refresh } = createHost(collapsible);
+      clickCollapse(root);
+      clickCollapse(root);
+      refresh();
+
+      pointer(handle(), 'pointerdown', { x: 300 });
+      refresh();
+
+      expect(host.hasAttribute('data-folding')).toBe(false);
+    });
+  });
+
+  describe('double click on a handle', () => {
+    const doubleClick = (target: HTMLElement) =>
+      target.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+
+    it('restores the declared sizes and reports the change', () => {
+      const { component, handle, sizes, refresh } = createHost();
+      key(handle(), 'ArrowRight', true);
+      refresh();
+      component.log.length = 0;
+
+      doubleClick(handle());
+      refresh();
+
+      expect(sizes()).toEqual([300, 700]);
+      expect(component.sizes()).toEqual([300, 700]);
+      expect(component.log).toEqual(['start', 'resize', 'end']);
+    });
+
+    it('stays silent when the sizes are already the declared ones', () => {
+      const { component, handle } = createHost();
+
+      doubleClick(handle());
+
+      expect(component.log).toEqual([]);
+    });
+
+    it('does nothing on a handle that cannot move', () => {
+      const { component, handle, sizes, refresh } = createHost((h) =>
+        h.firstResizable.set(false),
+      );
+      component.sizes.set([500, 500]);
+      refresh();
+
+      doubleClick(handle());
+      refresh();
+
+      expect(sizes()).toEqual([500, 500]);
+    });
+  });
+
   describe('persistence', () => {
     it('saves the layout under the storage key and restores it', () => {
       const first = createHost((h) => h.storageKey.set('layout'));
@@ -744,6 +968,13 @@ describe('AndesSplitter', () => {
 
     it('never lets a selector continue on a line that starts with a combinator', () => {
       expect(css).not.toMatch(/^\s*[>+~]/m);
+    });
+
+    it('animates and clips the panes only while folding, and never with reduced motion', () => {
+      expect(css).toMatch(
+        /@media \(prefers-reduced-motion: no-preference\)\s*\{\s*:host\(\[data-folding\]\) > \.andes-splitter__panel\s*\{\s*overflow: hidden;\s*transition: flex-basis/,
+      );
+      expect(css.match(/\[data-folding\]/g)).toHaveLength(1);
     });
 
     it('turns transitions off for reduced motion', () => {

@@ -21,6 +21,8 @@ export interface AndesSplitterBounds {
 }
 
 const EPSILON = 0.01;
+/** How close, in pixels, a drag has to come to a snap size to be held on it. */
+const SNAP_DISTANCE = 10;
 
 /** Turns a size specification into pixels; `undefined` means "take what is left" (`auto`). */
 export function parseSplitterSize(
@@ -178,6 +180,43 @@ export function rescaleSizes(
   const scale = open > 0 ? target / open : 1;
   const scaled = previous.map((size, i) => (frozen[i] ? size : size * scale));
   return fitSizes(scaled, bounds, frozen, available);
+}
+
+/**
+ * Adjusts a drag of the handle after panel `index` so it lands on a snap size of either
+ * neighbour when one is within reach. `snaps` holds the sizes of the pane before the handle and
+ * of the pane after it.
+ */
+export function snapDelta(
+  start: readonly number[],
+  index: number,
+  delta: number,
+  snaps: readonly (readonly AndesSplitterSize[] | undefined)[],
+  available: number,
+): number {
+  const size = sizeAt(start, index);
+  const pair = size + sizeAt(start, index + 1);
+  const pixels = (values: readonly AndesSplitterSize[] | undefined) =>
+    (values ?? []).flatMap((value) => {
+      const parsed = parseSplitterSize(value, available);
+      return parsed === undefined ? [] : [parsed];
+    });
+  // Every point is expressed as a size of the pane before the handle.
+  const points = [
+    ...pixels(snaps[0]),
+    ...pixels(snaps[1]).map((point) => pair - point),
+  ];
+  const target = size + delta;
+  let best = target;
+  let reach = SNAP_DISTANCE;
+  for (const point of points) {
+    const distance = Math.abs(point - target);
+    if (distance <= reach) {
+      best = point;
+      reach = distance;
+    }
+  }
+  return best - size;
 }
 
 /**

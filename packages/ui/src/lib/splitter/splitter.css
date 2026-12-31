@@ -34,6 +34,17 @@
   overflow: hidden;
 }
 
+/* Folding and unfolding a pane is the only time the panes move on their own: a drag has to
+   track the pointer exactly, and keyboard moves are immediate. The clipping lives here too:
+   without motion no transition ends, so nothing would lift it. */
+@media (prefers-reduced-motion: no-preference) {
+  :host([data-folding]) > .andes-splitter__panel {
+    overflow: hidden;
+    transition: flex-basis var(--andes-motion-duration-slow, 200ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
+  }
+}
+
 /* While a handle is dragged the panes stop reacting to the pointer (iframes, text) and nothing
    can be selected. */
 :host([data-dragging]) {

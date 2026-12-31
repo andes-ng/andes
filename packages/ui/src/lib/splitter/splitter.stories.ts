@@ -1,24 +1,19 @@
-import { signal } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button';
+import {
+  SPLITTER_FRAME as frame,
+  SPLITTER_MUTED as muted,
+  SPLITTER_PANE as pane,
+} from '../../testing/splitter-story-kit';
 import { AndesSplitter } from './splitter';
 import { AndesSplitterPanel } from './splitter-panel';
-
-const frame =
-  'height: 280px; width: 100%; border: 1px solid var(--andes-color-border, #d1d5db); border-radius: var(--andes-radius-md, 0.375rem); overflow: hidden; background: var(--andes-color-background, #fff);';
-const pane =
-  'padding: 12px 16px; font-size: 0.875rem; line-height: 1.375rem; color: var(--andes-color-foreground, #0f172a);';
-const muted = 'color: var(--andes-color-muted-foreground, #64748b);';
 
 const meta: Meta<AndesSplitter> = {
   title: 'Layout/Splitter/Basics/Splitter',
   component: AndesSplitter,
   tags: ['autodocs'],
   decorators: [
-    moduleMetadata({
-      imports: [AndesButton, AndesSplitter, AndesSplitterPanel],
-    }),
+    moduleMetadata({ imports: [AndesSplitter, AndesSplitterPanel] }),
   ],
   parameters: { layout: 'padded' },
   argTypes: {
@@ -27,6 +22,8 @@ const meta: Meta<AndesSplitter> = {
       options: ['horizontal', 'vertical'],
     },
     lazy: { control: 'boolean' },
+    step: { control: 'number' },
+    stackBelow: { control: 'number' },
     storageKey: { control: 'text' },
   },
   args: { orientation: 'horizontal', lazy: false },
@@ -36,7 +33,7 @@ const meta: Meta<AndesSplitter> = {
       <div style="${frame}">
         <andes-splitter [orientation]="orientation" [lazy]="lazy">
           <andes-splitter-panel size="30%" min="140" max="60%">
-            <div style="${pane}"><strong>Orders</strong><p style="${muted}">Drag the line, or focus it and use the arrow keys (Shift for bigger steps, Home and End for the limits).</p></div>
+            <div style="${pane}"><strong>Orders</strong><p style="${muted}">Drag the line, or focus it and use the arrow keys (Shift for bigger steps, Home and End for the limits). A double click puts the sizes back.</p></div>
           </andes-splitter-panel>
           <andes-splitter-panel min="200">
             <div style="${pane}"><strong>Order 10482</strong><p style="${muted}">Customer, lines, totals and the activity log live here.</p></div>
@@ -93,88 +90,6 @@ export const Lazy: Story = {
       },
     },
   },
-};
-
-/** `min` and `max` (pixels or percentages) bound a pane, and `[resizable]="false"` pins one so its handle cannot be dragged. */
-export const Limits: Story = {
-  render: () => ({
-    template: `
-      <div style="display: grid; gap: 1rem;">
-        <div style="${frame}">
-          <andes-splitter>
-            <andes-splitter-panel size="50%" min="25%" max="75%"><div style="${pane}">Between 25% and 75%</div></andes-splitter-panel>
-            <andes-splitter-panel><div style="${pane}">Takes whatever is left</div></andes-splitter-panel>
-          </andes-splitter>
-        </div>
-        <div style="${frame}">
-          <andes-splitter>
-            <andes-splitter-panel size="180" [resizable]="false"><div style="${pane}">Fixed rail - its handle cannot be dragged.</div></andes-splitter-panel>
-            <andes-splitter-panel><div style="${pane}">Flexible area</div></andes-splitter-panel>
-          </andes-splitter>
-        </div>
-      </div>`,
-  }),
-};
-
-/** A pane that collapses to nothing (with `[(collapsed)]` driven from outside), one that collapses to a narrow rail, and collapsible panes on both sides. */
-export const Collapsible: Story = {
-  render: () => ({
-    props: { collapsed: signal(false) },
-    template: `
-      <div style="display: grid; gap: 1rem;">
-        <div style="${frame}">
-          <andes-splitter>
-            <andes-splitter-panel size="240" min="160" collapsible [collapsedSize]="0" [(collapsed)]="collapsed">
-              <div style="${pane}"><strong>Navigation</strong><p style="${muted}">Use the button on the handle, or press Enter while it is focused.</p></div>
-            </andes-splitter-panel>
-            <andes-splitter-panel><div style="${pane}">Main content</div></andes-splitter-panel>
-          </andes-splitter>
-        </div>
-        <p style="${pane} margin: 0;">Navigation is {{ collapsed() ? 'collapsed' : 'open' }}.</p>
-        <div style="${frame}">
-          <andes-splitter>
-            <andes-splitter-panel size="220" min="160" collapsible [collapsedSize]="48" [collapsed]="true">
-              <div style="${pane} white-space: nowrap;">Workspaces</div>
-            </andes-splitter-panel>
-            <andes-splitter-panel><div style="${pane}">A collapsed pane can keep a narrow rail.</div></andes-splitter-panel>
-          </andes-splitter>
-        </div>
-        <div style="${frame}">
-          <andes-splitter>
-            <andes-splitter-panel size="22%" min="120" collapsible><div style="${pane}">Left</div></andes-splitter-panel>
-            <andes-splitter-panel><div style="${pane}">Centre</div></andes-splitter-panel>
-            <andes-splitter-panel size="22%" min="120" collapsible><div style="${pane}">Right</div></andes-splitter-panel>
-          </andes-splitter>
-        </div>
-      </div>`,
-  }),
-};
-
-export const ControlledSizes: Story = {
-  render: () => ({
-    props: { sizes: signal<number[] | undefined>(undefined), log: signal('') },
-    template: `
-      <div style="${frame}">
-        <andes-splitter [(sizes)]="sizes" (resizeEnd)="log.set('Released at ' + $event.sizes.map(s => s.toFixed(0)).join(' / ') + ' px')">
-          <andes-splitter-panel size="40%" min="120"><div style="${pane}">A</div></andes-splitter-panel>
-          <andes-splitter-panel min="120"><div style="${pane}">B</div></andes-splitter-panel>
-        </andes-splitter>
-      </div>
-      <p style="${pane}">Sizes: {{ sizes()?.join(' / ') }} px. {{ log() }}</p>
-      <andes-button size="sm" variant="outline" style="margin-inline-start:16px" (click)="sizes.set([200, 400])">Set 200 / 400</andes-button>`,
-  }),
-};
-
-export const Persisted: Story = {
-  render: () => ({
-    template: `
-      <div style="${frame}">
-        <andes-splitter storageKey="storybook-orders-layout">
-          <andes-splitter-panel size="35%" min="140" collapsible><div style="${pane}">Resize or collapse me, then reload the page: the layout is restored from <code>storageKey</code>.</div></andes-splitter-panel>
-          <andes-splitter-panel><div style="${pane}">Detail</div></andes-splitter-panel>
-        </andes-splitter>
-      </div>`,
-  }),
 };
 
 export const RightToLeft: Story = {

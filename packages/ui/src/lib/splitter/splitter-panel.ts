@@ -30,6 +30,8 @@ export class AndesSplitterPanel {
   readonly min = input<AndesSplitterSize>(undefined);
   /** Largest size the pane may be dragged to (pixels or a share). */
   readonly max = input<AndesSplitterSize>(undefined);
+  /** Sizes (pixels or shares) the pane is held on when a drag comes close to them. */
+  readonly snap = input<readonly AndesSplitterSize[] | undefined>(undefined);
   /** Lets the pane fold away to `collapsedSize` through the handle button or Enter. */
   readonly collapsible = input(false, { transform: booleanAttribute });
   /** Size, in pixels, a collapsed pane keeps. */

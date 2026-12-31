@@ -11,6 +11,7 @@ import {
   rescaleSizes,
   resizePair,
   resolveSizes,
+  snapDelta,
   writeStoredLayout,
   type AndesSplitterBounds,
   type AndesSplitterPanelSpec,
@@ -263,5 +264,25 @@ describe('stored layout', () => {
     localStorage.setItem('andes-splitter:bad', '{oops');
     expect(readStoredLayout(window, 'bad', 2)).toBeNull();
     expect(readStoredLayout(window, 'missing', 2)).toBeNull();
+  });
+});
+
+describe('snapDelta', () => {
+  const pair = [300, 700];
+
+  it('pulls the pane before the handle onto one of its snap sizes', () => {
+    expect(snapDelta(pair, 0, 96, [['40%'], undefined], 1000)).toBe(100);
+  });
+
+  it('pulls the pane after the handle onto one of its snap sizes', () => {
+    expect(snapDelta(pair, 0, 195, [undefined, [500]], 1000)).toBe(200);
+  });
+
+  it('takes the closest of the points in reach', () => {
+    expect(snapDelta(pair, 0, 102, [[395, 404], undefined], 1000)).toBe(104);
+  });
+
+  it('leaves the move alone when no point is in reach', () => {
+    expect(snapDelta(pair, 0, 50, [['40%', 'auto'], [500]], 1000)).toBe(50);
   });
 });

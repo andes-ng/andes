@@ -10,15 +10,17 @@
   position: relative;
   display: inline;
   font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.375rem;
-  font-weight: 400;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
+  font-weight: var(--andes-font-weight-regular, 400);
   color: var(--andes-color-foreground);
+  /* Read by the underlines here and by the anchor of andes-link, which renders inside. */
+  --_andes-typography-underline-offset: 0.15em;
 }
 
 :host([data-size='sm']) {
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
 }
 
 :host(.andes-typography--title),
@@ -27,43 +29,34 @@
 }
 
 :host(.andes-typography--title) {
-  margin-block: 0 var(--andes-typography-margin, 0.5em);
-  font-weight: 600;
-}
-
-:host(.andes-typography--paragraph) {
-  margin-block: 0 var(--andes-typography-margin, 1em);
-}
-
-:host(.andes-typography--title:last-child),
-:host(.andes-typography--paragraph:last-child) {
-  margin-block-end: 0;
+  font-weight: var(--andes-font-weight-semibold, 600);
 }
 
 /* Type scale: 24 / 20 / 18 / 16 / 14. */
 :host(.andes-typography--title[data-level='1']) {
-  font-size: 1.5rem;
-  line-height: 2rem;
+  font-size: var(--andes-font-size-2xl, 1.5rem);
+  line-height: var(--andes-line-height-2xl, 2rem);
 }
 
 :host(.andes-typography--title[data-level='2']) {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
+  font-size: var(--andes-font-size-xl, 1.25rem);
+  line-height: var(--andes-line-height-xl, 1.75rem);
 }
 
 :host(.andes-typography--title[data-level='3']) {
-  font-size: 1.125rem;
-  line-height: 1.625rem;
+  --_andes-typography-level-3-line: 1.625rem;
+  font-size: var(--andes-font-size-lg, 1.125rem);
+  line-height: var(--_andes-typography-level-3-line);
 }
 
 :host(.andes-typography--title[data-level='4']) {
-  font-size: 1rem;
-  line-height: 1.5rem;
+  font-size: var(--andes-font-size-md, 1rem);
+  line-height: var(--andes-line-height-md, 1.5rem);
 }
 
 :host(.andes-typography--title[data-level='5']) {
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
 }
 
 /* Colour types. The buttons inside inherit the colour as their resting colour. */
@@ -109,9 +102,15 @@
   align-items: flex-end;
 }
 
+/* Once expanded the text is not a box to sit beside: the toggle follows the last word. */
+:host(.andes-typography--ellipsis[data-state='expanded']) {
+  display: block;
+}
+
 /* --- Text element -------------------------------------------------------------------------- */
 
 .andes-typography__text {
+  display: inline;
   margin: 0;
   padding: 0;
   font: inherit;
@@ -139,7 +138,7 @@
 }
 
 .andes-typography__text--expanded {
-  display: block;
+  display: inline;
   overflow: visible;
   text-overflow: clip;
   white-space: normal;
@@ -154,14 +153,14 @@
 }
 
 .andes-typography__text--trigger:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* --- Modifiers ----------------------------------------------------------------------------- */
 
 .andes-typography__strong {
-  font-weight: 600;
+  font-weight: var(--andes-font-weight-semibold, 600);
 }
 
 .andes-typography__italic {
@@ -170,7 +169,7 @@
 
 .andes-typography__underline {
   text-decoration: underline;
-  text-underline-offset: 0.15em;
+  text-underline-offset: var(--_andes-typography-underline-offset);
 }
 
 .andes-typography__deleted {
@@ -178,7 +177,7 @@
 }
 
 .andes-typography__mark {
-  padding-inline: 0.125em;
+  padding-inline: var(--andes-em-0-125, 0.125em);
   border-radius: var(--andes-radius-sm);
   background-color: color-mix(
     in srgb,
@@ -188,29 +187,24 @@
   color: inherit;
 }
 
-.andes-typography__code {
-  margin-inline: 0.1em;
-  padding: 0.1em 0.4em;
-  border: 1px solid var(--andes-color-border);
+.andes-typography__code,
+.andes-typography__kbd {
+  --_andes-typography-chip-inset: 0.1em;
+  --_andes-typography-chip-inline: 0.4em;
+  --_andes-typography-chip-size: 0.85em;
+  margin-inline: var(--_andes-typography-chip-inset);
+  padding: var(--_andes-typography-chip-inset)
+    var(--_andes-typography-chip-inline);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--andes-radius-sm);
   background-color: var(--andes-color-muted);
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-  font-size: 0.85em;
+  font-family: var(--andes-font-family-mono), monospace;
+  font-size: var(--_andes-typography-chip-size);
   line-height: 1;
 }
 
 .andes-typography__kbd {
-  margin-inline: 0.1em;
-  padding: 0.1em 0.4em;
-  border: 1px solid var(--andes-color-border);
-  border-block-end-width: 2px;
-  border-radius: var(--andes-radius-sm);
-  background-color: var(--andes-color-muted);
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-  font-size: 0.85em;
-  line-height: 1;
+  border-block-end-width: var(--andes-px-2, 2px);
 }
 
 /* --- Buttons ------------------------------------------------------------------------------- */
@@ -232,39 +226,46 @@
 
 .andes-typography__action:focus-visible,
 .andes-typography__expander:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 .andes-typography__action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 1.375rem;
-  block-size: 1.375rem;
-  margin-inline-start: 0.25rem;
+  inline-size: var(--andes-size-5-5, 1.375rem);
+  block-size: var(--andes-size-5-5, 1.375rem);
+  margin-inline-start: var(--andes-size-1, 0.25rem);
   padding: 0;
   border-radius: var(--andes-radius-sm);
   color: var(--andes-color-muted-foreground);
   vertical-align: middle;
 }
 
-.andes-typography__action:hover {
-  background-color: var(--andes-color-accent);
-  color: var(--andes-color-foreground);
+@media (hover: hover) {
+  .andes-typography__action:hover {
+    background-color: var(--andes-color-accent);
+    color: var(--andes-color-foreground);
+  }
 }
 
 /* The copy, copied and edit glyphs are lucide icons in an `ng-icon`; as a flex box the svg
    never sits on a text baseline, so it fills its 14px box exactly. */
 .andes-typography__action ng-icon {
   display: flex;
-  inline-size: 0.875rem;
-  block-size: 0.875rem;
+  inline-size: var(--andes-size-3-5, 0.875rem);
+  block-size: var(--andes-size-3-5, 0.875rem);
 }
 
-.andes-typography__action--done,
-.andes-typography__action--done:hover {
+.andes-typography__action--done {
   color: var(--andes-color-success-text, var(--andes-color-success));
+}
+
+@media (hover: hover) {
+  .andes-typography__action--done:hover {
+    color: var(--andes-color-success-text, var(--andes-color-success));
+  }
 }
 
 .andes-typography__action:disabled,
@@ -274,25 +275,27 @@
 }
 
 .andes-typography__expander {
-  margin-inline-start: 0.25rem;
+  margin-inline-start: var(--andes-size-1, 0.25rem);
   padding: 0;
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
   border-radius: var(--andes-radius-sm);
   color: var(--andes-color-primary-text, var(--andes-color-primary));
 }
 
-.andes-typography__expander:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+@media (hover: hover) {
+  .andes-typography__expander:hover {
+    text-decoration: underline;
+    text-underline-offset: var(--_andes-typography-underline-offset);
+  }
 }
 
 /* Announces the copy result to assistive tech without taking any room. */
 .andes-typography__status {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
@@ -307,8 +310,8 @@
   display: block;
   flex: 1 1 auto;
   min-width: 0;
-  margin-block: -0.3125rem;
-  margin-inline-start: -0.75rem;
+  margin-block: calc(-1 * var(--andes-size-1-25, 0.3125rem));
+  margin-inline-start: calc(-1 * var(--andes-size-3, 0.75rem));
 }
 
 .andes-typography__field {
@@ -316,8 +319,8 @@
   box-sizing: border-box;
   inline-size: 100%;
   margin: 0;
-  padding: 0.25rem 0.6875rem;
-  border: 1px solid var(--andes-color-input);
+  padding: var(--andes-size-1, 0.25rem) var(--andes-size-2-75, 0.6875rem);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-input);
   border-radius: var(--andes-radius-md);
   outline: 0;
   background-color: var(--andes-color-background);
@@ -328,36 +331,38 @@
   resize: none;
   overflow-y: auto;
   transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease;
+    border-color var(--andes-motion-duration-mid, 150ms) ease,
+    box-shadow var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 .andes-typography__field--fixed {
   resize: vertical;
 }
 
-.andes-typography__field:hover {
-  border-color: color-mix(
-    in srgb,
-    var(--andes-color-primary) 65%,
-    var(--andes-color-input)
-  );
+@media (hover: hover) {
+  .andes-typography__field:hover {
+    border-color: color-mix(
+      in srgb,
+      var(--andes-color-primary) 65%,
+      var(--andes-color-input)
+    );
+  }
 }
 
 .andes-typography__field:focus {
   border-color: var(--andes-color-primary);
-  box-shadow: 0 0 0 2px
+  box-shadow: 0 0 0 var(--andes-px-2, 2px)
     color-mix(in srgb, var(--andes-color-primary) 20%, transparent);
   outline: none;
 }
 
 .andes-typography__count {
   display: block;
-  margin-block-start: 0.25rem;
-  margin-inline-start: 0.75rem;
-  font-size: 0.75rem;
-  line-height: 1.25rem;
+  margin-block-start: var(--andes-size-1, 0.25rem);
+  margin-inline-start: var(--andes-size-3, 0.75rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
   color: var(--andes-color-muted-foreground);
   text-align: end;
 }
@@ -366,21 +371,21 @@
 
 .andes-typography__tooltip {
   position: absolute;
-  inset-block-end: calc(100% + 0.25rem);
+  inset-block-end: calc(100% + var(--andes-size-1, 0.25rem));
   inset-inline-start: 0;
   z-index: var(--andes-z-index-tooltip, 1070);
   box-sizing: border-box;
   inline-size: max-content;
-  max-inline-size: min(24rem, 90vw);
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--andes-color-border);
+  max-inline-size: min(var(--andes-size-96, 24rem), 90vw);
+  padding: var(--andes-size-1, 0.25rem) var(--andes-size-2, 0.5rem);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--andes-radius-sm);
   background-color: var(--andes-color-popover);
-  box-shadow: var(--andes-shadow-md, 0 4px 6px rgb(0 0 0 / 0.12));
+  box-shadow: var(--andes-shadow-md);
   color: var(--andes-color-popover-foreground);
-  font-size: 0.75rem;
-  line-height: 1.25rem;
-  font-weight: 400;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+  font-weight: var(--andes-font-weight-regular, 400);
   text-align: start;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -392,13 +397,13 @@
 /* Flipped below the text when there is no room above it. */
 .andes-typography__tooltip--bottom {
   inset-block-end: auto;
-  inset-block-start: calc(100% + 0.25rem);
+  inset-block-start: calc(100% + var(--andes-size-1, 0.25rem));
 }
 
 @keyframes andes-typography-tooltip-in {
   from {
     opacity: 0;
-    transform: translateY(2px);
+    transform: translateY(var(--andes-px-2, 2px));
   }
 }
 

@@ -2814,6 +2814,21 @@ interface AndesInputVisibilityIconContext
   .$implicit
 function andesIsoDate
 function andesIsTreeDescendantOrSelf
+class AndesLink
+  .copied
+  .copyable
+  .disabled
+  .download
+  .ellipsis
+  .expanded
+  .external
+  .externalLabel
+  .href
+  .rel
+  .size
+  .target
+  .truncated
+  .type
 interface AndesLinkedForm
   .canSubmit
   .name
@@ -3463,6 +3478,32 @@ interface AndesPaginationTotalContext
   .total
 type AndesPaginationVariant
 type AndesPaletteColor
+class AndesParagraph
+  .as
+  .code
+  .copied
+  .copy
+  .copyable
+  .delete
+  .disabled
+  .edit
+  .editCancel
+  .editChange
+  .editable
+  .editing
+  .ellipsis
+  .expanded
+  .italic
+  .keyboard
+  .mark
+  .save
+  .size
+  .startEdit
+  .strong
+  .text
+  .truncated
+  .type
+  .underline
 type AndesPickerType
 class AndesPopconfirm
   .actionsOn
@@ -5402,6 +5443,32 @@ interface AndesTagSemanticProps
   .variant
 type AndesTagStyles
 type AndesTagVariant
+class AndesText
+  .as
+  .code
+  .copied
+  .copy
+  .copyable
+  .delete
+  .disabled
+  .edit
+  .editCancel
+  .editChange
+  .editable
+  .editing
+  .ellipsis
+  .expanded
+  .italic
+  .keyboard
+  .mark
+  .save
+  .size
+  .startEdit
+  .strong
+  .text
+  .truncated
+  .type
+  .underline
 class AndesTextarea
   .ariaDescribedby
   .ariaInvalid
@@ -5499,6 +5566,34 @@ interface AndesTimeOptions
   .showSecond
   .use12Hours
 type AndesTimeUnit
+class AndesTitle
+  .as
+  .code
+  .copied
+  .copy
+  .copyable
+  .delete
+  .disabled
+  .edit
+  .editCancel
+  .editChange
+  .editable
+  .editing
+  .ellipsis
+  .expanded
+  .italic
+  .keyboard
+  .level
+  .mark
+  .save
+  .size
+  .startEdit
+  .strong
+  .text
+  .truncated
+  .type
+  .underline
+type AndesTitleLevel
 interface AndesToast
   .action
   .actions
@@ -6145,6 +6240,30 @@ interface AndesTreeTextSegment
   .match
   .text
 function andesTreeTitleMatches
+interface AndesTypographyAutoSize
+  .maxRows
+  .minRows
+interface AndesTypographyCopyConfig
+  .copiedLabel
+  .label
+  .text
+  .tooltip
+interface AndesTypographyEditConfig
+  .autoSize
+  .fieldLabel
+  .label
+  .maxLength
+  .text
+  .triggerType
+interface AndesTypographyEllipsisConfig
+  .collapseText
+  .expandText
+  .expandable
+  .rows
+  .tooltip
+type AndesTypographySize
+type AndesTypographyTag
+type AndesTypographyType
 class AndesUpload
   .abortFile
   .accept

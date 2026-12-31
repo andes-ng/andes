@@ -10,15 +10,17 @@
   transition: color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
-.andes-link:hover {
-  color: var(--andes-color-primary-hover, var(--andes-color-primary));
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+@media (hover: hover) {
+  .andes-link:hover {
+    color: var(--andes-color-primary-hover, var(--andes-color-primary));
+    text-decoration: underline;
+    text-underline-offset: var(--_andes-typography-underline-offset);
+  }
 }
 
 .andes-link:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* A semantic type replaces the link colour with the type's colour. */
@@ -35,10 +37,10 @@
 
 .andes-link__external {
   display: inline-flex;
-  inline-size: 0.875em;
-  block-size: 0.875em;
-  margin-inline-start: 0.2em;
-  vertical-align: -0.1em;
+  inline-size: var(--andes-em-0-875, 0.875em);
+  block-size: var(--andes-em-0-875, 0.875em);
+  margin-inline-start: var(--andes-size-0-75, 0.1875rem);
+  vertical-align: calc(-1 * var(--andes-em-0-125, 0.125em));
 }
 
 @media (prefers-reduced-motion: reduce) {

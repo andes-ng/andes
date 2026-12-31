@@ -77,7 +77,7 @@ async function writeToClipboard(doc: Document, text: string): Promise<boolean> {
   doc.body.appendChild(field);
   field.select();
   field.setSelectionRange(0, text.length);
-  let copied = false;
+  let copied: boolean;
   try {
     copied = doc.execCommand('copy');
   } catch {
@@ -300,6 +300,11 @@ export abstract class AndesTypographyBase {
 
   protected readonly announcement = computed(() =>
     this.copiedState() ? (this.copyConfig()?.copiedLabel ?? '') : '',
+  );
+
+  /** `disabled`, or wearing its colour: that look has to be told as well as shown. */
+  protected readonly unavailable = computed(
+    () => this.disabled() || this.type() === 'disabled',
   );
 
   protected readonly textTabindex = computed(() =>

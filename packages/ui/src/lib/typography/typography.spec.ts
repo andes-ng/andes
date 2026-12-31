@@ -248,11 +248,20 @@ describe('typography', () => {
 
     it('sets the type scale and weight on the host', () => {
       const scale: Record<string, [string, string]> = {
-        '1': ['1.5rem', '2rem'],
-        '2': ['1.25rem', '1.75rem'],
-        '3': ['1.125rem', '1.625rem'],
-        '4': ['1rem', '1.5rem'],
-        '5': ['0.875rem', '1.375rem'],
+        '1': ['--andes-font-size-2xl, 1.5rem', '--andes-line-height-2xl, 2rem'],
+        '2': [
+          '--andes-font-size-xl, 1.25rem',
+          '--andes-line-height-xl, 1.75rem',
+        ],
+        '3': [
+          '--andes-font-size-lg, 1.125rem',
+          '--_andes-typography-level-3-line',
+        ],
+        '4': ['--andes-font-size-md, 1rem', '--andes-line-height-md, 1.5rem'],
+        '5': [
+          '--andes-font-size-sm, 0.875rem',
+          '--andes-text-line-height, 1.375rem',
+        ],
       };
       for (const [level, [size, line]] of Object.entries(scale)) {
         const rule = css.match(
@@ -260,11 +269,12 @@ describe('typography', () => {
             `:host\\(\\.andes-typography--title\\[data-level='${level}'\\]\\)\\s*\\{([^}]*)\\}`,
           ),
         )?.[1];
-        expect(rule).toContain(`font-size: ${size}`);
-        expect(rule).toContain(`line-height: ${line}`);
+        expect(rule).toContain(`font-size: var(${size})`);
+        expect(rule).toContain(`line-height: var(${line})`);
       }
+      expect(css).toContain('--_andes-typography-level-3-line: 1.625rem');
       expect(css).toMatch(
-        /:host\(\.andes-typography--title\)\s*\{[^}]*font-weight: 600/,
+        /:host\(\.andes-typography--title\)\s*\{[^}]*font-weight: var\(--andes-font-weight-semibold, 600\)/,
       );
     });
   });
@@ -301,6 +311,18 @@ describe('typography', () => {
       expect(text().getAttribute('data-type')).toBe('danger');
       expect(text().getAttribute('data-size')).toBe('sm');
       expect(text().hasAttribute('data-disabled')).toBe(true);
+      expect(
+        el
+          .querySelector('.andes-typography__text')
+          ?.getAttribute('aria-disabled'),
+      ).toBe('true');
+    });
+
+    it('tells assistive tech that a text in the disabled colour is unavailable', () => {
+      const { fixture, host, el } = setup(TextHostComponent);
+      host.type.set('disabled');
+      fixture.detectChanges();
+
       expect(
         el
           .querySelector('.andes-typography__text')
@@ -1162,10 +1184,10 @@ describe('typography', () => {
   describe('stylesheet contract', () => {
     it('sets the body text to 14px / 22px and the small size to 12px / 20px', () => {
       expect(css).toMatch(
-        /:host\s*\{[^}]*font-size: 0\.875rem;[^}]*line-height: 1\.375rem/,
+        /:host\s*\{[^}]*font-size: var\(--andes-font-size-sm, 0\.875rem\);[^}]*line-height: var\(--andes-text-line-height, 1\.375rem\)/,
       );
       expect(css).toMatch(
-        /:host\(\[data-size='sm'\]\)\s*\{[^}]*font-size: 0\.75rem;[^}]*line-height: 1\.25rem/,
+        /:host\(\[data-size='sm'\]\)\s*\{[^}]*font-size: var\(--andes-font-size-xs, 0\.75rem\);[^}]*line-height: var\(--andes-line-height-sm, 1\.25rem\)/,
       );
     });
 
@@ -1189,10 +1211,10 @@ describe('typography', () => {
       )?.[1];
 
       expect(focus).toContain('border-color: var(--andes-color-primary)');
-      expect(focus).toContain('0 0 0 2px');
+      expect(focus).toContain('0 0 0 var(--andes-px-2, 2px)');
       expect(focus).toContain('outline: none');
       expect(css).toMatch(
-        /\.andes-typography__field\s*\{[^}]*border: 1px solid var\(--andes-color-input\)/,
+        /\.andes-typography__field\s*\{[^}]*border: var\(--andes-px-1, 1px\) solid var\(--andes-color-input\)/,
       );
     });
 

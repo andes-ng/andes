@@ -71,7 +71,7 @@
 }
 
 :host([data-plain]) .andes-divider__text {
-  font-weight: 400;
+  font-weight: var(--andes-font-weight-regular, 400);
   color: var(--andes-color-muted-foreground);
 }
 

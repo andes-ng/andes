@@ -37,11 +37,13 @@ const ALIGN_OFFSET = -4;
 
 function submenuPositioning(
   offset: readonly [number, number] | null | undefined,
+  direction: 'ltr' | 'rtl',
 ): AndesOverlayAnchoredPositioning {
   const [x, y] = offset ?? [0, 0];
   return {
     kind: 'anchored',
-    side: 'right',
+    // Sides are physical, so the inline end is named here.
+    side: direction === 'rtl' ? 'left' : 'right',
     align: 'start',
     sideOffset: SIDE_OFFSET + x,
     alignOffset: ALIGN_OFFSET + y,
@@ -122,6 +124,9 @@ export class AndesDropdownMenuSub
   private readonly contentTemplate =
     viewChild.required<TemplateRef<unknown>>('contentTemplate');
 
+  /** The way the trigger row reads, taken each time the panel opens. */
+  private readonly rowDirection = signal<'ltr' | 'rtl'>('ltr');
+
   /** Whether the submenu's panel is open. */
   readonly isOpen: Signal<boolean> = this.overlay.isOpen;
 
@@ -143,7 +148,7 @@ export class AndesDropdownMenuSub
   constructor() {
     this.overlay.configure({
       ...andesOverlayPreset('menu'),
-      positioning: submenuPositioning(undefined),
+      positioning: submenuPositioning(undefined, 'ltr'),
       autoFocus: 'none',
       closeOnEscape: false,
       closeOnOutsideClick: false,
@@ -151,7 +156,10 @@ export class AndesDropdownMenuSub
 
     effect(() =>
       this.overlay.configure({
-        positioning: submenuPositioning(this.popupOffset()),
+        positioning: submenuPositioning(
+          this.popupOffset(),
+          this.rowDirection(),
+        ),
       }),
     );
 
@@ -196,7 +204,15 @@ export class AndesDropdownMenuSub
       return;
     }
     this.parent.childOpened(this);
-    this.overlay.configure({ restoreFocus: true });
+    const trigger = this.triggerRef()?.element;
+    const style =
+      trigger && this.document.defaultView?.getComputedStyle(trigger);
+    this.rowDirection.set(style?.direction === 'rtl' ? 'rtl' : 'ltr');
+    // Set here too: the effect above would only run after the panel is placed.
+    this.overlay.configure({
+      restoreFocus: true,
+      positioning: submenuPositioning(this.popupOffset(), this.rowDirection()),
+    });
     this.overlay.open(this.contentTemplate());
     if (focusFirst) {
       // The panel's items are only laid out (and so focusable) after it renders.

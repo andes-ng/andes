@@ -7,6 +7,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   DOCUMENT,
   forwardRef,
@@ -49,8 +50,10 @@ import { AndesDropdownMenuLevel } from './dropdown-menu-types';
     class: 'andes-dropdown-menu__content andes-dropdown-menu__sub-content',
     '[attr.aria-labelledby]': 'sub.triggerId()',
     // Always opens to the inline end, top-aligned with its trigger row; `data-side`
-    // steers the entry drift (see `AndesDropdownMenuContent.placement`).
-    'data-side': 'right',
+    // steers the entry drift (see `AndesDropdownMenuContent.placement`). The panel
+    // lives in `<body>`, so the trigger's direction is written on it.
+    '[attr.dir]': 'direction()',
+    '[attr.data-side]': "direction() === 'rtl' ? 'left' : 'right'",
     'data-align': 'start',
     '(pointerenter)': 'onPointerEnter()',
     '(pointerleave)': 'root.pointerLeft()',
@@ -61,6 +64,17 @@ export class AndesDropdownMenuSubContent {
   protected readonly sub = inject(AndesDropdownMenuSub);
   private readonly navigation = inject(AndesListNavigation);
   private readonly document = inject(DOCUMENT);
+  /**
+   * The way the trigger row reads. Read again on each opening: this panel is projected
+   * content, so it is created long before it is shown.
+   */
+  protected readonly direction = computed<'ltr' | 'rtl'>(() => {
+    this.sub.isOpen();
+    const trigger = this.document.getElementById(this.sub.triggerId() ?? '');
+    const style =
+      trigger && this.document.defaultView?.getComputedStyle(trigger);
+    return style?.direction === 'rtl' ? 'rtl' : 'ltr';
+  });
 
   constructor() {
     const overlay = inject(AndesOverlayPrimitive);

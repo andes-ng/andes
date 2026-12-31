@@ -8,6 +8,7 @@ import {
   provideAndesOverlay,
 } from '@andes-ng/primitives';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { Directionality } from '@angular/cdk/bidi';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   afterNextRender,
@@ -18,6 +19,7 @@ import {
   DestroyRef,
   DOCUMENT,
   effect,
+  ElementRef,
   ErrorHandler,
   forwardRef,
   inject,
@@ -128,6 +130,7 @@ const PANEL_SELECTOR = '.andes-dropdown-menu__content';
     <ng-template #contentTemplate>
       <andes-dropdown-menu-content
         class="andes-context-menu__content"
+        [attr.dir]="direction()"
         [attr.aria-busy]="loadState() === 'loading' ? 'true' : null"
         [attr.data-instant]="instant() ? '' : null"
       >
@@ -193,6 +196,12 @@ export class AndesContextMenu
   private readonly injector = inject(Injector);
   private readonly announcer = inject(LiveAnnouncer);
   private readonly errorHandler = inject(ErrorHandler);
+  private readonly host =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly pageDirectionality = inject(Directionality);
+  /** The panel lives in `<body>`, so it is told which way the place it opened from reads. */
+  protected readonly direction = signal<'ltr' | 'rtl'>('ltr');
+  private origin: Element | null = null;
 
   private readonly contentTemplate =
     viewChild.required<TemplateRef<unknown>>('contentTemplate');
@@ -292,7 +301,7 @@ export class AndesContextMenu
   /** The context of the area the menu was opened from, while it is open. */
   readonly context: Signal<unknown> = this.contextSignal.asReadonly();
 
-  private readonly positioning: AndesOverlayAnchoredPositioning = {
+  private positioning: AndesOverlayAnchoredPositioning = {
     kind: 'anchored',
     side: 'bottom',
     align: 'start',
@@ -486,8 +495,24 @@ export class AndesContextMenu
     element: Element,
     options: AndesContextMenuOpenOptions = {},
   ): void {
-    const { left, top } = element.getBoundingClientRect();
-    this.openAt(left, top, { source: 'keyboard', ...options });
+    const { left, right, top } = element.getBoundingClientRect();
+    this.origin = element;
+    const start = this.directionOf(element) === 'rtl' ? right : left;
+    this.openAt(start, top, { source: 'keyboard', ...options });
+  }
+
+  /** The registered area under a point, else the menu's own place in the page. */
+  private areaAt({ x, y }: AndesContextMenuPoint): Element {
+    const area = [...this.areas.keys()].find((element) => {
+      const box = element.getBoundingClientRect();
+      return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    });
+    return area ?? this.host;
+  }
+
+  private directionOf(element: Element): 'ltr' | 'rtl' {
+    const style = this.document.defaultView?.getComputedStyle(element);
+    return style?.direction === 'rtl' ? 'rtl' : 'ltr';
   }
 
   /** Closes the menu and every open submenu. A no-op if already closed. */
@@ -615,9 +640,18 @@ export class AndesContextMenu
     source: AndesContextMenuOpenChangeSource,
     options: AndesContextMenuOpenOptions,
   ): void {
+    const origin = this.origin ?? this.areaAt(point);
+    this.origin = null;
     if (this.isDisabled()) {
       return;
     }
+    const direction = this.directionOf(origin);
+    this.direction.set(direction);
+    // `start` is the page's start; a menu that reads the other way grows from its end.
+    this.positioning = {
+      ...this.positioning,
+      align: direction === this.pageDirectionality.value ? 'start' : 'end',
+    };
     const focusFirst = options.focus ?? this.autoFocus();
     this.pointSignal.set(point);
     this.contextSignal.set(options.context);

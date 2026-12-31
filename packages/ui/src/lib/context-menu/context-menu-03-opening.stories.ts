@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect, waitFor, within } from 'storybook/test';
 
 import { AndesButton } from '../button';
 import { AndesDropdownMenuItem } from '../dropdown-menu';
@@ -52,7 +53,7 @@ export const Disabled: Story = {
           <andes-dropdown-menu-item key="open">Open</andes-dropdown-menu-item>
           <andes-dropdown-menu-item key="rename">Rename</andes-dropdown-menu-item>
         </andes-context-menu>
-        <div style="display: flex; gap: 1rem;">
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; max-width: calc(100vw - 2rem);">
           <div
             [andesContextMenuTrigger]="menu"
             tabindex="0"
@@ -136,7 +137,9 @@ export const NearViewportEdges: Story = {
   }),
 };
 
+/** Right to left: the menu reads from the right and its submenu opens to the left. */
 export const Rtl: Story = {
+  parameters: { layout: 'centered' },
   render: () => ({
     moduleMetadata: {
       imports: [
@@ -172,4 +175,31 @@ export const Rtl: Story = {
       </div>
     `,
   }),
+};
+
+/** Run by the story tests only, so the story above opens untouched. */
+export const RtlBehavior: Story = {
+  ...Rtl,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, userEvent }) => {
+    canvas.getByRole('region').focus();
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}');
+
+    const page = within(document.body);
+    const menu = await page.findByRole('menu');
+    await expect(getComputedStyle(menu).direction).toBe('rtl');
+
+    page.getByRole('menuitem', { name: 'مشاركة' }).focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await waitFor(async () => {
+      const menus = page.getAllByRole('menu');
+      await expect(menus).toHaveLength(2);
+      const [parent, sub] = menus as [HTMLElement, HTMLElement];
+      await expect(getComputedStyle(sub).direction).toBe('rtl');
+      await expect(sub.getBoundingClientRect().right).toBeLessThanOrEqual(
+        parent.getBoundingClientRect().left + 8,
+      );
+    });
+    await userEvent.keyboard('{ArrowRight}{Escape}');
+  },
 };

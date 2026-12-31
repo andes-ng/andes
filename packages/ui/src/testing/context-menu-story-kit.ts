@@ -2,7 +2,7 @@
 
 /** A dashed drop zone used as the area to right-click. */
 export const AREA_STYLE =
-  'display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; width: 22rem; height: 11rem; padding: 1rem; border: 1px dashed var(--andes-color-border); border-radius: var(--andes-radius-md); background-color: var(--andes-color-background); color: var(--andes-color-muted-foreground); font: 0.875rem/1.375rem var(--andes-font-family), sans-serif; outline-offset: 2px;';
+  'display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; width: min(22rem, calc(100vw - 2rem)); height: 11rem; padding: 1rem; border: 1px dashed var(--andes-color-border); border-radius: var(--andes-radius-md); background-color: var(--andes-color-background); color: var(--andes-color-muted-foreground); font: 0.875rem/1.375rem var(--andes-font-family), sans-serif; outline-offset: 2px;';
 
 /** The line under a demo that says what was chosen. */
 export const OUTPUT_STYLE =

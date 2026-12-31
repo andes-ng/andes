@@ -687,6 +687,13 @@ describe('AndesOrgChart', () => {
       expect(toggle.getAttribute('type')).toBe('button');
     });
 
+    it('keeps focus where it was when the toggle is pressed', () => {
+      const { card } = setup();
+      const press = new MouseEvent('mousedown', { cancelable: true });
+      toggleOf(card('cto')).dispatchEvent(press);
+      expect(press.defaultPrevented).toBe(true);
+    });
+
     it('labels the zoom controls, with translatable texts', () => {
       const { el } = setup();
       const group = el.querySelector('[data-slot="org-chart-controls"]');

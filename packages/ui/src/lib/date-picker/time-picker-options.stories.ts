@@ -10,7 +10,11 @@ import {
 } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBell, lucideHourglass, lucideX } from '@ng-icons/lucide';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import {
+  moduleMetadata,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
 import { AndesButton } from '../button';
 import { AndesDatePicker, type AndesDisabledTime } from './date-picker';

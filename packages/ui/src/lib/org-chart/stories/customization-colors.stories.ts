@@ -1,4 +1,8 @@
-import { type Decorator, type Meta, type StoryObj } from '@storybook/angular';
+import {
+  type Decorator,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
 import {
   SAMPLE_DEPARTMENT_COLORS,

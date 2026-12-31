@@ -4,7 +4,7 @@ import { AndesButton } from '../button';
 import { AndesInput } from '../input';
 import { AndesRadio } from './radio';
 import { AndesRadioGroup } from './radio-group';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideStar } from '@ng-icons/lucide';
 

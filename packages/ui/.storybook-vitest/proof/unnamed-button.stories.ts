@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 /** A violation on purpose: the proof that the story tests fail when axe does. */
 const meta: Meta = { title: 'Proof/Unnamed button' };

@@ -14,3 +14,6 @@ apm.lock.yaml
 
 # The case the one-line selector rule must reject: formatting would join it.
 tools/architecture/fixtures/bad/c9-one-line-selector
+
+# Generated from the components by the architecture checks, and compared byte for byte.
+/packages/ui/docs

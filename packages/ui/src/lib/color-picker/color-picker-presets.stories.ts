@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { AndesColorPicker } from './color-picker';
 import { AndesColorPickerPanel } from './color-picker-panel';

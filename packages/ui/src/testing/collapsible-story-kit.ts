@@ -18,7 +18,7 @@ export const collapsibleIcons = provideIcons({
 /** Demo-only layout; the component ships no chrome. The chevron turns with the trigger's state. */
 export const COLLAPSIBLE_STORY_STYLES = [
   `
-  .panel { display: block; width: 24rem; max-width: 100%; font-size: 0.875rem; line-height: 1.375rem; color: var(--andes-color-foreground); }
+  .panel { display: block; box-sizing: border-box; width: 24rem; max-width: calc(100vw - 2rem); font-size: 0.875rem; line-height: 1.375rem; color: var(--andes-color-foreground); }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
   .row h4 { margin: 0; font-size: 0.875rem; font-weight: 600; }
   .item { display: block; border: 1px solid var(--andes-color-border); border-radius: var(--andes-radius-md); padding: 0.5rem 0.75rem; margin-top: 0.5rem; }

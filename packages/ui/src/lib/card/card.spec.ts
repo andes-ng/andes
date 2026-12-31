@@ -22,6 +22,7 @@ import {
   AndesCardVariant,
 } from './card';
 import { declaredValue } from '../../testing/computed-style';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [
@@ -318,7 +319,7 @@ describe('AndesCard', () => {
     const fixture = TestBed.createComponent(CoverHost);
     fixture.detectChanges();
     const card = fixture.nativeElement.querySelector('andes-card');
-    const children = Array.from(card.children) as HTMLElement[];
+    const children = Array.from(card.children) as [HTMLElement, HTMLElement];
 
     expect(children[0].tagName).toBe('IMG');
     expect(children[1].tagName.toLowerCase()).toBe('andes-card-header');
@@ -440,7 +441,7 @@ describe('AndesCard loading', () => {
     expect(content?.querySelector('.body')).toBeFalsy();
     expect(skeleton?.getAttribute('aria-hidden')).toBe('true');
     expect(
-      skeleton?.querySelectorAll('.andes-card__skeleton-line').length,
+      skeleton?.querySelectorAll('.andes-skeleton-text__line').length,
     ).toBe(4);
     expect(content?.getAttribute('aria-busy')).toBe('true');
   });
@@ -572,9 +573,11 @@ describe('AndesCardGrid', () => {
   it('makes cells hoverable by default and lets each cell opt out', () => {
     const fixture = TestBed.createComponent(GridHost);
     fixture.detectChanges();
-    const cells = fixture.nativeElement.querySelectorAll(
-      'andes-card-grid',
-    ) as NodeListOf<HTMLElement>;
+    const cells = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+        'andes-card-grid',
+      ),
+    ) as [HTMLElement, HTMLElement, HTMLElement];
 
     expect(cells[0].classList).toContain('andes-card__grid--hoverable');
     expect(cells[1].classList).not.toContain('andes-card__grid--hoverable');
@@ -644,8 +647,14 @@ describe('AndesCard tabs', () => {
     const fixture = TestBed.createComponent(TabsHost);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
+    // The fixture always has these four tabs.
     const tabs = () =>
-      Array.from(el.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      Array.from(el.querySelectorAll<HTMLButtonElement>('[role="tab"]')) as [
+        HTMLButtonElement,
+        HTMLButtonElement,
+        HTMLButtonElement,
+        HTMLButtonElement,
+      ];
     return { fixture, el, tabs };
   }
 
@@ -1027,7 +1036,9 @@ describe('AndesCard tabs', () => {
     const fixture = TestBed.createComponent(LabelHost);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const tabs = Array.from(el.querySelectorAll<HTMLElement>('[role="tab"]'));
+    const tabs = Array.from(
+      el.querySelectorAll<HTMLElement>('[role="tab"]'),
+    ) as [HTMLElement, HTMLElement];
 
     expect(
       tabs.map((tab) => tab.querySelector('.icon')?.getAttribute('data-key')),
@@ -1257,5 +1268,304 @@ describe('AndesCard typography', () => {
     );
     expect(title.fontWeight).toBe('600');
     expect(title.getPropertyValue('line-height')).toContain('1.5rem');
+  });
+});
+
+describe('AndesCard as one link or button', () => {
+  @Component({
+    imports: [AndesCard, AndesCardHeader, AndesCardTitle, AndesCardContent],
+    template: `<andes-card
+      [href]="href()"
+      [target]="target()"
+      [clickable]="clickable()"
+      [actionLabel]="actionLabel()"
+      (cardClick)="clicks = clicks + 1"
+    >
+      @if (titled()) {
+        <andes-card-header
+          ><andes-card-title>Invoice 42</andes-card-title></andes-card-header
+        >
+      }
+      <andes-card-content
+        ><button type="button" class="inner">Pay</button></andes-card-content
+      >
+    </andes-card>`,
+  })
+  class ActionHost {
+    readonly href = signal<string | undefined>(undefined);
+    readonly target = signal<string | undefined>(undefined);
+    readonly clickable = signal(false);
+    readonly actionLabel = signal<string | undefined>(undefined);
+    readonly titled = signal(true);
+    clicks = 0;
+  }
+
+  function create(set: (host: ActionHost) => void = () => undefined) {
+    const fixture = TestBed.createComponent(ActionHost);
+    set(fixture.componentInstance);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    return {
+      fixture,
+      el,
+      surface: () =>
+        el.querySelector<HTMLElement>('.andes-card__action-surface'),
+    };
+  }
+
+  it('adds no link or button to a plain card', () => {
+    expect(create().surface()).toBeNull();
+  });
+
+  it('covers the card with a link named by its title when href is set', () => {
+    const { el, surface } = create((host) => {
+      host.href.set('/invoices/42');
+      host.target.set('_blank');
+    });
+    const title = el.querySelector('andes-card-title');
+
+    expect(surface()?.tagName).toBe('A');
+    expect(surface()?.getAttribute('href')).toBe('/invoices/42');
+    expect(surface()?.getAttribute('target')).toBe('_blank');
+    expect(title?.id).toBeTruthy();
+    expect(surface()?.getAttribute('aria-labelledby')).toBe(title?.id);
+  });
+
+  it('covers the card with a button that emits cardClick when clickable', () => {
+    const { fixture, surface } = create((host) => host.clickable.set(true));
+
+    expect(surface()?.tagName).toBe('BUTTON');
+    expect(surface()?.getAttribute('type')).toBe('button');
+    surface()?.click();
+    expect(fixture.componentInstance.clicks).toBe(1);
+  });
+
+  it('keeps inner actions outside the surface and apart from cardClick', () => {
+    const { fixture, el, surface } = create((host) => host.clickable.set(true));
+    const inner = el.querySelector<HTMLButtonElement>('.inner');
+
+    expect(surface()?.contains(inner)).toBe(false);
+    inner?.click();
+    expect(fixture.componentInstance.clicks).toBe(0);
+  });
+
+  it('names the surface with actionLabel when the card has no title', () => {
+    const { surface } = create((host) => {
+      host.clickable.set(true);
+      host.titled.set(false);
+      host.actionLabel.set('Open invoice 42');
+    });
+
+    expect(surface()?.getAttribute('aria-label')).toBe('Open invoice 42');
+    expect(surface()?.hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it('raises inner controls above the surface', () => {
+    const css = readFileSync(
+      join(process.cwd(), 'packages/ui/src/lib/card/card.css'),
+      'utf8',
+    );
+
+    expect(css).toMatch(
+      /:host\(\.andes-card--actionable\)\s+::ng-deep\s+:is\(a,\s*button/,
+    );
+  });
+});
+
+describe('AndesCard selectable', () => {
+  @Component({
+    imports: [AndesCard, AndesCardHeader, AndesCardTitle],
+    template: `<andes-card selectable [(selected)]="selected">
+      <andes-card-header
+        ><andes-card-title>Pro plan</andes-card-title></andes-card-header
+      >
+    </andes-card>`,
+  })
+  class SelectableHost {
+    readonly selected = signal(false);
+  }
+
+  function create() {
+    const fixture = TestBed.createComponent(SelectableHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    return {
+      fixture,
+      card: must(el.querySelector('andes-card')),
+      surface: must(
+        el.querySelector<HTMLButtonElement>('.andes-card__action-surface'),
+      ),
+    };
+  }
+
+  it('covers the card with an unpressed toggle button', () => {
+    const { card, surface } = create();
+
+    expect(surface.tagName).toBe('BUTTON');
+    expect(surface.getAttribute('aria-pressed')).toBe('false');
+    expect(card.classList).not.toContain('andes-card--selected');
+  });
+
+  it('writes the selection back to the binding on each press', () => {
+    const { fixture, card, surface } = create();
+
+    surface.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.selected()).toBe(true);
+    expect(surface.getAttribute('aria-pressed')).toBe('true');
+    expect(card.classList).toContain('andes-card--selected');
+
+    surface.click();
+    expect(fixture.componentInstance.selected()).toBe(false);
+  });
+
+  it('follows the bound value', () => {
+    const { fixture, surface } = create();
+    fixture.componentInstance.selected.set(true);
+    fixture.detectChanges();
+
+    expect(surface.getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('AndesCard collapsible', () => {
+  @Component({
+    imports: [
+      AndesCard,
+      AndesCardHeader,
+      AndesCardTitle,
+      AndesCardContent,
+      AndesCardFooter,
+      AndesCardActions,
+    ],
+    template: `<andes-card
+      [collapsible]="collapsible()"
+      [(collapsed)]="collapsed"
+    >
+      <andes-card-header
+        ><andes-card-title>Notifications</andes-card-title></andes-card-header
+      >
+      <andes-card-content>Body</andes-card-content>
+      <andes-card-footer>Footer</andes-card-footer>
+      <andes-card-actions><span>Action</span></andes-card-actions>
+    </andes-card>`,
+  })
+  class CollapsibleHost {
+    readonly collapsible = signal(true);
+    readonly collapsed = signal(false);
+  }
+
+  function create(collapsible = true) {
+    const fixture = TestBed.createComponent(CollapsibleHost);
+    fixture.componentInstance.collapsible.set(collapsible);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    return {
+      fixture,
+      el,
+      toggle: () =>
+        el.querySelector<HTMLButtonElement>('.andes-card__collapse-toggle'),
+      parts: () =>
+        ['content', 'footer', 'actions'].map((part) =>
+          must(el.querySelector(`andes-card-${part}`)),
+        ),
+    };
+  }
+
+  it('adds no toggle to a card that is not collapsible', () => {
+    expect(create(false).toggle()).toBeNull();
+  });
+
+  it('puts a named, expanded toggle in the header that controls the body', () => {
+    const { el, toggle } = create();
+    const button = must(toggle());
+
+    expect(button.closest('andes-card-header')).not.toBeNull();
+    expect(button.getAttribute('aria-label')).toBe('Toggle content');
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(button.getAttribute('aria-controls')).toBe(
+      must(el.querySelector('andes-card-content')).id,
+    );
+  });
+
+  it('collapses the body, footer and actions, and writes the state back', () => {
+    const { fixture, toggle, parts } = create();
+
+    must(toggle()).click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.collapsed()).toBe(true);
+    expect(must(toggle()).getAttribute('aria-expanded')).toBe('false');
+    for (const part of parts()) {
+      expect(part.classList).toContain('andes-card__part--collapsed');
+    }
+  });
+
+  it('follows the bound collapsed value', () => {
+    const { fixture, parts } = create();
+    fixture.componentInstance.collapsed.set(true);
+    fixture.detectChanges();
+
+    expect(parts()[0]?.classList).toContain('andes-card__part--collapsed');
+  });
+
+  it('hides collapsed parts from the tab order and stops moving under reduced motion', () => {
+    const css = readFileSync(
+      join(process.cwd(), 'packages/ui/src/lib/card/card.css'),
+      'utf8',
+    );
+
+    expect(
+      declaredValue(
+        css,
+        ':host(.andes-card__part--collapsible.andes-card__part--collapsed)',
+        'visibility',
+      ),
+    ).toBe('hidden');
+    expect(css).toMatch(/prefers-reduced-motion: reduce/);
+  });
+});
+
+describe('AndesCard loading to content', () => {
+  @Component({
+    imports: [AndesCard, AndesCardContent],
+    template: `<andes-card [loading]="loading()"
+      ><andes-card-content>Body</andes-card-content></andes-card
+    >`,
+  })
+  class RevealHost {
+    readonly loading = signal(false);
+  }
+
+  function create(loading: boolean) {
+    const fixture = TestBed.createComponent(RevealHost);
+    fixture.componentInstance.loading.set(loading);
+    fixture.detectChanges();
+    const content = must(
+      (fixture.nativeElement as HTMLElement).querySelector(
+        'andes-card-content',
+      ),
+    );
+    return { fixture, content };
+  }
+
+  it('does not fade in a body that was never loading', () => {
+    expect(create(false).content.classList).not.toContain(
+      'andes-card__content--revealed',
+    );
+  });
+
+  it('fades in the body once loading ends', () => {
+    const { fixture, content } = create(true);
+    fixture.componentInstance.loading.set(false);
+    fixture.detectChanges();
+
+    expect(content.classList).toContain('andes-card__content--revealed');
+  });
+
+  it('draws the placeholder with the library skeleton', () => {
+    expect(
+      create(true).content.querySelector('andes-skeleton-text'),
+    ).not.toBeNull();
   });
 });

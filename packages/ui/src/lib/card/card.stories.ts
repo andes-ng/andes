@@ -1,8 +1,12 @@
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEllipsis } from '@ng-icons/lucide';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import {
+  moduleMetadata,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import {
   AndesCard,
   AndesCardAction,
@@ -196,7 +200,7 @@ export const HeadingLevels: Story = {
         </andes-card>
         <andes-card>
           <andes-card-header>
-            <andes-card-title [level]="5">Deeply nested heading (h5)</andes-card-title>
+            <andes-card-title [level]="4">Deeply nested heading (h4)</andes-card-title>
           </andes-card-header>
           <andes-card-content><p style="margin: 0;">Same size as every other level.</p></andes-card-content>
         </andes-card>

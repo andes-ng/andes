@@ -1,8 +1,12 @@
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEllipsis, lucidePencil, lucideSettings } from '@ng-icons/lucide';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import {
+  moduleMetadata,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import {
   AndesCard,
   AndesCardAction,
@@ -204,30 +208,6 @@ export const Grid: Story = {
           </andes-card-content>
         </andes-card>
       </div>
-    `,
-  }),
-};
-
-/** Toggle `loading` in the controls: the header and actions stay, only the body becomes a skeleton. */
-export const Loading: Story = {
-  args: { loading: true },
-  render: (args) => ({
-    props: { ...args, avatarStyle: AVATAR_STYLE },
-    template: `
-      <andes-card [variant]="variant" [size]="size" [loading]="loading" style="width: min(320px, calc(100vw - 3rem));">
-        <andes-card-header>
-          <andes-card-title>Card title</andes-card-title>
-          <andes-card-action><andes-button variant="link" size="sm">More</andes-button></andes-card-action>
-        </andes-card-header>
-        <andes-card-content>
-          <andes-card-meta>
-            <span slot="avatar" [style]="avatarStyle">AB</span>
-            <andes-card-title>Ada Byron</andes-card-title>
-            <andes-card-description>This is the loaded body.</andes-card-description>
-          </andes-card-meta>
-        </andes-card-content>
-        <andes-card-actions>${ACTION_BUTTONS}</andes-card-actions>
-      </andes-card>
     `,
   }),
 };

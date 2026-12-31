@@ -4,9 +4,13 @@ import {
   lucideFileText,
   lucideFolder,
 } from '@ng-icons/lucide';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import {
+  moduleMetadata,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import {
   AndesCard,
   AndesCardContent,

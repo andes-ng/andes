@@ -11,15 +11,15 @@
   /* Card-local density knob - not a global design token, so it lives here rather than in
      packages/tokens/src/theme.css. Only the root overrides it; descendants merely consume
      the cascaded value. */
-  --andes-card-spacing: 1.5rem;
+  --andes-card-spacing: var(--andes-size-6, 1.5rem);
   /* Head metrics: a 56px minimum head with 12px block padding, so a title-only head is
      exactly 56px and a 32px action button still fits inside it. */
-  --andes-card-head-min-height: 3.5rem;
+  --andes-card-head-min-height: var(--andes-size-14, 3.5rem);
   --andes-card-head-padding-block: var(--andes-space-3);
   /* Card-local as well: reset on every card root so a nested card never inherits an inner
      card's smaller title. */
-  --andes-card-title-font-size: 1rem;
-  --andes-card-title-line-height: 1.5rem;
+  --andes-card-title-font-size: var(--andes-font-size-md, 1rem);
+  --andes-card-title-line-height: var(--andes-size-6, 1.5rem);
   border-radius: var(--andes-radius-lg);
   background-color: var(--andes-color-card);
   color: var(--andes-color-card-foreground);
@@ -27,7 +27,11 @@
   font-size: var(--andes-text-font-size, 0.875rem);
   line-height: var(--andes-text-line-height, 1.375rem);
   overflow: hidden;
-  transition: box-shadow 150ms ease;
+  transition:
+    box-shadow var(--andes-motion-duration-mid) ease,
+    transform var(--andes-motion-duration-mid) var(--andes-motion-ease-out);
+  /* Lets a collapsible card's parts transition their height to and from `auto`. */
+  interpolate-size: allow-keywords;
   /* Card-type tabs inside the card take the card's surface: the selected tab opens into a
      card-coloured panel, and the others get a light tint of it. Without this, in dark mode
      the selected tab showed the darker page background, like a hole in the card. */
@@ -40,28 +44,57 @@
 }
 
 :host(.andes-card--outlined) {
-  border: 1px solid var(--andes-color-border);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 :host(.andes-card--borderless) {
-  border: 1px solid transparent;
+  border: var(--andes-px-1, 1px) solid transparent;
 }
 
 :host(.andes-card--sm) {
   --andes-card-spacing: var(--andes-space-3);
-  --andes-card-head-min-height: 2.375rem;
+  --andes-card-head-min-height: var(--andes-size-9-5, 2.375rem);
   --andes-card-head-padding-block: var(--andes-space-2);
-  --andes-card-title-font-size: 0.875rem;
-  --andes-card-title-line-height: 1.375rem;
+  --andes-card-title-font-size: var(--andes-font-size-sm, 0.875rem);
+  --andes-card-title-line-height: var(--andes-size-5-5, 1.375rem);
 }
 
 :host(.andes-card--inner) {
-  --andes-card-title-font-size: 0.875rem;
-  --andes-card-title-line-height: 1.375rem;
+  --andes-card-title-font-size: var(--andes-font-size-sm, 0.875rem);
+  --andes-card-title-line-height: var(--andes-size-5-5, 1.375rem);
 }
 
 :host(.andes-card--hoverable) {
   cursor: pointer;
+}
+
+/* `href`, `clickable` and `selectable`: an empty link or button stretched over the card. The
+   card's own controls are raised above it, so they are never nested in it and keep working. */
+:host(.andes-card--actionable) {
+  position: relative;
+}
+
+.andes-card__action-surface {
+  position: absolute;
+  inset: 0;
+  z-index: var(--andes-z-index-raised);
+  appearance: none;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.andes-card__action-surface:focus-visible {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
+}
+
+/* prettier-ignore */
+:host(.andes-card--actionable) ::ng-deep :is(a, button, input, select, textarea, label, [tabindex]):not(.andes-card__action-surface) {
+  position: relative;
+  z-index: var(--andes-z-index-raised-high);
 }
 
 /* No dedicated elevation/shadow token exists yet in packages/tokens/src/theme.css for this
@@ -69,9 +102,29 @@
    color token via color-mix rather than inventing a new token or hard-coding an unrelated
    color. The overlay scrim is the one that stays dark in both themes: mixing the foreground
    instead would light the shadow up into a pale glow on the dark theme. */
-:host(.andes-card--hoverable:hover) {
-  box-shadow: 0 4px 16px
-    color-mix(in srgb, var(--andes-color-overlay) 36%, transparent);
+@media (hover: hover) {
+  :host(.andes-card--hoverable:hover),
+  :host(.andes-card--actionable:hover) {
+    box-shadow: 0 var(--andes-px-4, 4px) var(--andes-px-16, 16px)
+      color-mix(in srgb, var(--andes-color-overlay) 36%, transparent);
+    /* A lift small enough for something hovered all day. */
+    transform: translateY(calc(-1 * var(--andes-px-2, 2px)));
+  }
+}
+
+/* The border turns primary and doubles, so the choice doesn't rest on color alone. */
+:host(.andes-card--selected) {
+  border-color: var(--andes-color-primary);
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px) var(--andes-color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @media (hover: hover) {
+    :host(.andes-card--hoverable:hover),
+    :host(.andes-card--actionable:hover) {
+      transform: none;
+    }
+  }
 }
 
 :host(.andes-card__header) {
@@ -85,10 +138,10 @@
   align-content: center;
   gap: var(--andes-space-1) var(--andes-space-2);
   box-sizing: border-box;
-  min-height: var(--andes-card-head-min-height, 3.5rem);
-  padding-inline: var(--andes-card-spacing, 1.5rem);
+  min-height: var(--andes-card-head-min-height, var(--andes-size-14, 3.5rem));
+  padding-inline: var(--andes-card-spacing, var(--andes-size-6, 1.5rem));
   padding-block: var(--andes-card-head-padding-block, var(--andes-space-3));
-  border-block-end: 1px solid var(--andes-color-border);
+  border-block-end: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 /* A header-only card: the card's own border already closes the head, so a divider there would
@@ -128,9 +181,12 @@
   display: flex;
   align-items: center;
   gap: var(--andes-space-3);
-  margin-inline: calc(-1 * var(--andes-card-spacing, 1.5rem));
-  padding-inline: var(--andes-card-spacing, 1.5rem);
-  box-shadow: inset 0 -1px 0 var(--andes-color-border);
+  margin-inline: calc(
+    -1 * var(--andes-card-spacing, var(--andes-size-6, 1.5rem))
+  );
+  padding-inline: var(--andes-card-spacing, var(--andes-size-6, 1.5rem));
+  box-shadow: inset 0 calc(-1 * var(--andes-px-1, 1px)) 0
+    var(--andes-color-border);
 }
 
 /* A tab strip without a title leads the head, so it drops the head's top padding as well. */
@@ -145,7 +201,7 @@
   flex: 1 1 auto;
   align-self: stretch;
   min-width: 0;
-  gap: 2rem;
+  gap: var(--andes-size-8, 2rem);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -153,8 +209,10 @@
 /* Overflow cue: the tabs fade out toward each edge that still has tabs beyond it, so a cut-off
    tab reads as "scroll for more". The start edge follows the reading direction. */
 .andes-card__tablist {
-  --andes-card-tabs-fade-size: 2rem;
+  --andes-card-tabs-fade-size: var(--andes-size-8, 2rem);
   --andes-card-tabs-fade-direction: to right;
+  /* A mask reads only the alpha of its colors: any opaque one means "keep". */
+  --_fade-keep: #000;
 }
 
 .andes-card__tablist:dir(rtl) {
@@ -165,14 +223,14 @@
   mask-image: linear-gradient(
     var(--andes-card-tabs-fade-direction),
     transparent,
-    #000 var(--andes-card-tabs-fade-size)
+    var(--_fade-keep) var(--andes-card-tabs-fade-size)
   );
 }
 
 .andes-card__tablist--fade-end {
   mask-image: linear-gradient(
     var(--andes-card-tabs-fade-direction),
-    #000 calc(100% - var(--andes-card-tabs-fade-size)),
+    var(--_fade-keep) calc(100% - var(--andes-card-tabs-fade-size)),
     transparent
   );
 }
@@ -181,8 +239,8 @@
   mask-image: linear-gradient(
     var(--andes-card-tabs-fade-direction),
     transparent,
-    #000 var(--andes-card-tabs-fade-size),
-    #000 calc(100% - var(--andes-card-tabs-fade-size)),
+    var(--_fade-keep) var(--andes-card-tabs-fade-size),
+    var(--_fade-keep) calc(100% - var(--andes-card-tabs-fade-size)),
     transparent
   );
 }
@@ -197,12 +255,15 @@
   margin: 0;
   /* 12px above and below a 14/22 label at the default size (6px at size="sm"): the 2px top and
      bottom borders below are part of that, so the padding is 2px short of the strip's rhythm. */
-  padding-block: calc(var(--andes-card-spacing, 1.5rem) * 0.5 - 2px);
+  padding-block: calc(
+    var(--andes-card-spacing, var(--andes-size-6, 1.5rem)) * 0.5 -
+      var(--andes-px-2, 2px)
+  );
   padding-inline: 0;
   border: 0;
   /* The transparent top border balances the 2px indicator so the label stays vertically
      centred with the strip's extra content. */
-  border-block: 2px solid transparent;
+  border-block: var(--andes-px-2, 2px) solid transparent;
   background: none;
   color: var(--andes-color-muted-foreground);
   font-family: inherit;
@@ -211,12 +272,14 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    color 150ms ease,
-    border-color 150ms ease;
+    color var(--andes-motion-duration-mid) ease,
+    border-color var(--andes-motion-duration-mid) ease;
 }
 
-.andes-card__tab:hover {
-  color: var(--andes-color-card-foreground);
+@media (hover: hover) {
+  .andes-card__tab:hover {
+    color: var(--andes-color-card-foreground);
+  }
 }
 
 .andes-card__tab[aria-selected='true'] {
@@ -226,8 +289,8 @@
 }
 
 .andes-card__tab:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: -2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
   border-radius: var(--andes-radius-sm);
 }
 
@@ -257,11 +320,11 @@
   grid-column: 1;
   margin: 0;
   font-family: inherit;
-  font-size: var(--andes-card-title-font-size, 1rem);
+  font-size: var(--andes-card-title-font-size, var(--andes-font-size-md, 1rem));
   /* 600 like the other surface titles (dialog, drawer): at 500 the title barely stood apart from
      the 14px body beneath it. */
   font-weight: 600;
-  line-height: var(--andes-card-title-line-height, 1.5rem);
+  line-height: var(--andes-card-title-line-height, var(--andes-size-6, 1.5rem));
   color: inherit;
 }
 
@@ -304,56 +367,113 @@
    flex row of cards) keep their footers and actions bars aligned along the bottom edge. */
 :host(.andes-card__content) {
   flex: 1 1 auto;
-  padding: var(--andes-card-spacing, 1.5rem);
+  padding: var(--andes-card-spacing, var(--andes-size-6, 1.5rem));
 }
 
 :host(.andes-card__content--grid) {
   display: flex;
   flex-wrap: wrap;
   padding: 0;
-  /* Draws the rule above the first row. Pulled up 1px so it lands exactly on the head's own
-     divider, or tucks under the card's clipped edge when there is no header, instead of
-     doubling either line. */
-  margin-block-start: -1px;
-  border-block-start: 1px solid var(--andes-color-border);
+  /* Draws the rule above the first row. */
+  border-block-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
-/* Loading skeleton: four title-less rows. Internal markup because no Skeleton component is
-   available to this package yet. */
-.andes-card__skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: var(--andes-space-3);
+/* The card pulls a grid body up 1px so its top rule lands exactly on the head's own divider, or
+   tucks under the card's clipped edge when there is no header, instead of doubling either line. */
+:host(.andes-card) ::ng-deep > .andes-card__content--grid {
+  margin-block-start: calc(-1 * var(--andes-px-1, 1px));
 }
 
-.andes-card__skeleton-line {
-  display: block;
-  height: 1rem;
-  border-radius: var(--andes-radius-sm);
-  /* Tinted from the foreground, not --andes-color-muted, which equals the card surface in dark
-     mode and would make the placeholder invisible there. */
-  background-color: color-mix(
-    in srgb,
-    var(--andes-color-card-foreground) 10%,
-    transparent
-  );
-  /* Slow and shallow, so a loading card breathes rather than flashes. */
-  animation: andes-card-skeleton-pulse 1.8s ease-in-out infinite;
+/* The body that replaces the loading placeholder fades in, so it doesn't pop into place. Only
+   after a load: a card that renders with its content never carries the class. */
+:host(.andes-card__content--revealed) {
+  animation: andes-card-reveal var(--andes-motion-duration-slow)
+    var(--andes-motion-ease-out);
 }
 
-.andes-card__skeleton-line:last-child {
-  width: 61%;
-}
-
-@keyframes andes-card-skeleton-pulse {
-  50% {
-    opacity: 0.6;
+@keyframes andes-card-reveal {
+  from {
+    opacity: 0;
   }
 }
 
+/* The collapse toggle, at the trailing end of the header. */
+:host(.andes-card__header--collapsible) {
+  grid-template-columns: 1fr auto auto;
+}
+
+.andes-card__collapse-toggle {
+  grid-column: 3;
+  grid-row: 1 / -1;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--andes-size-8);
+  height: var(--andes-size-8);
+  padding: 0;
+  border: 0;
+  border-radius: var(--andes-radius-sm);
+  background: none;
+  color: var(--andes-color-muted-foreground);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .andes-card__collapse-toggle:hover {
+    color: var(--andes-color-card-foreground);
+  }
+}
+
+.andes-card__collapse-toggle:focus-visible {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
+}
+
+.andes-card__collapse-toggle ng-icon {
+  transition: transform var(--andes-motion-duration-slow)
+    var(--andes-motion-ease-in-out);
+}
+
+.andes-card__collapse-toggle[aria-expanded='true'] ng-icon {
+  transform: rotate(180deg);
+}
+
+:host(.andes-card__header--collapsed) {
+  border-block-end-color: transparent;
+}
+
+/* A collapsible card's body, footer and actions bar animate their own height (to and from
+   `auto`, which `interpolate-size` on the card allows; where it is unsupported they snap).
+   Height is the one layout property worth animating here: nothing composited can close the
+   space below. */
+:host(.andes-card__part--collapsible) {
+  overflow: hidden;
+  transition:
+    height var(--andes-motion-duration-slow) var(--andes-motion-ease-in-out),
+    padding-block var(--andes-motion-duration-slow)
+      var(--andes-motion-ease-in-out),
+    visibility var(--andes-motion-duration-slow);
+}
+
+/* `visibility` also takes the hidden controls out of the tab order and the accessibility tree.
+   Both classes, to outweigh each part's own padding and border declared further down. */
+:host(.andes-card__part--collapsible.andes-card__part--collapsed) {
+  flex: none;
+  height: 0;
+  padding-block: 0;
+  border-block-width: 0;
+  visibility: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .andes-card__skeleton-line {
+  :host(.andes-card__content--revealed) {
     animation: none;
+  }
+
+  :host(.andes-card__part--collapsible),
+  .andes-card__collapse-toggle ng-icon {
+    transition: none;
   }
 }
 
@@ -389,21 +509,24 @@
 :host(.andes-card__grid) {
   box-sizing: border-box;
   width: calc(100% / var(--andes-card-grid-columns, 3));
-  padding: var(--andes-card-spacing, 1.5rem);
+  padding: var(--andes-card-spacing, var(--andes-size-6, 1.5rem));
   box-shadow:
-    1px 0 0 0 var(--andes-color-border),
-    0 1px 0 0 var(--andes-color-border),
-    1px 1px 0 0 var(--andes-color-border);
-  transition: box-shadow 150ms ease;
+    var(--andes-px-1, 1px) 0 0 0 var(--andes-color-border),
+    0 var(--andes-px-1, 1px) 0 0 var(--andes-color-border),
+    var(--andes-px-1, 1px) var(--andes-px-1, 1px) 0 0 var(--andes-color-border);
+  transition: box-shadow var(--andes-motion-duration-mid) ease;
 }
 
-:host(.andes-card__grid--hoverable:hover) {
-  position: relative;
-  z-index: 1;
-  box-shadow:
-    1px 0 0 0 var(--andes-color-border),
-    0 1px 0 0 var(--andes-color-border),
-    0 4px 16px color-mix(in srgb, var(--andes-color-overlay) 36%, transparent);
+@media (hover: hover) {
+  :host(.andes-card__grid--hoverable:hover) {
+    position: relative;
+    z-index: var(--andes-z-index-raised);
+    box-shadow:
+      var(--andes-px-1, 1px) 0 0 0 var(--andes-color-border),
+      0 var(--andes-px-1, 1px) 0 0 var(--andes-color-border),
+      0 var(--andes-px-4, 4px) var(--andes-px-16, 16px)
+        color-mix(in srgb, var(--andes-color-overlay) 36%, transparent);
+  }
 }
 
 /* Actions bar: equal-width cells split by dividers, flush to the card's bottom edge. The children
@@ -412,10 +535,14 @@
    box (it has no display of its own). */
 :host(.andes-card__actions) {
   display: flex;
-  margin-block-start: auto;
   /* 12px at every size. */
   padding-block: var(--andes-space-3);
-  border-block-start: 1px solid var(--andes-color-border);
+  border-block-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
+}
+
+/* The card, not the bar, pushes the bar to the bottom of a card stretched past its content. */
+:host(.andes-card) ::ng-deep > .andes-card__actions {
+  margin-block-start: auto;
 }
 
 :host(.andes-card__actions) ::ng-deep > * {
@@ -427,19 +554,19 @@
 }
 
 :host(.andes-card__actions) ::ng-deep > * + * {
-  border-inline-start: 1px solid var(--andes-color-border);
+  border-inline-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
 }
 
 :host(.andes-card__footer) {
   display: flex;
   align-items: center;
   gap: var(--andes-space-2);
-  padding-inline: var(--andes-card-spacing, 1.5rem);
-  padding-block-end: var(--andes-card-spacing, 1.5rem);
+  padding-inline: var(--andes-card-spacing, var(--andes-size-6, 1.5rem));
+  padding-block-end: var(--andes-card-spacing, var(--andes-size-6, 1.5rem));
 }
 
 /* A footer that opens the card (nothing above it) sits on the top edge, so it takes the top
    padding the header would otherwise provide. */
 :host(.andes-card__footer:first-child) {
-  padding-block-start: var(--andes-card-spacing, 1.5rem);
+  padding-block-start: var(--andes-card-spacing, var(--andes-size-6, 1.5rem));
 }

@@ -1,4 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideChevronDown } from '@ng-icons/lucide';
 import {
   afterRenderEffect,
   booleanAttribute,
@@ -7,17 +9,22 @@ import {
   computed,
   contentChild,
   contentChildren,
+  DestroyRef,
   ElementRef,
   forwardRef,
   inject,
   input,
   model,
   numberAttribute,
+  output,
+  linkedSignal,
   signal,
   TemplateRef,
   viewChild,
 } from '@angular/core';
 import clsx from 'clsx';
+
+import { AndesSkeletonText } from '../skeleton';
 
 export type AndesCardVariant = 'outlined' | 'borderless';
 export type AndesCardSize = 'default' | 'sm';
@@ -56,9 +63,13 @@ export abstract class AndesCardPanel {
 }
 
 /**
- * Root container of a compound Card. Purely presentational - no interactive/behavioral
- * primitive is involved (a plain `<div>`), so there is nothing to coordinate via
- * `@andes-ng/primitives`.
+ * Root container of a compound Card. Presentational by default; `href`, `clickable` or
+ * `selectable` turn the whole surface into one link or button.
+ *
+ * That link or button is an empty layer stretched over the card rather than a wrapper around
+ * it, so the card's own buttons and links are never nested inside another interactive element:
+ * they sit above the layer and keep working on their own. It is named by the card's title, or
+ * by `actionLabel`.
  *
  * Compose it with `AndesCardHeader`, `AndesCardContent`, `AndesCardActions` and
  * `AndesCardFooter` as direct children, in any combination - none are required. A cover image
@@ -72,7 +83,29 @@ export abstract class AndesCardPanel {
  */
 @Component({
   selector: 'andes-card',
-  template: `<ng-content />`,
+  template: `
+    <ng-content />
+    @if (href(); as url) {
+      <a
+        class="andes-card__action-surface"
+        [href]="url"
+        [attr.target]="target() ?? null"
+        [attr.rel]="rel() ?? null"
+        [attr.aria-label]="actionLabel() ?? null"
+        [attr.aria-labelledby]="surfaceLabelledby()"
+        (click)="cardClick.emit()"
+      ></a>
+    } @else if (actionable()) {
+      <button
+        type="button"
+        class="andes-card__action-surface"
+        [attr.aria-label]="actionLabel() ?? null"
+        [attr.aria-labelledby]="surfaceLabelledby()"
+        [attr.aria-pressed]="selectable() ? selected() : null"
+        (click)="press()"
+      ></button>
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './card.css',
   host: {
@@ -93,6 +126,36 @@ export class AndesCard {
    * header, cover and actions stay visible - only the body is unknown yet.
    */
   readonly loading = input(false, { transform: booleanAttribute });
+  /** Makes the whole card a link to this address. */
+  readonly href = input<string | undefined>(undefined);
+  /** Where the `href` link opens. */
+  readonly target = input<string | undefined>(undefined);
+  /** The `rel` of the `href` link (for example `noopener noreferrer`). */
+  readonly rel = input<string | undefined>(undefined);
+  /** Makes the whole card a button that emits `cardClick`. Ignored when `href` is set. */
+  readonly clickable = input(false, { transform: booleanAttribute });
+  /**
+   * Makes the whole card a toggle button, for plan or option pickers. Ignored when `href` is set.
+   */
+  readonly selectable = input(false, { transform: booleanAttribute });
+  /**
+   * Whether a `selectable` card is chosen. A picker of one binds `[selected]` and sets its own
+   * value on `(selectedChange)`; a press on the chosen card emits `false`.
+   */
+  readonly selected = model(false);
+  /** Adds a toggle to `andes-card-header` that closes the body, footer and actions bar. */
+  readonly collapsible = input(false, { transform: booleanAttribute });
+  /** Whether a `collapsible` card is closed. */
+  readonly collapsed = model(false);
+  /** Names the collapse toggle; its state is announced from `aria-expanded`. */
+  readonly collapseLabel = input('Toggle content');
+  /** Names the card's link or button when it has no `andes-card-title`, or overrides the title. */
+  readonly actionLabel = input<string | undefined>(undefined);
+  /**
+   * The card's own link or button was activated. A native `(click)` on the host would also fire
+   * from the controls inside the card.
+   */
+  readonly cardClick = output();
   /** Tabs rendered at the bottom of `AndesCardHeader`. Empty (the default) renders no strip. */
   readonly tabList = input<readonly AndesCardTab[]>([]);
   /**
@@ -125,6 +188,31 @@ export class AndesCard {
     descendants: false,
   });
 
+  private readonly titleIds = signal<readonly string[]>([]);
+  protected readonly actionable = computed(
+    () => !!this.href() || this.clickable() || this.selectable(),
+  );
+  protected readonly surfaceLabelledby = computed(() =>
+    this.actionLabel() ? null : (this.titleIds()[0] ?? null),
+  );
+
+  /** Whether the body, footer and actions bar are closed right now. */
+  readonly isCollapsed = computed(() => this.collapsible() && this.collapsed());
+
+  protected press(): void {
+    if (this.selectable()) {
+      this.selected.set(!this.selected());
+    }
+    this.cardClick.emit();
+  }
+
+  /** Called by each title inside the card, so the link or button can take the first as its name. */
+  registerTitle(id: string): () => void {
+    this.titleIds.update((ids) => [...ids, id]);
+    return () =>
+      this.titleIds.update((ids) => ids.filter((other) => other !== id));
+  }
+
   readonly hasTabs = computed(() => this.tabList().length > 0);
 
   /** The key actually shown as selected: the bound key when it names a real, enabled tab. */
@@ -152,6 +240,11 @@ export class AndesCard {
       this.size() === 'sm' && 'andes-card--sm',
       this.hoverable() && 'andes-card--hoverable',
       this.type() === 'inner' && 'andes-card--inner',
+      this.actionable() && 'andes-card--actionable',
+      this.selectable() &&
+        !this.href() &&
+        this.selected() &&
+        'andes-card--selected',
     ),
   );
 
@@ -193,18 +286,33 @@ export class AndesCardDescription {}
  */
 @Component({
   selector: 'andes-card-header',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, NgIcon],
+  viewProviders: [provideIcons({ lucideChevronDown })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './card.css',
   host: {
     class: 'andes-card__header',
     'data-slot': 'card-header',
+    '[class.andes-card__header--collapsible]': '!!card?.collapsible()',
+    '[class.andes-card__header--collapsed]': '!!card?.isCollapsed()',
     '[class.andes-card__header--inner]': "card?.type() === 'inner'",
     '[class.andes-card__header--described]': '!!description()',
     '[class.andes-card__header--tabbed]': '!!card?.hasTabs()',
   },
   template: `
     <ng-content />
+    @if (card?.collapsible()) {
+      <button
+        type="button"
+        class="andes-card__collapse-toggle"
+        [attr.aria-label]="card!.collapseLabel()"
+        [attr.aria-expanded]="!card!.isCollapsed()"
+        [attr.aria-controls]="card!.panelId()"
+        (click)="card!.collapsed.set(!card!.collapsed())"
+      >
+        <ng-icon name="lucideChevronDown" aria-hidden="true" />
+      </button>
+    }
     @if (card?.hasTabs()) {
       <div class="andes-card__tabs">
         <div
@@ -323,8 +431,9 @@ export class AndesCardHeader {
     );
 
     // The strip runs along the inline axis, so in right-to-left text ArrowLeft is "next".
+    const view = this.host.nativeElement.ownerDocument.defaultView;
     const forward =
-      getComputedStyle(this.host.nativeElement).direction === 'rtl'
+      view?.getComputedStyle(this.host.nativeElement).direction === 'rtl'
         ? 'ArrowLeft'
         : 'ArrowRight';
     let next: number;
@@ -348,6 +457,9 @@ export class AndesCardHeader {
 
     event.preventDefault();
     const target = enabled[next];
+    if (!target) {
+      return;
+    }
     card.selectTab(target.tab.key);
     this.host.nativeElement
       .querySelector<HTMLElement>(`#${card.tabId(target.index)}`)
@@ -365,7 +477,7 @@ export class AndesCardHeader {
   imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './card.css',
-  host: { 'data-slot': 'card-title' },
+  host: { 'data-slot': 'card-title', '[attr.id]': 'id' },
   template: `
     <!-- A single <ng-content> is reused via NgTemplateOutlet across every heading level below,
          since projected content can only ever be captured by one <ng-content> outlet - putting
@@ -419,6 +531,21 @@ export class AndesCardTitle {
     transform: (value: unknown) =>
       clampCardTitleLevel(numberAttribute(value, 3)),
   });
+
+  /** A consumer-supplied `id` is kept (see `AndesCardContent`'s `ownId`). */
+  protected readonly id =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.getAttribute(
+      'id',
+    ) ?? `andes-card-title-${nextCardId++}`;
+
+  constructor() {
+    const unregister = inject(AndesCard, { optional: true })?.registerTitle(
+      this.id,
+    );
+    if (unregister) {
+      inject(DestroyRef).onDestroy(unregister);
+    }
+  }
 }
 
 /** Clamps a coerced `level` value into the valid `AndesCardTitleLevel` range (`2`-`6`). */
@@ -497,7 +624,7 @@ export class AndesCardGrid {
  */
 @Component({
   selector: 'andes-card-content',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, AndesSkeletonText],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './card.css',
   providers: [
@@ -510,8 +637,11 @@ export class AndesCardGrid {
     class: 'andes-card__content',
     'data-slot': 'card-content',
     '[class.andes-card__content--grid]': 'isGrid()',
+    '[class.andes-card__content--revealed]': 'revealed()',
+    '[class.andes-card__part--collapsible]': '!!card?.collapsible()',
+    '[class.andes-card__part--collapsed]': '!!card?.isCollapsed()',
     '[attr.aria-busy]': 'loading() || null',
-    '[attr.id]': 'isTabPanel() ? domId : ownId',
+    '[attr.id]': 'isTabPanel() || card?.collapsible() ? domId : ownId',
     '[attr.role]': "isTabPanel() ? 'tabpanel' : null",
     '[attr.aria-labelledby]': 'isTabPanel() ? card?.activeTabId() : null',
   },
@@ -519,12 +649,7 @@ export class AndesCardGrid {
     <!-- One <ng-content>, outlet into whichever branch renders (see AndesCardTitle for why). -->
     <ng-template #body><ng-content /></ng-template>
     @if (loading()) {
-      <div class="andes-card__skeleton" aria-hidden="true">
-        <span class="andes-card__skeleton-line"></span>
-        <span class="andes-card__skeleton-line"></span>
-        <span class="andes-card__skeleton-line"></span>
-        <span class="andes-card__skeleton-line"></span>
-      </div>
+      <andes-skeleton-text class="andes-card__skeleton" [lines]="4" />
     } @else {
       <ng-container *ngTemplateOutlet="body" />
     }
@@ -546,6 +671,12 @@ export class AndesCardContent implements AndesCardPanel {
   private readonly gridCells = contentChildren(AndesCardGrid);
 
   protected readonly loading = computed(() => !!this.card?.loading());
+  /** True once a load has ended, so only a body that replaced a placeholder fades in. */
+  protected readonly revealed = linkedSignal<boolean, boolean>({
+    source: this.loading,
+    computation: (loading, previous) =>
+      !loading && (!!previous?.source || !!previous?.value),
+  });
   protected readonly isGrid = computed(
     () => this.gridCells().length > 0 && !this.loading(),
   );
@@ -565,9 +696,16 @@ export class AndesCardContent implements AndesCardPanel {
   template: `<ng-content />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './card.css',
-  host: { class: 'andes-card__actions', 'data-slot': 'card-actions' },
+  host: {
+    class: 'andes-card__actions',
+    'data-slot': 'card-actions',
+    '[class.andes-card__part--collapsible]': '!!card?.collapsible()',
+    '[class.andes-card__part--collapsed]': '!!card?.isCollapsed()',
+  },
 })
-export class AndesCardActions {}
+export class AndesCardActions {
+  protected readonly card = inject(AndesCard, { optional: true });
+}
 
 /** Bottom section, typically for actions or secondary content. */
 @Component({
@@ -575,6 +713,13 @@ export class AndesCardActions {}
   template: `<ng-content />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './card.css',
-  host: { class: 'andes-card__footer', 'data-slot': 'card-footer' },
+  host: {
+    class: 'andes-card__footer',
+    'data-slot': 'card-footer',
+    '[class.andes-card__part--collapsible]': '!!card?.collapsible()',
+    '[class.andes-card__part--collapsed]': '!!card?.isCollapsed()',
+  },
 })
-export class AndesCardFooter {}
+export class AndesCardFooter {
+  protected readonly card = inject(AndesCard, { optional: true });
+}

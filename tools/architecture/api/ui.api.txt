@@ -2098,6 +2098,7 @@ class AndesDropdownMenuSub
   .childClosed
   .childOpened
   .close
+  .direction
   .isOpen
   .key
   .keyPath

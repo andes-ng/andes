@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { must } from '../../testing/must';
 import {
   AndesScrollArea,
+  AndesScrollAreaButton,
   AndesScrollAreaOrientation,
   AndesScrollAreaType,
   AndesScrollPosition,
@@ -19,12 +20,18 @@ import {
     [hideDelay]="hideDelay()"
     [edgeShadow]="edgeShadow()"
     [focusable]="focusable()"
+    [stickToBottom]="stickToBottom()"
+    [showScrollButton]="showScrollButton()"
+    [restoreKey]="restoreKey()"
+    [scrollButtonLabel]="scrollButtonLabel()"
     [minThumbSize]="24"
     scrollbarClass="my-bar"
     thumbClass="my-thumb"
     viewportClass="my-viewport"
     contentClass="my-content"
     (scrolled)="positions.push($event)"
+    (reachedEnd)="reached.push('end')"
+    (reachedStart)="reached.push('start')"
     ><p id="content">Content</p></andes-scroll-area
   >`,
 })
@@ -35,7 +42,14 @@ class HostComponent {
   readonly hideDelay = signal(600);
   readonly edgeShadow = signal(false);
   readonly focusable = signal(true);
+  readonly stickToBottom = signal(false);
+  readonly showScrollButton = signal<AndesScrollAreaButton | undefined>(
+    undefined,
+  );
+  readonly scrollButtonLabel = signal<string | undefined>(undefined);
+  readonly restoreKey = signal<string | undefined>(undefined);
   readonly positions: AndesScrollPosition[] = [];
+  readonly reached: string[] = [];
 }
 
 interface Geometry {
@@ -73,6 +87,26 @@ function pointer(type: string, init: PointerEventInit = {}) {
     pointerId: 1,
     ...init,
   });
+}
+
+/** Replaces `ResizeObserver`: the returned function reports a size change. */
+function observeResizes(): () => void {
+  let notify: () => void = () => undefined;
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        notify = callback;
+      }
+      observe(): void {
+        return;
+      }
+      disconnect(): void {
+        return;
+      }
+    },
+  );
+  return () => notify();
 }
 
 describe('AndesScrollArea', () => {
@@ -437,6 +471,321 @@ describe('AndesScrollArea', () => {
     it('exposes the native viewport element', async () => {
       const { area, viewport } = await setup();
       expect(area.viewport).toBe(viewport);
+    });
+  });
+
+  describe('reaching the ends', () => {
+    function scrollAt(
+      viewport: HTMLElement,
+      g: Record<string, number>,
+      values: Record<string, number>,
+    ) {
+      Object.assign(g, values);
+      viewport.dispatchEvent(new Event('scroll'));
+    }
+
+    it('announces the end once each time the reader arrives there', async () => {
+      const { viewport, g, page } = await setup();
+      scrollAt(viewport, g, { scrollTop: 400 });
+      expect(page.reached).toEqual([]);
+      scrollAt(viewport, g, { scrollTop: 800 });
+      scrollAt(viewport, g, { scrollTop: 800 });
+      expect(page.reached).toEqual(['end']);
+      scrollAt(viewport, g, { scrollTop: 500 });
+      scrollAt(viewport, g, { scrollTop: 800 });
+      expect(page.reached).toEqual(['end', 'end']);
+    });
+
+    it('announces the start when the reader goes back to it', async () => {
+      const { viewport, g, page } = await setup();
+      scrollAt(viewport, g, { scrollTop: 400 });
+      scrollAt(viewport, g, { scrollTop: 0 });
+      expect(page.reached).toEqual(['start']);
+    });
+
+    it('follows the horizontal axis when only that one scrolls', async () => {
+      const { fixture, page, viewport, g, area, stubBars } = await setup({
+        scrollHeight: 200,
+        scrollWidth: 900,
+      });
+      page.orientation.set('horizontal');
+      fixture.detectChanges();
+      stubBars();
+      area.update();
+      scrollAt(viewport, g, { scrollLeft: 600 });
+      expect(page.reached).toEqual(['end']);
+    });
+  });
+
+  describe('stickToBottom', () => {
+    async function chat() {
+      const resize = observeResizes();
+      const context = await setup();
+      context.page.stickToBottom.set(true);
+      context.fixture.detectChanges();
+      await context.fixture.whenStable();
+      const { g, viewport } = context;
+      return {
+        ...context,
+        top: () => g['scrollTop'],
+        grow: (scrollHeight: number) => {
+          g['scrollHeight'] = scrollHeight;
+          resize();
+        },
+        readerScrollsTo: (scrollTop: number) => {
+          g['scrollTop'] = scrollTop;
+          viewport.dispatchEvent(new Event('scroll'));
+        },
+      };
+    }
+
+    it('starts at the bottom and follows new content', async () => {
+      const { top, grow } = await chat();
+      expect(top()).toBe(800);
+      grow(1400);
+      expect(top()).toBe(1200);
+    });
+
+    it('leaves a reader who scrolled up where they are', async () => {
+      const { top, grow, readerScrollsTo } = await chat();
+      readerScrollsTo(300);
+      grow(1400);
+      expect(top()).toBe(300);
+    });
+
+    it('follows again once the reader returns to the bottom', async () => {
+      const { top, grow, readerScrollsTo } = await chat();
+      readerScrollsTo(300);
+      readerScrollsTo(800);
+      grow(1400);
+      expect(top()).toBe(1200);
+    });
+
+    it('keeps following when content arrives before the scroll event of the last jump', async () => {
+      const { top, grow, readerScrollsTo, g } = await chat();
+      grow(1400);
+      g['scrollHeight'] = 1800;
+      readerScrollsTo(1200);
+      grow(1800);
+      expect(top()).toBe(1600);
+    });
+
+    it('follows again after a jump to the bottom from the scroll button', async () => {
+      const { page, fixture, host, viewport, readerScrollsTo, grow, top } =
+        await chat();
+      setScrollTo(viewport, undefined);
+      page.showScrollButton.set('bottom');
+      fixture.detectChanges();
+      readerScrollsTo(300);
+      must(host.querySelector('button'), 'the scroll button').click();
+      grow(1400);
+      expect(top()).toBe(1200);
+    });
+
+    it('does not announce the end again each time it follows', async () => {
+      const { page, grow, readerScrollsTo } = await chat();
+      grow(1400);
+      readerScrollsTo(1400);
+      expect(page.reached).toEqual([]);
+    });
+  });
+
+  describe('scroll button', () => {
+    async function withButton(
+      towards: AndesScrollAreaButton,
+      geometry: Geometry = {},
+    ) {
+      const context = await setup(geometry);
+      context.page.showScrollButton.set(towards);
+      context.fixture.detectChanges();
+      const { host, viewport, g, fixture } = context;
+      const scrollTo = vi.fn((options: ScrollToOptions) => {
+        g['scrollTop'] = options.top ?? 0;
+        viewport.dispatchEvent(new Event('scroll'));
+      });
+      setScrollTo(viewport, scrollTo);
+      const wrapper = () =>
+        must(
+          host.querySelector<HTMLElement>('[data-slot="scroll-area-jump"]'),
+          'the scroll button wrapper',
+        );
+      return {
+        ...context,
+        scrollTo,
+        offered: () => wrapper().hasAttribute('data-visible'),
+        button: () =>
+          must(wrapper().querySelector('button'), 'the scroll button'),
+        moveTo: (scrollTop: number) => {
+          g['scrollTop'] = scrollTop;
+          viewport.dispatchEvent(new Event('scroll'));
+          fixture.detectChanges();
+        },
+      };
+    }
+
+    it('renders none unless asked', async () => {
+      const { host } = await setup();
+      expect(host.querySelector('button')).toBeNull();
+    });
+
+    it('offers the bottom only while there is content below', async () => {
+      const { offered, button, moveTo } = await withButton('bottom');
+      expect(offered()).toBe(true);
+      expect(button().getAttribute('aria-label')).toBe('Scroll to bottom');
+      moveTo(800);
+      expect(offered()).toBe(false);
+    });
+
+    it('offers the top only after the reader left it', async () => {
+      const { offered, button, moveTo } = await withButton('top');
+      expect(offered()).toBe(false);
+      moveTo(400);
+      expect(offered()).toBe(true);
+      expect(button().getAttribute('aria-label')).toBe('Scroll to top');
+    });
+
+    it('takes its name from scrollButtonLabel', async () => {
+      const { page, fixture, button } = await withButton('bottom');
+      page.scrollButtonLabel.set('Latest messages');
+      fixture.detectChanges();
+      expect(button().getAttribute('aria-label')).toBe('Latest messages');
+    });
+
+    it('jumps smoothly to its end and hands the focus to the scroller', async () => {
+      const { button, scrollTo, viewport, g, fixture } =
+        await withButton('bottom');
+      document.body.appendChild(fixture.nativeElement);
+      button().focus();
+      button().click();
+      expect(scrollTo).toHaveBeenCalledWith({ top: 1000, behavior: 'smooth' });
+      expect(g['scrollTop']).toBe(1000);
+      expect(document.activeElement).toBe(viewport);
+      (fixture.nativeElement as HTMLElement).remove();
+    });
+
+    it('does not take the focus when pressed with the pointer', async () => {
+      const { button } = await withButton('bottom');
+      const press = new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+      });
+      button().dispatchEvent(press);
+      expect(press.defaultPrevented).toBe(true);
+    });
+  });
+
+  describe('restoreKey', () => {
+    afterEach(() => sessionStorage.clear());
+
+    async function visit(
+      key: string,
+      geometry: Geometry = {},
+      stickToBottom = false,
+    ) {
+      const resize = observeResizes();
+      const context = await setup(geometry);
+      context.page.stickToBottom.set(stickToBottom);
+      context.page.restoreKey.set(key);
+      context.fixture.detectChanges();
+      await context.fixture.whenStable();
+      resize();
+      const { g, viewport } = context;
+      return {
+        ...context,
+        resize,
+        top: () => g['scrollTop'],
+        readerScrollsTo: (scrollTop: number) => {
+          g['scrollTop'] = scrollTop;
+          viewport.dispatchEvent(new Event('scroll'));
+        },
+      };
+    }
+
+    async function leave(key: string, scrollTop: number) {
+      const first = await visit(key);
+      first.readerScrollsTo(scrollTop);
+      first.fixture.destroy();
+    }
+
+    it('returns to where the reader was on the next visit', async () => {
+      await leave('inbox', 300);
+      const { top } = await visit('inbox');
+      expect(top()).toBe(300);
+    });
+
+    it('keeps each key apart', async () => {
+      await leave('inbox', 300);
+      const { top } = await visit('archive');
+      expect(top()).toBe(0);
+    });
+
+    it('waits for content that arrives late', async () => {
+      await leave('inbox', 600);
+      const { top, g, resize, readerScrollsTo } = await visit('inbox', {
+        scrollHeight: 200,
+      });
+      readerScrollsTo(0); // the browser's own event, clamped: nothing is saved over
+      g['scrollHeight'] = 1000;
+      resize();
+      expect(top()).toBe(600);
+    });
+
+    it('gives up once the reader takes over', async () => {
+      await leave('inbox', 600);
+      const { top, g, resize, host, readerScrollsTo } = await visit('inbox', {
+        scrollHeight: 500,
+      });
+      host.dispatchEvent(new Event('wheel'));
+      readerScrollsTo(100);
+      g['scrollHeight'] = 1000;
+      resize();
+      expect(top()).toBe(100);
+    });
+
+    it('goes to the saved place of a new key on the same area', async () => {
+      await leave('archive', 500);
+      const { page, fixture, readerScrollsTo, top } = await visit('inbox');
+      readerScrollsTo(200);
+      page.restoreKey.set('archive');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(top()).toBe(500);
+      page.restoreKey.set('never-seen');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(top()).toBe(0);
+    });
+
+    it('lets stickToBottom win when the reader left at the bottom', async () => {
+      await leave('chat', 800);
+      const { g, resize, top } = await visit('chat', {}, true);
+      g['scrollHeight'] = 1400;
+      resize();
+      expect(top()).toBe(1200);
+    });
+
+    it('keeps a reader who left higher up there, even with stickToBottom', async () => {
+      await leave('chat', 300);
+      const { top } = await visit('chat', {}, true);
+      expect(top()).toBe(300);
+    });
+
+    it('works without it when storage is blocked', async () => {
+      const blocked = vi
+        .spyOn(Storage.prototype, 'getItem')
+        .mockImplementation(() => {
+          throw new DOMException('blocked', 'SecurityError');
+        });
+      const full = vi
+        .spyOn(Storage.prototype, 'setItem')
+        .mockImplementation(() => {
+          throw new DOMException('full', 'QuotaExceededError');
+        });
+      const { readerScrollsTo, top } = await visit('inbox');
+      readerScrollsTo(300);
+      expect(top()).toBe(300);
+      blocked.mockRestore();
+      full.mockRestore();
     });
   });
 

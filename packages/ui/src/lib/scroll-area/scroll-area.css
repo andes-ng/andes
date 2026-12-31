@@ -9,6 +9,7 @@
     --andes-scroll-area-thumb-hover-color,
     color-mix(in srgb, var(--andes-color-foreground, #0f172a) 45%, transparent)
   );
+  --_surface: var(--andes-color-background, #ffffff);
   --_shadow: color-mix(
     in srgb,
     var(--andes-color-foreground, #0f172a) 14%,
@@ -188,10 +189,61 @@
   background: linear-gradient(to right, var(--_shadow), transparent);
 }
 
+/* The jump button floats over one end. It stays in the page to fade both ways, and
+   `visibility` takes it out of the tab order and the accessibility tree while it is away. */
+.andes-scroll-area__jump {
+  --_shift: var(--andes-size-1, 0.25rem);
+  position: absolute;
+  z-index: var(--andes-z-index-raised, 2);
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(var(--_shift));
+  transition:
+    opacity var(--andes-motion-duration-mid, 150ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
+    transform var(--andes-motion-duration-mid, 150ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
+    visibility var(--andes-motion-duration-mid, 150ms);
+}
+
+.andes-scroll-area__jump[data-towards='top'] {
+  --_shift: calc(-1 * var(--andes-size-1, 0.25rem));
+  inset-block-start: var(--andes-size-3, 0.75rem);
+}
+
+.andes-scroll-area__jump[data-towards='bottom'] {
+  inset-block-end: var(--andes-size-3, 0.75rem);
+}
+
+.andes-scroll-area__jump[data-visible] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+.andes-scroll-area__jump-button {
+  border-radius: var(--andes-radius-full, 9999px);
+  background-color: var(--_surface);
+  pointer-events: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .andes-scroll-area__scrollbar,
   .andes-scroll-area__shadow,
   .andes-scroll-area__thumb {
     transition: none;
+  }
+
+  /* The button still fades, so its arrival is noticed, but nothing travels. */
+  .andes-scroll-area__jump {
+    transform: none;
+    transition:
+      opacity var(--andes-motion-duration-mid, 150ms)
+        var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
+      visibility var(--andes-motion-duration-mid, 150ms);
   }
 }

@@ -12,9 +12,15 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideArrowDown, lucideArrowUp } from '@ng-icons/lucide';
+
+import { AndesButton } from '../button';
 
 export type AndesScrollAreaType = 'auto' | 'always' | 'scroll' | 'hover';
 export type AndesScrollAreaOrientation = 'vertical' | 'horizontal' | 'both';
+/** The end the floating scroll button takes the reader to. */
+export type AndesScrollAreaButton = 'top' | 'bottom';
 
 /** Scroll state reported by `(scrolled)`. `left` is the distance from the inline start edge,
  *  so it is positive in right-to-left layouts too. */
@@ -82,6 +88,64 @@ function axisMetrics(
   };
 }
 
+interface SavedScroll {
+  top: number;
+  left: number;
+  atBottom: boolean;
+}
+
+const TOP: SavedScroll = { top: 0, left: 0, atBottom: false };
+const STORAGE_PREFIX = 'andes-scroll-area:';
+
+function isSavedScroll(value: unknown): value is SavedScroll {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'top' in value &&
+    typeof value.top === 'number' &&
+    'left' in value &&
+    typeof value.left === 'number' &&
+    'atBottom' in value &&
+    typeof value.atBottom === 'boolean'
+  );
+}
+
+function readSaved(
+  storage: Storage | undefined,
+  key: string,
+): SavedScroll | undefined {
+  try {
+    const value: unknown = JSON.parse(
+      storage?.getItem(STORAGE_PREFIX + key) ?? 'null',
+    );
+    return isSavedScroll(value) ? value : undefined;
+  } catch {
+    // Blocked storage or a value written by something else: there is nothing to return to.
+    return undefined;
+  }
+}
+
+function writeSaved(
+  storage: Storage | undefined,
+  key: string,
+  position: SavedScroll,
+): void {
+  try {
+    storage?.setItem(STORAGE_PREFIX + key, JSON.stringify(position));
+  } catch {
+    // A full or blocked storage only means the next visit starts at the top.
+    return;
+  }
+}
+
+function isRtl(element: HTMLElement): boolean {
+  const view = element.ownerDocument.defaultView;
+  return (
+    typeof view?.getComputedStyle === 'function' &&
+    view.getComputedStyle(element).direction === 'rtl'
+  );
+}
+
 /**
  * A scrollable region with slim, themed overlay scrollbars.
  *
@@ -94,6 +158,10 @@ function axisMetrics(
  * (pointer capture) and a press on the track pages towards it. Bars follow the content through
  * a `ResizeObserver` and mirror in right-to-left layouts.
  *
+ * On the vertical axis it can also follow new content (`stickToBottom`), float a jump button
+ * (`showScrollButton`) and keep its position between visits (`restoreKey`); `reachedStart` and
+ * `reachedEnd` report arrivals at the ends.
+ *
  * `type` decides when they show: `auto` while the content overflows, `always` regardless,
  * `scroll` while scrolling or hovered, `hover` while the pointer is over the area (`hideDelay`
  * ms after leaving or after scrolling stops). Give the host a height (or `max-height`) so there
@@ -103,6 +171,8 @@ function axisMetrics(
   selector: 'andes-scroll-area',
   templateUrl: './scroll-area.html',
   styleUrl: './scroll-area.css',
+  imports: [AndesButton, NgIcon],
+  providers: [provideIcons({ lucideArrowDown, lucideArrowUp })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     'data-slot': 'scroll-area',
@@ -113,6 +183,10 @@ function axisMetrics(
     '[attr.data-dragging]': "dragging() ? '' : null",
     '(pointerenter)': 'onHostEnter()',
     '(pointerleave)': 'onHostLeave()',
+    '(pointerdown)': 'onReaderInput()',
+    '(wheel)': 'onReaderInput()',
+    '(touchstart)': 'onReaderInput()',
+    '(keydown)': 'onReaderInput()',
   },
 })
 export class AndesScrollArea {
@@ -126,6 +200,19 @@ export class AndesScrollArea {
   readonly hideDelay = input(600);
   /** Smallest thumb length in px, so a long document still leaves something to grab. */
   readonly minThumbSize = input(24);
+  /** Start at the bottom and follow new content, as a chat or a log does. A reader who
+   *  scrolls up is left alone until they return to the bottom. */
+  readonly stickToBottom = input(false, { transform: booleanAttribute });
+  /** Float a button that jumps to the top or the bottom, offered only while the reader is
+   *  away from that end. It works on the vertical axis. */
+  readonly showScrollButton = input<AndesScrollAreaButton | undefined>(
+    undefined,
+  );
+  /** Accessible name of that button; `Scroll to top` or `Scroll to bottom` by default. */
+  readonly scrollButtonLabel = input<string | undefined>(undefined);
+  /** Keep the position between visits: an area that comes back with the same key returns to
+   *  where the reader was. It lasts as long as the browser tab (session storage). */
+  readonly restoreKey = input<string | undefined>(undefined);
   /** Fade a soft shadow in at each edge the content can still scroll towards. */
   readonly edgeShadow = input(false, { transform: booleanAttribute });
   /** Make the scroller a tab stop so keyboard users can scroll it. */
@@ -148,6 +235,12 @@ export class AndesScrollArea {
 
   /** Emits on every scroll with the new position. */
   readonly scrolled = output<AndesScrollPosition>();
+  /** The reader arrived at the end: the bottom, or the inline end when only the horizontal
+   *  axis scrolls. Load the next page here. It emits once per arrival, never for content that
+   *  does not overflow. */
+  readonly reachedEnd = output<void>();
+  /** Like `reachedEnd`, for the top (or the inline start): load older content here. */
+  readonly reachedStart = output<void>();
 
   private readonly viewportRef = viewChild<ElementRef<HTMLElement>>('viewport');
   private readonly contentRef = viewChild<ElementRef<HTMLElement>>('content');
@@ -163,6 +256,12 @@ export class AndesScrollArea {
     () => this.orientation() !== 'vertical',
   );
   protected readonly showCorner = computed(() => this.orientation() === 'both');
+  protected readonly jumpOffered = computed(() => {
+    const m = this.vertical();
+    return (
+      m.overflow && !(this.showScrollButton() === 'top' ? m.atStart : m.atEnd)
+    );
+  });
 
   protected readonly vertical = signal<AxisMetrics>(NO_OVERFLOW);
   protected readonly horizontal = signal<AxisMetrics>(NO_OVERFLOW);
@@ -203,6 +302,14 @@ export class AndesScrollArea {
     };
   });
 
+  /** Whether `stickToBottom` still applies: true until the reader scrolls up. */
+  private following = true;
+  private lastTop = 0;
+
+  /** The saved place still to be reached; content may arrive after the area does. */
+  private pending: SavedScroll | undefined;
+  private loadedKey: string | undefined;
+
   private drag:
     | {
         axis: Axis;
@@ -221,14 +328,16 @@ export class AndesScrollArea {
       this.minThumbSize();
       this.verticalBar();
       this.horizontalBar();
+      this.stickToBottom();
+      this.restoreKey();
       if (!viewport) {
         return;
       }
-      this.update();
+      this.sync();
       if (typeof ResizeObserver === 'undefined') {
         return;
       }
-      const observer = new ResizeObserver(() => this.update());
+      const observer = new ResizeObserver(() => this.sync());
       observer.observe(viewport);
       if (content) {
         observer.observe(content);
@@ -254,6 +363,7 @@ export class AndesScrollArea {
     if (!viewport) {
       return;
     }
+    this.pending = undefined;
     const behavior = this.prefersReducedMotion() ? 'auto' : options.behavior;
     const resolved: ScrollToOptions = { ...options };
     if (behavior === undefined) {
@@ -306,11 +416,7 @@ export class AndesScrollArea {
     if (!viewport) {
       return;
     }
-    const view = viewport.ownerDocument.defaultView;
-    const rtl =
-      typeof view?.getComputedStyle === 'function' &&
-      view.getComputedStyle(viewport).direction === 'rtl';
-    this.rtl.set(rtl);
+    this.rtl.set(isRtl(viewport));
     const min = this.minThumbSize();
     this.vertical.set(
       this.showVertical()
@@ -337,7 +443,11 @@ export class AndesScrollArea {
   }
 
   protected onScroll(): void {
+    const before = this.mainAxis();
     this.update();
+    this.trackReader();
+    this.savePosition();
+    this.announceArrival(before, this.mainAxis());
     this.scrolling.set(true);
     this.later('scroll', () => this.scrolling.set(false));
     const viewport = this.viewport;
@@ -359,6 +469,118 @@ export class AndesScrollArea {
     }
   }
 
+  /** Moves the content where the inputs want it, then measures it, so the move is never
+   *  mistaken for the reader arriving somewhere. */
+  private sync(): void {
+    this.loadSaved();
+    this.restore();
+    this.follow();
+    this.update();
+  }
+
+  private follow(): void {
+    const viewport = this.viewport;
+    const following = this.following && !this.pending;
+    if (!viewport || !this.stickToBottom() || !following) {
+      return;
+    }
+    viewport.scrollTop = viewport.scrollHeight - viewport.clientHeight;
+    this.lastTop = viewport.scrollTop;
+  }
+
+  private loadSaved(): void {
+    const key = this.restoreKey();
+    if (key === this.loadedKey) {
+      return;
+    }
+    const changed = this.loadedKey !== undefined;
+    this.loadedKey = key;
+    const storage = this.storage();
+    const saved = key ? readSaved(storage, key) : undefined;
+    // A new key on a living area must not inherit the position of the previous one.
+    this.pending = saved ?? (changed && key ? TOP : undefined);
+    if (saved?.atBottom && this.stickToBottom()) {
+      this.pending = undefined;
+    }
+    this.following = !this.pending;
+  }
+
+  private restore(): void {
+    const viewport = this.viewport;
+    const target = this.pending;
+    if (!viewport || !target) {
+      return;
+    }
+    viewport.scrollTop = target.top;
+    viewport.scrollLeft = isRtl(viewport) ? -target.left : target.left;
+    this.lastTop = viewport.scrollTop;
+    if (
+      viewport.scrollHeight - viewport.clientHeight >= target.top &&
+      viewport.scrollWidth - viewport.clientWidth >= target.left
+    ) {
+      this.pending = undefined;
+    }
+  }
+
+  private savePosition(): void {
+    const viewport = this.viewport;
+    const key = this.restoreKey();
+    // A position still being restored is a clamped one: saving it would lose the real place.
+    if (!viewport || !key || this.pending) {
+      return;
+    }
+    writeSaved(this.storage(), key, {
+      top: viewport.scrollTop,
+      left: Math.abs(viewport.scrollLeft),
+      atBottom: this.vertical().atEnd,
+    });
+  }
+
+  /** `undefined` on the server, and where the browser refuses access to storage. */
+  private storage(): Storage | undefined {
+    try {
+      return this.viewport?.ownerDocument.defaultView?.sessionStorage;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Only an upward move stops the following: content that grows between a jump and its
+   *  scroll event leaves the position short of the bottom without the reader doing anything. */
+  private trackReader(): void {
+    const top = this.viewport?.scrollTop ?? 0;
+    if (this.vertical().atEnd) {
+      this.following = true;
+    } else if (top < this.lastTop) {
+      this.following = false;
+    }
+    this.lastTop = top;
+  }
+
+  /** The axis the end outputs follow. */
+  private mainAxis(): AxisMetrics {
+    return this.orientation() === 'horizontal'
+      ? this.horizontal()
+      : this.vertical();
+  }
+
+  private announceArrival(before: AxisMetrics, now: AxisMetrics): void {
+    if (!now.overflow) {
+      return;
+    }
+    if (now.atEnd && !before.atEnd) {
+      this.reachedEnd.emit();
+    }
+    if (now.atStart && !before.atStart) {
+      this.reachedStart.emit();
+    }
+  }
+
+  /** The reader moving on their own ends a restore that is still waiting for content. */
+  protected onReaderInput(): void {
+    this.pending = undefined;
+  }
+
   protected onHostEnter(): void {
     clearTimeout(this.timers.get('hover'));
     this.hovered.set(true);
@@ -375,6 +597,24 @@ export class AndesScrollArea {
 
   protected onBarLeave(): void {
     this.later('bar', () => this.barHovered.set(false));
+  }
+
+  protected jump(towards: AndesScrollAreaButton, event: Event): void {
+    const viewport = this.viewport;
+    if (!viewport) {
+      return;
+    }
+    // The button leaves once it arrives; a keyboard user on it would be left with no focus.
+    const wrapper = event.currentTarget as HTMLElement;
+    if (wrapper.contains(viewport.ownerDocument.activeElement)) {
+      viewport.focus({ preventScroll: true });
+    }
+    if (towards === 'bottom') {
+      this.following = true;
+      this.scrollToBottom('smooth');
+    } else {
+      this.scrollToTop('smooth');
+    }
   }
 
   /** A press on the empty track pages towards the pointer; the thumb itself is handled apart. */

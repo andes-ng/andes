@@ -106,4 +106,29 @@
   data-slot="scroll-area-corner"
   aria-hidden="true"
 ></div>
+} @if (showScrollButton(); as towards) {
+<div
+  class="andes-scroll-area__jump"
+  data-slot="scroll-area-jump"
+  [attr.data-towards]="towards"
+  [attr.data-visible]="jumpOffered() ? '' : null"
+>
+  <andes-button
+    class="andes-scroll-area__jump-button"
+    size="icon-sm"
+    shape="circle"
+    variant="outline"
+    [aria-label]="
+      scrollButtonLabel() ??
+      (towards === 'top' ? 'Scroll to top' : 'Scroll to bottom')
+    "
+    (mousedown)="$event.preventDefault()"
+    (click)="jump(towards, $event)"
+  >
+    <ng-icon
+      [name]="towards === 'top' ? 'lucideArrowUp' : 'lucideArrowDown'"
+      aria-hidden="true"
+    />
+  </andes-button>
+</div>
 }

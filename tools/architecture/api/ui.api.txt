@@ -3991,17 +3991,24 @@ class AndesScrollArea
   .hideDelay
   .minThumbSize
   .orientation
+  .reachedEnd
+  .reachedStart
+  .restoreKey
+  .scrollButtonLabel
   .scrollBy
   .scrollTo
   .scrollToBottom
   .scrollToTop
   .scrollbarClass
   .scrolled
+  .showScrollButton
+  .stickToBottom
   .thumbClass
   .type
   .update
   .viewport
   .viewportClass
+type AndesScrollAreaButton
 type AndesScrollAreaOrientation
 type AndesScrollAreaType
 interface AndesScrollPosition

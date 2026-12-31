@@ -29,6 +29,8 @@ const ILLUSTRATIONS: readonly string[] = [
   'org-chart/org-chart-export.ts',
   // The connector template's contract: the doc comments show the `<svg:path>` a consumer draws.
   'org-chart/org-chart-templates.ts',
+  // The determinate gauge of Spinner: an arc computed from the percentage, not an icon.
+  'spinner/spinner.html',
 ];
 
 /** What drawing an SVG by hand looks like: in a template, through `Renderer2`, or as a mask. */

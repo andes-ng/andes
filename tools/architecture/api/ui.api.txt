@@ -626,6 +626,59 @@ type AndesCalendarView
 interface AndesCalendarWeek
   .days
   .key
+class AndesCard
+  .actionLabel
+  .activeTabId
+  .activeTabKey
+  .cardClick
+  .clickable
+  .collapseLabel
+  .collapsed
+  .collapsible
+  .hasTabs
+  .hoverable
+  .href
+  .idPrefix
+  .isCollapsed
+  .loading
+  .panelId
+  .registerTitle
+  .rel
+  .resolvedActiveTabKey
+  .selectTab
+  .selectable
+  .selected
+  .size
+  .tabBarExtraContent
+  .tabId
+  .tabLabelTemplate
+  .tabList
+  .target
+  .type
+  .variant
+class AndesCardAction
+class AndesCardActions
+class AndesCardContent
+  .domId
+class AndesCardDescription
+class AndesCardFooter
+class AndesCardGrid
+  .hoverable
+class AndesCardHeader
+class AndesCardMeta
+type AndesCardSize
+interface AndesCardTab
+  .disabled
+  .key
+  .label
+interface AndesCardTabLabelContext
+  .$implicit
+  .selected
+class AndesCardTitle
+  .level
+type AndesCardTitleLevel
+type AndesCardType
+type AndesCardVariant
 class AndesCarousel
   .active
   .activeEffect
@@ -4879,6 +4932,28 @@ interface AndesSortState
   .columnId
   .direction
 type AndesSortValue
+class AndesSpin
+  .delay
+  .fullscreen
+  .indicator
+  .inline
+  .label
+  .minDuration
+  .percent
+  .size
+  .spinning
+  .tip
+  .variant
+class AndesSpinner
+  .label
+  .percent
+  .size
+  .tip
+  .variant
+type AndesSpinnerPercent
+type AndesSpinnerSize
+type AndesSpinnerSizePreset
+type AndesSpinnerVariant
 class AndesStep
   .description
   .descriptionText

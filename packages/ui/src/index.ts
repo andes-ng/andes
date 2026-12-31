@@ -25,7 +25,7 @@ export * from './lib/button';
 
 export * from './lib/calendar';
 
-// @slot card
+export * from './lib/card';
 
 export * from './lib/carousel';
 
@@ -123,7 +123,7 @@ export * from './lib/slider';
 
 // @slot space
 
-// @slot spinner
+export * from './lib/spinner';
 
 // @slot splitter
 

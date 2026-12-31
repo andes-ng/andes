@@ -5,7 +5,11 @@ import {
   lucideCircleSmall,
   lucideMapPin,
 } from '@ng-icons/lucide';
-import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import {
+  type Meta,
+  moduleMetadata,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
 import { AndesSegmented } from '../segmented';
 import { AndesSwitch } from '../switch';

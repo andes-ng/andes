@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { Component, type Provider, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import * as overviewStories from './toast-1-overview.stories';
 import * as messageStories from './toast-2-messages.stories';

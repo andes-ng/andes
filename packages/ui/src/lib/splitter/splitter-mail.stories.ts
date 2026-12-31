@@ -1,7 +1,11 @@
 import { signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArchive, lucideSend, lucideTrash2 } from '@ng-icons/lucide';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import {
+  moduleMetadata,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
 import {
   SPLITTER_BAR as bar,

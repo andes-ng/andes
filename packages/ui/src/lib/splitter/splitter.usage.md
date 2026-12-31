@@ -4,9 +4,9 @@ Areas side by side or stacked that the person resizes by dragging the line betwe
 
 ## Not for
 
-- Fixed or responsive columns: `andes-row` with `andes-col`, or `andes-flex`.
-- A side panel that opens over the page: `andes-sheet`.
-- Sections that open and close: `andes-accordion` or `andes-collapsible`.
+- Fixed or responsive columns that nobody resizes: a layout grid.
+- A side panel that opens over the page: a sheet.
+- Sections that open and close: `andes-accordion` or a collapsible section.
 
 ## Example
 

@@ -8,5 +8,11 @@
   >{{ title() }}</a
 >
 @if (nested()) {
-<div class="andes-anchor__nested" role="list"><ng-content /></div>
+<div
+  class="andes-anchor__nested"
+  role="list"
+  [attr.data-collapsed]="collapsed() ? '' : null"
+>
+  <ng-content />
+</div>
 }

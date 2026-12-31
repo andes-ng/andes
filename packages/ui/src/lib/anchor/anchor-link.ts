@@ -5,6 +5,7 @@ import {
   contentChildren,
   inject,
   input,
+  type Signal,
 } from '@angular/core';
 
 import { ANDES_ANCHOR } from './anchor-token';
@@ -39,6 +40,18 @@ export class AndesAnchorLink {
   protected readonly nested = computed(() => this.children().length > 0);
   protected readonly active = computed(
     () => this.anchor?.activeLink() === this.href(),
+  );
+
+  /** Whether the active link is this one or one nested under it. */
+  protected readonly holdsActive: Signal<boolean> = computed(
+    () =>
+      this.active() ||
+      this.children().some((child: AndesAnchorLink): boolean =>
+        child.holdsActive(),
+      ),
+  );
+  protected readonly collapsed = computed(
+    () => !!this.anchor?.collapseNested() && !this.holdsActive(),
   );
 
   protected onClick(event: MouseEvent): void {

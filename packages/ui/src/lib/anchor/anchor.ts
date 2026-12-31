@@ -1,4 +1,6 @@
 import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideChevronDown } from '@ng-icons/lucide';
 import {
   afterNextRender,
   afterRenderEffect,
@@ -16,10 +18,20 @@ import {
   numberAttribute,
   output,
   PLATFORM_ID,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
 
+import { AndesButton } from '../button';
+import {
+  AndesDropdownMenu,
+  AndesDropdownMenuContent,
+  AndesDropdownMenuItem,
+  AndesDropdownMenuTrigger,
+  type AndesDropdownMenuClickEvent,
+} from '../dropdown-menu';
+import { andesAnchorHeadingItems } from './anchor-headings';
 import { AndesAnchorLink } from './anchor-link';
 import {
   andesAnchorActiveHref,
@@ -30,22 +42,18 @@ import {
   ANDES_ANCHOR,
   type AndesAnchorClickEvent,
   type AndesAnchorHost,
+  type AndesAnchorItem,
   type AndesAnchorLinkRef,
 } from './anchor-token';
 
-export type { AndesAnchorClickEvent, AndesAnchorLinkRef } from './anchor-token';
+export type {
+  AndesAnchorClickEvent,
+  AndesAnchorItem,
+  AndesAnchorLinkRef,
+} from './anchor-token';
 
 export type AndesAnchorDirection = 'vertical' | 'horizontal';
 export type AndesAnchorHashHistory = 'replace' | 'push';
-
-export interface AndesAnchorItem {
-  key: string;
-  href: string;
-  title: string;
-  target?: string;
-  /** Nested links; shown as an indented group in vertical anchors, flattened in horizontal ones. */
-  children?: AndesAnchorItem[];
-}
 
 /** The scroll container that holds the sections: an element, `window`, a selector or a function. */
 export type AndesAnchorContainer =
@@ -67,11 +75,21 @@ const SCROLL_LOCK_MAX_MS = 1500;
  * highlighted, clicking a link scrolls its section into view, and an ink bar slides to the
  * active link.
  *
- * Supply `items`, or project `andes-anchor-link` elements (they can be nested).
+ * Supply `items`, point `headingsFrom` at the content, or project `andes-anchor-link` elements
+ * (they can be nested).
  */
 @Component({
   selector: 'andes-anchor',
-  imports: [NgTemplateOutlet],
+  imports: [
+    NgTemplateOutlet,
+    NgIcon,
+    AndesButton,
+    AndesDropdownMenu,
+    AndesDropdownMenuContent,
+    AndesDropdownMenuItem,
+    AndesDropdownMenuTrigger,
+  ],
+  viewProviders: [provideIcons({ lucideChevronDown })],
   templateUrl: './anchor.html',
   styleUrls: ['./anchor-link.css', './anchor.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -89,6 +107,13 @@ export class AndesAnchor implements AndesAnchorHost {
 
   /** Data-driven links; the projected `andes-anchor-link` elements are added after these. */
   readonly items = input<AndesAnchorItem[]>([]);
+  /**
+   * Builds links from the headings inside this element, after those of `items`, and keeps them
+   * up to date with the content. Takes the same references as `container`.
+   */
+  readonly headingsFrom = input<AndesAnchorContainer>(undefined);
+  /** Which elements of `headingsFrom` become links; the heading level gives the nesting. */
+  readonly headingSelector = input('h2, h3');
   /** `href` of the highlighted link. Two-way: set it to highlight a link yourself. */
   readonly activeLink = model<string | undefined>(undefined);
   readonly direction = input<AndesAnchorDirection>('vertical');
@@ -100,10 +125,7 @@ export class AndesAnchor implements AndesAnchorHost {
   readonly bounds = input(5, { transform: numberAttribute });
   /** Where a clicked section lands, from the top of the container. Defaults to `offsetTop`. */
   readonly targetOffset = input<number | undefined, unknown>(undefined, {
-    transform: (value: unknown) =>
-      value === undefined || value === null || value === ''
-        ? undefined
-        : numberAttribute(value),
+    transform: optionalNumber,
   });
   /** Scroll container that holds the sections; the window when omitted. */
   readonly container = input<AndesAnchorContainer>(undefined);
@@ -118,37 +140,120 @@ export class AndesAnchor implements AndesAnchorHost {
   /** Moves keyboard focus to the section after a click so reading continues from there. */
   readonly focusTarget = input(true, { transform: booleanAttribute });
 
+  /** Fills the indicator line with how far the container has been read. */
+  readonly showProgress = input(false, { transform: booleanAttribute });
+
+  /** Keeps only the nested links of the branch being read open. */
+  readonly collapseNested = input(false, { transform: booleanAttribute });
+
+  /**
+   * On viewports narrower than this many pixels the list becomes a compact selector that shows
+   * the section being read and opens the links on demand.
+   */
+  readonly compactBelow = input<number | undefined, unknown>(undefined, {
+    transform: optionalNumber,
+  });
+
   /** Emits the `href` of the newly highlighted link. */
   readonly changed = output<string | undefined>();
   /** Emits for every link activation, before scrolling; call `preventDefault()` to cancel it. */
   readonly clicked = output<AndesAnchorClickEvent>();
 
+  /** How far the container has been scrolled, from 0 to 1. */
+  protected readonly progress = signal(0);
+
   private readonly projected = contentChildren(AndesAnchorLink, {
     descendants: true,
   });
 
+  private readonly projectedElements = contentChildren(AndesAnchorLink, {
+    descendants: true,
+    read: ElementRef<HTMLElement>,
+  });
+
+  protected readonly compact = signal(false);
+
+  /** Every link in reading order, with how deeply it is nested: what the selector offers. */
+  protected readonly options = computed(() => {
+    const elements = this.projectedElements();
+    return [
+      ...withLevels(this.allItems()),
+      ...this.projected().map((link, index) => ({
+        href: link.href(),
+        title: link.title(),
+        target: link.target(),
+        level: linkDepth(elements[index]?.nativeElement),
+      })),
+    ];
+  });
+  protected readonly current = computed(() =>
+    this.options().find((option) => option.href === this.activeLink()),
+  );
+
+  private readonly headingItems = signal<AndesAnchorItem[]>([]);
+  private readonly allItems = computed(() => [
+    ...this.items(),
+    ...this.headingItems(),
+  ]);
+
   protected readonly visibleItems = computed(() =>
-    this.direction() === 'horizontal' ? flatten(this.items()) : this.items(),
+    this.direction() === 'horizontal'
+      ? flatten(this.allItems())
+      : this.allItems(),
   );
 
   private readonly hrefs = computed(() => [
-    ...flatten(this.items()).map((item) => item.href),
+    ...flatten(this.allItems()).map((item) => item.href),
     ...this.projected().map((link) => link.href()),
   ]);
 
   private attached = false;
   private scrollContainer: Window | HTMLElement | null = null;
   private teardown: (() => void) | null = null;
+  private headingObserver: MutationObserver | null = null;
   private frame: number | null = null;
   private settleTimer: ReturnType<typeof setTimeout> | undefined;
   private lockTimer: ReturnType<typeof setTimeout> | undefined;
   private locked = false;
   private inkReady = false;
+  private readyFrame: number | null = null;
+
+  private get view(): (Window & typeof globalThis) | null {
+    return this.host.nativeElement.ownerDocument.defaultView;
+  }
 
   constructor() {
     afterNextRender(() => {
       this.attached = true;
+      this.watchHeadings();
       this.attach();
+    });
+
+    effect(() => {
+      this.headingsFrom();
+      this.headingSelector();
+      untracked(() => {
+        if (this.attached) {
+          this.watchHeadings();
+        }
+      });
+    });
+
+    afterRenderEffect((onCleanup) => {
+      const width = this.compactBelow();
+      // Just under the breakpoint, so that the named width itself counts as wide.
+      const media =
+        width === undefined
+          ? undefined
+          : this.view?.matchMedia?.(`(max-width: ${width - 0.02}px)`);
+      if (!media) {
+        this.compact.set(false);
+        return;
+      }
+      const read = () => this.compact.set(media.matches);
+      read();
+      media.addEventListener?.('change', read);
+      onCleanup(() => media.removeEventListener?.('change', read));
     });
 
     effect(() => {
@@ -165,6 +270,7 @@ export class AndesAnchor implements AndesAnchorHost {
       this.offsetTop();
       this.bounds();
       this.targetOffset();
+      this.showProgress();
       untracked(() => this.scheduleSpy());
     });
 
@@ -174,17 +280,27 @@ export class AndesAnchor implements AndesAnchorHost {
       this.visibleItems();
       this.direction();
       this.projected();
+      this.collapseNested();
+      this.compact();
       this.placeInk();
     });
 
     this.destroyRef.onDestroy(() => {
       this.detach();
+      this.headingObserver?.disconnect();
       this.attached = false;
+      if (this.readyFrame !== null) {
+        this.view?.cancelAnimationFrame?.(this.readyFrame);
+      }
     });
   }
 
   isActive(href: string): boolean {
     return this.activeLink() === href;
+  }
+
+  protected isCollapsed(item: AndesAnchorItem): boolean {
+    return this.collapseNested() && !holds(item, this.activeLink());
   }
 
   /** Scrolls the section a link points at into view, exactly as clicking the link would. */
@@ -198,6 +314,50 @@ export class AndesAnchor implements AndesAnchorHost {
     this.scrollToElement(element);
   }
 
+  // --- Headings ---------------------------------------------------------------------------
+
+  /** Reads the headings now and again whenever the content that holds them changes. */
+  private watchHeadings(): void {
+    this.headingObserver?.disconnect();
+    this.headingObserver = null;
+    if (!this.browser) {
+      return;
+    }
+    const found = this.resolve(this.headingsFrom());
+    const root =
+      found && isWindow(found)
+        ? this.host.nativeElement.ownerDocument.body
+        : found;
+    if (!root) {
+      // A fresh empty array would still count as a change and queue a needless recompute.
+      if (this.headingItems().length) {
+        this.headingItems.set([]);
+      }
+      return;
+    }
+    const read = () => {
+      const items = andesAnchorHeadingItems(
+        root,
+        this.headingSelector(),
+        this.host.nativeElement,
+      );
+      // Rendering these links mutates a region that holds the anchor: set only real changes.
+      if (JSON.stringify(items) !== JSON.stringify(this.headingItems())) {
+        this.headingItems.set(items);
+      }
+    };
+    read();
+    const Observer = this.view?.MutationObserver;
+    if (Observer) {
+      this.headingObserver = new Observer(read);
+      this.headingObserver.observe(root, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+    }
+  }
+
   // --- Click ------------------------------------------------------------------------------
 
   protected onItemClick(event: MouseEvent, item: AndesAnchorItem): void {
@@ -206,6 +366,14 @@ export class AndesAnchor implements AndesAnchorHost {
       title: item.title,
       target: item.target,
     });
+  }
+
+  protected onOptionClick({ key, event }: AndesDropdownMenuClickEvent): void {
+    const option = this.options().find((candidate) => candidate.href === key);
+    if (option) {
+      // The selector's items are links, so what activates one is always a click.
+      this.handleClick(event as MouseEvent, option);
+    }
   }
 
   handleClick(event: MouseEvent, link: AndesAnchorLinkRef): void {
@@ -267,35 +435,56 @@ export class AndesAnchor implements AndesAnchorHost {
     );
   }
 
+  private updateProgress(): void {
+    if (!this.showProgress()) {
+      return;
+    }
+    const { top, visible, total } = this.scrollRange();
+    const range = total - visible;
+    this.progress.set(range > 0 ? Math.min(1, Math.max(0, top / range)) : 0);
+  }
+
+  private spy(): void {
+    this.updateProgress();
+    this.updateActive();
+  }
+
   private scheduleSpy(): void {
     if (!this.browser || !this.attached || this.frame !== null) {
       return;
     }
-    if (typeof requestAnimationFrame !== 'function') {
-      this.updateActive();
+    const view = this.view;
+    if (!view?.requestAnimationFrame) {
+      this.spy();
       return;
     }
-    this.frame = requestAnimationFrame(() => {
+    this.frame = view.requestAnimationFrame(() => {
       this.frame = null;
-      this.updateActive();
+      this.spy();
     });
   }
 
-  private atScrollEnd(): boolean {
+  private scrollRange(): { top: number; visible: number; total: number } {
     const container = this.scrollContainer;
-    const view = this.host.nativeElement.ownerDocument.defaultView;
-    if (!container || isWindow(container)) {
-      const root = this.host.nativeElement.ownerDocument.documentElement;
-      return (
-        !!view &&
-        root.scrollHeight > view.innerHeight &&
-        view.scrollY + view.innerHeight >= root.scrollHeight - 1
-      );
+    if (container && !isWindow(container)) {
+      return {
+        top: container.scrollTop,
+        visible: container.clientHeight,
+        total: container.scrollHeight,
+      };
     }
-    return (
-      container.scrollHeight > container.clientHeight &&
-      container.scrollTop + container.clientHeight >= container.scrollHeight - 1
-    );
+    const view = this.view;
+    const root = this.host.nativeElement.ownerDocument.documentElement;
+    return {
+      top: view?.scrollY ?? 0,
+      visible: view?.innerHeight ?? 0,
+      total: root.scrollHeight,
+    };
+  }
+
+  private atScrollEnd(): boolean {
+    const { top, visible, total } = this.scrollRange();
+    return total > visible && top + visible >= total - 1;
   }
 
   private landingOffset(): number {
@@ -377,8 +566,8 @@ export class AndesAnchor implements AndesAnchorHost {
 
   // --- Listeners --------------------------------------------------------------------------
 
-  private resolveContainer(): Window | HTMLElement | null {
-    const value = this.container();
+  /** The element or window a reference such as `container` points at. */
+  private resolve(value: AndesAnchorContainer): Window | HTMLElement | null {
     const doc = this.host.nativeElement.ownerDocument;
     let resolved: Window | HTMLElement | null | undefined;
     if (typeof value === 'function') {
@@ -399,14 +588,14 @@ export class AndesAnchor implements AndesAnchorHost {
       return;
     }
     const view = this.host.nativeElement.ownerDocument.defaultView;
-    const container = this.resolveContainer();
+    const container = this.resolve(this.container());
     this.scrollContainer = container;
     const source: EventTarget | null = container ?? view;
 
     const onScroll = () => {
       if (this.locked) {
+        // The highlight stays put, but the reading progress keeps up with the scroll.
         this.armSettle();
-        return;
       }
       this.scheduleSpy();
     };
@@ -424,22 +613,27 @@ export class AndesAnchor implements AndesAnchorHost {
       source?.removeEventListener('scrollend', onScrollEnd);
       view?.removeEventListener('resize', onResize);
     };
-    this.updateActive();
+    this.spy();
   }
 
   private detach(): void {
     this.teardown?.();
     this.teardown = null;
     this.unlockSpy();
-    if (this.frame !== null && typeof cancelAnimationFrame === 'function') {
-      cancelAnimationFrame(this.frame);
+    if (this.frame !== null) {
+      this.view?.cancelAnimationFrame?.(this.frame);
     }
     this.frame = null;
   }
 
   // --- Ink --------------------------------------------------------------------------------
 
-  private placeInk(): void {
+  /** Focus leaving has not landed anywhere yet, so the branch is measured a moment later. */
+  protected onFocusLeave(): void {
+    queueMicrotask(() => this.placeInk());
+  }
+
+  protected placeInk(): void {
     if (!this.browser) {
       return;
     }
@@ -459,18 +653,18 @@ export class AndesAnchor implements AndesAnchorHost {
     const horizontal = this.direction() === 'horizontal';
     const offset = horizontal ? link.offsetLeft : link.offsetTop;
     const size = horizontal ? link.offsetWidth : link.offsetHeight;
+    // The bar is one pixel long and scaled to the link, so moving it never costs a layout.
     ink.style.transform = horizontal
-      ? `translateX(${offset}px)`
-      : `translateY(${offset}px)`;
-    ink.style.width = horizontal ? `${size}px` : '';
-    ink.style.height = horizontal ? '' : `${size}px`;
+      ? `translateX(${offset}px) scaleX(${size})`
+      : `translateY(${offset}px) scaleY(${size})`;
     ink.setAttribute('data-visible', '');
     if (!this.inkReady) {
       // The first placement jumps into position; only later moves slide.
       this.inkReady = true;
       const enable = () => ink.setAttribute('data-ready', '');
-      if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(enable);
+      const view = this.view;
+      if (view?.requestAnimationFrame) {
+        this.readyFrame = view.requestAnimationFrame(enable);
       } else {
         enable();
       }
@@ -479,10 +673,45 @@ export class AndesAnchor implements AndesAnchorHost {
 }
 
 function flatten(items: readonly AndesAnchorItem[]): AndesAnchorItem[] {
-  return items.flatMap((item) => [
-    { ...item, children: undefined },
-    ...flatten(item.children ?? []),
+  return items.flatMap(({ children = [], ...item }) => [
+    item,
+    ...flatten(children),
   ]);
+}
+
+/** `undefined`, `null` and `''` stay unset. */
+function optionalNumber(value: unknown): number | undefined {
+  return value === undefined || value === null || value === ''
+    ? undefined
+    : numberAttribute(value);
+}
+
+function withLevels(
+  items: readonly AndesAnchorItem[],
+  level = 0,
+): (AndesAnchorLinkRef & { level: number })[] {
+  return items.flatMap((item) => [
+    { href: item.href, title: item.title, target: item.target, level },
+    ...withLevels(item.children ?? [], level + 1),
+  ]);
+}
+
+/** How many links a projected link sits inside. */
+function linkDepth(element: HTMLElement | undefined): number {
+  let depth = 0;
+  let parent = element?.parentElement;
+  while ((parent = parent?.closest('andes-anchor-link'))) {
+    depth++;
+    parent = parent.parentElement;
+  }
+  return depth;
+}
+
+/** Whether `href` is this item or one nested under it. */
+function holds(item: AndesAnchorItem, href: string | undefined): boolean {
+  return (
+    item.href === href || !!item.children?.some((child) => holds(child, href))
+  );
 }
 
 function isWindow(value: Window | HTMLElement): value is Window {
@@ -495,13 +724,11 @@ const NATIVELY_FOCUSABLE = 'a[href],button,input,select,textarea,[tabindex]';
 function focusWithoutScrolling(element: HTMLElement): void {
   if (!element.matches(NATIVELY_FOCUSABLE)) {
     element.setAttribute('tabindex', '-1');
-    element.addEventListener(
-      'blur',
-      () => element.removeAttribute('tabindex'),
-      {
-        once: true,
-      },
-    );
+    const release = () => {
+      element.removeAttribute('tabindex');
+      element.removeEventListener('blur', release);
+    };
+    element.addEventListener('blur', release);
   }
   element.focus({ preventScroll: true });
 }

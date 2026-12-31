@@ -69,6 +69,8 @@ const TEMPLATES: Record<string, string> = {
     <andes-alert-dialog-acknowledge>ok</andes-alert-dialog-acknowledge>
     <andes-alert-dialog-countdown [seconds]="3" /><andes-alert-dialog-error />
     </andes-alert-dialog-content></andes-alert-dialog>`,
+  anchor: `<andes-anchor [compactBelow]="768" [showProgress]="true" [items]="[{ key: 'a', href: '#a', title: 'A' }]">
+    <andes-anchor-link href="#b" title="B" /></andes-anchor>`,
   avatar: `<andes-avatar><andes-avatar-image src="a.png" alt="A" /><andes-avatar-fallback>AB</andes-avatar-fallback>
     <andes-avatar-badge label="online" /><andes-avatar-icon label="user" /></andes-avatar>
     <andes-avatar-group><andes-avatar /><andes-avatar-group-count [count]="3" /></andes-avatar-group>`,

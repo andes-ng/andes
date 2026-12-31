@@ -30,8 +30,8 @@
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  inline-size: 2px;
-  background: var(--andes-color-border, #d1d5db);
+  inline-size: var(--andes-px-2, 2px);
+  background: var(--andes-color-border);
 }
 
 .andes-anchor[data-direction='horizontal']::before {
@@ -39,26 +39,72 @@
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
-  block-size: 1px;
-  background: var(--andes-color-border, #d1d5db);
+  block-size: var(--andes-px-1, 1px);
+  background: var(--andes-color-border);
 }
 
 .andes-anchor[data-direction='horizontal'] .andes-anchor__list {
   display: flex;
   flex-wrap: nowrap;
-  gap: 0.5rem;
+  gap: var(--andes-size-2, 0.5rem);
   overflow-x: auto;
 }
 
 .andes-anchor[data-direction='horizontal'] .andes-anchor__link {
-  padding-inline: 0.5rem;
+  padding-inline: var(--andes-size-2, 0.5rem);
   white-space: nowrap;
+}
+
+/* Reading progress fills the rail from its start, under the ink. */
+.andes-anchor__progress {
+  position: absolute;
+  background: var(--andes-color-primary-ghost);
+  pointer-events: none;
+}
+
+.andes-anchor[data-direction='vertical'] .andes-anchor__progress {
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--andes-px-2, 2px);
+  transform: scaleY(var(--_progress, 0));
+  transform-origin: top;
+}
+
+.andes-anchor[data-direction='horizontal'] .andes-anchor__progress {
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--andes-px-2, 2px);
+  transform: scaleX(var(--_progress, 0));
+  transform-origin: left;
+}
+
+/* prettier-ignore */
+:host-context([dir='rtl']) .andes-anchor[data-direction='horizontal'] .andes-anchor__progress {
+  transform-origin: right;
+}
+
+/* The compact selector keeps the list in the DOM, hidden: projected links live in it. */
+.andes-anchor[data-compact] .andes-anchor__list,
+.andes-anchor[data-compact] .andes-anchor__ink {
+  display: none;
+}
+
+.andes-anchor__option[data-level='1'] {
+  padding-inline-start: var(--andes-size-6, 1.5rem);
+}
+
+.andes-anchor__option[data-level='2'] {
+  padding-inline-start: var(--andes-size-8, 2rem);
+}
+
+.andes-anchor__option[aria-current='location'] {
+  color: var(--andes-color-primary-text);
 }
 
 .andes-anchor__ink {
   position: absolute;
-  z-index: 1;
-  background: var(--andes-color-primary, #2563eb);
+  z-index: var(--andes-z-index-raised, 2);
+  background: var(--andes-color-primary);
   opacity: 0;
   pointer-events: none;
 }
@@ -70,26 +116,42 @@
 .andes-anchor[data-direction='vertical'] .andes-anchor__ink {
   inset-block-start: 0;
   inset-inline-start: 0;
-  inline-size: 2px;
+  inline-size: var(--andes-px-2, 2px);
+  block-size: var(--andes-px-1, 1px);
+  transform-origin: top;
 }
 
 /* Horizontal ink is positioned with physical offsets, which is what offsetLeft reports. */
 .andes-anchor[data-direction='horizontal'] .andes-anchor__ink {
   inset-block-end: 0;
   left: 0;
-  block-size: 2px;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-2, 2px);
+  transform-origin: left;
 }
 
+/* The ink travels across the screen, so it eases at both ends. */
 .andes-anchor__ink[data-ready] {
   transition:
-    transform 150ms var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
-    width 150ms var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
-    height 150ms var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
-    opacity 150ms var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
+    transform var(--andes-motion-duration-mid, 150ms)
+      var(--andes-motion-ease-in-out, cubic-bezier(0.645, 0.045, 0.355, 1)),
+    opacity var(--andes-motion-duration-mid, 150ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
+}
+
+/* Links of a branch that just opened fade in; the space they take appears at once. */
+.andes-anchor__nested {
+  transition: opacity var(--andes-motion-duration-mid, 150ms)
+    var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .andes-anchor__ink[data-ready] {
+  .andes-anchor__ink[data-ready],
+  .andes-anchor__nested {
     transition: none;
   }
 }

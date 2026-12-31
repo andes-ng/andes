@@ -342,7 +342,7 @@ describe('AndesAnchor', () => {
     });
 
     it('shows an externally set activeLink', () => {
-      const { component, link, fixture } = setup((h) => {
+      const { component, link, fixture } = setup(() => {
         tops = { intro: 400, api: 800, props: 1100, faq: 1600 };
       });
 
@@ -589,14 +589,27 @@ describe('AndesAnchor', () => {
     it('sits on the active link and slides to the next one', () => {
       const { root, scrollTo } = setup();
       const ink = root.querySelector('.andes-anchor__ink') as HTMLElement;
-      expect(ink.style.transform).toBe('translateY(0px)');
-      expect(ink.style.height).toBe('30px');
+      expect(ink.style.transform).toBe('translateY(0px) scaleY(30)');
       expect(ink.hasAttribute('data-visible')).toBe(true);
 
       scrollTo({ intro: -700, api: -100, props: 200, faq: 700 });
 
-      expect(ink.style.transform).toBe('translateY(30px)');
+      expect(ink.style.transform).toBe('translateY(30px) scaleY(30)');
     });
+
+    it.each(['focusin', 'focusout'])(
+      'measures again on %s, which can open or close a branch above it',
+      async (type) => {
+        const { root, link } = setup();
+        const ink = root.querySelector('.andes-anchor__ink') as HTMLElement;
+        Object.defineProperty(link('#intro'), 'offsetTop', { value: 60 });
+
+        link('#faq').dispatchEvent(new FocusEvent(type, { bubbles: true }));
+        await Promise.resolve();
+
+        expect(ink.style.transform).toBe('translateY(60px) scaleY(30)');
+      },
+    );
 
     it('hides when no link is active', () => {
       tops = { intro: 300, api: 600, props: 900, faq: 1400 };
@@ -712,12 +725,8 @@ describe('AndesAnchor', () => {
       'utf8',
     );
 
-    it('slides the ink in 150ms or less', () => {
-      const durations = [
-        ...css.matchAll(/(?:transform|width|height|opacity) (\d+)ms/g),
-      ].map((m) => Number(m[1]));
-      expect(durations.length).toBeGreaterThan(0);
-      expect(Math.max(...durations)).toBeLessThanOrEqual(150);
+    it('slides the ink with a short duration token', () => {
+      expect(css).toMatch(/transform var\(--andes-motion-duration-(fast|mid)/);
     });
 
     it('drops the ink and link transitions for reduced motion', () => {
@@ -727,6 +736,10 @@ describe('AndesAnchor', () => {
       expect(linkCss).toMatch(
         /prefers-reduced-motion: reduce\)\s*\{[^}]*\{[^}]*transition: none/,
       );
+    });
+
+    it('animates the ink without touching layout', () => {
+      expect(css).not.toMatch(/(?:width|height) var\(--andes-motion/);
     });
 
     it('shows a focus ring on keyboard focus', () => {

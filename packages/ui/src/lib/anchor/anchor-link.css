@@ -5,10 +5,10 @@
 .andes-anchor__link {
   display: block;
   box-sizing: border-box;
-  padding-block: 0.25rem;
-  padding-inline: 1rem 0.5rem;
+  padding-block: var(--andes-size-1, 0.25rem);
+  padding-inline: var(--andes-size-4, 1rem) var(--andes-size-2, 0.5rem);
   border-radius: var(--andes-radius-sm, 0.25rem);
-  color: var(--andes-color-foreground, #0f172a);
+  color: var(--andes-color-foreground);
   font-family: var(--andes-font-family, system-ui), sans-serif;
   font-size: var(--andes-text-font-size, 0.875rem);
   line-height: var(--andes-text-line-height, 1.375rem);
@@ -18,24 +18,33 @@
     var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 }
 
-.andes-anchor__link:hover {
-  color: var(--andes-color-primary-text, #2563eb);
+@media (hover: hover) {
+  .andes-anchor__link:hover {
+    color: var(--andes-color-primary-text);
+  }
 }
 
 .andes-anchor__link[aria-current='location'] {
-  color: var(--andes-color-primary-text, #2563eb);
+  color: var(--andes-color-primary-text);
 }
 
 .andes-anchor__link:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
-  outline-offset: -2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(var(--andes-px-2, 2px) * -1);
 }
 
 .andes-anchor__nested {
   margin: 0;
   padding: 0;
-  padding-inline-start: 1rem;
+  padding-inline-start: var(--andes-size-4, 1rem);
   list-style: none;
+}
+
+/* A closed branch leaves the tab order too. Keyboard focus on its parent or inside it holds it
+   open, so it can be tabbed into; a pointer press does not, or the list would move under it. */
+/* prettier-ignore */
+.andes-anchor__link:not(:focus-visible) + .andes-anchor__nested[data-collapsed]:not(:has(:focus-visible)) {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

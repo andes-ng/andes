@@ -2,8 +2,43 @@
   class="andes-anchor"
   data-slot="anchor"
   [attr.aria-label]="label()"
-  [attr.data-direction]="direction()"
+  [attr.data-direction]="compact() ? 'horizontal' : direction()"
+  [attr.data-compact]="compact() ? '' : null"
+  (focusin)="placeInk()"
+  (focusout)="onFocusLeave()"
 >
+  @if (compact()) {
+  <andes-dropdown-menu (itemClick)="onOptionClick($event)">
+    <andes-button
+      andesDropdownMenuTrigger
+      variant="ghost"
+      fullWidth
+      [aria-label]="current() ? label() + ': ' + current()?.title : label()"
+    >
+      {{ current()?.title ?? label() }}
+      <ng-icon slot="icon-end" name="lucideChevronDown" />
+    </andes-button>
+    <andes-dropdown-menu-content>
+      @for (option of options(); track option.href) {
+      <andes-dropdown-menu-item
+        class="andes-anchor__option"
+        [key]="option.href"
+        [href]="option.href"
+        [target]="option.target"
+        [attr.data-level]="option.level"
+        [attr.aria-current]="isActive(option.href) ? 'location' : null"
+        >{{ option.title }}</andes-dropdown-menu-item
+      >
+      }
+    </andes-dropdown-menu-content>
+  </andes-dropdown-menu>
+  } @if (showProgress()) {
+  <span
+    class="andes-anchor__progress"
+    aria-hidden="true"
+    [style.--_progress]="progress()"
+  ></span>
+  }
   <span class="andes-anchor__ink" #ink aria-hidden="true"></span>
   <ul class="andes-anchor__list" role="list">
     <ng-template #node let-nodes>
@@ -19,7 +54,11 @@
           >{{ item.title }}</a
         >
         @if (item.children?.length) {
-        <ul class="andes-anchor__nested" role="list">
+        <ul
+          class="andes-anchor__nested"
+          role="list"
+          [attr.data-collapsed]="isCollapsed(item) ? '' : null"
+        >
           <ng-container
             [ngTemplateOutlet]="node"
             [ngTemplateOutletContext]="{ $implicit: item.children }"

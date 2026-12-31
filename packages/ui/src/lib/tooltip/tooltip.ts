@@ -343,8 +343,7 @@ export class AndesTooltip {
   /**
    * Close a hover/focus tooltip when its trigger is pressed (mouse or pen),
    * and keep it closed until the pointer leaves the trigger. Ignored with a
-   * `click` trigger, which toggles instead. Same name and default as Base
-   * UI's `closeOnClick`. Default `true`.
+   * `click` trigger, which toggles instead. Default `true`.
    */
   readonly closeOnClick = input(true, { transform: booleanAttribute });
 

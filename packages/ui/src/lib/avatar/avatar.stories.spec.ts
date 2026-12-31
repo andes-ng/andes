@@ -1,6 +1,6 @@
 import type { Type } from '@angular/core';
 import { reflectComponentType } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import * as avatarFeaturesStories from './avatar-features.stories';
 import * as avatarGroupStories from './avatar-group.stories';

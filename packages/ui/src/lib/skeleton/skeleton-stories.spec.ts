@@ -1,6 +1,6 @@
 import { Component, type Provider, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import * as accessibilityStories from './skeleton-7-accessibility.stories';
 import * as compositionStories from './skeleton-6-compositions.stories';

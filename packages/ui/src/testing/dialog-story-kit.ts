@@ -22,7 +22,7 @@ import {
   lucideTriangleAlert,
   lucideUserPlus,
 } from '@ng-icons/lucide';
-import { moduleMetadata, type Decorator } from '@storybook/angular';
+import { moduleMetadata, type Decorator } from '@storybook/angular-vite';
 
 import { AndesAvatar } from '../lib/avatar/avatar';
 import { AndesAvatarFallback } from '../lib/avatar/avatar-fallback';

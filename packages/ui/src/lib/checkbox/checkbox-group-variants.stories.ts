@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { AndesCheckbox } from './checkbox';
 import { AndesCheckboxGroup } from './checkbox-group';

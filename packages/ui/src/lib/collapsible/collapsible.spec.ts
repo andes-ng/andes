@@ -187,7 +187,7 @@ describe('AndesCollapsible', () => {
   it('exposes imperative expand, collapse and toggle', () => {
     const { fixture } = setup();
     const collapsible = fixture.debugElement.children[0]
-      .componentInstance as AndesCollapsible;
+      ?.componentInstance as AndesCollapsible;
 
     collapsible.expand();
     expect(collapsible.open()).toBe(true);
@@ -202,7 +202,7 @@ describe('AndesCollapsible', () => {
     host.disabled.set(true);
     fixture.detectChanges();
     const collapsible = fixture.debugElement.children[0]
-      .componentInstance as AndesCollapsible;
+      ?.componentInstance as AndesCollapsible;
     collapsible.expand();
     collapsible.toggle();
     expect(collapsible.open()).toBe(false);

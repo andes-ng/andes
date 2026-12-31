@@ -84,6 +84,8 @@ const TEMPLATES: Record<string, string> = {
   cascader: `<andes-cascader [options]="[{ value: 'a', label: 'A' }]" />`,
   checkbox: `<andes-checkbox-group><andes-checkbox value="a">A</andes-checkbox></andes-checkbox-group>
     <andes-checkable-tag-group [options]="['a']" />`,
+  collapsible: `<andes-collapsible group="g" [open]="true"><andes-button andesCollapsibleTrigger>T</andes-button>
+    <andes-collapsible-content collapsedHeight="2rem">C</andes-collapsible-content></andes-collapsible>`,
   colorPicker: `<andes-color-picker /><andes-color-picker-panel />`,
   combobox: `<andes-combobox [items]="['a']" />`,
   datePicker: `<andes-date-picker /><andes-date-picker mode="range" />`,

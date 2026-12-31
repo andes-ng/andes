@@ -3,6 +3,7 @@ const ANDES_BUTTON_CONTEXT
 const ANDES_BUTTON_GROUP
 const ANDES_CAROUSEL_LABELS
 const ANDES_CASCADER_DEFAULT_LABELS
+const ANDES_COLLAPSIBLE
 const ANDES_COLOR_PICKER_DEFAULT_LABELS
 const ANDES_COLOR_PICKER_HOVER_CLOSE_DELAY
 const ANDES_COLOR_PICKER_HOVER_OPEN_DELAY
@@ -1053,6 +1054,29 @@ type AndesCheckboxStatus
 type AndesCheckboxValue
 type AndesCheckboxVariant
 function andesCheckedKeysByStrategy
+class AndesCollapsible
+  .collapse
+  .contentId
+  .disabled
+  .expand
+  .group
+  .isDisabled
+  .isOpen
+  .open
+  .toggle
+interface AndesCollapsibleApi
+  .contentId
+  .isDisabled
+  .isOpen
+  .toggle
+class AndesCollapsibleContent
+  .collapsedHeight
+  .forceMount
+  .unmountOnClose
+class AndesCollapsibleLazy
+  .templateRef
+class AndesCollapsibleTrigger
+  .disabled
 class AndesColor
   .alpha
   .brightness

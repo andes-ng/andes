@@ -17,7 +17,7 @@
 }
 
 :host ::ng-deep [data-slot='collapsible-trigger']:not(button):focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
   border-radius: var(--andes-radius-sm, 0.25rem);
 }

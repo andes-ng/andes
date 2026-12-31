@@ -39,9 +39,30 @@
   overflow: visible;
 }
 
+.andes-collapsible-content__body {
+  display: flow-root;
+}
+
+/* With a preview the row stays at its content and the inner box's maximum height moves instead:
+   a grid row cannot animate from a fixed length, and `max-height` never pads short content. */
+:host([data-preview]) {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+:host([data-preview]) .andes-collapsible-content__inner {
+  max-height: var(--andes-collapsible-collapsed-height);
+  transition: max-height var(--_duration) var(--_easing);
+}
+
+:host([data-preview][data-state='open']) .andes-collapsible-content__inner {
+  max-height: var(--andes-collapsible-content-height, none);
+}
+
 @media (prefers-reduced-motion: reduce) {
   :host,
-  :host([data-state='open']) {
+  :host([data-state='open']),
+  :host([data-preview]) .andes-collapsible-content__inner {
     transition: none;
   }
 }

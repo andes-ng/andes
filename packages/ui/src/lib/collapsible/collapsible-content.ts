@@ -22,7 +22,7 @@ import { AndesCollapsibleLazy } from './collapsible-lazy';
 const SETTLE_GRACE_MS = 60;
 
 function toMilliseconds(value: string): number {
-  const text = value.split(',')[0].trim();
+  const text = (value.split(',')[0] ?? '').trim();
   if (!text) {
     return 0;
   }
@@ -43,6 +43,11 @@ function toMilliseconds(value: string): number {
  * rings and shadows of the content are not cut once it is open. The measured height is also
  * published as `--andes-collapsible-content-height` for custom animations.
  *
+ * With `collapsedHeight` the collapsed region keeps a preview of that height instead: it stays
+ * readable (so not `inert`, unless disabled), and focus reaching it expands the region, so
+ * nothing is ever focused while clipped away. The height then animates between the preview and
+ * the measured content.
+ *
  * Two kinds of body, freely combined: projected content is always created and keeps its state;
  * an `<ng-template andesCollapsibleLazy>` is created on first open (`forceMount` creates it up
  * front, `unmountOnClose` destroys it after each close animation).
@@ -59,7 +64,10 @@ function toMilliseconds(value: string): number {
     '[attr.data-state]': "collapsible.isOpen() ? 'open' : 'closed'",
     '[attr.data-disabled]': "collapsible.isDisabled() ? '' : null",
     '[attr.data-animating]': "animating() ? '' : null",
-    '[attr.inert]': "collapsible.isOpen() ? null : ''",
+    '[attr.data-preview]': "collapsedHeight() ? '' : null",
+    '[style.--andes-collapsible-collapsed-height]': 'collapsedHeight()',
+    '[attr.inert]': "reachable() ? null : ''",
+    '(focusin)': 'onFocusIn()',
     '(transitionend)': 'onTransitionEnd($event)',
   },
 })
@@ -73,6 +81,15 @@ export class AndesCollapsibleContent {
   /** Destroy the lazy template once each collapse animation has finished. */
   readonly unmountOnClose = input(false, { transform: booleanAttribute });
 
+  /** A CSS length, such as `4.5rem`: how much of the content stays visible while collapsed. */
+  readonly collapsedHeight = input<string>();
+
+  protected readonly reachable = computed(
+    () =>
+      this.collapsible.isOpen() ||
+      (!!this.collapsedHeight() && !this.collapsible.isDisabled()),
+  );
+
   protected readonly lazy = contentChild(AndesCollapsibleLazy);
 
   private readonly hasOpened = signal(false);
@@ -80,7 +97,13 @@ export class AndesCollapsibleContent {
   protected readonly animating = signal(false);
 
   protected readonly renderLazy = computed(() => {
-    if (this.forceMount() || this.collapsible.isOpen() || this.closing()) {
+    // A preview shows the body while collapsed, so a lazy one has to exist from the start.
+    if (
+      this.forceMount() ||
+      this.collapsedHeight() ||
+      this.collapsible.isOpen() ||
+      this.closing()
+    ) {
       return true;
     }
     return !this.unmountOnClose() && this.hasOpened();
@@ -108,23 +131,22 @@ export class AndesCollapsibleContent {
     });
 
     afterNextRender(() => {
-      const inner = this.host.nativeElement
-        .firstElementChild as HTMLElement | null;
-      if (!inner || typeof ResizeObserver === 'undefined') {
+      const body = this.host.nativeElement.firstElementChild?.firstElementChild;
+      if (!body || typeof ResizeObserver === 'undefined') {
         return;
       }
       const observer = new ResizeObserver(() => {
         const style = this.host.nativeElement.style;
         style.setProperty(
           '--andes-collapsible-content-height',
-          `${inner.scrollHeight}px`,
+          `${body.scrollHeight}px`,
         );
         style.setProperty(
           '--andes-collapsible-content-width',
-          `${inner.scrollWidth}px`,
+          `${body.scrollWidth}px`,
         );
       });
-      observer.observe(inner);
+      observer.observe(body);
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
 
@@ -150,10 +172,11 @@ export class AndesCollapsibleContent {
 
   /** The grid-row transition time currently in effect; 0 under reduced motion or no CSS. */
   private transitionDuration(): number {
-    if (typeof getComputedStyle !== 'function') {
+    const element = this.host.nativeElement;
+    const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+    if (!style) {
       return 0;
     }
-    const style = getComputedStyle(this.host.nativeElement);
     return (
       toMilliseconds(style.transitionDuration) +
       toMilliseconds(style.transitionDelay)
@@ -165,12 +188,21 @@ export class AndesCollapsibleContent {
     this.closing.set(false);
   }
 
+  protected onFocusIn(): void {
+    if (this.collapsedHeight() && !this.collapsible.isOpen()) {
+      this.collapsible.toggle();
+    }
+  }
+
   protected onTransitionEnd(event: TransitionEvent): void {
-    // Only this region's own height transition, not one bubbling up from the body.
-    if (
-      event.target === this.host.nativeElement &&
-      event.propertyName === 'grid-template-rows'
-    ) {
+    // Only this region's own height transition, not one bubbling up from the body: the grid
+    // row of the host, or the maximum height of its inner box when there is a preview.
+    const host = this.host.nativeElement;
+    const ownHeight =
+      (event.target === host && event.propertyName === 'grid-template-rows') ||
+      (event.target === host.firstElementChild &&
+        event.propertyName === 'max-height');
+    if (ownHeight) {
       clearTimeout(this.settleTimer);
       this.settle();
     }

@@ -3,10 +3,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  effect,
+  inject,
   input,
   model,
+  untracked,
 } from '@angular/core';
 
+import { AndesCollapsibleGroups } from './collapsible-groups';
 import { ANDES_COLLAPSIBLE, AndesCollapsibleApi } from './collapsible-types';
 
 let nextCollapsibleId = 0;
@@ -50,10 +55,24 @@ export class AndesCollapsible implements AndesCollapsibleApi {
   /** Blocks the triggers and `toggle()`. The `open` model can still be set programmatically. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
+  /** Collapsibles that share a name hold at most one open: opening one closes the others, which
+   *  emit `openChange`. The name is application wide; a disabled member is left as it is. */
+  readonly group = input<string>();
+
   readonly contentId = `andes-collapsible-content-${++nextCollapsibleId}`;
 
   readonly isOpen = computed(() => this.open());
   readonly isDisabled = computed(() => this.disabled());
+
+  constructor() {
+    const groups = inject(AndesCollapsibleGroups);
+    inject(DestroyRef).onDestroy(groups.join(this));
+    effect(() => {
+      if (this.group() && this.open()) {
+        untracked(() => groups.closeOthers(this));
+      }
+    });
+  }
 
   /** Flips `open` unless the collapsible is disabled. */
   toggle(): void {

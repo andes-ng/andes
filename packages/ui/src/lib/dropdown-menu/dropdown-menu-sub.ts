@@ -126,6 +126,11 @@ export class AndesDropdownMenuSub
 
   /** The way the trigger row reads, taken each time the panel opens. */
   private readonly rowDirection = signal<'ltr' | 'rtl'>('ltr');
+  /**
+   * @internal Known as soon as `open` runs. The panel's own style is not: the key that opens
+   * it reaches the panel before `dir` is rendered on it.
+   */
+  readonly direction = this.rowDirection.asReadonly();
 
   /** Whether the submenu's panel is open. */
   readonly isOpen: Signal<boolean> = this.overlay.isOpen;

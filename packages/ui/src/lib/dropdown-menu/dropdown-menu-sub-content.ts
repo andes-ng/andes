@@ -7,9 +7,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   DestroyRef,
-  DOCUMENT,
   forwardRef,
   inject,
   ViewEncapsulation,
@@ -52,8 +50,8 @@ import { AndesDropdownMenuLevel } from './dropdown-menu-types';
     // Always opens to the inline end, top-aligned with its trigger row; `data-side`
     // steers the entry drift (see `AndesDropdownMenuContent.placement`). The panel
     // lives in `<body>`, so the trigger's direction is written on it.
-    '[attr.dir]': 'direction()',
-    '[attr.data-side]': "direction() === 'rtl' ? 'left' : 'right'",
+    '[attr.dir]': 'sub.direction()',
+    '[attr.data-side]': "sub.direction() === 'rtl' ? 'left' : 'right'",
     'data-align': 'start',
     '(pointerenter)': 'onPointerEnter()',
     '(pointerleave)': 'root.pointerLeft()',
@@ -63,18 +61,6 @@ export class AndesDropdownMenuSubContent {
   protected readonly root = inject(AndesDropdownMenuRoot);
   protected readonly sub = inject(AndesDropdownMenuSub);
   private readonly navigation = inject(AndesListNavigation);
-  private readonly document = inject(DOCUMENT);
-  /**
-   * The way the trigger row reads. Read again on each opening: this panel is projected
-   * content, so it is created long before it is shown.
-   */
-  protected readonly direction = computed<'ltr' | 'rtl'>(() => {
-    this.sub.isOpen();
-    const trigger = this.document.getElementById(this.sub.triggerId() ?? '');
-    const style =
-      trigger && this.document.defaultView?.getComputedStyle(trigger);
-    return style?.direction === 'rtl' ? 'rtl' : 'ltr';
-  });
 
   constructor() {
     const overlay = inject(AndesOverlayPrimitive);
@@ -86,12 +72,8 @@ export class AndesDropdownMenuSubContent {
     });
 
     overlay.keydownEvents.pipe(takeUntilDestroyed()).subscribe((event) => {
-      const element = overlay.contentElement();
-      const rtl =
-        !!element &&
-        this.document.defaultView?.getComputedStyle(element).direction ===
-          'rtl';
-      const closesKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+      const closesKey =
+        this.sub.direction() === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
       if (event.key === 'Escape' || event.key === closesKey) {
         event.preventDefault();
         this.sub.close(true);

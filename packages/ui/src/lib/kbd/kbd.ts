@@ -1,19 +1,25 @@
 import {
+  afterRenderEffect,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   DOCUMENT,
   inject,
   input,
+  Renderer2,
+  signal,
 } from '@angular/core';
 
 import {
   andesDetectKeyPlatform,
   andesKeyInfo,
   andesParseShortcut,
+  canonicalKey,
   type AndesKeyInfo,
   type AndesKeyPlatformInput,
 } from './kbd-key';
+import { shortcutKey } from './kbd-match';
 
 export type AndesKbdPlatform = AndesKeyPlatformInput;
 export type AndesKbdSize = 'sm' | 'md' | 'lg';
@@ -27,6 +33,8 @@ export type AndesKbdSeparator = '+' | 'then' | 'none' | (string & {});
 export interface AndesKbdKey extends AndesKeyInfo {
   /** The separator drawn before this key, `''` for the first key of a step. */
   readonly separator: string;
+  /** The id of the key, to tell whether it is being held. */
+  readonly id: string;
 }
 
 export function andesKbdSeparatorText(separator: AndesKbdSeparator): string {
@@ -46,6 +54,9 @@ export function andesKbdSeparatorText(separator: AndesKbdSeparator): string {
  * Glyph keys are hidden from the accessibility tree and replaced by a spoken name
  * ("Command"), because screen readers read pictograms such as `⌘` inconsistently.
  *
+ * With `listen`, a cap drawn from `key` or `shortcut` sinks while its key is held on the
+ * physical keyboard. Projected text has no key to follow.
+ *
  * Colours come from `--andes-kbd-bg`, `--andes-kbd-color` and `--andes-kbd-border`, so a key
  * cap can be re-skinned for an inverted surface such as a tooltip.
  */
@@ -62,6 +73,9 @@ export function andesKbdSeparatorText(separator: AndesKbdSeparator): string {
 })
 export class AndesKbd {
   private readonly document = inject(DOCUMENT);
+  private readonly renderer = inject(Renderer2);
+  /** Ids of the keys held down, by physical key: the character can change before the release. */
+  protected readonly held = signal<ReadonlyMap<string, string>>(new Map());
 
   /** Platform glyph set; `auto` detects it from the browser. Set it explicitly where server and
    *  client render must match. */
@@ -74,6 +88,57 @@ export class AndesKbd {
   readonly shortcut = input<string | undefined>(undefined);
   /** Drawn between the keys of one step of `shortcut`. */
   readonly separator = input<AndesKbdSeparator>('+');
+  /** Sinks each cap while its key is held. Off by default. */
+  readonly listen = input(false, { transform: booleanAttribute });
+
+  protected readonly heldIds = computed(() => new Set(this.held().values()));
+
+  constructor() {
+    afterRenderEffect((onCleanup) => {
+      if (!this.listen()) {
+        return;
+      }
+      const stopKeydown = this.renderer.listen(
+        this.document,
+        'keydown',
+        (event: KeyboardEvent) => this.hold(event),
+      );
+      const stopKeyup = this.renderer.listen(
+        this.document,
+        'keyup',
+        (event: KeyboardEvent) => this.release(event),
+      );
+      const view = this.document.defaultView;
+      const stopBlur = view
+        ? this.renderer.listen(view, 'blur', () => this.held.set(new Map()))
+        : undefined;
+      onCleanup(() => {
+        stopKeydown();
+        stopKeyup();
+        stopBlur?.();
+        this.held.set(new Map());
+      });
+    });
+  }
+
+  private hold(event: KeyboardEvent): void {
+    this.held.update((held) =>
+      new Map(held).set(event.code || event.key, canonicalKey(event.key)),
+    );
+  }
+
+  private release(event: KeyboardEvent): void {
+    // A Mac sends no keyup for a key released while Command is down.
+    if (event.key === 'Meta') {
+      this.held.set(new Map());
+      return;
+    }
+    this.held.update((held) => {
+      const next = new Map(held);
+      next.delete(event.code || event.key);
+      return next;
+    });
+  }
 
   /** Steps of the resolved shortcut; empty when the projected content is used. */
   protected readonly steps = computed<AndesKbdKey[][]>(() => {
@@ -94,6 +159,7 @@ export class AndesKbd {
     return sequence.map((step) =>
       step.map((name, index) => ({
         ...andesKeyInfo(name, platform),
+        id: shortcutKey(name, platform),
         separator: index === 0 ? '' : separator,
       })),
     );

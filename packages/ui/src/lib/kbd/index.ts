@@ -18,3 +18,6 @@ export type {
   AndesKeyPlatform,
   AndesKeyPlatformInput,
 } from './kbd-key';
+export { andesMatchShortcut } from './kbd-match';
+export type { AndesShortcutMatch } from './kbd-match';
+export { AndesShortcut } from './kbd-shortcut';

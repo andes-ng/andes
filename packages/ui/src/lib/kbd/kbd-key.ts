@@ -107,6 +107,12 @@ export function andesDetectKeyPlatform(navigator?: {
   return 'windows';
 }
 
+/** The one id of a key, whichever of its spellings it arrives in: `'Escape'` and `'esc'` are `'esc'`. */
+export function canonicalKey(key: string): string {
+  const lower = key.length === 1 ? key : key.trim().toLowerCase();
+  return ALIASES[lower] ?? lower.toLowerCase();
+}
+
 function resolvePlatform(
   platform: AndesKeyPlatformInput | undefined,
 ): AndesKeyPlatform {
@@ -126,9 +132,7 @@ export function andesKeyInfo(
   platform?: AndesKeyPlatformInput,
 ): AndesKeyInfo {
   const resolved = resolvePlatform(platform);
-  const lower = key.length === 1 ? key : key.trim().toLowerCase();
-  const id = ALIASES[lower] ?? lower;
-  const definition = KEYS[id];
+  const definition = KEYS[canonicalKey(key)];
   if (!definition) {
     const text = key.length === 1 ? key.toUpperCase() : key.trim();
     return { symbol: text, name: text, isGlyph: false };

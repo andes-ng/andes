@@ -2801,6 +2801,7 @@ function andesIsoDate
 function andesIsTreeDescendantOrSelf
 class AndesKbd
   .key
+  .listen
   .platform
   .separator
   .shortcut
@@ -2809,11 +2810,13 @@ class AndesKbd
 class AndesKbdGroup
   .ariaLabel
   .keys
+  .listen
   .platform
   .separator
   .size
   .variant
 interface AndesKbdKey
+  .id
   .isGlyph
   .name
   .separator
@@ -2839,6 +2842,7 @@ interface AndesLinkedForm
   .submit
   .submitted
   .valid
+function andesMatchShortcut
 interface AndesMentionContext
   .end
   .prefix
@@ -4465,6 +4469,11 @@ class AndesSelectTrigger
 class AndesSelectValue
   .placeholder
 type AndesSelectVariant
+class AndesShortcut
+  .andesShortcutPressed
+  .platform
+  .shortcut
+type AndesShortcutMatch
 class AndesSkeleton
   .active
   .animated

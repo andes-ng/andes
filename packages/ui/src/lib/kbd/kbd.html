@@ -5,7 +5,11 @@
   >{{ item.separator }}</span
 >
 }
-<kbd class="andes-kbd__key" data-slot="kbd-key">
+<kbd
+  class="andes-kbd__key"
+  data-slot="kbd-key"
+  [attr.data-pressed]="heldIds().has(item.id) ? '' : null"
+>
   @if (item.isGlyph) {
   <span aria-hidden="true">{{ item.symbol }}</span>
   <span class="andes-kbd__sr-only">{{ item.name }}</span>

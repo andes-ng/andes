@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -42,6 +43,8 @@ export class AndesKbdGroup {
   readonly size = input<AndesKbdSize>('md');
   readonly variant = input<AndesKbdVariant>('default');
   readonly platform = input<AndesKbdPlatform>('auto');
+  /** Sinks the caps drawn from `keys` while they are held. Projected caps set their own. */
+  readonly listen = input(false, { transform: booleanAttribute });
   /** Accessible name of the group, e.g. "Command palette shortcut". */
   readonly ariaLabel = input<string | undefined>(undefined, {
     alias: 'aria-label',

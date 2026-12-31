@@ -66,6 +66,29 @@
   line-height: calc(var(--_kbd-height) - var(--andes-px-2, 2px));
   white-space: nowrap;
   user-select: none;
+  /* The release eases back; the press below is instant, so typing never lags behind the finger. */
+  transition:
+    transform var(--andes-motion-duration-fast, 120ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)),
+    filter var(--andes-motion-duration-fast, 120ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.andes-kbd__key[data-pressed] {
+  transform: translateY(var(--andes-px-1, 1px));
+  filter: brightness(0.92);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .andes-kbd__key {
+    transition: none;
+  }
+
+  /* Still shown as held, by its shade: nothing moves. */
+  .andes-kbd__key[data-pressed] {
+    transform: none;
+  }
 }
 
 :host([data-variant='outline']) .andes-kbd__key {

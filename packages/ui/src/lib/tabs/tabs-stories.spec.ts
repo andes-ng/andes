@@ -1,6 +1,6 @@
 import { Component, type Provider, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import * as overviewStories from './tabs-01-overview.stories';
 import * as typeStories from './tabs-02-types.stories';

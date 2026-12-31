@@ -1,5 +1,5 @@
 import { FormsModule } from '@angular/forms';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { AndesInput } from './input';
 

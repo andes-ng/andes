@@ -203,7 +203,7 @@
         <!--
           Pointer-only shortcut, hidden from assistive technology and the tab order: keyboard
           users expand and collapse with Right/Left or Alt+Down/Alt+Up on the card, which already
-          announces aria-expanded.
+          announces aria-expanded. Cancelling mousedown keeps a press from focusing this hidden button.
         -->
         <button
           type="button"
@@ -217,6 +217,7 @@
           [style.left.px]="node.toggleAt?.x ?? null"
           [style.top.px]="node.toggleAt?.y ?? null"
           [attr.title]="node.context.loading ? text().loading : null"
+          (mousedown)="$event.preventDefault()"
           (click)="onToggleClick(node, $event)"
         >
           @if (resolvedToggleTemplate(); as toggleTemplate) {

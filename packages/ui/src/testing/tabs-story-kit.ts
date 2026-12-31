@@ -39,7 +39,7 @@ import {
   lucideUsers,
   lucideX,
 } from '@ng-icons/lucide';
-import { type Decorator, moduleMetadata } from '@storybook/angular';
+import { type Decorator, moduleMetadata } from '@storybook/angular-vite';
 
 import { AndesAvatar } from '../lib/avatar/avatar';
 import { AndesAvatarFallback } from '../lib/avatar/avatar-fallback';

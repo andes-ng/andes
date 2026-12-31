@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 
 import { AndesInputOtp } from './input-otp';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 const meta: Meta<AndesInputOtp> = {
   title: 'Data Entry/Input/Specialized/OTP',

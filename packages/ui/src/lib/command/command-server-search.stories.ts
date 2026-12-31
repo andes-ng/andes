@@ -21,7 +21,7 @@ const CUSTOMERS = [
   selector: 'andes-story-server-command',
   imports: [AndesButton, AndesCommand],
   template: `
-    <div style="width: 30rem;">
+    <div style="width: min(30rem, calc(100vw - 2rem));">
       <andes-command
         [items]="items()"
         [shouldFilter]="false"

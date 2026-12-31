@@ -58,7 +58,7 @@ const ENTRIES: AndesCommandEntry[] = [
   template: `
     <andes-story-command-icons />
     <div
-      style="display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; width: 30rem;"
+      style="display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; width: min(30rem, calc(100vw - 2rem));"
     >
       <andes-button variant="outline" (click)="open.set(true)">
         Open command menu <andes-kbd size="sm" shortcut="Mod+K" />

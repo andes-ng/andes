@@ -289,6 +289,16 @@ describe('AndesCommand', () => {
       expect(marks).toContain('Cal');
     });
 
+    it('keeps each word whole around the highlighted letters', () => {
+      const ctx = createHost();
+      type(ctx, 'cal');
+
+      const label = ctx.root.querySelector(
+        '[role="option"] .andes-command__label',
+      );
+      expect(label?.textContent).toBe('Calendar');
+    });
+
     it('can turn the highlight off', () => {
       const ctx = createHost((host) => host.highlight.set(false));
       type(ctx, 'cal');

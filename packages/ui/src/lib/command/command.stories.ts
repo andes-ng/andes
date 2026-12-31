@@ -4,6 +4,7 @@ import {
   type Meta,
   type StoryObj,
 } from '@storybook/angular-vite';
+import { expect, waitFor, within } from 'storybook/test';
 
 import { CAPTION, StoryCommandIcons } from '../../testing/command-story-kit';
 import { AndesButton } from '../button';
@@ -79,7 +80,7 @@ const NAVIGATION: AndesCommandEntry[] = [
   template: `
     <andes-story-command-icons />
     <div
-      style="display: flex; flex-direction: column; gap: 0.75rem; width: 30rem;"
+      style="display: flex; flex-direction: column; gap: 0.75rem; width: min(30rem, calc(100vw - 2rem));"
     >
       <div style="display: flex; gap: 0.5rem;">
         <andes-button
@@ -148,12 +149,12 @@ const meta: Meta<AndesCommand> = {
     label: 'Command menu',
   },
   render: (args) => ({
-    props: { ...args, entries: NAVIGATION },
+    props: { ...args, sampleEntries: NAVIGATION },
     template: `
       <andes-story-command-icons #icons />
-      <div style="width: 30rem;">
+      <div style="width: min(30rem, calc(100vw - 2rem));">
         <andes-command
-          [items]="icons.decorate(entries)"
+          [items]="icons.decorate(sampleEntries)"
           [shouldFilter]="shouldFilter"
           [loop]="loop"
           [highlight]="highlight"
@@ -177,11 +178,44 @@ export default meta;
 type Story = StoryObj<AndesCommand>;
 
 /**
+ * Types in the search box of the command named `name` and waits for the list to be filtered.
+ * A story's `props` are also written onto the command itself, so a prop that shares its name
+ * with a member of the component breaks the filtering; this is what catches it.
+ */
+function filtersTo(
+  name: string,
+  search: string,
+  option: RegExp,
+): NonNullable<Story['play']> {
+  return async ({ canvas, userEvent }) => {
+    const box = canvas.getByRole('combobox', { name });
+    await userEvent.type(box, search);
+    const list = canvas.getByRole('listbox', { name });
+    await waitFor(async () => {
+      const options = within(list).getAllByRole('option');
+      await expect(options).toHaveLength(1);
+      await expect(options[0]).toHaveTextContent(option);
+    });
+    await userEvent.clear(box);
+  };
+}
+
+/**
  * Type "ord", "dark" (a keyword), "theme" or "clients": matches are fuzzy and ranked. The list
  * shows icons, descriptions, keyboard shortcuts at the end of the row, a disabled item, and
  * `keywords` that match words which are not shown (type "theme" to find "Appearance").
  */
 export const Default: Story = {};
+
+/*
+ * The `...Filters` stories are run by the story tests only, so the ones they copy open
+ * untouched.
+ */
+export const DefaultFilters: Story = {
+  ...Default,
+  tags: ['!dev', '!autodocs'],
+  play: filtersTo('Command menu', 'dark', /Appearance/),
+};
 
 /**
  * The two states with no list to show: a custom `emptyText` (type a word that matches nothing)
@@ -189,17 +223,17 @@ export const Default: Story = {};
  */
 export const States: Story = {
   render: () => ({
-    props: { entries: NAVIGATION },
+    props: { sampleEntries: NAVIGATION },
     template: `
       <andes-story-command-icons #icons />
-      <div style="display: flex; flex-direction: column; gap: 1.5rem; width: 30rem;">
+      <div style="display: flex; flex-direction: column; gap: 1.5rem; width: min(30rem, calc(100vw - 2rem));">
         <div>
           <p style="${CAPTION}">Custom empty text: type a word that matches nothing.</p>
-          <andes-command [items]="icons.decorate(entries)" emptyText="Nothing here. Try another word." label="Empty state" [autoFocus]="false" />
+          <andes-command [items]="icons.decorate(sampleEntries)" emptyText="Nothing here. Try another word." label="Empty state" [autoFocus]="false" />
         </div>
         <div>
           <p style="${CAPTION}">loading</p>
-          <andes-command [items]="icons.decorate(entries)" [loading]="true" [itemShortcuts]="false" label="Loading" [autoFocus]="false" />
+          <andes-command [items]="icons.decorate(sampleEntries)" [loading]="true" [itemShortcuts]="false" label="Loading" [autoFocus]="false" />
         </div>
       </div>
     `,
@@ -219,7 +253,7 @@ export const Customization: Story = {
         { value: 'late', label: 'Warehouse south', data: 'late' },
         { value: 'off', label: 'Warehouse east', data: 'off' },
       ] as AndesCommandItem[],
-      entries: NAVIGATION,
+      sampleEntries: NAVIGATION,
       startsWith: (item: AndesCommandItem, search: string) =>
         (item.label ?? item.value)
           .toLowerCase()
@@ -229,7 +263,7 @@ export const Customization: Story = {
     },
     template: `
       <andes-story-command-icons #icons />
-      <div style="display: flex; flex-direction: column; gap: 1.5rem; width: 30rem;">
+      <div style="display: flex; flex-direction: column; gap: 1.5rem; width: min(30rem, calc(100vw - 2rem));">
         <div>
           <p style="${CAPTION}">Custom row template</p>
           <andes-command [items]="statusItems" [itemTemplate]="row" label="Warehouses" [autoFocus]="false" />
@@ -238,7 +272,7 @@ export const Customization: Story = {
               [style.background]="item.data === 'ok' ? 'var(--andes-color-success)' : item.data === 'late' ? 'var(--andes-color-warning)' : 'var(--andes-color-muted-foreground)'"></span>
             <span style="flex: 1;">
               @for (segment of segments; track $index) {
-                @if (segment.match) { <mark style="background: transparent; color: inherit; font-weight: 700;">{{ segment.text }}</mark> } @else { {{ segment.text }} }
+                @if (segment.match) { <mark style="background: transparent; color: inherit; font-weight: 700;">{{ segment.text }}</mark> } @else { <ng-container>{{ segment.text }}</ng-container> }
               }
             </span>
             <span style="font-size: 0.75rem; color: var(--andes-color-muted-foreground);">{{ item.data }}</span>
@@ -246,11 +280,23 @@ export const Customization: Story = {
         </div>
         <div>
           <p style="${CAPTION}">Custom filter: only names that start with the text</p>
-          <andes-command [items]="icons.decorate(entries)" [filter]="startsWith" [itemShortcuts]="false" label="Starts with" [autoFocus]="false" />
+          <andes-command [items]="icons.decorate(sampleEntries)" [filter]="startsWith" [itemShortcuts]="false" label="Starts with" [autoFocus]="false" />
         </div>
       </div>
     `,
   }),
+};
+
+export const StatesFilters: Story = {
+  ...States,
+  tags: ['!dev', '!autodocs'],
+  play: filtersTo('Empty state', 'prof', /Profile/),
+};
+
+export const CustomizationFilters: Story = {
+  ...Customization,
+  tags: ['!dev', '!autodocs'],
+  play: filtersTo('Starts with', 'prof', /Profile/),
 };
 
 /** The active item is a two-way `value`. */
@@ -276,7 +322,7 @@ export const RightToLeft: Story = {
       ] as AndesCommandItem[],
     },
     template: `
-      <div dir="rtl" style="width: 30rem;">
+      <div dir="rtl" style="width: min(30rem, calc(100vw - 2rem));">
         <andes-command [items]="items" placeholder="اكتب أمرا أو ابحث…" [autoFocus]="false" />
       </div>
     `,

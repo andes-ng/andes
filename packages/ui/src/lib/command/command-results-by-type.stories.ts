@@ -67,7 +67,7 @@ const RESULTS: AndesCommandEntry[] = [
   imports: [AndesCommand, StoryCommandIcons],
   template: `
     <andes-story-command-icons />
-    <div style="width: 30rem;">
+    <div style="width: min(30rem, calc(100vw - 2rem));">
       <andes-command
         [items]="items()"
         [autoFocus]="false"

@@ -159,11 +159,14 @@
     </span>
     }
     <span class="andes-command__text">
-      <span class="andes-command__label"
-        >@for (segment of row.segments; track $index) { @if (segment.match) {
+      <!-- Each slice sits in its own element: a bare text block would add spaces inside words. -->
+      <span class="andes-command__label">
+        @for (segment of row.segments; track $index) { @if (segment.match) {
         <mark class="andes-command__match">{{ segment.text }}</mark>
-        } @else { {{ segment.text }} } }</span
-      >
+        } @else {
+        <ng-container>{{ segment.text }}</ng-container>
+        } }
+      </span>
       @if (row.item.description) {
       <span class="andes-command__description">{{ row.item.description }}</span>
       }

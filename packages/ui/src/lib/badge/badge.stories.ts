@@ -5,7 +5,7 @@ import {
   lucideMinus,
   lucidePlus,
 } from '@ng-icons/lucide';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { signal } from '@angular/core';
 

@@ -5,7 +5,7 @@ import {
   type Type,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 /*
  * Mounts a Storybook story in a TestBed the way Storybook does: through the story's own

@@ -1,6 +1,10 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import {
+  moduleMetadata,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
 import {
   about,

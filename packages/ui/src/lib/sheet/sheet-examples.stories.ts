@@ -1,4 +1,10 @@
-import { Component, computed, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideListFilter } from '@ng-icons/lucide';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
@@ -82,6 +88,7 @@ class OrderStory {
       </andes-sheet-header>
       <div style="display: grid; gap: 0.75rem;">
         <andes-input
+          #nameField
           aria-label="Name"
           [value]="name()"
           (valueChange)="name.set($event)"
@@ -99,10 +106,7 @@ class OrderStory {
               <andes-button size="sm" variant="danger" (click)="discard()"
                 >Discard</andes-button
               >
-              <andes-button
-                size="sm"
-                variant="outline"
-                (click)="asked.set(false)"
+              <andes-button size="sm" variant="outline" (click)="keepEditing()"
                 >Keep editing</andes-button
               >
             </div>
@@ -123,6 +127,15 @@ class EditStory {
   protected readonly name = signal('Ana Torres');
   protected readonly asked = signal(false);
   protected readonly invalid = computed(() => this.name().trim() === '');
+  private readonly nameField = viewChild.required('nameField', {
+    read: ElementRef<HTMLElement>,
+  });
+
+  /** The question takes its own buttons with it, so focus goes back to the field first. */
+  protected keepEditing(): void {
+    this.nameField().nativeElement.querySelector('input')?.focus();
+    this.asked.set(false);
+  }
 
   protected readonly guard: AndesEdgePanelBeforeClose = () => {
     const clean = this.name() === this.saved();
@@ -306,7 +319,7 @@ class FiltersStory {
     { label: 'Last 7 days', value: 'week' },
     { label: 'Last 30 days', value: 'month' },
   ];
-  protected readonly statuses = signal<string[]>(['Pending']);
+  protected readonly statuses = signal<readonly string[]>(['Pending']);
   protected readonly period = signal<string | null>('any');
   protected readonly min = signal('');
   protected readonly max = signal('');

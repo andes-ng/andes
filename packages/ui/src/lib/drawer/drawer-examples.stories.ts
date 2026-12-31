@@ -85,11 +85,15 @@ class ActionsStory {
       }
       <div style="${ROW}">
         <span id="only-mine">Only my orders</span>
-        <andes-switch aria-labelledby="only-mine" />
+        <andes-switch
+          aria-labelledby="only-mine"
+          [checked]="mine()"
+          (checkedChange)="mine.set($event)"
+        />
       </div>
       <andes-drawer-footer>
         <andes-button fullWidth andesDrawerClose>Show results</andes-button>
-        <andes-button variant="outline" fullWidth (click)="active.set([])"
+        <andes-button variant="outline" fullWidth (click)="clear()"
           >Clear</andes-button
         >
       </andes-drawer-footer>
@@ -99,6 +103,12 @@ class ActionsStory {
 class FiltersStory {
   protected readonly states = ['Pending', 'Paid', 'Shipped', 'Cancelled'];
   protected readonly active = signal<string[]>(['Pending']);
+  protected readonly mine = signal(false);
+
+  protected clear(): void {
+    this.active.set([]);
+    this.mine.set(false);
+  }
 
   protected toggle(state: string, on: boolean): void {
     this.active.update((list) =>

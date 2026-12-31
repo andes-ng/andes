@@ -14,13 +14,13 @@ type Story = StoryObj<AndesProgress>;
 export const PercentPosition: Story = {
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; gap: 1rem; width: 360px;">
+      <div style="display: flex; flex-direction: column; gap: 1rem; width: min(360px, calc(100vw - 2rem));">
         <andes-progress [percent]="60" [showInfo]="true" [percentPosition]="{ align: 'start', type: 'outer' }" aria-label="Outer start" />
         <andes-progress [percent]="60" [showInfo]="true" [percentPosition]="{ align: 'center', type: 'outer' }" aria-label="Outer center" />
-        <andes-progress [percent]="60" [showInfo]="true" [percentPosition]="{ align: 'start', type: 'inner' }" [size]="[360, 20]" aria-label="Inner start" />
-        <andes-progress [percent]="60" [showInfo]="true" [percentPosition]="{ align: 'center', type: 'inner' }" [size]="[360, 20]" variant="success" aria-label="Inner center" />
-        <andes-progress [percent]="60" [showInfo]="true" [percentPosition]="{ align: 'end', type: 'inner' }" [size]="[360, 20]" variant="warning" aria-label="Inner end" />
-        <andes-progress [percent]="60" [showInfo]="true" [percentPosition]="{ type: 'inner' }" [size]="[360, 20]" variant="danger" aria-label="Inner danger" />
+        <andes-progress [percent]="60" [showInfo]="true" [percentPosition]="{ align: 'start', type: 'inner' }" [size]="{ width: '100%', height: 20 }" aria-label="Inner start" />
+        <andes-progress [percent]="60" [showInfo]="true" [percentPosition]="{ align: 'center', type: 'inner' }" [size]="{ width: '100%', height: 20 }" variant="success" aria-label="Inner center" />
+        <andes-progress [percent]="60" [showInfo]="true" [percentPosition]="{ align: 'end', type: 'inner' }" [size]="{ width: '100%', height: 20 }" variant="warning" aria-label="Inner end" />
+        <andes-progress [percent]="60" [showInfo]="true" [percentPosition]="{ type: 'inner' }" [size]="{ width: '100%', height: 20 }" variant="danger" aria-label="Inner danger" />
       </div>
     `,
   }),
@@ -32,7 +32,7 @@ export const Steps: Story = {
       colors: ['#16a34a', '#16a34a', '#dc2626'],
     },
     template: `
-      <div style="display: flex; gap: 1.5rem; align-items: center;">
+      <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center;">
         <div style="display: flex; flex-direction: column; gap: 1rem;">
           <andes-progress [percent]="50" [steps]="3" [showInfo]="true" aria-label="3 steps" />
           <andes-progress [percent]="30" [steps]="5" [showInfo]="true" aria-label="5 steps" />
@@ -49,7 +49,7 @@ export const Steps: Story = {
 export const SuccessSegment: Story = {
   render: () => ({
     template: `
-      <div style="display: flex; gap: 1.5rem; align-items: center;">
+      <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center;">
         <div style="width: 320px;">
           <andes-progress [percent]="60" [success]="{ percent: 30 }" [showInfo]="true" aria-label="Line with success segment" />
         </div>
@@ -71,7 +71,7 @@ export const CustomFormat: Story = {
       <ng-template #doneTpl let-percent>
         <strong>{{ percent === 100 ? 'Done' : percent + '%' }}</strong>
       </ng-template>
-      <div style="display: flex; gap: 1.5rem; align-items: center;">
+      <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center;">
         <andes-progress type="circle" [percent]="75" [format]="days" aria-label="Days elapsed" />
         <andes-progress type="circle" [percent]="100" [format]="doneTpl" aria-label="Task" aria-valuetext="Done" />
         <div style="width: 320px;">

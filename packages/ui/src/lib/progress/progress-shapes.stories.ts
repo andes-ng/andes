@@ -19,13 +19,13 @@ export const Circle: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-        <div style="display: flex; gap: 1.5rem; align-items: center;">
+        <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center;">
           <andes-progress type="circle" [percent]="75" aria-label="Circle 75%" />
           <andes-progress type="circle" [percent]="70" status="exception" aria-label="Circle failed" />
           <andes-progress type="circle" [percent]="100" status="success" aria-label="Circle done" />
           <andes-progress type="circle" aria-label="Circle loading" />
         </div>
-        <div style="display: flex; gap: 1.5rem; align-items: center;">
+        <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center;">
           <andes-progress type="circle" size="small" [percent]="30" aria-label="Small circle" />
           <andes-progress type="circle" [size]="80" [percent]="50" aria-label="80px circle" />
           <andes-progress type="circle" [percent]="70" aria-label="Default circle" />

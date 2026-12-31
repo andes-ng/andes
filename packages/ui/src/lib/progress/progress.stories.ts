@@ -97,7 +97,7 @@ export const Variants: Story = {
 export const Sizes: Story = {
   render: () => ({
     template: `
-      <div style="display: flex; flex-direction: column; gap: 1rem; width: 360px;">
+      <div style="display: flex; flex-direction: column; gap: 1rem; width: min(360px, calc(100vw - 2rem));">
         <andes-progress size="sm" [value]="42" aria-label="Small progress" />
         <andes-progress size="md" [value]="42" aria-label="Medium progress" />
         <andes-progress size="lg" [value]="42" aria-label="Large progress" />

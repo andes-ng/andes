@@ -24,9 +24,11 @@ import { AndesMarkdownCode } from './markdown-code';
 import { ANDES_MARKDOWN } from './markdown-context';
 import {
   ANDES_MARKDOWN_DRAWINGS,
+  ANDES_MARKDOWN_FORMULAS,
   type AndesMarkdownDrawing,
 } from './markdown-drawing';
 import { AndesMarkdownDrawingBlock } from './markdown-drawing-block';
+import { AndesMarkdownFormulaView } from './markdown-formula';
 import { AndesMarkdownInlines } from './markdown-inlines';
 import type {
   AndesMarkdownAlertKind,
@@ -62,6 +64,7 @@ type Block<T extends AndesMarkdownBlock['type']> = Extract<
     AndesCheckbox,
     AndesMarkdownCode,
     AndesMarkdownDrawingBlock,
+    AndesMarkdownFormulaView,
     AndesMarkdownInlines,
     AndesTable,
     AndesTableBody,
@@ -86,6 +89,9 @@ type Block<T extends AndesMarkdownBlock['type']> = Extract<
 export class AndesMarkdownBlocks {
   protected readonly context = inject(ANDES_MARKDOWN);
   private readonly document = inject(DOCUMENT);
+  protected readonly formula = inject(ANDES_MARKDOWN_FORMULAS, {
+    optional: true,
+  });
   private readonly drawings =
     inject(ANDES_MARKDOWN_DRAWINGS, { optional: true }) ?? [];
 

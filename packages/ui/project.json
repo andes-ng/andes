@@ -47,7 +47,11 @@
         "{workspaceRoot}/*.md"
       ],
       "options": {
-        "include": ["**/*.spec.ts", "../mermaid/**/*.spec.ts"],
+        "include": [
+          "**/*.spec.ts",
+          "../mermaid/**/*.spec.ts",
+          "../katex/**/*.spec.ts"
+        ],
         "watch": false,
         "isolate": true
       }
@@ -66,7 +70,11 @@
         "{workspaceRoot}/*.md"
       ],
       "options": {
-        "include": ["**/*.spec.ts", "../mermaid/**/*.spec.ts"],
+        "include": [
+          "**/*.spec.ts",
+          "../mermaid/**/*.spec.ts",
+          "../katex/**/*.spec.ts"
+        ],
         "watch": false,
         "isolate": true,
         "coverage": true,
@@ -124,7 +132,8 @@
         "styles": [
           "packages/tokens/src/fonts.css",
           "packages/tokens/src/theme.css",
-          "node_modules/@angular/cdk/a11y-prebuilt.css"
+          "node_modules/@angular/cdk/a11y-prebuilt.css",
+          "node_modules/katex/dist/katex.min.css"
         ]
       },
       "configurations": {
@@ -143,7 +152,8 @@
         "styles": [
           "packages/tokens/src/fonts.css",
           "packages/tokens/src/theme.css",
-          "node_modules/@angular/cdk/a11y-prebuilt.css"
+          "node_modules/@angular/cdk/a11y-prebuilt.css",
+          "node_modules/katex/dist/katex.min.css"
         ]
       },
       "configurations": {

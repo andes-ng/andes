@@ -70,7 +70,10 @@ node.value }}} @case ('softbreak') { @if (context.hardBreaks()) {<br />} @else
   [ngTemplateOutlet]="custom"
   [ngTemplateOutletContext]="{ $implicit: node }"
 />
-} @else {<code class="andes-markdown__inline-code">{{ node.value }}</code>} }
+} @else if (formula) {<andes-markdown-formula
+  [formula]="formula"
+  [value]="node.value"
+/>} @else {<code class="andes-markdown__inline-code">{{ node.value }}</code>} }
 @case ('citation') { @let source = this.source(node.id); @let index =
 citationIndex(node.id); @if (!source) {[{{ node.id }}]} @else if
 (renderer('citation'); as custom) {

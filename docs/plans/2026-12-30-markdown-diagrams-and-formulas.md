@@ -49,19 +49,25 @@ without the provider downloads nothing of the library.
 
 Contracts:
 
-- `@andes-ng/ui/katex`: `provideAndesMarkdownKatex(options?)`, for block and inline formulas.
-- `package.json` of `ui`: `katex` as an optional peer dependency.
-- The extension point of phase 1 grows to formulas. Public API snapshot, version plan.
+- `@andes-ng/ui/katex`: `provideAndesMarkdownKatex()`, for block and inline formulas. No options until an application
+  needs one.
+- `package.json` of `ui`: `katex` as an optional peer dependency, from 0.19.1 (the newest release old enough for the
+  `minimumReleaseAge` of the workspace).
+- `ui` core: `ANDES_MARKDOWN_FORMULAS` and `AndesMarkdownFormula`, beside the drawings by language of phase 1. With it
+  provided, `math` is on unless set to `false`, so the extra is turned on once. A `math` block says whether it is
+  `closed`. New label `formula`. Public API snapshot, version plan.
 
 To do:
 
-- [ ] Adapter for block and inline formulas, test first: loaded only when a formula appears; source kept when it is
+- [x] Adapter for block and inline formulas, test first: loaded only when a formula appears; source kept when it is
       invalid or incomplete; untrusted commands disabled.
-- [ ] Styles and fonts of the library: how the application includes them, documented and shown in the playground.
-- [ ] Stories, public API snapshot and version plan.
+- [x] Styles and fonts of the library: how the application includes them, documented in the `ui` README and the provider.
+- [ ] Show the styles in the playground. Blocked, as in phase 1.
+- [x] Stories, public API snapshot and version plan.
 
 Proof: the same set as phase 1.
 
 ## Next step
 
-Phase 2. The owner accepted the `knip` entry for the optional peer on 2026-12-30.
+Both phases are written. The owner accepted the `knip` entry for `katex` on 2026-12-30, as for `mermaid`. The
+playground needs its own task.

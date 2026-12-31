@@ -16,6 +16,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCornerDownLeft } from '@ng-icons/lucide';
 
+import { ANDES_MARKDOWN_FORMULAS } from './markdown-drawing';
 import { AndesMarkdownBlocks } from './markdown-blocks';
 import { ANDES_MARKDOWN } from './markdown-context';
 import { copyToClipboard } from './markdown-copy';
@@ -135,8 +136,14 @@ export class AndesMarkdown implements AndesMarkdownContext {
   readonly wrapCode = input(true, { transform: booleanAttribute });
   /** Colours fenced code whose language is known. */
   readonly highlight = input(true, { transform: booleanAttribute });
-  /** Reads `$…$` and `$$…$$` as formulas, drawn as their source unless a renderer typesets them. */
-  readonly math = input(false, { transform: booleanAttribute });
+  /**
+   * Reads `$…$` and `$$…$$` as formulas, drawn as their source unless a renderer or
+   * `ANDES_MARKDOWN_FORMULAS` typesets them. On by default when that token is provided.
+   */
+  readonly math = input(
+    inject(ANDES_MARKDOWN_FORMULAS, { optional: true }) !== null,
+    { transform: booleanAttribute },
+  );
   /** Shows a pulsing dot after the text while `streaming`. */
   readonly streamingIndicator = input(true, { transform: booleanAttribute });
   /** Replaces the texts the document speaks (copy button, link note, region names). */

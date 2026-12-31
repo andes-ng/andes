@@ -10,6 +10,7 @@
   "include": [
     "../src/**/*.ts",
     "../mermaid/src/**/*.ts",
+    "../katex/src/**/*.ts",
     "../.storybook-vitest/**/*.ts",
     "*.js",
     "*.ts"

@@ -26,6 +26,7 @@
       "@andes-ng/testing": ["./packages/testing/src/index.ts"],
       "@andes-ng/tokens": ["./packages/tokens/src/index.ts"],
       "@andes-ng/ui": ["./packages/ui/src/index.ts"],
+      "@andes-ng/ui/katex": ["./packages/ui/katex/src/index.ts"],
       "@andes-ng/ui/mermaid": ["./packages/ui/mermaid/src/index.ts"]
     }
   }

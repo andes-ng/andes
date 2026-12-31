@@ -90,7 +90,12 @@ export type AndesMarkdownBlock = (
     }
   | { readonly type: 'hr' }
   /** A `$$` block, read only with the `math` option. */
-  | { readonly type: 'math'; readonly value: string }
+  | {
+      readonly type: 'math';
+      readonly value: string;
+      /** `false` while the closing `$$` is missing. */
+      readonly closed: boolean;
+    }
 ) & { readonly line: number; readonly lineEnd: number };
 
 export type AndesMarkdownAlertKind =
@@ -159,6 +164,8 @@ export interface AndesMarkdownLabels {
   /** Button that shows the source of a drawn fence, and the one that hides it. */
   showSource?: string;
   hideSource?: string;
+  /** Accessible name of a typeset block formula. */
+  formula?: string;
   /** Accessible name of a citation without a title; `{index}` is its number. */
   citation?: string;
   /** Accessible name of the list of notes at the end. */
@@ -184,6 +191,7 @@ export const ANDES_MARKDOWN_DEFAULT_LABELS: Required<AndesMarkdownLabels> = {
   diagram: '{language} diagram',
   showSource: 'Show source',
   hideSource: 'Hide source',
+  formula: 'Formula',
   citation: 'Source {index}',
   footnotes: 'Footnotes',
   footnoteBack: 'Back to reference {index}',

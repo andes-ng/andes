@@ -441,7 +441,8 @@ function parseBlocks(
       const oneLine = opening.length > 2 && opening.endsWith('$$');
       const body = [oneLine ? opening.slice(0, -2) : opening];
       let j = i + 1;
-      for (let open = !oneLine; open && j < length; j++) {
+      let open = !oneLine;
+      for (; open && j < length; j++) {
         const current = lineAt(lines, j).trimEnd();
         open = !current.endsWith('$$');
         body.push(open ? current : current.slice(0, -2));
@@ -449,6 +450,7 @@ function parseBlocks(
       blocks.push({
         type: 'math',
         value: body.join('\n').trim(),
+        closed: !open,
         line: start,
         lineEnd: j,
       });

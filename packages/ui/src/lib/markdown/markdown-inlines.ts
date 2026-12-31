@@ -14,6 +14,8 @@ import { AndesImage } from '../image';
 import { AndesTag } from '../tag';
 import { AndesTooltip, AndesTooltipTrigger } from '../tooltip';
 import { ANDES_MARKDOWN } from './markdown-context';
+import { ANDES_MARKDOWN_FORMULAS } from './markdown-drawing';
+import { AndesMarkdownFormulaView } from './markdown-formula';
 import type {
   AndesMarkdownInline,
   AndesMarkdownRendererName,
@@ -32,6 +34,7 @@ import { isExternalUrl, andesSanitizeMarkdownUrl } from './markdown-url';
   selector: 'andes-markdown-inlines',
   imports: [
     AndesImage,
+    AndesMarkdownFormulaView,
     AndesTag,
     AndesTooltip,
     AndesTooltipTrigger,
@@ -46,6 +49,9 @@ import { isExternalUrl, andesSanitizeMarkdownUrl } from './markdown-url';
 })
 export class AndesMarkdownInlines {
   protected readonly context = inject(ANDES_MARKDOWN);
+  protected readonly formula = inject(ANDES_MARKDOWN_FORMULAS, {
+    optional: true,
+  });
   private readonly host =
     inject(DOCUMENT).defaultView?.location?.host?.toLowerCase() ?? null;
 

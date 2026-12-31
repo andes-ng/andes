@@ -16,3 +16,18 @@ export interface AndesMarkdownDrawing {
 export const ANDES_MARKDOWN_DRAWINGS = new InjectionToken<
   readonly AndesMarkdownDrawing[]
 >('ANDES_MARKDOWN_DRAWINGS');
+
+/** Typesets the formulas of a document in place of their source. */
+export interface AndesMarkdownFormula {
+  /**
+   * Fills `target`, which is in the document but hidden until the promise resolves. `block` is a
+   * formula on its own line. Rejects when the source cannot be typeset, and the source stays on
+   * screen.
+   */
+  draw(source: string, target: HTMLElement, block: boolean): Promise<void>;
+}
+
+/** Provide one to have `andes-markdown` read and typeset formulas. */
+export const ANDES_MARKDOWN_FORMULAS = new InjectionToken<AndesMarkdownFormula>(
+  'ANDES_MARKDOWN_FORMULAS',
+);

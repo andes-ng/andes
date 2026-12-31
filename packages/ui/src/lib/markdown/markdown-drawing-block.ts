@@ -16,6 +16,7 @@ import { AndesButton } from '../button';
 import { AndesMarkdownCode } from './markdown-code';
 import { ANDES_MARKDOWN } from './markdown-context';
 import type { AndesMarkdownDrawing } from './markdown-drawing';
+import { drawOnStage } from './markdown-stage';
 
 /**
  * A fenced block whose language has a drawing: the source until the fence is closed and drawn, or
@@ -66,24 +67,13 @@ export class AndesMarkdownDrawingBlock {
         this.drawn.set(false);
         return;
       }
-      let stale = false;
-      onCleanup(() => (stale = true));
-      // Each attempt fills its own element, so a slow one cannot write over a newer one.
-      const sheet = this.document.createElement('div');
-      sheet.hidden = true;
-      stage.append(sheet);
-      drawing
-        .draw(value, sheet)
-        .then(() => {
-          if (stale) return sheet.remove();
-          stage.replaceChildren(sheet);
-          sheet.hidden = false;
-          this.drawn.set(true);
-        })
-        .catch(() => {
-          sheet.remove();
-          if (!stale) this.drawn.set(false);
-        });
+      onCleanup(
+        drawOnStage(
+          stage,
+          (sheet) => drawing.draw(value, sheet),
+          (done) => this.drawn.set(done),
+        ),
+      );
     });
   }
 

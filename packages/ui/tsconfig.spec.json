@@ -4,7 +4,12 @@
     "outDir": "../../dist/out-tsc/ui-spec",
     "types": ["vitest/globals", "node"]
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "mermaid/src/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.d.ts",
+    "mermaid/src/**/*.ts",
+    "katex/src/**/*.ts"
+  ],
   "references": [
     {
       "path": "../tokens/tsconfig.lib.json"

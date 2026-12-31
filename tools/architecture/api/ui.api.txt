@@ -31,6 +31,7 @@ const ANDES_IMAGE_PREVIEW_ACTIONS
 const ANDES_IMAGE_PREVIEW_BACKDROP_CLASS
 const ANDES_MARKDOWN_DEFAULT_LABELS
 const ANDES_MARKDOWN_DRAWINGS
+const ANDES_MARKDOWN_FORMULAS
 const ANDES_MESSAGE_CONFIG
 const ANDES_ORG_CHART_ALL_CONTROLS
 const ANDES_ORG_CHART_DEFAULT_CONTROLS
@@ -3452,6 +3453,8 @@ type AndesMarkdownExternalLinks
 interface AndesMarkdownFootnote
   .children
   .id
+interface AndesMarkdownFormula
+  .draw
 type AndesMarkdownInline
 class AndesMarkdownInlines
   .nodes
@@ -3466,6 +3469,7 @@ interface AndesMarkdownLabels
   .externalLink
   .footnoteBack
   .footnotes
+  .formula
   .hideSource
   .important
   .note
@@ -7576,5 +7580,7 @@ function provideAndesMessageConfig
 function provideAndesToastConfig
 function provideAndesTooltipConfig
 function resolveAndesFormErrorMessages
+entry @andes-ng/ui/katex
+function provideAndesMarkdownKatex
 entry @andes-ng/ui/mermaid
 function provideAndesMarkdownMermaid

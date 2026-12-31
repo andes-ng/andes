@@ -2,6 +2,8 @@ export { AndesMarkdown } from './markdown';
 export {
   ANDES_MARKDOWN_DRAWINGS,
   type AndesMarkdownDrawing,
+  ANDES_MARKDOWN_FORMULAS,
+  type AndesMarkdownFormula,
 } from './markdown-drawing';
 export { AndesMarkdownBlocks } from './markdown-blocks';
 export { AndesMarkdownInlines } from './markdown-inlines';

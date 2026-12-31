@@ -98,6 +98,14 @@
   [ngTemplateOutlet]="custom"
   [ngTemplateOutletContext]="{ $implicit: block }"
 />
+} @else if (formula) {
+<andes-markdown-formula
+  class="andes-markdown__block-code"
+  block
+  [formula]="formula"
+  [value]="block.value"
+  [closed]="block.closed"
+/>
 } @else {
 <andes-markdown-code
   class="andes-markdown__block-code"

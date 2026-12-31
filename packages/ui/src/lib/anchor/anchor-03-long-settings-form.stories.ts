@@ -1,4 +1,8 @@
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import {
+  moduleMetadata,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
 import { anchorPanel, anchorRow } from '../../testing/anchor-story-kit';
 import { AndesButton } from '../button';

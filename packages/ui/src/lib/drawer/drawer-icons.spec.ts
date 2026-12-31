@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { AndesSheet } from '../sheet/sheet';
+import { AndesSheet } from '../sheet';
 import { AndesDrawer } from './drawer';
 
 /*

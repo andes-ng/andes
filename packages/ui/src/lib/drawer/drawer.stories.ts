@@ -1,7 +1,8 @@
+import { Component, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
-import { AndesTextarea } from '../textarea/textarea';
+import { AndesButton } from '../button';
+import { AndesTextarea } from '../textarea';
 import { AndesDrawer } from './drawer';
 import { AndesDrawerClose } from './drawer-close';
 import { AndesDrawerContent } from './drawer-content';
@@ -13,7 +14,53 @@ import {
 } from './drawer-parts';
 import { AndesDrawerTrigger } from './drawer-trigger';
 
+/** A daily goal the reader can actually change, used as the drawer stories' body. */
+@Component({
+  selector: 'andes-story-goal',
+  imports: [AndesButton],
+  template: `
+    <div
+      style="display: flex; align-items: center; justify-content: center; gap: 1.5rem;"
+    >
+      <andes-button
+        variant="outline"
+        shape="circle"
+        size="icon"
+        aria-label="Lower the goal"
+        [disabled]="goal() <= 200"
+        (click)="change(-10)"
+        >−</andes-button
+      >
+      <div style="text-align: center; min-width: 9rem;" aria-live="polite">
+        <div style="font-size: 3rem; font-weight: 600; line-height: 1.1;">
+          {{ goal() }}
+        </div>
+        <div style="color: var(--andes-color-muted-foreground);">
+          calories per day
+        </div>
+      </div>
+      <andes-button
+        variant="outline"
+        shape="circle"
+        size="icon"
+        aria-label="Raise the goal"
+        [disabled]="goal() >= 600"
+        (click)="change(10)"
+        >+</andes-button
+      >
+    </div>
+  `,
+})
+class AndesStoryGoal {
+  protected readonly goal = signal(350);
+
+  protected change(by: number): void {
+    this.goal.update((goal) => goal + by);
+  }
+}
+
 const imports = [
+  AndesStoryGoal,
   AndesButton,
   AndesTextarea,
   AndesDrawer,
@@ -26,15 +73,10 @@ const imports = [
   AndesDrawerContent,
 ];
 
-const goalBody = `
-  <div style="display: flex; align-items: center; justify-content: center; gap: 1rem;">
-    <span style="font-size: 2rem; font-weight: 600;">350</span>
-    <span style="color: var(--andes-color-muted-foreground);">calories/day</span>
-  </div>
-`;
+const goalBody = `<andes-story-goal />`;
 
 const meta: Meta<AndesDrawer> = {
-  title: 'Feedback/Drawer',
+  title: 'Feedback/Drawer/Basics',
   component: AndesDrawer,
   tags: ['autodocs'],
   argTypes: {

@@ -9,6 +9,7 @@ export {
 } from './edge-panel';
 export type {
   AndesEdgePanelAutoFocus,
+  AndesEdgePanelBeforeClose,
   AndesEdgePanelClosePlacement,
   AndesEdgePanelLength,
   AndesEdgePanelSize,

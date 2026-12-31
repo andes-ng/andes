@@ -13,6 +13,7 @@ import {
   DestroyRef,
   Directive,
   effect,
+  ErrorHandler,
   ElementRef,
   inject,
   InjectionToken,
@@ -26,6 +27,7 @@ import {
   viewChild,
   type EmbeddedViewRef,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 /**
  * Preset panel size: `'default'` (378px) or `'large'` (736px) along the axis
@@ -89,7 +91,8 @@ export function toCssLength(
   if (trimmed === '') {
     return null;
   }
-  return /^-?\d+(\.\d+)?$/.test(trimmed) ? `${trimmed}px` : trimmed;
+  // A bare number is pixels; anything with a unit or a function is already a CSS length.
+  return Number.isFinite(Number(trimmed)) ? `${trimmed}px` : trimmed;
 }
 
 function toAutoFocus(value: unknown): AndesOverlayAutoFocus {
@@ -206,6 +209,14 @@ function syncBackdropToPanel(
 }
 
 /**
+ * Asked before the user closes a panel (close button, Escape, backdrop, swipe or an
+ * `andes…Close` element). `false`, or a promise of it, keeps the panel open.
+ */
+export type AndesEdgePanelBeforeClose = (
+  reason: AndesOverlayCloseReason,
+) => boolean | PromiseLike<boolean>;
+
+/**
  * Shared behavior of `AndesSheet` and `AndesDrawer`: both are the same modal
  * edge panel on the overlay primitive, differing only in which edges they allow
  * and in their styling. Not part of the public API - use the two components.
@@ -224,6 +235,7 @@ export abstract class AndesEdgePanel {
   /** Injected so the trigger/parts can reach the shared overlay instance. */
   protected readonly overlay = inject(AndesOverlayPrimitive);
   private readonly appRef = inject(ApplicationRef);
+  private readonly errorHandler = inject(ErrorHandler);
   /** The Sheet/Drawer this one is nested in, if any - pushed aside when `push` is set. */
   private readonly parentPanel = inject(ANDES_EDGE_PANEL, {
     skipSelf: true,
@@ -345,6 +357,10 @@ export abstract class AndesEdgePanel {
   /** A resize finished; emits the final size in px. */
   readonly resizeEnd = output<number>();
 
+  /** Guards a close the user asked for, for instance with unsaved changes. */
+  readonly beforeClose = input<AndesEdgePanelBeforeClose | null>(null);
+
+  private asking = false;
   private readonly _titleId = signal<string | null>(null);
   private readonly _descriptionId = signal<string | null>(null);
   private readonly openChildren = signal(0);
@@ -469,7 +485,7 @@ export abstract class AndesEdgePanel {
       });
     });
 
-    this.overlay.keydownEvents.subscribe((event) => {
+    this.overlay.keydownEvents.pipe(takeUntilDestroyed()).subscribe((event) => {
       const isEscape = event.key === 'Escape' || event.keyCode === 27;
       const hasModifier =
         event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
@@ -480,13 +496,15 @@ export abstract class AndesEdgePanel {
       this.requestClose('escape-key');
     });
 
-    this.overlay.outsidePointerEvents.subscribe((event) =>
-      this.onOutsidePointer(event),
-    );
+    this.overlay.outsidePointerEvents
+      .pipe(takeUntilDestroyed())
+      .subscribe((event) => this.onOutsidePointer(event));
 
     // Anything that closes the overlay - our own slide-out, or the primitive's
     // safety net (navigation, teardown) - ends up here.
-    this.overlay.closed.subscribe(() => this.onOverlayClosed());
+    this.overlay.closed
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.onOverlayClosed());
 
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
@@ -517,6 +535,50 @@ export abstract class AndesEdgePanel {
    * built-in close button and the `andes…Close` directives.
    */
   requestClose(reason: AndesOverlayCloseReason = 'close-button'): void {
+    const guard = this.beforeClose();
+    if (!guard) {
+      this.dismiss(reason);
+      return;
+    }
+    // A second dismissal while the first is still being answered is ignored.
+    if (this.asking) {
+      return;
+    }
+    const answer = guard(reason);
+    if (typeof answer === 'boolean') {
+      this.answerClose(answer, reason);
+      return;
+    }
+    this.asking = true;
+    void answer.then(
+      (allowed) => this.answerClose(allowed, reason),
+      (error: unknown) => {
+        // A guard that fails keeps the panel open rather than losing the work.
+        this.asking = false;
+        this.errorHandler.handleError(error);
+        this.onCloseRefused();
+      },
+    );
+  }
+
+  /** Lets a subclass undo what led to a refused close. */
+  protected onCloseRefused(): void {
+    // Nothing to undo for a panel that does not move before closing.
+  }
+
+  private answerClose(allowed: boolean, reason: AndesOverlayCloseReason): void {
+    this.asking = false;
+    if (this.destroyed) {
+      return;
+    }
+    if (allowed) {
+      this.dismiss(reason);
+    } else {
+      this.onCloseRefused();
+    }
+  }
+
+  private dismiss(reason: AndesOverlayCloseReason): void {
     this.hide(reason);
     if (this.isOpen()) {
       this.isOpen.set(false);

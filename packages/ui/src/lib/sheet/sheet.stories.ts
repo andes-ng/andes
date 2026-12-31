@@ -2,8 +2,8 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight } from '@ng-icons/lucide';
 import type { Meta, StoryObj } from '@storybook/angular';
 
-import { AndesButton } from '../button/button';
-import { AndesInput } from '../input/input';
+import { AndesButton } from '../button';
+import { AndesInput } from '../input';
 import { AndesSheet } from './sheet';
 import { AndesSheetClose } from './sheet-close';
 import { AndesSheetContent } from './sheet-content';
@@ -44,7 +44,7 @@ const profileForm = `
 `;
 
 const meta: Meta<AndesSheet> = {
-  title: 'Feedback/Sheet',
+  title: 'Feedback/Sheet/Basics',
   component: AndesSheet,
   tags: ['autodocs'],
   argTypes: {

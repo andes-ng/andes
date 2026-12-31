@@ -716,8 +716,8 @@ describe('AndesSheet (panel options)', () => {
         'div',
         'andes-sheet-footer',
       ]);
-      expect(children[0].classList).toContain('andes-sheet__close');
-      expect(children[2].classList).toContain('andes-sheet__body');
+      expect(children[0]?.classList).toContain('andes-sheet__close');
+      expect(children[2]?.classList).toContain('andes-sheet__body');
       expect(
         panel()?.querySelector('.andes-sheet__body #projected'),
       ).toBeTruthy();
@@ -1083,7 +1083,7 @@ describe('AndesSheet (panel options)', () => {
 
       expectLength(style.fontSize, '1rem');
       expectLength(style.lineHeight, '1.5rem');
-      expect(style.fontWeight).toBe('600');
+      expect(style.fontWeight).toContain('600');
     });
   });
 
@@ -1418,7 +1418,7 @@ describe('AndesSheet (panel options)', () => {
       const panels = () =>
         Array.from(
           document.querySelectorAll<HTMLElement>('.andes-sheet__panel'),
-        );
+        ) as [HTMLElement, HTMLElement, ...HTMLElement[]];
       return { fixture, host, panels };
     }
 
@@ -1468,7 +1468,7 @@ describe('AndesSheet (panel options)', () => {
       fixture.detectChanges();
 
       const backdrops = document.querySelectorAll('.andes-overlay-backdrop');
-      clickOn(backdrops[backdrops.length - 1]);
+      clickOn(backdrops[backdrops.length - 1] as Element);
       fixture.detectChanges();
 
       expect(host.childOpen()).toBe(false);

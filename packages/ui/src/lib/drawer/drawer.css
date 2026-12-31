@@ -19,9 +19,9 @@
   width: 100%;
   height: min(
     100dvh - var(--andes-drawer-gutter, var(--andes-space-5) * 2),
-    var(--andes-drawer-size, 378px)
+    var(--andes-drawer-size, var(--andes-px-378, 378px))
   );
-  border-top: 1px solid var(--andes-color-border);
+  border-top: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-top-left-radius: var(--andes-radius-xl);
   border-top-right-radius: var(--andes-radius-xl);
   background-color: var(--andes-color-popover);
@@ -35,13 +35,18 @@
   /* A fixed slate ink, never one derived from the foreground (that turns into a
      white halo in the dark theme). Larger blur than a dialog: the panel sits over
      a scrim and spans the full viewport width. */
-  box-shadow: 0 -10px 40px rgb(15 23 42 / 20%);
+  --_shadow-color: var(--andes-color-panel-shadow, rgb(15 23 42 / 20%));
+  box-shadow: 0 calc(-1 * var(--andes-px-10, 10px)) var(--andes-px-40, 40px)
+    var(--_shadow-color);
   outline: none;
   overflow: hidden;
   /* Slide timings kept short and plain (ease-out in, ease-in out, no overshoot), so the
      panel arrives without a lurch; edge-panel.ts fades the scrim over the same times. */
-  transition: transform 0.22s ease-out;
-  animation: andes-drawer-slide-in 0.22s ease-out;
+  transition:
+    transform var(--andes-motion-duration-slow, 200ms) ease-out,
+    translate var(--andes-motion-duration-slow, 200ms) ease-out;
+  animation: andes-drawer-slide-in var(--andes-motion-duration-slow, 200ms)
+    ease-out;
 }
 
 /* Slide-in is 0.22s on an ease-out curve; the slide-out is shorter and eases in, so a
@@ -49,13 +54,56 @@
    AndesDrawer right before it removes the overlay, which waits for this
    animation to end. */
 .andes-drawer__panel[data-closing] {
-  animation: andes-drawer-slide-out 0.18s ease-in forwards;
+  animation: andes-drawer-slide-out var(--andes-motion-duration-mid, 150ms)
+    ease-in forwards;
+}
+
+/* While the pointer holds the panel it is the pointer: nothing lags behind it. */
+.andes-drawer__panel[data-swiping] {
+  transition: none;
+  user-select: none;
+}
+
+.andes-drawer__panel[data-swipeable] {
+  --andes-drawer-drag-touch: none;
+}
+
+/* The bar to drag by. The box is taller than the bar, so a finger finds it. */
+.andes-drawer__handle {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  width: 100%;
+  padding: var(--andes-space-2) 0 0;
+  border: none;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.andes-drawer__handle::after {
+  width: var(--andes-size-10, 2.5rem);
+  height: var(--andes-size-1, 0.25rem);
+  border-radius: var(--andes-radius-full);
+  background-color: var(--andes-color-border);
+  content: '';
+}
+
+.andes-drawer__panel[data-swiping] .andes-drawer__handle {
+  cursor: grabbing;
+}
+
+.andes-drawer__handle:focus-visible {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
 }
 
 /* `push`: a nested drawer/sheet is open, so this one moves up to show the
    stacking. */
 .andes-drawer__panel[data-pushed] {
-  transform: translateY(calc(-1 * var(--andes-drawer-push-distance, 180px)));
+  transform: translateY(
+    calc(-1 * var(--andes-drawer-push-distance, var(--andes-px-180, 180px)))
+  );
 }
 
 /* Header/footer/title/description are their own small components (see
@@ -84,16 +132,17 @@
 
 .andes-drawer__skeleton-line {
   display: block;
-  height: 0.875rem;
+  height: var(--andes-size-3-5, 0.875rem);
   border-radius: var(--andes-radius-sm);
   background-color: var(--andes-color-secondary);
   /* Slow and shallow, so the placeholder breathes rather than flashes. */
-  animation: andes-drawer-skeleton-pulse 1.8s ease-in-out infinite;
+  animation: andes-drawer-skeleton-pulse
+    var(--andes-motion-duration-1800ms, 1800ms) ease-in-out infinite;
 }
 
 .andes-drawer__skeleton-line:first-child {
   width: 40%;
-  height: 1.25rem;
+  height: var(--andes-size-5, 1.25rem);
 }
 
 .andes-drawer__skeleton-line:last-child {
@@ -106,16 +155,20 @@
      1.75rem box, so insetting the box by its 0.375rem of glyph padding lands the
      glyph on the content's right edge, and the 0.125rem offset centres it on the
      title's 1.5rem first line. */
-  top: calc(var(--andes-drawer-padding, var(--andes-space-4)) - 0.125rem);
-  inset-inline-end: calc(
-    var(--andes-drawer-padding, var(--andes-space-4)) - 0.375rem
+  top: calc(
+    var(--andes-drawer-padding, var(--andes-space-4)) -
+      var(--andes-size-0-5, 0.125rem)
   );
-  z-index: 1;
+  inset-inline-end: calc(
+    var(--andes-drawer-padding, var(--andes-space-4)) -
+      var(--andes-size-1-5, 0.375rem)
+  );
+  z-index: var(--andes-z-index-lifted, 1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--andes-size-7, 1.75rem);
+  height: var(--andes-size-7, 1.75rem);
   padding: 0;
   border: none;
   border-radius: var(--andes-radius-sm);
@@ -124,19 +177,21 @@
   font-family: inherit;
   cursor: pointer;
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+    background-color var(--andes-motion-duration-mid, 150ms) ease,
+    color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
 /* Mixed from the foreground rather than taken from --andes-color-accent, which
    equals the popover surface in the dark theme and left no visible hover. */
-.andes-drawer__close:hover:not(:disabled) {
-  background-color: color-mix(
-    in srgb,
-    var(--andes-color-foreground) 8%,
-    transparent
-  );
-  color: var(--andes-color-popover-foreground);
+@media (hover: hover) {
+  .andes-drawer__close:hover:not(:disabled) {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-foreground) 8%,
+      transparent
+    );
+    color: var(--andes-color-popover-foreground);
+  }
 }
 
 .andes-drawer__close:active:not(:disabled) {
@@ -150,7 +205,8 @@
 /* `closePlacement="start"`: the leading corner, before the title. */
 .andes-drawer__close[data-placement='start'] {
   inset-inline-start: calc(
-    var(--andes-drawer-padding, var(--andes-space-4)) - 0.375rem
+    var(--andes-drawer-padding, var(--andes-space-4)) -
+      var(--andes-size-1-5, 0.375rem)
   );
   inset-inline-end: auto;
 }
@@ -161,23 +217,23 @@
 }
 
 .andes-drawer__close:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* A consumer's `closeIcon` gets the same box as the built-in glyph. */
 .andes-drawer__close > svg,
 .andes-drawer__close > ng-icon:not(.andes-drawer__close-icon) {
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 /* The built-in glyph is lucide's "x" in an `ng-icon`: a flex box, so its svg never sits on a
    text baseline. */
 .andes-drawer__close-icon {
   display: flex;
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 /* `resizable`: a strip along the top edge with a grip, the familiar affordance
@@ -187,8 +243,8 @@
   top: 0;
   right: 0;
   left: 0;
-  z-index: 2;
-  height: 0.75rem;
+  z-index: var(--andes-z-index-raised, 2);
+  height: var(--andes-size-3, 0.75rem);
   cursor: ns-resize;
   touch-action: none;
   outline: none;
@@ -196,19 +252,21 @@
 
 .andes-drawer__resize-handle::after {
   position: absolute;
-  top: 0.375rem;
+  top: var(--andes-size-1-5, 0.375rem);
   left: 50%;
-  width: 2.5rem;
-  height: 0.25rem;
+  width: var(--andes-size-10, 2.5rem);
+  height: var(--andes-size-1, 0.25rem);
   border-radius: var(--andes-radius-full);
   background-color: var(--andes-color-border);
   content: '';
   transform: translateX(-50%);
-  transition: background-color 0.15s ease;
+  transition: background-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
-.andes-drawer__resize-handle:hover::after {
-  background-color: var(--andes-color-muted-foreground);
+@media (hover: hover) {
+  .andes-drawer__resize-handle:hover::after {
+    background-color: var(--andes-color-muted-foreground);
+  }
 }
 
 .andes-drawer__resize-handle:focus-visible::after,
@@ -217,8 +275,8 @@
 }
 
 .andes-drawer__resize-handle:focus-visible::after {
-  outline: 2px solid var(--andes-color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* While dragging: no push transition lagging behind the pointer, and no text

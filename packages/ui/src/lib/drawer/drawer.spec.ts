@@ -5,7 +5,7 @@ import { expectLength } from '../../testing/computed-style';
 import { AndesDrawer } from './drawer';
 import { AndesDrawerClose } from './drawer-close';
 import { AndesDrawerContent } from './drawer-content';
-import type { AndesEdgePanelSize } from '../sheet/edge-panel';
+import type { AndesEdgePanelBeforeClose, AndesEdgePanelSize } from '../sheet';
 import {
   AndesDrawerDescription,
   AndesDrawerFooter,
@@ -338,7 +338,7 @@ describe('AndesDrawer', () => {
     );
     expectLength(title.fontSize, '1rem');
     expectLength(title.lineHeight, '1.5rem');
-    expect(title.fontWeight).toBe('600');
+    expect(title.fontWeight).toContain('600');
     const body = getComputedStyle(panel() as Element);
     expect(body.fontSize).toBe('var(--andes-text-font-size, 0.875rem)');
     expect(body.lineHeight).toBe('var(--andes-text-line-height, 1.375rem)');
@@ -524,7 +524,7 @@ describe('AndesDrawer (panel options)', () => {
     const panels = () =>
       Array.from(
         document.querySelectorAll<HTMLElement>('.andes-drawer__panel'),
-      );
+      ) as [HTMLElement, HTMLElement, ...HTMLElement[]];
     return { fixture, host, openDrawer, panel: () => panels()[0], panels };
   }
 
@@ -681,5 +681,89 @@ describe('AndesDrawer (panel options)', () => {
     fixture.detectChanges();
     expect(panel().style.getPropertyValue('--andes-drawer-size')).toBe('362px');
     spy.mockRestore();
+  });
+});
+
+@Component({
+  imports: [AndesDrawer, AndesDrawerHeader, AndesDrawerTitle],
+  template: `
+    <andes-drawer
+      [(open)]="open"
+      [closeOnOutsideClick]="closeOnOutsideClick()"
+      [swipeToDismiss]="swipeToDismiss()"
+      [beforeClose]="beforeClose()"
+    >
+      <andes-drawer-header>
+        <andes-drawer-title>Move goal</andes-drawer-title>
+      </andes-drawer-header>
+    </andes-drawer>
+  `,
+})
+class SwipeHostComponent {
+  readonly open = signal(true);
+  readonly closeOnOutsideClick = signal(true);
+  readonly swipeToDismiss = signal<boolean | null>(null);
+  readonly beforeClose = signal<AndesEdgePanelBeforeClose | null>(null);
+}
+
+describe('AndesDrawer swipe and close guard', () => {
+  withElementGeometry();
+  withScrollableDocument();
+
+  function createHost(change?: (host: SwipeHostComponent) => void) {
+    const fixture = TestBed.createComponent(SwipeHostComponent);
+    change?.(fixture.componentInstance);
+    fixture.detectChanges();
+    const drawer = fixture.debugElement.query(
+      (node) => node.componentInstance instanceof AndesDrawer,
+    ).componentInstance as AndesDrawer;
+    const handle = () => document.querySelector('.andes-drawer__handle');
+    return { fixture, drawer, host: fixture.componentInstance, handle };
+  }
+
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('shows a drag handle by default', () => {
+    expect(createHost().handle()).not.toBeNull();
+  });
+
+  it('cannot be dragged away when an outside click does not close it', () => {
+    const { handle } = createHost((host) =>
+      host.closeOnOutsideClick.set(false),
+    );
+
+    expect(handle()).toBeNull();
+  });
+
+  it('can be dragged away when asked to, whatever the backdrop does', () => {
+    const { handle } = createHost((host) => {
+      host.closeOnOutsideClick.set(false);
+      host.swipeToDismiss.set(true);
+    });
+
+    expect(handle()).not.toBeNull();
+  });
+
+  it('stays open when beforeClose refuses', async () => {
+    const { drawer, host, fixture } = createHost((h) =>
+      h.beforeClose.set(() => false),
+    );
+
+    drawer.requestClose('close-button');
+    await fixture.whenStable();
+
+    expect(host.open()).toBe(true);
+  });
+
+  it('closes once beforeClose resolves to true', async () => {
+    const { drawer, host, fixture } = createHost((h) =>
+      h.beforeClose.set(() => Promise.resolve(true)),
+    );
+
+    drawer.requestClose('close-button');
+    await fixture.whenStable();
+    await Promise.resolve();
+
+    expect(host.open()).toBe(false);
   });
 });

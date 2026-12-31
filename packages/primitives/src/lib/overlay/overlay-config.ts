@@ -114,6 +114,7 @@ export type AndesOverlayCloseReason =
   | 'backdrop-click'
   | 'close-button'
   | 'trigger'
+  | 'swipe'
   | 'destroyed';
 
 /** What receives focus when the overlay opens. */

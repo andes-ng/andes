@@ -38,6 +38,7 @@ let nextId = 0;
       display: flex;
       flex-shrink: 0;
       align-items: flex-start;
+      touch-action: var(--andes-drawer-drag-touch, auto);
       gap: var(--andes-space-3);
       padding: var(--andes-drawer-padding, var(--andes-space-4))
         var(--andes-drawer-padding, var(--andes-space-4)) 0;
@@ -48,7 +49,8 @@ let nextId = 0;
        under it. */
     :host(.andes-drawer-header--closable) {
       padding-inline: calc(
-        var(--andes-drawer-padding, var(--andes-space-4)) + 2rem
+        var(--andes-drawer-padding, var(--andes-space-4)) +
+          var(--andes-size-8, 2rem)
       );
     }
 
@@ -97,13 +99,13 @@ export class AndesDrawerFooter {}
     h2 {
       margin: 0;
       /* 16px, the size every surface title shares (dialog, card, popover). */
-      font-size: 1rem;
+      font-size: var(--andes-size-4, 1rem);
       /* Semibold, matching the dialog title: at 500 the title carried no more
          weight than a field label in the body. */
-      font-weight: 600;
+      font-weight: var(--andes-font-weight-semibold, 600);
       /* A fixed 24px line, which the close control is centred on. */
-      line-height: 1.5rem;
-      letter-spacing: -0.01em;
+      line-height: var(--andes-size-6, 1.5rem);
+      letter-spacing: calc(-1 * var(--andes-em-0-01, 0.01em));
       color: var(--andes-color-popover-foreground);
       overflow-wrap: anywhere;
     }

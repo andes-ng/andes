@@ -50,14 +50,16 @@ let nextId = 0;
        under it. */
     :host(.andes-sheet-header--closable) {
       padding-inline-end: calc(
-        var(--andes-sheet-padding, var(--andes-space-4)) + 2rem
+        var(--andes-sheet-padding, var(--andes-space-4)) +
+          var(--andes-size-8, 2rem)
       );
     }
 
     /* closePlacement="start": the control moved to the leading corner. */
     :host(.andes-sheet-header--closable.andes-sheet-header--close-start) {
       padding-inline-start: calc(
-        var(--andes-sheet-padding, var(--andes-space-4)) + 2rem
+        var(--andes-sheet-padding, var(--andes-space-4)) +
+          var(--andes-size-8, 2rem)
       );
       padding-inline-end: var(--andes-sheet-padding, var(--andes-space-4));
     }
@@ -110,13 +112,13 @@ export class AndesSheetFooter {}
     h2 {
       margin: 0;
       /* 16px, the size every surface title shares (dialog, card, popover). */
-      font-size: 1rem;
+      font-size: var(--andes-size-4, 1rem);
       /* Semibold, matching the dialog title: at 500 the title carried no more
          weight than a field label in the body. */
-      font-weight: 600;
+      font-weight: var(--andes-font-weight-semibold, 600);
       /* A fixed 24px line, which the close control is centred on. */
-      line-height: 1.5rem;
-      letter-spacing: -0.01em;
+      line-height: var(--andes-size-6, 1.5rem);
+      letter-spacing: calc(-1 * var(--andes-em-0-01, 0.01em));
       color: var(--andes-color-popover-foreground);
       overflow-wrap: anywhere;
     }

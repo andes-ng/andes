@@ -9,7 +9,6 @@ A panel that slides in from an edge of the screen to complement the current page
 - A short task or detail in a centered modal window: `andes-dialog`.
 - A panel that rises from the bottom as its main form: `andes-drawer`.
 - Small content anchored to an element without blocking the page: `andes-popover`.
-- Areas that stay on screen and are resized: `andes-splitter`.
 
 ## Import
 

@@ -38,7 +38,7 @@ export const Gallery: Story = {
           <andes-button size="icon-sm" variant="outline" aria-label="Previous photos" (click)="strip.scrollBy({ left: -200, behavior: 'smooth' })"><ng-icon name="lucideChevronLeft" aria-hidden="true" /></andes-button>
           <andes-button size="icon-sm" variant="outline" aria-label="Next photos" (click)="strip.scrollBy({ left: 200, behavior: 'smooth' })"><ng-icon name="lucideChevronRight" aria-hidden="true" /></andes-button>
         </div>
-        <andes-scroll-area #strip class="box" style="height: auto; width: 24rem; max-width: 100%;" orientation="horizontal" edgeShadow aria-label="Photos">
+        <andes-scroll-area #strip class="box" style="height: auto; width: 24rem; max-width: calc(100vw - 2rem);" orientation="horizontal" edgeShadow aria-label="Photos">
           <div class="wide">
             @for (photo of photos; track photo) {
               <div class="card"><ng-icon name="lucideImage" aria-hidden="true" />Photo {{ photo }}</div>

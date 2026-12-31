@@ -66,6 +66,8 @@ overrides:
   '@vitest/mocker@<4.1.12': '>=4.1.12'
   'fast-uri@>=4.0.0 <4.2.3': '>=4.2.3'
   'minimatch@>=10.0.0 <11.0.1': '>=11.0.1'
+  'ws@>=8.0.0 <8.23.4': '^8.23.4'
+  'js-yaml@>=4.0.0 <4.3.3': '^4.3.3'
 
 # - braces: no patched release exists (GHSA-vfj7-8cjw-p6xm affects every published version); it is reachable only
 #   through the local-registry tooling of the build, never from the published packages. Remove once a fix ships.

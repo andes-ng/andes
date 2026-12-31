@@ -20,11 +20,6 @@ export default defineConfig({
     }),
     storybookTest({ configDir: fromHere('./.storybook-vitest') }),
   ],
-  resolve: {
-    alias: {
-      '@storybook/angular': '@storybook/angular-vite',
-    },
-  },
   test: {
     name: 'ui-stories',
     browser: {

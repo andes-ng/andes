@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 
 import { AndesInputPassword } from './input-password';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 const meta: Meta<AndesInputPassword> = {
   title: 'Data Entry/Input/Specialized/Password',

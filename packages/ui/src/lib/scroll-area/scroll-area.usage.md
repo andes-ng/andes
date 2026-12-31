@@ -7,7 +7,7 @@ place (`restoreKey`) or a horizontal strip.
 ## Not for
 
 - Ordinary page scrolling, or when native scrollbars are enough: CSS `overflow`.
-- Thousands of rows that need virtual rendering: `andes-list` with `virtualScroll`.
+- Thousands of rows that need virtual rendering: a virtualized list.
 
 ## Inputs and outputs for behavior
 

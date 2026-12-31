@@ -5,7 +5,7 @@ import {
   lucidePanelLeftClose,
   lucidePanelLeftOpen,
 } from '@ng-icons/lucide';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { about, SCROLL_AREA_STYLES } from '../../testing/scroll-area-story-kit';
 import { AndesButton } from '../button';

@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { about, SCROLL_AREA_STYLES } from '../../testing/scroll-area-story-kit';
 import { AndesAvatar, AndesAvatarFallback } from '../avatar';

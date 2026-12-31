@@ -6,19 +6,19 @@ import {
   lucideScissors,
   lucideTrash2,
 } from '@ng-icons/lucide';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
-import { AndesButton } from '../button/button';
-import { AndesDropdownMenuCheckboxItem } from '../dropdown-menu/dropdown-menu-checkbox-item';
-import { AndesDropdownMenuItem } from '../dropdown-menu/dropdown-menu-item';
-import { AndesDropdownMenuLabel } from '../dropdown-menu/dropdown-menu-label';
-import { AndesDropdownMenuRadioGroup } from '../dropdown-menu/dropdown-menu-radio-group';
-import { AndesDropdownMenuRadioItem } from '../dropdown-menu/dropdown-menu-radio-item';
-import { AndesDropdownMenuSeparator } from '../dropdown-menu/dropdown-menu-separator';
-import { AndesDropdownMenuShortcut } from '../dropdown-menu/dropdown-menu-shortcut';
-import { AndesDropdownMenuSub } from '../dropdown-menu/dropdown-menu-sub';
-import { AndesDropdownMenuSubContent } from '../dropdown-menu/dropdown-menu-sub-content';
-import { AndesDropdownMenuSubTrigger } from '../dropdown-menu/dropdown-menu-sub-trigger';
+import { AndesButton } from '../button';
+import { AndesDropdownMenuCheckboxItem } from '../dropdown-menu';
+import { AndesDropdownMenuItem } from '../dropdown-menu';
+import { AndesDropdownMenuLabel } from '../dropdown-menu';
+import { AndesDropdownMenuRadioGroup } from '../dropdown-menu';
+import { AndesDropdownMenuRadioItem } from '../dropdown-menu';
+import { AndesDropdownMenuSeparator } from '../dropdown-menu';
+import { AndesDropdownMenuShortcut } from '../dropdown-menu';
+import { AndesDropdownMenuSub } from '../dropdown-menu';
+import { AndesDropdownMenuSubContent } from '../dropdown-menu';
+import { AndesDropdownMenuSubTrigger } from '../dropdown-menu';
 import { AndesContextMenu } from './context-menu';
 import { AndesContextMenuTrigger } from './context-menu-trigger';
 

@@ -32,12 +32,12 @@ import {
   WritableSignal,
 } from '@angular/core';
 
-import { AndesDropdownMenuContent } from '../dropdown-menu/dropdown-menu-content';
-import { AndesDropdownMenuItems } from '../dropdown-menu/dropdown-menu-items';
+import { AndesDropdownMenuContent } from '../dropdown-menu';
+import { AndesDropdownMenuItems } from '../dropdown-menu';
 import {
   type AndesDropdownMenuActivation,
   AndesDropdownMenuRoot,
-} from '../dropdown-menu/dropdown-menu-root';
+} from '../dropdown-menu';
 import {
   type AndesDropdownMenuItemDef,
   type AndesDropdownMenuItemOption,
@@ -45,7 +45,7 @@ import {
   type AndesDropdownMenuSubmenuClickEvent,
   type AndesDropdownMenuSubmenuRef,
   isAndesDropdownMenuSubmenu,
-} from '../dropdown-menu/dropdown-menu-types';
+} from '../dropdown-menu';
 import type {
   AndesContextMenuClickEvent,
   AndesContextMenuOpenChange,

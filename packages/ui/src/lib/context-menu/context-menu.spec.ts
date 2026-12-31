@@ -2,16 +2,16 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { readFileSync } from 'node:fs';
 
-import { AndesDropdownMenuCheckboxItem } from '../dropdown-menu/dropdown-menu-checkbox-item';
-import { AndesDropdownMenuItem } from '../dropdown-menu/dropdown-menu-item';
-import { AndesDropdownMenuLabel } from '../dropdown-menu/dropdown-menu-label';
-import { AndesDropdownMenuRadioItem } from '../dropdown-menu/dropdown-menu-radio-item';
-import { AndesDropdownMenuSeparator } from '../dropdown-menu/dropdown-menu-separator';
-import { AndesDropdownMenuShortcut } from '../dropdown-menu/dropdown-menu-shortcut';
-import { AndesDropdownMenuSub } from '../dropdown-menu/dropdown-menu-sub';
-import { AndesDropdownMenuSubContent } from '../dropdown-menu/dropdown-menu-sub-content';
-import { AndesDropdownMenuSubTrigger } from '../dropdown-menu/dropdown-menu-sub-trigger';
-import type { AndesDropdownMenuItemDef } from '../dropdown-menu/dropdown-menu-types';
+import { AndesDropdownMenuCheckboxItem } from '../dropdown-menu';
+import { AndesDropdownMenuItem } from '../dropdown-menu';
+import { AndesDropdownMenuLabel } from '../dropdown-menu';
+import { AndesDropdownMenuRadioItem } from '../dropdown-menu';
+import { AndesDropdownMenuSeparator } from '../dropdown-menu';
+import { AndesDropdownMenuShortcut } from '../dropdown-menu';
+import { AndesDropdownMenuSub } from '../dropdown-menu';
+import { AndesDropdownMenuSubContent } from '../dropdown-menu';
+import { AndesDropdownMenuSubTrigger } from '../dropdown-menu';
+import type { AndesDropdownMenuItemDef } from '../dropdown-menu';
 import { AndesContextMenu } from './context-menu';
 import { AndesContextMenuTrigger } from './context-menu-trigger';
 import type {
@@ -123,12 +123,12 @@ function rightClick(
   return event;
 }
 
-const sleep = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-async function settle(fixture: ComponentFixture<unknown>, ms = 0) {
+async function settle(fixture: ComponentFixture<unknown>) {
   fixture.detectChanges();
   await fixture.whenStable();
-  await sleep(ms);
+  await sleep();
   fixture.detectChanges();
   await fixture.whenStable();
 }
@@ -329,8 +329,8 @@ describe('AndesContextMenu', () => {
       const panel = menus()[0];
 
       expect(pane).toBeTruthy();
-      expect(panel.getAttribute('data-side')).toBe('bottom');
-      expect(panel.getAttribute('data-align')).toBe('start');
+      expect(panel?.getAttribute('data-side')).toBe('bottom');
+      expect(panel?.getAttribute('data-align')).toBe('start');
     });
 
     it('does not open on a left click', async () => {
@@ -421,8 +421,8 @@ describe('AndesContextMenu', () => {
       await settle(fixture);
 
       expect(host.clicks).toHaveLength(1);
-      expect(host.clicks[0].key).toBe('rename');
-      expect(host.clicks[0].context).toEqual({ id: 7 });
+      expect(host.clicks[0]?.key).toBe('rename');
+      expect(host.clicks[0]?.context).toEqual({ id: 7 });
     });
   });
 
@@ -486,7 +486,7 @@ describe('AndesContextMenu', () => {
 
       expect(event.defaultPrevented).toBe(true);
       expect(anchor()?.style.left).toBe('12px');
-      expect(host.changes[0].source).toBe('keyboard');
+      expect(host.changes[0]?.source).toBe('keyboard');
     });
 
     it('does not touch the keys while disabled', async () => {
@@ -615,7 +615,7 @@ describe('AndesContextMenu', () => {
 
     it('closes when the page scrolls, but not when the panel does', async () => {
       await openWithRightClick();
-      menus()[0].dispatchEvent(new Event('scroll'));
+      menus()[0]?.dispatchEvent(new Event('scroll'));
       await settle(fixture);
       expect(menus()).toHaveLength(1);
 
@@ -651,7 +651,7 @@ describe('AndesContextMenu', () => {
       await settle(fixture);
 
       expect(host.clicks.map((click) => click.key)).toEqual(['copy']);
-      expect(host.clicks[0].keyPath).toEqual(['copy']);
+      expect(host.clicks[0]?.keyPath).toEqual(['copy']);
       expect(menus()).toHaveLength(0);
       expect(host.changes.at(-1)).toEqual({ open: false, source: 'item' });
     });
@@ -687,14 +687,14 @@ describe('AndesContextMenu', () => {
       byId('email').click();
       await settle(fixture);
 
-      expect(host.clicks[0].keyPath).toEqual(['email', 'share']);
+      expect(host.clicks[0]?.keyPath).toEqual(['email', 'share']);
       expect(menus()).toHaveLength(0);
     });
 
     it('has the menu roles', async () => {
       await openWithRightClick();
 
-      expect(menus()[0].getAttribute('role')).toBe('menu');
+      expect(menus()[0]?.getAttribute('role')).toBe('menu');
       expect(byId('copy').getAttribute('role')).toBe('menuitem');
       expect(byId('hidden').getAttribute('role')).toBe('menuitemcheckbox');
       expect(byId('viewList').getAttribute('role')).toBe('menuitemradio');
@@ -704,11 +704,20 @@ describe('AndesContextMenu', () => {
   });
 
   describe('long press', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    /** Moves the clock past the 30ms press delay of the host, then renders what it did. */
+    async function elapse(ms = 60) {
+      fixture.detectChanges();
+      await vi.advanceTimersByTimeAsync(ms);
+      fixture.detectChanges();
+    }
+
     it('opens under the finger after the delay', async () => {
       pointer(area(), 'pointerdown', { x: 40, y: 50, pointerType: 'touch' });
       expect(menus()).toHaveLength(0);
-      await sleep(60);
-      await settle(fixture);
+      await elapse();
 
       expect(menus()).toHaveLength(1);
       expect(anchor()?.style.left).toBe('40px');
@@ -718,8 +727,7 @@ describe('AndesContextMenu', () => {
 
     it('also works for a pen', async () => {
       pointer(area(), 'pointerdown', { pointerType: 'pen' });
-      await sleep(60);
-      await settle(fixture);
+      await elapse();
 
       expect(menus()).toHaveLength(1);
     });
@@ -727,8 +735,7 @@ describe('AndesContextMenu', () => {
     it('does not open if the finger lifts first', async () => {
       pointer(area(), 'pointerdown', { pointerType: 'touch' });
       pointer(area(), 'pointerup', { pointerType: 'touch' });
-      await sleep(60);
-      await settle(fixture);
+      await elapse();
 
       expect(menus()).toHaveLength(0);
     });
@@ -736,8 +743,7 @@ describe('AndesContextMenu', () => {
     it('does not open if the finger drifts', async () => {
       pointer(area(), 'pointerdown', { x: 0, y: 0, pointerType: 'touch' });
       pointer(area(), 'pointermove', { x: 30, y: 0, pointerType: 'touch' });
-      await sleep(60);
-      await settle(fixture);
+      await elapse();
 
       expect(menus()).toHaveLength(0);
     });
@@ -745,51 +751,46 @@ describe('AndesContextMenu', () => {
     it('tolerates a small wobble', async () => {
       pointer(area(), 'pointerdown', { x: 0, y: 0, pointerType: 'touch' });
       pointer(area(), 'pointermove', { x: 4, y: 3, pointerType: 'touch' });
-      await sleep(60);
-      await settle(fixture);
+      await elapse();
 
       expect(menus()).toHaveLength(1);
     });
 
     it('is ignored for a mouse', async () => {
       pointer(area(), 'pointerdown', { pointerType: 'mouse' });
-      await sleep(60);
-      await settle(fixture);
+      await elapse();
 
       expect(menus()).toHaveLength(0);
     });
 
     it('is off with a zero delay', async () => {
       host.longPressDelay.set(0);
-      await settle(fixture);
+      await elapse(0);
       pointer(area(), 'pointerdown', { pointerType: 'touch' });
-      await sleep(60);
-      await settle(fixture);
+      await elapse();
 
       expect(menus()).toHaveLength(0);
     });
 
     it('survives the lift-off click, then closes on the next outside click', async () => {
       pointer(area(), 'pointerdown', { pointerType: 'touch' });
-      await sleep(60);
-      await settle(fixture);
+      await elapse();
 
       pointer(area(), 'pointerup', { pointerType: 'touch' });
       area().click();
-      await settle(fixture);
+      await elapse(0);
       expect(menus()).toHaveLength(1);
 
       byId('outside').click();
-      await settle(fixture);
+      await elapse(0);
       expect(menus()).toHaveLength(0);
     });
 
     it('does not reopen from the contextmenu event a phone sends after the press', async () => {
       pointer(area(), 'pointerdown', { x: 40, y: 50, pointerType: 'touch' });
-      await sleep(60);
-      await settle(fixture);
+      await elapse();
       rightClick(area(), 41, 51, { button: 0 });
-      await settle(fixture);
+      await elapse(0);
 
       expect(menus()).toHaveLength(1);
       expect(anchor()?.style.left).toBe('40px');
@@ -816,16 +817,16 @@ describe('AndesContextMenu', () => {
         '@media (prefers-reduced-motion: no-preference)',
       );
       expect(query).toBeGreaterThan(-1);
-      expect(css.indexOf('andes-dropdown-menu-enter 150ms')).toBeGreaterThan(
-        query,
-      );
+      expect(
+        css.indexOf('animation: andes-dropdown-menu-enter'),
+      ).toBeGreaterThan(query);
       expect(css.indexOf('[data-andes-closing]')).toBeGreaterThan(query);
     });
 
     it('renders the panel on the shared panel class, with the font set on its root', async () => {
       await openWithRightClick();
 
-      expect(menus()[0].classList).toContain('andes-dropdown-menu__content');
+      expect(menus()[0]?.classList).toContain('andes-dropdown-menu__content');
       expect(css).toMatch(
         /\.andes-dropdown-menu__content \{[^}]*font-family: var\(--andes-font-family\)/,
       );
@@ -871,7 +872,7 @@ describe('AndesContextMenu bound to areas', () => {
     expect(menus()).toHaveLength(1);
     itemByText('Open').click();
     await settle(fixture);
-    expect(host.clicks[0].context).toBe('row-a');
+    expect(host.clicks[0]?.context).toBe('row-a');
   });
 
   it('falls back to the outer area outside the rows', async () => {
@@ -880,21 +881,21 @@ describe('AndesContextMenu bound to areas', () => {
     itemByText('Open').click();
     await settle(fixture);
 
-    expect(host.clicks[0].context).toBe('outer');
+    expect(host.clicks[0]?.context).toBe('outer');
   });
 
   it('renders the items array and reports the matching entry', async () => {
     rightClick(byId('rowA'), 10, 10);
     await settle(fixture);
 
-    expect(menus()[0].querySelectorAll('[role="separator"]')).toHaveLength(1);
+    expect(menus()[0]?.querySelectorAll('[role="separator"]')).toHaveLength(1);
     byId('rowA').click();
     await settle(fixture);
     rightClick(byId('rowA'), 10, 10);
     await settle(fixture);
 
     const remove = Array.from(
-      menus()[0].querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
+      menus()[0]?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [],
     ).find((item) => item.textContent?.includes('Remove'));
     remove?.click();
     await settle(fixture);

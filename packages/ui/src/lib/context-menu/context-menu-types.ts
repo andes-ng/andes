@@ -2,7 +2,7 @@ import type {
   AndesDropdownMenuClickEvent,
   AndesDropdownMenuOpenChangeSource,
   AndesDropdownMenuSelectEvent,
-} from '../dropdown-menu/dropdown-menu-types';
+} from '../dropdown-menu';
 
 /**
  * Why the open state changed.

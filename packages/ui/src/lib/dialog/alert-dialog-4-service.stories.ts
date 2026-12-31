@@ -13,7 +13,7 @@ import {
   lucideShieldCheck,
   lucideTrash2,
 } from '@ng-icons/lucide';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { about, withDescription } from '../../testing/dialog-story-kit';
 import { AndesButton } from '../button';

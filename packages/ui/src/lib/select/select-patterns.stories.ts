@@ -1,6 +1,6 @@
 import { JsonPipe } from '@angular/common';
 import { signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { AndesSelect } from './select';
 import { AndesSelectContent } from './select-content';

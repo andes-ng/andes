@@ -32,7 +32,7 @@ import {
   lucideWifi,
   lucideZap,
 } from '@ng-icons/lucide';
-import { moduleMetadata, type Decorator } from '@storybook/angular';
+import { moduleMetadata, type Decorator } from '@storybook/angular-vite';
 
 import { AndesButton } from '../lib/button/button';
 import { AndesColorPicker } from '../lib/color-picker/color-picker';

@@ -41,13 +41,9 @@ pre-push:
 post-checkout:
   commands:
     agent-files:
-      skip:
-        - run: '! command -v apm >/dev/null'
-      run: 'apm install --frozen'
+      run: scripts/agent-files.sh
 
 post-merge:
   commands:
     agent-files:
-      skip:
-        - run: '! command -v apm >/dev/null'
-      run: 'apm install --frozen'
+      run: scripts/agent-files.sh

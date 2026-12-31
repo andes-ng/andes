@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideMapPin } from '@ng-icons/lucide';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { AndesButton } from '../button';
 import { AndesCombobox, type AndesComboboxOption } from './combobox';

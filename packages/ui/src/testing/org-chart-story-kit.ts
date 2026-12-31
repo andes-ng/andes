@@ -3,7 +3,7 @@
  * sample organization, the translated label sets and the meta every group starts from. Internal:
  * excluded from the library build like the rest of `src/testing`.
  */
-import { moduleMetadata } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular-vite';
 
 import { AndesButton } from '../lib/button/button';
 import { AndesCheckbox } from '../lib/checkbox/checkbox';

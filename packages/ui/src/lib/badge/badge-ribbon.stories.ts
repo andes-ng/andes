@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { ANDES_PALETTE_COLORS } from '../palette';
 import { AndesBadgeRibbon } from './badge-ribbon';

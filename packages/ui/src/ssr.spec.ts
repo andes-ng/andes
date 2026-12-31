@@ -81,6 +81,11 @@ const TEMPLATES: Record<string, string> = {
   breadcrumb: `<andes-breadcrumb><andes-breadcrumb-ellipsis /></andes-breadcrumb>`,
   button: `<andes-button-group><andes-button [loading]="true">A</andes-button></andes-button-group>`,
   calendar: `<andes-calendar />`,
+  card: `<andes-card [loading]="true" /><andes-card [tabList]="[{ key: 'a', label: 'A' }]">
+    <andes-card-header><andes-card-title>T</andes-card-title><andes-card-description>D</andes-card-description>
+    <andes-card-action>x</andes-card-action></andes-card-header>
+    <andes-card-content><andes-card-meta title="M" /><andes-card-grid>G</andes-card-grid></andes-card-content>
+    <andes-card-actions><span>a</span></andes-card-actions><andes-card-footer>F</andes-card-footer></andes-card>`,
   carousel: `<andes-carousel aria-label="c" [autoplay]="true" #c>
     <andes-carousel-slide>1</andes-carousel-slide><andes-carousel-slide>2</andes-carousel-slide></andes-carousel>
     <andes-carousel-thumbs [carousel]="c" />

@@ -8,6 +8,11 @@ import {
 } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 
+import {
+  AndesTooltip,
+  AndesTooltipContent,
+  AndesTooltipTrigger,
+} from '../tooltip';
 import { AndesTypographyBase } from './typography-base';
 import { TYPOGRAPHY_ICONS } from './typography-icons';
 import { AndesTypographyTag } from './typography-types';
@@ -26,7 +31,13 @@ function levelAttribute(value: unknown): AndesTitleLevel {
 @Component({
   selector: 'andes-title',
   viewProviders: [TYPOGRAPHY_ICONS],
-  imports: [NgIcon, NgTemplateOutlet],
+  imports: [
+    NgIcon,
+    NgTemplateOutlet,
+    AndesTooltip,
+    AndesTooltipContent,
+    AndesTooltipTrigger,
+  ],
   templateUrl: './typography.html',
   styleUrl: './typography.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

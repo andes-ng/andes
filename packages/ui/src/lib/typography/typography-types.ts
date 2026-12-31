@@ -41,6 +41,14 @@ export interface AndesTypographyAutoSize {
   maxRows?: number;
 }
 
+/**
+ * Checks a draft before it is saved: `null` or `undefined` lets it through, a string is the reason
+ * it is refused, shown under the field. It may answer with a promise, and the editor waits for it.
+ */
+export type AndesTypographyEditValidator = (
+  value: string,
+) => string | null | undefined | PromiseLike<string | null | undefined>;
+
 export interface AndesTypographyEditConfig {
   /** Text the editor starts with. Defaults to the visible text. */
   text?: string;
@@ -52,10 +60,24 @@ export interface AndesTypographyEditConfig {
    * focusable and opens on Enter or click), `both` does both.
    */
   triggerType?: 'icon' | 'text' | 'both';
+  /**
+   * Also opens the editor on a double click on the text, beside whatever `triggerType` sets.
+   * Off by default: a double click is how a word is selected.
+   */
+  openOnDoubleClick?: boolean;
   /** Accessible name of the pencil button. */
   label?: string;
   /** Accessible name of the field while editing. */
   fieldLabel?: string;
+  /**
+   * Asked about a changed draft on Enter or on leaving the field. Nothing is saved while it
+   * refuses or has not answered; Escape still cancels.
+   */
+  validate?: AndesTypographyEditValidator;
+  /** Shown and announced while `validate` has not answered. */
+  validatingLabel?: string;
+  /** The reason shown when `validate` throws or rejects. */
+  validationFailedLabel?: string;
 }
 
 /** Bare attribute (`<andes-text copyable>`), boolean, or config object. */

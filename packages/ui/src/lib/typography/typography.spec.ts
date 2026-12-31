@@ -404,10 +404,6 @@ describe('typography', () => {
       return { ...result, textEl };
     }
 
-    function hover(el: HTMLElement): void {
-      el.dispatchEvent(new MouseEvent('mouseenter'));
-    }
-
     it('truncates to a single line by default', async () => {
       const { textEl, el } = await createEllipsis();
 
@@ -535,101 +531,6 @@ describe('typography', () => {
       expect(
         el.querySelector('.andes-typography__expander')?.textContent?.trim(),
       ).toBe('Show more');
-    });
-
-    it('shows the full text in a popup only while the text is cut', async () => {
-      const { fixture, el, textEl } = await createEllipsis({ tooltip: true });
-      const host = el.querySelector('andes-text') as HTMLElement;
-
-      hover(host);
-      await settle(fixture);
-      expect(el.querySelector('.andes-typography__tooltip')).toBeNull();
-
-      fakeLayout(textEl, { scrollWidth: 400, clientWidth: 200 });
-      fireObservers();
-      await settle(fixture);
-      hover(host);
-      await settle(fixture);
-
-      const tooltip = el.querySelector('.andes-typography__tooltip');
-      expect(tooltip?.textContent).toContain(
-        'A very long description that does not fit in its container',
-      );
-      expect(tooltip?.getAttribute('aria-hidden')).toBe('true');
-
-      host.dispatchEvent(new MouseEvent('mouseleave'));
-      await settle(fixture);
-      expect(el.querySelector('.andes-typography__tooltip')).toBeNull();
-    });
-
-    it('flips the popup below the text when there is no room above it', async () => {
-      const { fixture, el, textEl } = await createEllipsis({ tooltip: true });
-      const host = el.querySelector('andes-text') as HTMLElement;
-      fakeLayout(textEl, { scrollWidth: 400, clientWidth: 200 });
-      fireObservers();
-      await settle(fixture);
-
-      const rect = (top: number) =>
-        ({
-          top,
-          bottom: top + 22,
-          left: 0,
-          right: 100,
-          width: 100,
-          height: 22,
-        }) as DOMRect;
-      vi.spyOn(host, 'getBoundingClientRect').mockReturnValue(rect(2));
-      hover(host);
-      await settle(fixture);
-      expect(
-        el.querySelector('.andes-typography__tooltip--bottom'),
-      ).toBeTruthy();
-
-      host.dispatchEvent(new MouseEvent('mouseleave'));
-      await settle(fixture);
-      vi.spyOn(host, 'getBoundingClientRect').mockReturnValue(rect(400));
-      hover(host);
-      await settle(fixture);
-      expect(el.querySelector('.andes-typography__tooltip')).toBeTruthy();
-      expect(el.querySelector('.andes-typography__tooltip--bottom')).toBeNull();
-    });
-
-    it('opens the popup on focus and closes it on Escape', async () => {
-      const { fixture, el, textEl } = await createEllipsis({ tooltip: true });
-      const host = el.querySelector('andes-text') as HTMLElement;
-      fakeLayout(textEl, { scrollWidth: 400, clientWidth: 200 });
-      fireObservers();
-      await settle(fixture);
-
-      host.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-      await settle(fixture);
-      expect(el.querySelector('.andes-typography__tooltip')).toBeTruthy();
-
-      host.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-      );
-      await settle(fixture);
-      expect(el.querySelector('.andes-typography__tooltip')).toBeNull();
-    });
-
-    it('lets a string replace the popup text and skips the popup when `tooltip` is off', async () => {
-      const first = await createEllipsis({ tooltip: 'Custom hint' });
-      fakeLayout(first.textEl, { scrollWidth: 400, clientWidth: 200 });
-      fireObservers();
-      await settle(first.fixture);
-      hover(first.el.querySelector('andes-text') as HTMLElement);
-      await settle(first.fixture);
-      expect(
-        first.el.querySelector('.andes-typography__tooltip')?.textContent,
-      ).toContain('Custom hint');
-    });
-
-    it('does not show the popup for a text that is not truncating', async () => {
-      const { fixture, el } = await createEllipsis({ tooltip: false });
-      hover(el.querySelector('andes-text') as HTMLElement);
-      await settle(fixture);
-
-      expect(el.querySelector('.andes-typography__tooltip')).toBeNull();
     });
 
     it('stops observing when ellipsis is turned off', async () => {
@@ -1218,14 +1119,20 @@ describe('typography', () => {
       );
     });
 
-    it('drops the transitions and the popup animation under prefers-reduced-motion', () => {
+    it('drops the transitions under prefers-reduced-motion', () => {
       const block = css.match(
         /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n\}/,
       )?.[0];
 
       expect(block).toMatch(/transition: none/);
-      expect(block).toMatch(
-        /\.andes-typography__tooltip\s*\{\s*animation: none/,
+    });
+
+    it('sizes the action buttons and their glyphs from the text, never below the body size', () => {
+      expect(css).toMatch(
+        /\.andes-typography__action\s*\{[^}]*inline-size: max\([^;]*--_andes-typography-text-size/,
+      );
+      expect(css).toMatch(
+        /\.andes-typography__action ng-icon\s*\{[^}]*font-size: max\([^;]*--_andes-typography-text-size/,
       );
     });
 
@@ -1233,17 +1140,6 @@ describe('typography', () => {
       expect(css).not.toMatch(/margin-(left|right|top|bottom)\s*:/);
       expect(css).not.toMatch(/padding-(left|right|top|bottom)\s*:/);
       expect(css).not.toMatch(/\b(left|right):/);
-    });
-
-    it('hides the popup from assistive tech in the template', () => {
-      const html = readFileSync(
-        join(process.cwd(), 'packages/ui/src/lib/typography/typography.html'),
-        'utf8',
-      );
-
-      expect(html).toMatch(
-        /class="andes-typography__tooltip"[^>]*aria-hidden="true"/,
-      );
     });
   });
 });

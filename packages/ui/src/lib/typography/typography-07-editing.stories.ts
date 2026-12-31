@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect, userEvent, within } from 'storybook/test';
 
 import {
   about,
@@ -87,4 +88,86 @@ export const OpenedFromOutside: Story = {
       <andes-text [(editing)]="open" [editable]="{ triggerType: 'text' }">Q3 collections report</andes-text>
     </div>`,
   }),
+};
+
+export const Validated: Story = {
+  parameters: about(
+    '`validate` is asked about a changed draft before it is saved. The reason it returns is shown under the field, which stays open until the value passes or Escape cancels.',
+  ),
+  render: () => ({
+    props: {
+      edit: {
+        fieldLabel: 'Report name',
+        validate: (value: string) =>
+          value.trim() ? null : 'Write a name for the report',
+      },
+    },
+    template: `<div style="${stack}">
+      <andes-text [editable]="edit">Q3 collections report</andes-text>
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit' }));
+    await userEvent.clear(canvas.getByRole('textbox'));
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.getByRole('alert')).toHaveTextContent(
+      'Write a name for the report',
+    );
+  },
+};
+
+export const ValidatedLater: Story = {
+  parameters: about(
+    'A `validate` that returns a promise makes the field wait, read-only. Escape still cancels, and a late answer is ignored. Try the name "Taken".',
+  ),
+  render: () => ({
+    props: {
+      edit: {
+        validatingLabel: 'Checking the name',
+        validate: (value: string) =>
+          new Promise<string | null>((resolve) =>
+            setTimeout(
+              () => resolve(value === 'Taken' ? 'That name is taken' : null),
+              1500,
+            ),
+          ),
+      },
+    },
+    template: `<div style="${stack}">
+      <andes-text [editable]="edit">Q3 collections report</andes-text>
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit' }));
+    await userEvent.clear(canvas.getByRole('textbox'));
+    await userEvent.type(canvas.getByRole('textbox'), 'Taken{Enter}');
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'Checking the name',
+    );
+    await expect(canvas.getByRole('textbox')).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+  },
+};
+
+export const DoubleClick: Story = {
+  parameters: about(
+    '`openOnDoubleClick` also opens the field on a double click on the text. The pencil and the keyboard stay as they were.',
+  ),
+  render: () => ({
+    props: { edit: { openOnDoubleClick: true } },
+    template: `<div style="${stack}">
+      <andes-title [level]="3" [editable]="edit">Double click to rename</andes-title>
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.dblClick(canvas.getByRole('heading'));
+    await expect(canvas.getByRole('textbox')).toHaveValue(
+      'Double click to rename',
+    );
+  },
 };

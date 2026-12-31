@@ -16,6 +16,8 @@
   color: var(--andes-color-foreground);
   /* Read by the underlines here and by the anchor of andes-link, which renders inside. */
   --_andes-typography-underline-offset: 0.15em;
+  /* Not resolved here: it becomes the font size of whichever element reads it. */
+  --_andes-typography-text-size: 1em;
 }
 
 :host([data-size='sm']) {
@@ -105,6 +107,34 @@
 /* Once expanded the text is not a box to sit beside: the toggle follows the last word. */
 :host(.andes-typography--ellipsis[data-state='expanded']) {
   display: block;
+}
+
+/* --- Popup of a cut text ------------------------------------------------------------------- */
+
+/* The tooltip adds no box: its trigger is what takes the place of the text in the row. */
+.andes-typography__hint {
+  display: contents;
+}
+
+.andes-typography__anchor {
+  display: inline;
+  border-radius: var(--andes-radius-sm);
+}
+
+:host(.andes-typography--ellipsis) .andes-typography__anchor {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+:host(.andes-typography--ellipsis[data-state='expanded'])
+  .andes-typography__anchor {
+  display: inline;
+}
+
+.andes-typography__anchor:focus-visible {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
 }
 
 /* --- Text element -------------------------------------------------------------------------- */
@@ -234,8 +264,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: var(--andes-size-5-5, 1.375rem);
-  block-size: var(--andes-size-5-5, 1.375rem);
+  /* The glyph plus an inset: as tall as the line at every step of the type scale. */
+  inline-size: max(
+    var(--andes-size-5-5, 1.375rem),
+    calc(var(--_andes-typography-text-size) + var(--andes-size-2, 0.5rem))
+  );
+  block-size: max(
+    var(--andes-size-5-5, 1.375rem),
+    calc(var(--_andes-typography-text-size) + var(--andes-size-2, 0.5rem))
+  );
   margin-inline-start: var(--andes-size-1, 0.25rem);
   padding: 0;
   border-radius: var(--andes-radius-sm);
@@ -251,11 +288,16 @@
 }
 
 /* The copy, copied and edit glyphs are lucide icons in an `ng-icon`; as a flex box the svg
-   never sits on a text baseline, so it fills its 14px box exactly. */
+   never sits on a text baseline, so it fills its box exactly. The box follows the size of the
+   text, with the body size as its floor. */
 .andes-typography__action ng-icon {
   display: flex;
-  inline-size: var(--andes-size-3-5, 0.875rem);
-  block-size: var(--andes-size-3-5, 0.875rem);
+  font-size: max(
+    var(--andes-size-3-5, 0.875rem),
+    var(--_andes-typography-text-size)
+  );
+  inline-size: var(--_andes-typography-text-size);
+  block-size: var(--_andes-typography-text-size);
 }
 
 .andes-typography__action--done {
@@ -357,6 +399,29 @@
   outline: none;
 }
 
+.andes-typography__field[aria-invalid='true'],
+.andes-typography__field[aria-invalid='true']:focus {
+  border-color: var(--andes-color-danger);
+}
+
+.andes-typography__error,
+.andes-typography__pending {
+  display: block;
+  margin-block-start: var(--andes-size-1, 0.25rem);
+  margin-inline-start: var(--andes-size-3, 0.75rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+  font-weight: var(--andes-font-weight-regular, 400);
+}
+
+.andes-typography__error {
+  color: var(--andes-color-danger-text, var(--andes-color-danger));
+}
+
+.andes-typography__pending {
+  color: var(--andes-color-muted-foreground);
+}
+
 .andes-typography__count {
   display: block;
   margin-block-start: var(--andes-size-1, 0.25rem);
@@ -367,54 +432,10 @@
   text-align: end;
 }
 
-/* --- Truncation popup ---------------------------------------------------------------------- */
-
-.andes-typography__tooltip {
-  position: absolute;
-  inset-block-end: calc(100% + var(--andes-size-1, 0.25rem));
-  inset-inline-start: 0;
-  z-index: var(--andes-z-index-tooltip, 1070);
-  box-sizing: border-box;
-  inline-size: max-content;
-  max-inline-size: min(var(--andes-size-96, 24rem), 90vw);
-  padding: var(--andes-size-1, 0.25rem) var(--andes-size-2, 0.5rem);
-  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
-  border-radius: var(--andes-radius-sm);
-  background-color: var(--andes-color-popover);
-  box-shadow: var(--andes-shadow-md);
-  color: var(--andes-color-popover-foreground);
-  font-size: var(--andes-font-size-xs, 0.75rem);
-  line-height: var(--andes-line-height-sm, 1.25rem);
-  font-weight: var(--andes-font-weight-regular, 400);
-  text-align: start;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  pointer-events: none;
-  animation: andes-typography-tooltip-in var(--andes-motion-duration-mid, 150ms)
-    cubic-bezier(0.2, 0, 0, 1);
-}
-
-/* Flipped below the text when there is no room above it. */
-.andes-typography__tooltip--bottom {
-  inset-block-end: auto;
-  inset-block-start: calc(100% + var(--andes-size-1, 0.25rem));
-}
-
-@keyframes andes-typography-tooltip-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--andes-px-2, 2px));
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .andes-typography__action,
   .andes-typography__expander,
   .andes-typography__field {
     transition: none;
-  }
-
-  .andes-typography__tooltip {
-    animation: none;
   }
 }

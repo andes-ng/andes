@@ -48,6 +48,100 @@
   <ng-container *ngTemplateOutlet="wrap; context: { $implicit: 0 }" />
 </ng-template>
 
+<ng-template #element>
+  @switch (tag()) { @case ('h1') {
+  <h1
+    #textEl
+    [class]="textClasses()"
+    [attr.id]="uid + '-text'"
+    [attr.tabindex]="textTabindex()"
+    [attr.aria-disabled]="unavailable() || null"
+  >
+    <ng-container *ngTemplateOutlet="body" />
+  </h1>
+  } @case ('h2') {
+  <h2
+    #textEl
+    [class]="textClasses()"
+    [attr.id]="uid + '-text'"
+    [attr.tabindex]="textTabindex()"
+    [attr.aria-disabled]="unavailable() || null"
+  >
+    <ng-container *ngTemplateOutlet="body" />
+  </h2>
+  } @case ('h3') {
+  <h3
+    #textEl
+    [class]="textClasses()"
+    [attr.id]="uid + '-text'"
+    [attr.tabindex]="textTabindex()"
+    [attr.aria-disabled]="unavailable() || null"
+  >
+    <ng-container *ngTemplateOutlet="body" />
+  </h3>
+  } @case ('h4') {
+  <h4
+    #textEl
+    [class]="textClasses()"
+    [attr.id]="uid + '-text'"
+    [attr.tabindex]="textTabindex()"
+    [attr.aria-disabled]="unavailable() || null"
+  >
+    <ng-container *ngTemplateOutlet="body" />
+  </h4>
+  } @case ('h5') {
+  <h5
+    #textEl
+    [class]="textClasses()"
+    [attr.id]="uid + '-text'"
+    [attr.tabindex]="textTabindex()"
+    [attr.aria-disabled]="unavailable() || null"
+  >
+    <ng-container *ngTemplateOutlet="body" />
+  </h5>
+  } @case ('h6') {
+  <h6
+    #textEl
+    [class]="textClasses()"
+    [attr.id]="uid + '-text'"
+    [attr.tabindex]="textTabindex()"
+    [attr.aria-disabled]="unavailable() || null"
+  >
+    <ng-container *ngTemplateOutlet="body" />
+  </h6>
+  } @case ('p') {
+  <p
+    #textEl
+    [class]="textClasses()"
+    [attr.id]="uid + '-text'"
+    [attr.tabindex]="textTabindex()"
+    [attr.aria-disabled]="unavailable() || null"
+  >
+    <ng-container *ngTemplateOutlet="body" />
+  </p>
+  } @case ('div') {
+  <div
+    #textEl
+    [class]="textClasses()"
+    [attr.id]="uid + '-text'"
+    [attr.tabindex]="textTabindex()"
+    [attr.aria-disabled]="unavailable() || null"
+  >
+    <ng-container *ngTemplateOutlet="body" />
+  </div>
+  } @default {
+  <span
+    #textEl
+    [class]="textClasses()"
+    [attr.id]="uid + '-text'"
+    [attr.tabindex]="textTabindex()"
+    [attr.aria-disabled]="unavailable() || null"
+  >
+    <ng-container *ngTemplateOutlet="body" />
+  </span>
+  } }
+</ng-template>
+
 @if (editing()) {
 <span class="andes-typography__editor" data-slot="typography-editor">
   <textarea
@@ -58,107 +152,53 @@
     [attr.maxlength]="editConfig()?.maxLength ?? null"
     [attr.aria-label]="editConfig()?.fieldLabel"
     [class.andes-typography__field--fixed]="!autoSize()"
+    [readOnly]="validating()"
+    [attr.aria-busy]="validating() || null"
+    [attr.aria-invalid]="validationError() ? true : null"
+    [attr.aria-describedby]="validationError() ? uid + '-error' : null"
     (input)="onDraftInput($event)"
     (keydown)="onEditorKeydown($event)"
     (blur)="onEditorBlur()"
   ></textarea>
-  @if (editConfig()?.maxLength; as max) {
+  @if (validationError()) {
+  <span class="andes-typography__error" role="alert" [id]="uid + '-error'"
+    >{{ validationError() }}</span
+  >
+  } @if (validating()) {
+  <span class="andes-typography__pending" aria-hidden="true"
+    >{{ editConfig()?.validatingLabel }}</span
+  >
+  } @if (editConfig()?.maxLength; as max) {
   <span class="andes-typography__count" aria-hidden="true"
     >{{ draft().length }} / {{ max }}</span
   >
   }
 </span>
-} @else { @switch (tag()) { @case ('h1') {
-<h1
-  #textEl
-  [class]="textClasses()"
-  [attr.id]="uid + '-text'"
-  [attr.tabindex]="textTabindex()"
-  [attr.aria-disabled]="unavailable() || null"
+} @else { @if (ellipsisConfig()?.tooltip) {
+<!-- The wrapper is the trigger, so the popup also opens from a link or a focusable text inside. -->
+<andes-tooltip
+  class="andes-typography__hint"
+  align="start"
+  destroyOnHidden
+  [disabled]="!hintActive()"
 >
-  <ng-container *ngTemplateOutlet="body" />
-</h1>
-} @case ('h2') {
-<h2
-  #textEl
-  [class]="textClasses()"
-  [attr.id]="uid + '-text'"
-  [attr.tabindex]="textTabindex()"
-  [attr.aria-disabled]="unavailable() || null"
->
-  <ng-container *ngTemplateOutlet="body" />
-</h2>
-} @case ('h3') {
-<h3
-  #textEl
-  [class]="textClasses()"
-  [attr.id]="uid + '-text'"
-  [attr.tabindex]="textTabindex()"
-  [attr.aria-disabled]="unavailable() || null"
->
-  <ng-container *ngTemplateOutlet="body" />
-</h3>
-} @case ('h4') {
-<h4
-  #textEl
-  [class]="textClasses()"
-  [attr.id]="uid + '-text'"
-  [attr.tabindex]="textTabindex()"
-  [attr.aria-disabled]="unavailable() || null"
->
-  <ng-container *ngTemplateOutlet="body" />
-</h4>
-} @case ('h5') {
-<h5
-  #textEl
-  [class]="textClasses()"
-  [attr.id]="uid + '-text'"
-  [attr.tabindex]="textTabindex()"
-  [attr.aria-disabled]="unavailable() || null"
->
-  <ng-container *ngTemplateOutlet="body" />
-</h5>
-} @case ('h6') {
-<h6
-  #textEl
-  [class]="textClasses()"
-  [attr.id]="uid + '-text'"
-  [attr.tabindex]="textTabindex()"
-  [attr.aria-disabled]="unavailable() || null"
->
-  <ng-container *ngTemplateOutlet="body" />
-</h6>
-} @case ('p') {
-<p
-  #textEl
-  [class]="textClasses()"
-  [attr.id]="uid + '-text'"
-  [attr.tabindex]="textTabindex()"
-  [attr.aria-disabled]="unavailable() || null"
->
-  <ng-container *ngTemplateOutlet="body" />
-</p>
-} @case ('div') {
-<div
-  #textEl
-  [class]="textClasses()"
-  [attr.id]="uid + '-text'"
-  [attr.tabindex]="textTabindex()"
-  [attr.aria-disabled]="unavailable() || null"
->
-  <ng-container *ngTemplateOutlet="body" />
-</div>
-} @default {
-<span
-  #textEl
-  [class]="textClasses()"
-  [attr.id]="uid + '-text'"
-  [attr.tabindex]="textTabindex()"
-  [attr.aria-disabled]="unavailable() || null"
->
-  <ng-container *ngTemplateOutlet="body" />
-</span>
-} } @if (showExpander()) {
+  <span
+    andesTooltipTrigger
+    class="andes-typography__anchor"
+    [attr.tabindex]="hintTabindex()"
+  >
+    <ng-container *ngTemplateOutlet="element" />
+  </span>
+  <!-- The full text is already read from the page, so only a replacement is read from the popup. -->
+  <ng-template andesTooltipContent>
+    <span [attr.aria-hidden]="hintReplacement() === null ? true : null"
+      >{{ hintText() }}</span
+    >
+  </ng-template>
+</andes-tooltip>
+} @else {
+<ng-container *ngTemplateOutlet="element" />
+} @if (showExpander()) {
 <button
   type="button"
   class="andes-typography__expander"
@@ -205,14 +245,3 @@
 <span class="andes-typography__status" role="status" aria-live="polite"
   >{{ announcement() }}</span
 >
-
-@if (tooltipOpen()) {
-<!-- Visual only: the full text is already in the DOM for assistive tech, so the popup is hidden
-     from it rather than read twice. -->
-<span
-  class="andes-typography__tooltip"
-  [class.andes-typography__tooltip--bottom]="tooltipSide() === 'bottom'"
-  aria-hidden="true"
-  >{{ tooltipText() }}</span
->
-}

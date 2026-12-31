@@ -1,4 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { provideRouter, RouterLink, withHashLocation } from '@angular/router';
+import {
+  applicationConfig,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import {
   about,
@@ -7,6 +13,7 @@ import {
   withTypographyKit,
 } from '../../testing/typography-story-kit';
 import { AndesLink } from './link';
+import { AndesLinkAnchor } from './link-anchor';
 
 /* Navigation: internal, external, downloads and unavailable destinations. */
 
@@ -56,4 +63,31 @@ export const CopyAndTruncate: Story = {
       <div style="width: 14rem;"><andes-link href="#" [ellipsis]="{ tooltip: true }">A link with a very long label that gets cut</andes-link></div>
     </div>`,
   }),
+};
+
+export const InsideTheApplication: Story = {
+  decorators: [
+    applicationConfig({
+      providers: [
+        provideRouter([{ path: '**', children: [] }], withHashLocation()),
+      ],
+    }),
+  ],
+  parameters: about(
+    'An `a[andesLinkAnchor]` inside `andes-link` is the anchor the link draws, so `routerLink` navigates without loading the page again.',
+  ),
+  render: () => ({
+    moduleMetadata: { imports: [AndesLinkAnchor, RouterLink] },
+    template: `<div style="${stack}">
+      <andes-link><a andesLinkAnchor routerLink="/invoices">Invoices</a></andes-link>
+      <andes-link copyable><a andesLinkAnchor routerLink="/invoices/F001-000123">Invoice F001-000123</a></andes-link>
+      <andes-link disabled><a andesLinkAnchor routerLink="/payroll">Payroll, not available</a></andes-link>
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const view = canvasElement.ownerDocument.defaultView;
+    const link = within(canvasElement).getByRole('link', { name: 'Invoices' });
+    await userEvent.click(link);
+    await waitFor(() => expect(view?.location.hash).toBe('#/invoices'));
+  },
 };

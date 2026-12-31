@@ -3,13 +3,20 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
   input,
   model,
   output,
+  Renderer2,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowUpRight } from '@ng-icons/lucide';
 
+import { AndesLinkAnchor } from './link-anchor';
 import { AndesText } from './text';
 import {
   AndesTypographyCopyConfig,
@@ -23,7 +30,8 @@ import {
 /**
  * An anchor with the typography treatment: link colour, external-link affordance, a disabled
  * state, and the same truncation and copy button as `andes-text` (the label is an `andes-text`
- * inside, so they behave identically).
+ * inside, so they behave identically). An `a[andesLinkAnchor]` inside replaces the anchor it
+ * draws, for navigation inside the application.
  */
 @Component({
   selector: 'andes-link',
@@ -65,6 +73,10 @@ export class AndesLink {
   readonly copied = output<string>();
   readonly truncated = output<boolean>();
 
+  protected readonly anchor = contentChild(AndesLinkAnchor, {
+    read: ElementRef<HTMLAnchorElement>,
+  });
+
   protected readonly resolvedTarget = computed(
     () => this.target() ?? (this.external() ? '_blank' : null),
   );
@@ -82,7 +94,38 @@ export class AndesLink {
     return value === true || value === '' ? '' : value ? value : null;
   });
 
-  protected onClick(event: MouseEvent): void {
+  constructor() {
+    // Written on the element, so the directive on it needs nothing public.
+    const renderer = inject(Renderer2);
+    effect(() => {
+      const anchor = this.anchor()?.nativeElement;
+      if (!anchor) {
+        return;
+      }
+      if (this.disabled()) {
+        renderer.setAttribute(anchor, 'aria-disabled', 'true');
+        renderer.setAttribute(anchor, 'tabindex', '-1');
+      } else {
+        renderer.removeAttribute(anchor, 'aria-disabled');
+        renderer.removeAttribute(anchor, 'tabindex');
+      }
+    });
+
+    // A router listens on the projected anchor itself, so a disabled link has to stop the
+    // click on its way down, before the anchor hears it.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const block = (event: Event) => {
+      if (this.anchor() && this.disabled()) {
+        this.onClick(event);
+      }
+    };
+    host.addEventListener('click', block, true);
+    inject(DestroyRef).onDestroy(() =>
+      host.removeEventListener('click', block, true),
+    );
+  }
+
+  protected onClick(event: Event): void {
     if (this.disabled()) {
       event.preventDefault();
       event.stopImmediatePropagation();

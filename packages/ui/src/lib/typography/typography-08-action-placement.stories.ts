@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect } from 'storybook/test';
 
 import {
   about,
@@ -64,5 +65,41 @@ export const RoomForTheButtons: Story = {
   }),
   play: async ({ canvasElement }) => {
     await expectActionsOnTheTextLine(canvasElement, 2);
+  },
+};
+
+export const SizedWithTheText: Story = {
+  parameters: about(
+    'The buttons and their glyphs grow with the text: as tall as the line at every step of the scale, never smaller than beside body text.',
+  ),
+  render: () => ({
+    template: `<div style="${stack}">
+      <andes-title [level]="1" copyable editable>Level one</andes-title>
+      <andes-title [level]="2" copyable editable>Level two</andes-title>
+      <andes-title [level]="3" copyable editable>Level three</andes-title>
+      <andes-title [level]="4" copyable editable>Level four</andes-title>
+      <andes-title [level]="5" copyable editable>Level five</andes-title>
+      <div><andes-text copyable editable>Body text</andes-text></div>
+      <div><andes-text size="sm" copyable editable>Small text</andes-text></div>
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const sizes = Array.from(
+      canvasElement.querySelectorAll('.andes-typography__edit'),
+      (button) => [
+        button.getBoundingClientRect().height,
+        button.querySelector('ng-icon')?.getBoundingClientRect().height,
+      ],
+    );
+    await expect(sizes).toEqual([
+      [32, 24],
+      [28, 20],
+      [26, 18],
+      [24, 16],
+      [22, 14],
+      [22, 14],
+      [22, 14],
+    ]);
+    await expectActionsOnTheTextLine(canvasElement, 14);
   },
 };

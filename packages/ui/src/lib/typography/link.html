@@ -8,6 +8,9 @@
   (copied)="copied.emit($event)"
   (truncated)="truncated.emit($event)"
 >
+  @if (anchor()) {
+  <ng-content select="a[andesLinkAnchor]" />
+  } @else {
   <a
     class="andes-link"
     [attr.href]="disabled() ? null : href()"
@@ -24,4 +27,5 @@
     />
     }</a
   >
+  }
 </andes-text>

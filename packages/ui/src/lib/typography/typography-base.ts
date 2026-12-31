@@ -1,14 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import {
-  afterNextRender,
   booleanAttribute,
   computed,
   DestroyRef,
   Directive,
   effect,
   ElementRef,
+  ErrorHandler,
   inject,
-  Injector,
   input,
   model,
   output,
@@ -44,6 +43,9 @@ const WRAPPERS = [
   'keyboard',
 ] as const;
 type Wrapper = (typeof WRAPPERS)[number];
+
+/** What inside a text already takes the focus, so the truncated text needs no tab stop of its own. */
+const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
 
 let nextId = 0;
 
@@ -93,6 +95,15 @@ async function writeToClipboard(doc: Document, text: string): Promise<boolean> {
   return copied;
 }
 
+function isThenable<T>(value: T | PromiseLike<T>): value is PromiseLike<T> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'then' in value &&
+    typeof value.then === 'function'
+  );
+}
+
 /**
  * Behaviour shared by `andes-title`, `andes-text` and `andes-paragraph`: text modifiers, colour
  * type, truncation (single or multi line, expandable, with a popup for the full text), a copy
@@ -109,12 +120,8 @@ async function writeToClipboard(doc: Document, text: string): Promise<boolean> {
     '[class.andes-typography--ellipsis]': 'ellipsisConfig() !== null',
     '[class.andes-typography--multiline]': 'multiline()',
     '[class.andes-typography--editing]': 'editing()',
-    '(mouseenter)': 'showTooltip()',
-    '(mouseleave)': 'hideTooltip()',
-    '(focusin)': 'showTooltip()',
-    '(focusout)': 'hideTooltip()',
-    '(keydown.escape)': 'hideTooltip()',
     '(click)': 'onHostClick($event)',
+    '(dblclick)': 'onHostDoubleClick($event)',
     '(keydown)': 'onHostKeydown($event)',
   },
 })
@@ -122,7 +129,7 @@ export abstract class AndesTypographyBase {
   protected readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly injector = inject(Injector);
+  private readonly errorHandler = inject(ErrorHandler);
 
   protected readonly uid = `andes-typography-${nextId++}`;
 
@@ -174,7 +181,7 @@ export abstract class AndesTypographyBase {
   readonly edit = output<string>();
   /** Emits the draft on every keystroke while editing. */
   readonly editChange = output<string>();
-  /** Emits the saved text (Enter or leaving the field). */
+  /** Emits the saved text (Enter or leaving the field), once `validate` lets it through. */
   readonly save = output<string>();
   /** Fires when the edit is abandoned with Escape. */
   readonly editCancel = output<void>();
@@ -189,15 +196,19 @@ export abstract class AndesTypographyBase {
 
   protected readonly isTruncated = signal(false);
   protected readonly copiedState = signal(false);
-  protected readonly tooltipOpen = signal(false);
-  protected readonly tooltipText = signal('');
-  protected readonly tooltipSide = signal<'top' | 'bottom'>('top');
+  private readonly fullText = signal('');
+  private readonly holdsFocusable = signal(false);
   protected readonly draft = signal('');
+  /** Why the draft was refused; empty when it was not. */
+  protected readonly validationError = signal('');
+  protected readonly validating = signal(false);
 
   private copyTimer: ReturnType<typeof setTimeout> | undefined;
   private editorOpen = false;
   private restoreFocus = false;
   private editStart = '';
+  /** Which check is awaited: an answer to an earlier one is out of date. */
+  private validationRun = 0;
 
   protected readonly tag = computed(
     (): AndesTypographyTag => this.as() ?? this.defaultTag(),
@@ -235,6 +246,28 @@ export abstract class AndesTypographyBase {
     () => (this.ellipsisConfig()?.rows ?? 1) > 1,
   );
 
+  /** Whether the popup with the full text has something to add: only while the text is cut. */
+  protected readonly hintActive = computed(
+    () => this.isTruncated() && !this.expanded() && !this.editing(),
+  );
+
+  /** A replacement for the popup text, which says more than the text itself does. */
+  protected readonly hintReplacement = computed(() => {
+    const tooltip = this.ellipsisConfig()?.tooltip;
+    return typeof tooltip === 'string' ? tooltip : null;
+  });
+
+  protected readonly hintText = computed(
+    () => this.hintReplacement() ?? this.fullText(),
+  );
+
+  /** A cut text is a tab stop, unless the text itself or something inside it already is one. */
+  protected readonly hintTabindex = computed(() =>
+    this.hintActive() && !this.holdsFocusable() && this.textTabindex() === null
+      ? 0
+      : null,
+  );
+
   protected readonly showExpander = computed(
     () =>
       !!this.ellipsisConfig()?.expandable &&
@@ -266,11 +299,16 @@ export abstract class AndesTypographyBase {
     return {
       text: config.text,
       maxLength: config.maxLength,
+      validate: config.validate,
+      validatingLabel: config.validatingLabel ?? 'Checking',
+      validationFailedLabel:
+        config.validationFailedLabel ?? 'Could not validate',
       autoSize: config.autoSize ?? true,
       label: config.label ?? 'Edit',
       fieldLabel: config.fieldLabel ?? config.label ?? 'Edit text',
       iconTrigger: triggerType !== 'text',
       textTrigger: triggerType !== 'icon',
+      doubleClickTrigger: config.openOnDoubleClick ?? false,
     };
   });
 
@@ -298,9 +336,12 @@ export abstract class AndesTypographyBase {
         : null,
   );
 
-  protected readonly announcement = computed(() =>
-    this.copiedState() ? (this.copyConfig()?.copiedLabel ?? '') : '',
-  );
+  protected readonly announcement = computed(() => {
+    if (this.validating()) {
+      return this.editConfig()?.validatingLabel ?? '';
+    }
+    return this.copiedState() ? (this.copyConfig()?.copiedLabel ?? '') : '';
+  });
 
   /** `disabled`, or wearing its colour: that look has to be told as well as shown. */
   protected readonly unavailable = computed(
@@ -324,7 +365,10 @@ export abstract class AndesTypographyBase {
   );
 
   constructor() {
-    this.destroyRef.onDestroy(() => clearTimeout(this.copyTimer));
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(this.copyTimer);
+      this.validationRun++;
+    });
 
     // Truncation detection. Observing the text element covers resizes of the container; the
     // mutation observer covers text that changes without changing the box (already cut off
@@ -365,6 +409,7 @@ export abstract class AndesTypographyBase {
         untracked(() => this.openEditor());
       } else {
         this.editorOpen = false;
+        untracked(() => this.discardValidation());
       }
     });
 
@@ -404,6 +449,8 @@ export abstract class AndesTypographyBase {
     if (!config || this.expanded()) {
       return;
     }
+    this.fullText.set(this.visibleText());
+    this.holdsFocusable.set(element.querySelector(FOCUSABLE) !== null);
     this.setTruncated(
       config.rows > 1
         ? element.scrollHeight - element.clientHeight > 1
@@ -416,54 +463,10 @@ export abstract class AndesTypographyBase {
       this.isTruncated.set(value);
       this.truncated.emit(value);
     }
-    if (!value) {
-      this.tooltipOpen.set(false);
-    }
   }
 
   protected toggleExpanded(): void {
     this.expanded.update((value) => !value);
-    this.tooltipOpen.set(false);
-  }
-
-  protected showTooltip(): void {
-    const config = this.ellipsisConfig();
-    if (
-      !config?.tooltip ||
-      !this.isTruncated() ||
-      this.expanded() ||
-      this.editing()
-    ) {
-      return;
-    }
-    this.tooltipText.set(
-      typeof config.tooltip === 'string' ? config.tooltip : this.visibleText(),
-    );
-    this.tooltipSide.set('top');
-    this.tooltipOpen.set(true);
-    // The popup opens above the text; when there is no room up there and there is below, it
-    // flips once it has a measurable size.
-    afterNextRender(
-      () => {
-        const popup = this.hostRef.nativeElement.querySelector<HTMLElement>(
-          '.andes-typography__tooltip',
-        );
-        const view = this.document.defaultView;
-        if (!popup || !view) {
-          return;
-        }
-        const rect = this.hostRef.nativeElement.getBoundingClientRect();
-        const needed = popup.offsetHeight + 8;
-        if (rect.top < needed && view.innerHeight - rect.bottom > needed) {
-          this.tooltipSide.set('bottom');
-        }
-      },
-      { injector: this.injector },
-    );
-  }
-
-  protected hideTooltip(): void {
-    this.tooltipOpen.set(false);
   }
 
   // --- Copy --------------------------------------------------------------------------------
@@ -516,6 +519,7 @@ export abstract class AndesTypographyBase {
       return;
     }
     this.editorOpen = false;
+    this.discardValidation();
     const value = this.draft();
     if (commit) {
       if (value !== this.editStart) {
@@ -529,9 +533,78 @@ export abstract class AndesTypographyBase {
     this.editing.set(false);
   }
 
+  /** Saves the draft, asking `validate` first when it changed. */
+  private commitEdit(restoreFocus: boolean): void {
+    if (!this.editorOpen || this.validating()) {
+      return;
+    }
+    const validate = this.editConfig()?.validate;
+    const value = this.draft();
+    if (!validate || value === this.editStart) {
+      this.finishEdit(true, restoreFocus);
+      return;
+    }
+    const run = ++this.validationRun;
+    const fail = (error: unknown) => {
+      this.validating.set(false);
+      this.validationError.set(this.editConfig()?.validationFailedLabel ?? '');
+      this.errorHandler.handleError(error);
+    };
+    let answer: ReturnType<typeof validate>;
+    try {
+      answer = validate(value);
+    } catch (error) {
+      fail(error);
+      return;
+    }
+    if (!isThenable(answer)) {
+      this.applyVerdict(answer, restoreFocus);
+      return;
+    }
+    this.validationError.set('');
+    this.validating.set(true);
+    answer.then(
+      (reason) => {
+        if (run !== this.validationRun) {
+          return;
+        }
+        this.validating.set(false);
+        // Someone who moved on while waiting keeps the focus where they put it.
+        const field = this.editorRef()?.nativeElement;
+        this.applyVerdict(
+          reason,
+          restoreFocus && this.document.activeElement === field,
+        );
+      },
+      (error: unknown) => {
+        if (run === this.validationRun) {
+          fail(error);
+        }
+      },
+    );
+  }
+
+  private applyVerdict(
+    reason: string | null | undefined,
+    restoreFocus: boolean,
+  ): void {
+    if (reason) {
+      this.validationError.set(reason);
+    } else {
+      this.finishEdit(true, restoreFocus);
+    }
+  }
+
+  private discardValidation(): void {
+    this.validationRun++;
+    this.validating.set(false);
+    this.validationError.set('');
+  }
+
   protected onDraftInput(event: Event): void {
     const field = event.target as HTMLTextAreaElement;
     this.draft.set(field.value);
+    this.validationError.set('');
     this.editChange.emit(field.value);
     this.resizeEditor(field);
   }
@@ -543,18 +616,28 @@ export abstract class AndesTypographyBase {
       this.finishEdit(false, true);
     } else if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
-      this.finishEdit(true, true);
+      this.commitEdit(true);
     }
   }
 
   protected onEditorBlur(): void {
-    this.finishEdit(true, false);
+    this.commitEdit(false);
   }
 
   protected onHostClick(event: MouseEvent): void {
     const element = this.textRef()?.nativeElement;
     if (
       this.editConfig()?.textTrigger &&
+      element?.contains(event.target as Node)
+    ) {
+      this.startEdit();
+    }
+  }
+
+  protected onHostDoubleClick(event: MouseEvent): void {
+    const element = this.textRef()?.nativeElement;
+    if (
+      this.editConfig()?.doubleClickTrigger &&
       element?.contains(event.target as Node)
     ) {
       this.startEdit();

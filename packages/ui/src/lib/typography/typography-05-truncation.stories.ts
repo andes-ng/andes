@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 import {
   about,
@@ -69,4 +70,29 @@ export const ShortText: Story = {
       <andes-paragraph [ellipsis]="{ rows: 2, expandable: true, tooltip: true }">Paid in full.</andes-paragraph>
     </div>`,
   }),
+};
+
+export const PopupByKeyboardAndPointer: Story = {
+  parameters: about(
+    'A cut text takes the focus, which opens the popup; Escape closes it. The pointer can move onto the popup without losing it.',
+  ),
+  render: () => ({
+    template: `<div style="padding-block-start: 6rem; width: 24rem;">
+      <andes-text [ellipsis]="{ tooltip: true }">${LONG_TEXT}</andes-text>
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[tabindex="0"]')).toBeTruthy(),
+    );
+    await userEvent.tab();
+    await waitFor(() => expect(body.getByRole('tooltip')).toBeVisible());
+    // The overlay reads the key code, which a simulated keystroke leaves empty.
+    await fireEvent.keyDown(canvasElement.ownerDocument.body, {
+      key: 'Escape',
+      keyCode: 27,
+    });
+    await waitFor(() => expect(body.queryByRole('tooltip')).toBeNull());
+  },
 };

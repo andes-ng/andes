@@ -4,6 +4,12 @@
 
 Text with the library styles: headings (`andes-title`), body copy (`andes-paragraph`), inline fragments (`andes-text`) and links (`andes-link`), with truncation, copying and in-place editing. The components carry no spacing of their own: the screen spaces them, for example with a flex `gap`.
 
+An `a[andesLinkAnchor]` inside `andes-link` is the anchor the link draws, so the application's router drives it; the address then belongs to that anchor, not to `href`, `target`, `rel`, `download` or `external` on the link.
+
+With `editable`, `validate` checks a changed draft before it is saved and may return a promise; `openOnDoubleClick` adds a double click on the text to the other triggers.
+
+A cut text with `ellipsis.tooltip` takes the focus, and its popup is an `andes-tooltip`: Escape closes it and the pointer can move onto it.
+
 ## Not for
 
 - An action that looks like a button: `andes-button`.
@@ -13,7 +19,7 @@ Text with the library styles: headings (`andes-title`), body copy (`andes-paragr
 ## Import
 
 ```ts
-import { AndesLink, AndesParagraph, AndesText, AndesTitle } from '@andes-ng/ui';
+import { AndesLink, AndesLinkAnchor, AndesParagraph, AndesText, AndesTitle } from '@andes-ng/ui';
 ```
 
 ## Example
@@ -26,6 +32,7 @@ import { AndesLink, AndesParagraph, AndesText, AndesTitle } from '@andes-ng/ui';
   >Q3 report</andes-text
 >
 <andes-link href="https://example.com/help" external>Help</andes-link>
+<andes-link><a andesLinkAnchor routerLink="/invoices">Invoices</a></andes-link>
 ```
 
 ## API
@@ -36,7 +43,8 @@ Selector: `andes-link`
 
 An anchor with the typography treatment: link colour, external-link affordance, a disabled
 state, and the same truncation and copy button as `andes-text` (the label is an `andes-text`
-inside, so they behave identically).
+inside, so they behave identically). An `a[andesLinkAnchor]` inside replaces the anchor it
+draws, for navigation inside the application.
 
 | Name | Kind | Type | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -55,7 +63,16 @@ inside, so they behave identically).
 | `copied` | output | `string` | — | — |
 | `truncated` | output | `boolean` | — | — |
 
-Content slots: `default`
+Content slots: `a[andesLinkAnchor]`, `default`
+
+### `AndesLinkAnchor`
+
+Selector: `a[andesLinkAnchor]`
+
+Lets an anchor of the application be the anchor of `andes-link`, so that a router drives it:
+`<andes-link><a andesLinkAnchor routerLink="/invoices">Invoices</a></andes-link>`. The link
+keeps its treatment (colour, type, truncation, copy button, disabled state) and the library
+needs no router of its own. `href`, `target`, `rel` and `download` belong to the anchor.
 
 ### `AndesParagraph`
 
@@ -85,7 +102,7 @@ A block of body text. Takes the same options as `andes-text`.
 | `copied` | output | `string` | — | Emits the copied text. |
 | `edit` | output | `string` | — | Emits the starting text when the editor opens. |
 | `editChange` | output | `string` | — | Emits the draft on every keystroke while editing. |
-| `save` | output | `string` | — | Emits the saved text (Enter or leaving the field). |
+| `save` | output | `string` | — | Emits the saved text (Enter or leaving the field), once `validate` lets it through. |
 | `editCancel` | output | `void` | — | Fires when the edit is abandoned with Escape. |
 | `truncated` | output | `boolean` | — | Emits when the text starts or stops being cut off. |
 
@@ -119,7 +136,7 @@ Inline text with colour types, modifiers, truncation, a copy button and click-to
 | `copied` | output | `string` | — | Emits the copied text. |
 | `edit` | output | `string` | — | Emits the starting text when the editor opens. |
 | `editChange` | output | `string` | — | Emits the draft on every keystroke while editing. |
-| `save` | output | `string` | — | Emits the saved text (Enter or leaving the field). |
+| `save` | output | `string` | — | Emits the saved text (Enter or leaving the field), once `validate` lets it through. |
 | `editCancel` | output | `void` | — | Fires when the edit is abandoned with Escape. |
 | `truncated` | output | `boolean` | — | Emits when the text starts or stops being cut off. |
 
@@ -155,7 +172,7 @@ A heading. `level` picks the look from the type scale (24, 20, 18, 16 and 14px, 
 | `copied` | output | `string` | — | Emits the copied text. |
 | `edit` | output | `string` | — | Emits the starting text when the editor opens. |
 | `editChange` | output | `string` | — | Emits the draft on every keystroke while editing. |
-| `save` | output | `string` | — | Emits the saved text (Enter or leaving the field). |
+| `save` | output | `string` | — | Emits the saved text (Enter or leaving the field), once `validate` lets it through. |
 | `editCancel` | output | `void` | — | Fires when the edit is abandoned with Escape. |
 | `truncated` | output | `boolean` | — | Emits when the text starts or stops being cut off. |
 
@@ -193,11 +210,29 @@ interface AndesTypographyEditConfig {
    * focusable and opens on Enter or click), `both` does both.
    */
   triggerType?: 'icon' | 'text' | 'both';
+  /**
+   * Also opens the editor on a double click on the text, beside whatever `triggerType` sets.
+   * Off by default: a double click is how a word is selected.
+   */
+  openOnDoubleClick?: boolean;
   /** Accessible name of the pencil button. */
   label?: string;
   /** Accessible name of the field while editing. */
   fieldLabel?: string;
+  /**
+   * Asked about a changed draft on Enter or on leaving the field. Nothing is saved while it
+   * refuses or has not answered; Escape still cancels.
+   */
+  validate?: AndesTypographyEditValidator;
+  /** Shown and announced while `validate` has not answered. */
+  validatingLabel?: string;
+  /** The reason shown when `validate` throws or rejects. */
+  validationFailedLabel?: string;
 }
+
+type AndesTypographyEditValidator = (
+  value: string,
+) => string | null | undefined | PromiseLike<string | null | undefined>;
 
 interface AndesTypographyEllipsisConfig {
   /** Visible lines before the text is cut. `1` (the default) is a single line. */
@@ -224,4 +259,4 @@ type AndesTypographyType =
 
 ## Tokens it reads
 
-`--andes-color-accent`, `--andes-color-background`, `--andes-color-border`, `--andes-color-danger`, `--andes-color-danger-text`, `--andes-color-focus-ring`, `--andes-color-foreground`, `--andes-color-input`, `--andes-color-muted`, `--andes-color-muted-foreground`, `--andes-color-popover`, `--andes-color-popover-foreground`, `--andes-color-primary`, `--andes-color-primary-hover`, `--andes-color-primary-text`, `--andes-color-success`, `--andes-color-success-text`, `--andes-color-warning`, `--andes-color-warning-text`, `--andes-em-0-125`, `--andes-em-0-875`, `--andes-font-family`, `--andes-font-family-mono`, `--andes-font-size-2xl`, `--andes-font-size-lg`, `--andes-font-size-md`, `--andes-font-size-sm`, `--andes-font-size-xl`, `--andes-font-size-xs`, `--andes-font-weight-regular`, `--andes-font-weight-semibold`, `--andes-line-height-2xl`, `--andes-line-height-md`, `--andes-line-height-sm`, `--andes-line-height-xl`, `--andes-motion-duration-mid`, `--andes-px-1`, `--andes-px-2`, `--andes-radius-md`, `--andes-radius-sm`, `--andes-shadow-md`, `--andes-size-0-75`, `--andes-size-1`, `--andes-size-1-25`, `--andes-size-2`, `--andes-size-2-75`, `--andes-size-3`, `--andes-size-3-5`, `--andes-size-5-5`, `--andes-size-96`, `--andes-text-line-height`, `--andes-typography-rows`, `--andes-z-index-tooltip`
+`--andes-color-accent`, `--andes-color-background`, `--andes-color-border`, `--andes-color-danger`, `--andes-color-danger-text`, `--andes-color-focus-ring`, `--andes-color-foreground`, `--andes-color-input`, `--andes-color-muted`, `--andes-color-muted-foreground`, `--andes-color-primary`, `--andes-color-primary-hover`, `--andes-color-primary-text`, `--andes-color-success`, `--andes-color-success-text`, `--andes-color-warning`, `--andes-color-warning-text`, `--andes-em-0-125`, `--andes-em-0-875`, `--andes-font-family`, `--andes-font-family-mono`, `--andes-font-size-2xl`, `--andes-font-size-lg`, `--andes-font-size-md`, `--andes-font-size-sm`, `--andes-font-size-xl`, `--andes-font-size-xs`, `--andes-font-weight-regular`, `--andes-font-weight-semibold`, `--andes-line-height-2xl`, `--andes-line-height-md`, `--andes-line-height-sm`, `--andes-line-height-xl`, `--andes-motion-duration-mid`, `--andes-px-1`, `--andes-px-2`, `--andes-radius-md`, `--andes-radius-sm`, `--andes-size-0-75`, `--andes-size-1`, `--andes-size-1-25`, `--andes-size-2`, `--andes-size-2-75`, `--andes-size-3`, `--andes-size-3-5`, `--andes-size-5-5`, `--andes-text-line-height`, `--andes-typography-rows`

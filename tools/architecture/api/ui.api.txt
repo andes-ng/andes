@@ -2829,6 +2829,7 @@ class AndesLink
   .target
   .truncated
   .type
+class AndesLinkAnchor
 interface AndesLinkedForm
   .canSubmit
   .name
@@ -6253,8 +6254,13 @@ interface AndesTypographyEditConfig
   .fieldLabel
   .label
   .maxLength
+  .openOnDoubleClick
   .text
   .triggerType
+  .validate
+  .validatingLabel
+  .validationFailedLabel
+type AndesTypographyEditValidator
 interface AndesTypographyEllipsisConfig
   .collapseText
   .expandText

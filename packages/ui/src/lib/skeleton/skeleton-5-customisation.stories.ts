@@ -1,4 +1,4 @@
-import type { Decorator, Meta, StoryObj } from '@storybook/angular';
+import type { Decorator, Meta, StoryObj } from '@storybook/angular-vite';
 
 import {
   about,

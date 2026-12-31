@@ -1768,6 +1768,22 @@ interface AndesDisabledTime
   .disabledHours
   .disabledMinutes
   .disabledSeconds
+class AndesDivider
+  .align
+  .ariaLabel
+  .dashed
+  .decorative
+  .dotted
+  .orientation
+  .orientationMargin
+  .plain
+  .size
+  .variant
+type AndesDividerAlign
+type AndesDividerOrientation
+type AndesDividerSize
+type AndesDividerSpacing
+type AndesDividerVariant
 class AndesDrawer
   .activeSnapPoint
   .afterOpenChange
@@ -4530,6 +4546,17 @@ class AndesSelectTrigger
 class AndesSelectValue
   .placeholder
 type AndesSelectVariant
+class AndesSeparator
+  .align
+  .ariaLabel
+  .dashed
+  .decorative
+  .dotted
+  .orientation
+  .orientationMargin
+  .plain
+  .size
+  .variant
 class AndesSheet
   .afterOpenChange
   .autoFocus

@@ -247,6 +247,7 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-swatch-2563eb` | `#2563eb` |
 | `--andes-swatch-2f54eb` | `#2f54eb` |
 | `--andes-swatch-4aa3ff` | `#4aa3ff` |
+| `--andes-swatch-5f6f86` | `#5f6f86` |
 | `--andes-swatch-64748b` | `#64748b` |
 | `--andes-swatch-b91c1c` | `#b91c1c` |
 | `--andes-swatch-black` | `#000000` |

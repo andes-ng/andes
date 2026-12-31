@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import {
   BREAKS_DOC,
@@ -7,6 +7,7 @@ import {
   INLINE_DOC,
   LISTS_DOC,
   QUOTE_DOC,
+  RULES_DOC,
   TASKS_DOC,
   caption,
   card,
@@ -79,6 +80,17 @@ export const BlockQuotes: Story = {
   ),
   render: () => ({
     props: { doc: QUOTE_DOC, card },
+    template: `<div [style]="card"><andes-markdown [source]="doc" /></div>`,
+  }),
+};
+
+export const Rules: Story = {
+  name: 'Rules',
+  parameters: about(
+    'A thematic break is drawn with andes-divider and takes the space of the document, so it adds none of its own.',
+  ),
+  render: () => ({
+    props: { doc: RULES_DOC, card },
     template: `<div [style]="card"><andes-markdown [source]="doc" /></div>`,
   }),
 };

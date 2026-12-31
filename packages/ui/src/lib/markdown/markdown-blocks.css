@@ -175,9 +175,11 @@ h6.andes-markdown__heading {
       ) *
       1.5
   );
-  border: 0;
-  border-block-start: var(--andes-px-1, 1px) solid
-    var(--andes-color-border, var(--andes-markdown-border-fallback));
+  /* The divider draws the line; the fallback covers a page without the tokens. */
+  --andes-divider-color: var(
+    --andes-color-border,
+    var(--andes-markdown-border-fallback)
+  );
 }
 
 .andes-markdown__list {

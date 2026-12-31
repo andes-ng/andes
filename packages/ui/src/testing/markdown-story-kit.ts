@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBookOpen, lucidePlay, lucideRotateCcw } from '@ng-icons/lucide';
-import { moduleMetadata, type Decorator } from '@storybook/angular';
+import { moduleMetadata, type Decorator } from '@storybook/angular-vite';
 
 import { AndesAlert } from '../lib/alert/alert';
 import { AndesButton } from '../lib/button/button';
@@ -258,6 +258,22 @@ export const QUOTE_DOC = lines(
   '> > A nested quote answers the first.',
   '>',
   '> - And a list can live in a quote.',
+);
+
+export const RULES_DOC = lines(
+  'The first part of the report ends here.',
+  '',
+  '---',
+  '',
+  'A line of three dashes, stars or underscores separates it from the next one.',
+  '',
+  '***',
+  '',
+  '> A rule also works inside a quote.',
+  '>',
+  '> ___',
+  '>',
+  '> And the quote goes on.',
 );
 
 export const BREAKS_DOC = lines(

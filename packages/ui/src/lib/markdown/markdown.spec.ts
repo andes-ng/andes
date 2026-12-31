@@ -216,7 +216,21 @@ describe('AndesMarkdown: structure and accessibility', () => {
     const { root } = setup('> quoted\n\n---');
 
     expect(root.querySelector('blockquote p')?.textContent).toBe('quoted');
-    expect(root.querySelector('hr')).not.toBeNull();
+    expect(
+      root
+        .querySelector('andes-divider [role="separator"]')
+        ?.getAttribute('aria-orientation'),
+    ).toBe('horizontal');
+  });
+
+  it('leaves the space around a rule to the document', () => {
+    const { root } = setup('a\n\n---\n\nb');
+    const divider = root.querySelector('andes-divider') as HTMLElement;
+
+    // The divider pads itself by default, which would add to the space between blocks.
+    expect(divider.style.getPropertyValue('--andes-divider-margin')).toBe(
+      '0px',
+    );
   });
 
   it('draws a table with header scopes, alignment and a labelled scroll group', () => {
@@ -810,6 +824,7 @@ describe('AndesMarkdown: custom renderers', () => {
     );
     expect(root.querySelector('andes-markdown-code')).toBeNull();
     expect(root.querySelector('.custom-rule')).not.toBeNull();
+    expect(root.querySelector('andes-divider')).toBeNull();
     expect(root.querySelector('aside.custom-quote p')?.textContent).toBe(
       'quoted',
     );

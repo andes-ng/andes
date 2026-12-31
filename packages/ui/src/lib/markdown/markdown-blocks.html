@@ -118,7 +118,7 @@
   [ngTemplateOutletContext]="{ $implicit: block }"
 />
 } @else {
-<hr class="andes-markdown__hr" />
+<andes-divider class="andes-markdown__hr" [size]="0" />
 } } @case ('table') { @if (renderer('table'); as custom) {
 <ng-container
   [ngTemplateOutlet]="custom"

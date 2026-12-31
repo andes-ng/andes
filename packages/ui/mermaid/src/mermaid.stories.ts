@@ -2,7 +2,7 @@ import {
   applicationConfig,
   type Meta,
   type StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { AndesMarkdown } from '@andes-ng/ui';
 
 import { provideAndesMarkdownMermaid } from './index';

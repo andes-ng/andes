@@ -11,6 +11,7 @@ import { lucideLink } from '@ng-icons/lucide';
 
 import { AndesAlert, type AndesAlertSeverity } from '../alert';
 import { AndesCheckbox } from '../checkbox';
+import { AndesDivider } from '../divider';
 import {
   AndesTable,
   type AndesTableAlign,
@@ -62,6 +63,7 @@ type Block<T extends AndesMarkdownBlock['type']> = Extract<
   imports: [
     AndesAlert,
     AndesCheckbox,
+    AndesDivider,
     AndesMarkdownCode,
     AndesMarkdownDrawingBlock,
     AndesMarkdownFormulaView,

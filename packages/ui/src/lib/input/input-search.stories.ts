@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 
 import { AndesInputSearch } from './input-search';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowRight, lucideFunnel } from '@ng-icons/lucide';
 

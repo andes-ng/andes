@@ -12,7 +12,7 @@ import {
   lucideShare2,
   lucideTrash2,
 } from '@ng-icons/lucide';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { AndesDropdownButton } from './dropdown-button';
 import { AndesDropdownMenu } from './dropdown-menu';

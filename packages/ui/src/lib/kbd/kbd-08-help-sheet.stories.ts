@@ -1,7 +1,11 @@
 import { signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideKeyboard } from '@ng-icons/lucide';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import {
+  moduleMetadata,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
 import { AndesButton } from '../button';
 import { ANDES_DIALOG_IMPORTS } from '../dialog';

@@ -51,10 +51,15 @@ const BROWSER_ONLY = [
 const exported = Object.values(ui) as unknown[];
 const isComponent = (value: unknown): value is Type<unknown> =>
   typeof value === 'function' && 'ɵcmp' in value;
-const declarables = exported.filter(
-  (value): value is Type<unknown> =>
-    typeof value === 'function' && ('ɵcmp' in value || 'ɵdir' in value),
-);
+// A class may be exported under a second name (an alias); each one is rendered once.
+const declarables = [
+  ...new Set(
+    exported.filter(
+      (value): value is Type<unknown> =>
+        typeof value === 'function' && ('ɵcmp' in value || 'ɵdir' in value),
+    ),
+  ),
+];
 const components = declarables.filter(isComponent);
 
 /** Each entry is one tree as a consumer writes it; together they use every exported component. */
@@ -88,6 +93,7 @@ const TEMPLATES: Record<string, string> = {
   combobox: `<andes-combobox [items]="['a']" />`,
   datePicker: `<andes-date-picker /><andes-date-picker mode="range" />`,
   dialog: `<andes-dialog><andes-dialog-content></andes-dialog-content></andes-dialog>`,
+  divider: `<andes-divider>T</andes-divider><andes-separator />`,
   dropdownMenu: `<andes-dropdown-button [items]="[]">A</andes-dropdown-button>
     <andes-dropdown-menu><andes-dropdown-menu-content><andes-dropdown-menu-label>L</andes-dropdown-menu-label>
     <andes-dropdown-menu-group><andes-dropdown-menu-item>I<andes-dropdown-menu-shortcut>K</andes-dropdown-menu-shortcut>

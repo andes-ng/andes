@@ -10,8 +10,21 @@
   class="andes-spin__mask"
   data-slot="spin-mask"
   [style.--andes-spin-viewport]="viewportSize()"
+  animate.leave="andes-spin__mask--leaving"
 >
   <div class="andes-spin__indicator">
+    @if (indicator(); as custom) {
+    <div class="andes-spin__custom" role="status">
+      <span aria-hidden="true">
+        <ng-container [ngTemplateOutlet]="custom" />
+      </span>
+      @if (tip()) {
+      <span class="andes-spin__tip" data-slot="spin-tip">{{ tip() }}</span>
+      } @else {
+      <span class="andes-spin__sr">{{ label() }}</span>
+      }
+    </div>
+    } @else {
     <andes-spinner
       [variant]="variant()"
       [size]="size()"
@@ -19,6 +32,7 @@
       [percent]="percent()"
       [label]="label()"
     />
+    }
   </div>
 </div>
 }

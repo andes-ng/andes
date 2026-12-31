@@ -10,6 +10,7 @@ import {
   AndesSpinnerSize,
   AndesSpinnerVariant,
 } from './spinner';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesSpinner],
@@ -142,7 +143,7 @@ describe('AndesSpinner', () => {
       const [filled, total] = (arc().getAttribute('stroke-dasharray') ?? '')
         .split(' ')
         .map(Number);
-      expect(filled / total).toBeCloseTo(0.5, 2);
+      expect(must(filled) / must(total)).toBeCloseTo(0.5, 2);
     });
 
     it('hides the arc at 0% so the rounded cap does not draw a dot', () => {
@@ -204,8 +205,10 @@ describe('AndesSpinner', () => {
     ).replace(/\s+/g, ' ');
     const reduced = css.slice(css.indexOf('prefers-reduced-motion'));
 
-    it('turns the ring once a second, linear', () => {
-      expect(css).toContain('animation: andes-spinner-turn 1s linear infinite');
+    it('turns the ring once per motion cycle, linear', () => {
+      expect(css).toContain(
+        'animation: andes-spinner-turn var(--andes-motion-duration-cycle, 1s) linear infinite',
+      );
     });
 
     it('colours from the primary token and exposes hooks', () => {
@@ -216,7 +219,9 @@ describe('AndesSpinner', () => {
     });
 
     it('slows the loop under reduced motion instead of removing it', () => {
-      expect(reduced).toContain('animation-duration: 3s');
+      expect(reduced).toContain(
+        'animation-duration: var(--andes-motion-duration-cycle-reduced, 2.4s)',
+      );
       expect(reduced).toContain('animation-name: andes-spinner-fade');
       expect(reduced).not.toMatch(/animation:\s*none/);
     });

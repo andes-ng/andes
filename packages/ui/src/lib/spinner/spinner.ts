@@ -137,7 +137,8 @@ export class AndesSpinner {
       return `${SIZE_PRESETS[size as AndesSpinnerSizePreset]}px`;
     }
     const trimmed = size.trim();
-    return /^\d+(\.\d+)?$/.test(trimmed) ? `${trimmed}px` : trimmed || null;
+    // A number written as text (`size="30"` in a template) is pixels; anything else is CSS.
+    return trimmed && Number(trimmed) > 0 ? `${trimmed}px` : trimmed || null;
   });
 
   protected readonly accessibleName = computed(

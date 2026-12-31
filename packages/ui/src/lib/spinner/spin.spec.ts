@@ -12,10 +12,12 @@ import { AndesSpinnerPercent, AndesSpinnerVariant } from './spinner';
   template: `<andes-spin
     [spinning]="spinning()"
     [delay]="delay()"
+    [minDuration]="minDuration()"
     [tip]="tip()"
     [variant]="variant()"
     [percent]="percent()"
     [fullscreen]="fullscreen()"
+    [inline]="inline()"
     ><button type="button" (click)="clicks = clicks + 1">
       Save
     </button></andes-spin
@@ -24,10 +26,12 @@ import { AndesSpinnerPercent, AndesSpinnerVariant } from './spinner';
 class HostComponent {
   readonly spinning = signal(true);
   readonly delay = signal(0);
+  readonly minDuration = signal(0);
   readonly tip = signal<string | undefined>(undefined);
   readonly variant = signal<AndesSpinnerVariant>('ring');
   readonly percent = signal<AndesSpinnerPercent | undefined>(undefined);
   readonly fullscreen = signal(false);
+  readonly inline = signal(false);
   clicks = 0;
 }
 
@@ -162,6 +166,135 @@ describe('AndesSpin', () => {
     });
   });
 
+  describe('minimum duration', () => {
+    const mask = (host: HTMLElement) =>
+      host.querySelector('[data-slot="spin-mask"]');
+
+    function shown(minDuration: number) {
+      vi.useFakeTimers();
+      const view = create((component) =>
+        component.minDuration.set(minDuration),
+      );
+      const stop = () => {
+        view.fixture.componentInstance.spinning.set(false);
+        view.fixture.detectChanges();
+      };
+      const wait = (ms: number) => {
+        vi.advanceTimersByTime(ms);
+        view.fixture.detectChanges();
+      };
+      return { ...view, stop, wait };
+    }
+
+    it('keeps a shown indicator, and the region busy, until the minimum has passed', () => {
+      const { host, stop, wait } = shown(500);
+      wait(100);
+      stop();
+
+      wait(399);
+      expect(mask(host)).not.toBeNull();
+      expect(host.getAttribute('aria-busy')).toBe('true');
+      expect(
+        host
+          .querySelector('[data-slot="spin-content"]')
+          ?.hasAttribute('data-dimmed'),
+      ).toBe(true);
+
+      wait(1);
+      expect(mask(host)).toBeNull();
+      expect(host.hasAttribute('aria-busy')).toBe(false);
+    });
+
+    it('hides at once when the load outlasted the minimum', () => {
+      const { host, stop, wait } = shown(200);
+      wait(300);
+      stop();
+
+      expect(mask(host)).toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('stays up without a flicker when spinning resumes while it is held', () => {
+      const { fixture, host, stop, wait } = shown(500);
+      wait(100);
+      stop();
+      fixture.componentInstance.spinning.set(true);
+      fixture.detectChanges();
+      wait(1000);
+
+      expect(mask(host)).not.toBeNull();
+    });
+
+    it('adds no indicator to a load that finishes inside the delay', () => {
+      vi.useFakeTimers();
+      const { fixture, host } = create((component) => {
+        component.delay.set(300);
+        component.minDuration.set(500);
+      });
+      vi.advanceTimersByTime(100);
+      fixture.componentInstance.spinning.set(false);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(1000);
+      fixture.detectChanges();
+
+      expect(mask(host)).toBeNull();
+    });
+  });
+
+  describe('custom indicator', () => {
+    @Component({
+      imports: [AndesSpin],
+      template: `<ng-template #mine><i data-mine>*</i></ng-template>
+        <andes-spin [indicator]="mine" [tip]="tip()">Report</andes-spin>`,
+    })
+    class IndicatorHost {
+      readonly tip = signal<string | undefined>(undefined);
+    }
+
+    function createIndicator() {
+      const fixture = TestBed.createComponent(IndicatorHost);
+      fixture.detectChanges();
+      const status = () =>
+        fixture.nativeElement.querySelector('[role="status"]') as HTMLElement;
+      return { fixture, status };
+    }
+
+    it('draws the template in place of the spinner, hidden from assistive tech', () => {
+      const { fixture, status } = createIndicator();
+
+      expect(fixture.nativeElement.querySelector('andes-spinner')).toBeNull();
+      expect(
+        status().querySelector('[data-mine]')?.closest('[aria-hidden="true"]'),
+      ).not.toBeNull();
+    });
+
+    it('names the status with the hidden label, or with the visible tip', () => {
+      const { fixture, status } = createIndicator();
+      expect(status().textContent?.replace('*', '').trim()).toBe('Loading');
+
+      fixture.componentInstance.tip.set('Saving');
+      fixture.detectChanges();
+
+      expect(
+        status().querySelector('[data-slot="spin-tip"]')?.textContent,
+      ).toBe('Saving');
+      expect(status().textContent).not.toContain('Loading');
+    });
+  });
+
+  it('shrinks the host to its content when inline, so the indicator centres on it', () => {
+    const { fixture, host } = create();
+    expect(getComputedStyle(host).display).toBe('block');
+
+    fixture.componentInstance.inline.set(true);
+    fixture.detectChanges();
+
+    expect(getComputedStyle(host).display).toBe('inline-block');
+    expect(getComputedStyle(host).getPropertyValue('inline-size')).toBe(
+      'fit-content',
+    );
+  });
+
   describe('fullscreen', () => {
     it('flags the host and leaves the content undimmed', () => {
       const { host } = create((component) => component.fullscreen.set(true));
@@ -185,7 +318,9 @@ describe('AndesSpin', () => {
     it('blocks pointer input and dims and blurs the content', () => {
       expect(css).toContain('pointer-events: none');
       expect(css).toContain('opacity: var(--andes-spin-content-opacity, 0.5)');
-      expect(css).toContain('blur(var(--andes-spin-content-blur, 1px))');
+      expect(css).toContain(
+        'blur(var(--andes-spin-content-blur, var(--andes-px-1, 1px)))',
+      );
     });
 
     it('centres the indicator on the visible viewport for tall content', () => {
@@ -198,6 +333,21 @@ describe('AndesSpin', () => {
     it('fixes the fullscreen mask to the viewport above the page', () => {
       expect(css).toContain('position: fixed');
       expect(css).toContain('var(--andes-z-index-overlay');
+    });
+
+    it('fades the veil in, and out faster', () => {
+      expect(css).toContain(
+        'animation: andes-spin-in var(--andes-motion-duration-mid, 150ms)',
+      );
+      expect(css).toContain(
+        'animation: andes-spin-out var(--andes-motion-duration-fast, 120ms)',
+      );
+      expect(
+        readFileSync(
+          join(process.cwd(), 'packages/ui/src/lib/spinner/spin.html'),
+          'utf8',
+        ),
+      ).toContain('animate.leave="andes-spin__mask--leaving"');
     });
 
     it('drops its transitions under reduced motion', () => {

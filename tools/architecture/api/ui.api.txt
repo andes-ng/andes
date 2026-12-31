@@ -4761,6 +4761,28 @@ interface AndesSortState
   .columnId
   .direction
 type AndesSortValue
+class AndesSpin
+  .delay
+  .fullscreen
+  .indicator
+  .inline
+  .label
+  .minDuration
+  .percent
+  .size
+  .spinning
+  .tip
+  .variant
+class AndesSpinner
+  .label
+  .percent
+  .size
+  .tip
+  .variant
+type AndesSpinnerPercent
+type AndesSpinnerSize
+type AndesSpinnerSizePreset
+type AndesSpinnerVariant
 class AndesStep
   .description
   .descriptionText

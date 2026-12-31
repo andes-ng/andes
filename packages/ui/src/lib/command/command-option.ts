@@ -2,6 +2,7 @@ import {
   AndesListNavigation,
   type AndesListNavigationItemRef,
 } from '@andes-ng/primitives';
+import { DOCUMENT } from '@angular/common';
 import {
   computed,
   Directive,
@@ -14,7 +15,10 @@ import {
 } from '@angular/core';
 
 import type { AndesCommand } from './command';
-import { andesCommandAriaShortcut } from './command-keys';
+import {
+  andesCommandAriaShortcut,
+  andesCommandIsApplePlatform,
+} from './command-keys';
 import { ANDES_COMMAND } from './command-token';
 import type { AndesCommandItem } from './command-types';
 
@@ -55,6 +59,9 @@ export class AndesCommandOption
 
   private readonly command = inject(ANDES_COMMAND) as AndesCommand;
   private readonly navigation = inject(AndesListNavigation);
+  private readonly apple = andesCommandIsApplePlatform(
+    inject(DOCUMENT).defaultView?.navigator,
+  );
 
   readonly element: HTMLElement =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -68,7 +75,7 @@ export class AndesCommandOption
   );
 
   protected readonly shortcut = computed(() =>
-    andesCommandAriaShortcut(this.item().shortcut),
+    andesCommandAriaShortcut(this.item().shortcut, this.apple),
   );
 
   ngOnInit(): void {
@@ -101,8 +108,10 @@ export class AndesCommandOption
     this.element.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function -- required by the CDK's `Highlightable` interface
-  setInactiveStyles(): void {}
+  setInactiveStyles(): void {
+    // The list navigation asks for it, and there is nothing to undo: `data-active` follows the
+    // active item on its own.
+  }
 
   protected onClick(): void {
     if (!this.isDisabled()) {

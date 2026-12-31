@@ -1,5 +1,5 @@
 import { AndesListNavigation } from '@andes-ng/primitives';
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   booleanAttribute,
@@ -29,7 +29,10 @@ import {
   andesCommandSegments,
   type AndesCommandSegment,
 } from './command-score';
-import { andesCommandShortcutKeys } from './command-keys';
+import {
+  andesCommandIsApplePlatform,
+  andesCommandShortcutKeys,
+} from './command-keys';
 import { AndesCommandOption } from './command-option';
 import { ANDES_COMMAND } from './command-token';
 import {
@@ -117,6 +120,9 @@ let generation = 0;
 })
 export class AndesCommand {
   private readonly navigation = inject(AndesListNavigation);
+  private readonly apple = andesCommandIsApplePlatform(
+    inject(DOCUMENT).defaultView?.navigator,
+  );
   private readonly inputRef =
     viewChild.required<ElementRef<HTMLInputElement>>('input');
   private readonly listRef =
@@ -230,7 +236,7 @@ export class AndesCommand {
           label,
           filtering && highlight ? ranges : [],
         ),
-        keys: andesCommandShortcutKeys(item.shortcut),
+        keys: andesCommandShortcutKeys(item.shortcut, this.apple),
       };
     };
 

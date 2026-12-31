@@ -25,6 +25,7 @@ import clsx from 'clsx';
 
 import { AndesCommand } from './command';
 import {
+  andesCommandIsApplePlatform,
   andesCommandMatchesHotkey,
   andesCommandParseHotkey,
 } from './command-keys';
@@ -182,11 +183,14 @@ export class AndesCommandDialog {
       if (!hotkey) {
         return;
       }
+      const apple = andesCommandIsApplePlatform(
+        this.document.defaultView?.navigator,
+      );
       const listener = (event: KeyboardEvent) => {
         if (
           event.repeat ||
           event.isComposing ||
-          !andesCommandMatchesHotkey(event, hotkey)
+          !andesCommandMatchesHotkey(event, hotkey, apple)
         ) {
           return;
         }

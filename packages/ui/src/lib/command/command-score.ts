@@ -104,48 +104,51 @@ function fuzzyWord(text: string, word: string): AndesCommandMatch {
   }
 
   const NEG = Number.NEGATIVE_INFINITY;
-  // best[i][j]: the best raw score with word[i] matched at t[j]; from[i][j]: where word[i-1] was.
-  const best: number[][] = Array.from({ length: m }, () =>
-    new Array<number>(n).fill(NEG),
-  );
-  const from: number[][] = Array.from({ length: m }, () =>
-    new Array<number>(n).fill(-1),
-  );
+  // from[i][j]: where word[i-1] was when word[i] is matched at t[j]. `previousRow[k]` is the best
+  // raw score with the previous character of the word matched at t[k].
+  const from: number[][] = [];
+  let previousRow: number[] = [];
 
   for (let i = 0; i < m; i++) {
+    const row = new Array<number>(n).fill(NEG);
+    const back = new Array<number>(n).fill(-1);
     for (let j = i; j < n; j++) {
       if (t[j] !== word[i]) {
         continue;
       }
       const base = 1 + (isBoundary(t, j) ? 3 : 0);
       if (i === 0) {
-        best[0][j] = base - Math.min(j, 10) * 0.05;
+        row[j] = base - Math.min(j, 10) * 0.05;
         continue;
       }
+      let bestHere = NEG;
       for (let k = i - 1; k < j; k++) {
-        const previous = best[i - 1][k];
+        const previous = previousRow[k] ?? NEG;
         if (previous === NEG) {
           continue;
         }
         const gap = j - k - 1;
         const candidate =
           previous + base + (gap === 0 ? 2 : -Math.min(gap, 10) * 0.15);
-        if (candidate > best[i][j]) {
-          best[i][j] = candidate;
-          from[i][j] = k;
+        if (candidate > bestHere) {
+          bestHere = candidate;
+          row[j] = candidate;
+          back[j] = k;
         }
       }
     }
+    previousRow = row;
+    from.push(back);
   }
 
   let end = -1;
   let raw = NEG;
-  for (let j = 0; j < n; j++) {
-    if (best[m - 1][j] > raw) {
-      raw = best[m - 1][j];
+  previousRow.forEach((score, j) => {
+    if (score > raw) {
+      raw = score;
       end = j;
     }
-  }
+  });
   if (end < 0) {
     return NO_MATCH;
   }
@@ -153,7 +156,7 @@ function fuzzyWord(text: string, word: string): AndesCommandMatch {
   const indices: number[] = [];
   for (let i = m - 1, j = end; i >= 0; i--) {
     indices.unshift(j);
-    j = from[i][j];
+    j = from[i]?.[j] ?? -1;
   }
 
   const ranges: [number, number][] = [];

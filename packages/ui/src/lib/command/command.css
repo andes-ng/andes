@@ -15,19 +15,20 @@
   overflow: hidden;
   border: var(
     --andes-command-border,
-    1px solid var(--andes-color-border, #e2e8f0)
+    var(--andes-px-1, 1px) solid var(--andes-color-border)
   );
   border-radius: var(--andes-command-radius, var(--andes-radius-lg, 0.5rem));
-  background-color: var(--andes-color-popover, #fff);
-  color: var(--andes-color-popover-foreground, #0f172a);
+  background-color: var(--andes-color-popover);
+  color: var(--andes-color-popover-foreground);
   box-shadow: var(--andes-command-shadow, none);
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-text-font-size, 0.875rem);
   line-height: var(--andes-text-line-height, 1.375rem);
 }
 
-[hidden] {
-  display: none !important;
+/* Outweighs the `display` of the classes below. */
+.andes-command [hidden] {
+  display: none;
 }
 
 /* Nested pages: a back button and the trail of pages opened so far. */
@@ -43,33 +44,35 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--andes-size-6, 1.5rem);
+  height: var(--andes-size-6, 1.5rem);
   padding: 0;
   border: 0;
   border-radius: var(--andes-radius-sm, 0.25rem);
   background: transparent;
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(--andes-color-muted-foreground);
   cursor: pointer;
   transition: background-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
-.andes-command__back:hover {
-  background-color: var(--andes-color-accent, #f1f5f9);
-  color: var(--andes-color-accent-foreground, #0f172a);
+@media (hover: hover) {
+  .andes-command__back:hover {
+    background-color: var(--andes-color-accent);
+    color: var(--andes-color-accent-foreground);
+  }
 }
 
 .andes-command__back:focus-visible {
-  outline: 2px solid var(--andes-color-focus-ring, #2563eb);
-  outline-offset: 1px;
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
 }
 
 /* Every icon is a lucide glyph in an `ng-icon`; as a flex box its svg never sits on a text
    baseline, so it fills its 1rem box exactly. */
 .andes-command__back ng-icon {
   display: flex;
-  width: 1rem;
-  height: 1rem;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
 }
 
 .andes-command__crumbs {
@@ -79,9 +82,9 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.75rem;
-  line-height: 1.25rem;
-  color: var(--andes-color-muted-foreground, #64748b);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+  color: var(--andes-color-muted-foreground);
 }
 
 .andes-command__crumb:not(:last-child)::after {
@@ -90,8 +93,8 @@
 }
 
 .andes-command__crumb[aria-current='page'] {
-  color: var(--andes-color-foreground, #0f172a);
-  font-weight: 500;
+  color: var(--andes-color-foreground);
+  font-weight: var(--andes-font-weight-medium, 500);
 }
 
 /*
@@ -108,33 +111,35 @@
   height: var(--andes-control-height-md, 2rem);
   margin: var(--andes-space-2, 0.5rem);
   padding-inline: var(--andes-control-padding-x-md, 0.6875rem);
-  border: 1px solid var(--andes-color-input, #e2e8f0);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-input);
   border-radius: var(--andes-control-radius-md, 0.375rem);
-  background-color: var(--andes-color-background, #fff);
+  background-color: var(--andes-color-background);
   transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease;
+    border-color var(--andes-motion-duration-mid, 150ms) ease,
+    box-shadow var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
 }
 
-.andes-command__field:hover {
-  border-color: color-mix(
-    in srgb,
-    var(--andes-color-primary, #2563eb) 65%,
-    var(--andes-color-input, #e2e8f0)
-  );
+@media (hover: hover) {
+  .andes-command__field:hover {
+    border-color: color-mix(
+      in srgb,
+      var(--andes-color-primary) 65%,
+      var(--andes-color-input)
+    );
+  }
 }
 
 .andes-command__field:focus-within {
-  border-color: var(--andes-color-primary, #2563eb);
-  box-shadow: 0 0 0 2px
-    color-mix(in srgb, var(--andes-color-primary, #2563eb) 20%, transparent);
+  border-color: var(--andes-color-primary);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px)
+    color-mix(in srgb, var(--andes-color-primary) 20%, transparent);
   outline: none;
 }
 
 @media (forced-colors: active) {
   .andes-command__field:focus-within {
-    outline: 2px solid Highlight;
+    outline: var(--andes-px-2, 2px) solid Highlight;
   }
 }
 
@@ -148,9 +153,9 @@
 .andes-command__search-icon {
   display: flex;
   flex: none;
-  width: 1rem;
-  height: 1rem;
-  color: var(--andes-color-muted-foreground, #64748b);
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+  color: var(--andes-color-muted-foreground);
 }
 
 .andes-command__input {
@@ -167,13 +172,16 @@
 }
 
 .andes-command__input::placeholder {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(--andes-color-muted-foreground);
 }
 
 /* The list scrolls; the field above it stays put. */
 .andes-command__list {
   box-sizing: border-box;
-  max-height: var(--andes-command-list-max-height, 18rem);
+  max-height: var(
+    --andes-command-list-max-height,
+    calc(var(--andes-size-24, 6rem) * 3)
+  );
   padding: var(--andes-space-1, 0.25rem);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -186,18 +194,19 @@
 }
 
 .andes-command__heading {
-  padding: 0.375rem 0.75rem 0.125rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.25rem;
-  color: var(--andes-color-muted-foreground, #64748b);
+  padding: var(--andes-size-1-5, 0.375rem) var(--andes-size-3, 0.75rem)
+    var(--andes-size-0-5, 0.125rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  font-weight: var(--andes-font-weight-medium, 500);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+  color: var(--andes-color-muted-foreground);
   user-select: none;
 }
 
 .andes-command__separator {
-  height: 1px;
+  height: var(--andes-px-1, 1px);
   margin: var(--andes-space-1, 0.25rem) calc(var(--andes-space-1, 0.25rem) * -1);
-  background-color: var(--andes-color-border, #e2e8f0);
+  background-color: var(--andes-color-border);
 }
 
 .andes-command__item {
@@ -206,7 +215,7 @@
   gap: var(--andes-space-2, 0.5rem);
   box-sizing: border-box;
   min-height: var(--andes-control-height-md, 2rem);
-  padding: 0.3125rem 0.75rem;
+  padding: var(--andes-size-1-25, 0.3125rem) var(--andes-size-3, 0.75rem);
   border-radius: var(--andes-radius-sm, 0.25rem);
   cursor: pointer;
   user-select: none;
@@ -216,11 +225,11 @@
 /* Highlighted through aria-activedescendant, not :hover or :focus - real focus never leaves the
    search box - so a pointer over a row moves the same active item: one highlight, one source. */
 .andes-command__item[data-active] {
-  background-color: var(--andes-color-accent-hover, #f1f5f9);
-  color: var(--andes-color-accent-foreground, #0f172a);
+  background-color: var(--andes-color-accent-hover);
+  color: var(--andes-color-accent-foreground);
   --andes-color-muted-foreground: color-mix(
     in srgb,
-    var(--andes-color-accent-foreground, #0f172a) 70%,
+    var(--andes-color-accent-foreground) 70%,
     transparent
   );
 }
@@ -235,9 +244,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 1rem;
-  height: 1rem;
-  color: var(--andes-color-muted-foreground, #64748b);
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+  color: var(--andes-color-muted-foreground);
 }
 
 .andes-command__text {
@@ -255,30 +264,30 @@
 
 .andes-command__description {
   min-width: 0;
-  font-size: 0.75rem;
-  line-height: 1.25rem;
-  color: var(--andes-color-muted-foreground, #64748b);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+  color: var(--andes-color-muted-foreground);
 }
 
 /* What the search matched: a soft tint and a heavier weight, readable on the active row too. */
 .andes-command__match {
   padding: 0;
-  border-radius: 2px;
+  border-radius: var(--andes-px-2, 2px);
   background-color: color-mix(
     in srgb,
-    var(--andes-color-primary, #2563eb) 18%,
+    var(--andes-color-primary) 18%,
     transparent
   );
   color: inherit;
-  font-weight: 600;
+  font-weight: var(--andes-font-weight-semibold, 600);
 }
 
 .andes-command__chevron {
   display: flex;
   flex: none;
-  width: 1rem;
-  height: 1rem;
-  color: var(--andes-color-muted-foreground, #64748b);
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+  color: var(--andes-color-muted-foreground);
 }
 
 /* Shortcut keys at the end of the row, one small key cap each. */
@@ -291,15 +300,15 @@
 
 .andes-command__key {
   box-sizing: border-box;
-  min-width: 1.25rem;
-  padding: 0 0.3125rem;
-  border: 1px solid var(--andes-color-border, #e2e8f0);
+  min-width: var(--andes-size-5, 1.25rem);
+  padding: 0 var(--andes-size-1-25, 0.3125rem);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--andes-radius-sm, 0.25rem);
-  background-color: var(--andes-color-muted, #f1f5f9);
-  color: var(--andes-color-muted-foreground, #64748b);
+  background-color: var(--andes-color-muted);
+  color: var(--andes-color-muted-foreground);
   font-family: inherit;
-  font-size: 0.75rem;
-  line-height: 1.125rem;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-size-4-5, 1.125rem);
   text-align: center;
 }
 
@@ -309,7 +318,7 @@
   justify-content: center;
   gap: var(--andes-space-2, 0.5rem);
   padding: var(--andes-space-5, 1.25rem) var(--andes-space-3, 0.75rem);
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(--andes-color-muted-foreground);
   text-align: center;
 }
 
@@ -317,17 +326,18 @@
   display: inline-block;
   flex: none;
   box-sizing: border-box;
-  width: 1em;
-  height: 1em;
-  border: 2px solid currentcolor;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
+  border: var(--andes-px-2, 2px) solid currentcolor;
   border-inline-end-color: transparent;
   border-radius: var(--andes-radius-full, 9999px);
-  animation: andes-command-spin 1s linear infinite;
+  animation: andes-command-spin var(--andes-motion-duration-cycle, 1s) linear
+    infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .andes-command__spinner {
-    animation-duration: 1.5s;
+    animation-duration: var(--andes-motion-duration-1500ms, 1.5s);
   }
 }
 
@@ -340,9 +350,9 @@
 /* Announced to assistive tech, never seen. */
 .andes-command__live {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  margin: calc(var(--andes-px-1, 1px) * -1);
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);

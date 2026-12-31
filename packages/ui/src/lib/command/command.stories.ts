@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesCommand } from './command';
 import { AndesCommandDialog } from './command-dialog';
 import type {

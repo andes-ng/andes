@@ -91,6 +91,8 @@ const TEMPLATES: Record<string, string> = {
     <andes-checkable-tag-group [options]="['a']" />`,
   colorPicker: `<andes-color-picker /><andes-color-picker-panel />`,
   combobox: `<andes-combobox [items]="['a']" />`,
+  command: `<andes-command [items]="[{ heading: 'G', items: [{ value: 'a' }] }, { separator: true }, { value: 'b' }]" />
+    <andes-command-dialog />`,
   datePicker: `<andes-date-picker /><andes-date-picker mode="range" />`,
   dialog: `<andes-dialog><andes-dialog-content></andes-dialog-content></andes-dialog>`,
   divider: `<andes-divider>T</andes-divider><andes-separator />`,

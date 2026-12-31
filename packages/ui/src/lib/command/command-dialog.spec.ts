@@ -253,7 +253,7 @@ describe('AndesCommandDialog', () => {
     it('show(), hide() and toggle() drive it', () => {
       const ctx = createHost();
       const dialog = ctx.fixture.debugElement.children[1]
-        .componentInstance as AndesCommandDialog;
+        ?.componentInstance as AndesCommandDialog;
 
       dialog.show();
       ctx.flush();
@@ -458,7 +458,7 @@ describe('AndesCommandDialog', () => {
       expect(backdrop.hasAttribute('data-andes-closing')).toBe(true);
       expect(
         (
-          ctx.fixture.debugElement.children[1].componentInstance as {
+          ctx.fixture.debugElement.children[1]?.componentInstance as {
             overlay: AndesOverlayPrimitive;
           }
         ).overlay.isOpen(),
@@ -506,10 +506,9 @@ describe('AndesCommandDialog', () => {
     });
 
     it('sits toward the top of the screen rather than the middle', () => {
-      expect(css()).toContain(
-        '.cdk-global-overlay-wrapper:has(> .andes-command-pane)',
-      );
-      expect(css()).toContain('align-items: flex-start !important');
+      const rule = /\.andes-command-pane\s*\{([\s\S]*?)\n\}/.exec(css())?.[1];
+      expect(rule).toContain('align-self: flex-start');
+      expect(rule).toContain('var(--andes-command-dialog-top, 15vh)');
     });
 
     it('drops the scale and both exits under reduced motion', () => {

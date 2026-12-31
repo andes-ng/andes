@@ -1,10 +1,9 @@
-/** Whether the page is running on an Apple platform, where `Mod` means Command. */
+/**
+ * Whether a `navigator` belongs to an Apple platform, where `Mod` means Command. Pass the one of
+ * the document's own window: there is none on a server.
+ */
 export function andesCommandIsApplePlatform(
-  source:
-    { platform?: string; userAgent?: string } | undefined = typeof navigator ===
-  'undefined'
-    ? undefined
-    : navigator,
+  source: { platform?: string; userAgent?: string } | undefined,
 ): boolean {
   const text = `${source?.platform ?? ''} ${source?.userAgent ?? ''}`;
   return /mac|iphone|ipad|ipod/i.test(text);
@@ -57,7 +56,7 @@ const OTHER_NAMES: Readonly<Record<string, string>> = {
  */
 export function andesCommandShortcutKeys(
   shortcut: string | readonly string[] | undefined,
-  apple = andesCommandIsApplePlatform(),
+  apple: boolean,
 ): string[] {
   if (!shortcut) {
     return [];
@@ -89,7 +88,7 @@ export function andesCommandShortcutKeys(
  */
 export function andesCommandAriaShortcut(
   shortcut: string | readonly string[] | undefined,
-  apple = andesCommandIsApplePlatform(),
+  apple: boolean,
 ): string | null {
   if (!shortcut) {
     return null;
@@ -199,7 +198,7 @@ export function andesCommandMatchesHotkey(
     'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'
   >,
   hotkey: AndesCommandHotkey,
-  apple = andesCommandIsApplePlatform(),
+  apple: boolean,
 ): boolean {
   const wantMeta = hotkey.meta || (hotkey.mod && apple);
   const wantCtrl = hotkey.ctrl || (hotkey.mod && !apple);

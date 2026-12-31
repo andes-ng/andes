@@ -208,20 +208,20 @@ describe('AndesCommand', () => {
     it('marks disabled items, and shows icons, descriptions and shortcuts', () => {
       const ctx = createHost();
       const options = ctx.options();
-      const icon = options[0].querySelector('.andes-command__icon');
+      const icon = options[0]?.querySelector('.andes-command__icon');
 
-      expect(options[2].getAttribute('aria-disabled')).toBe('true');
-      expect(options[2].hasAttribute('data-disabled')).toBe(true);
+      expect(options[2]?.getAttribute('aria-disabled')).toBe('true');
+      expect(options[2]?.hasAttribute('data-disabled')).toBe(true);
       expect(icon?.textContent?.trim()).toBe('📅');
       expect(icon?.getAttribute('aria-hidden')).toBe('true');
       expect(
-        options[1].querySelector('.andes-command__description')?.textContent,
+        options[1]?.querySelector('.andes-command__description')?.textContent,
       ).toBe('Pick a glyph');
-      expect(options[3].querySelectorAll('kbd')).toHaveLength(3);
-      expect(options[3].getAttribute('aria-keyshortcuts')).toMatch(
+      expect(options[3]?.querySelectorAll('kbd')).toHaveLength(3);
+      expect(options[3]?.getAttribute('aria-keyshortcuts')).toMatch(
         /^(Control|Meta)\+Shift\+P$/,
       );
-      expect(options[7].querySelector('.andes-command__chevron')).toBeTruthy();
+      expect(options[7]?.querySelector('.andes-command__chevron')).toBeTruthy();
     });
 
     it('exposes each row as an option with a unique id', () => {
@@ -351,10 +351,10 @@ describe('AndesCommand', () => {
 
       expect(active(ctx)).toBe('calendar');
       expect(ctx.input().getAttribute('aria-activedescendant')).toBe(
-        ctx.options()[0].id,
+        ctx.options()[0]?.id,
       );
-      expect(ctx.options()[0].getAttribute('aria-selected')).toBe('true');
-      expect(ctx.options()[1].getAttribute('aria-selected')).toBe('false');
+      expect(ctx.options()[0]?.getAttribute('aria-selected')).toBe('true');
+      expect(ctx.options()[1]?.getAttribute('aria-selected')).toBe('false');
     });
 
     it('moves with ArrowDown and ArrowUp, skipping disabled items and wrapping', () => {
@@ -412,7 +412,7 @@ describe('AndesCommand', () => {
       type(ctx, 'cal');
       expect(active(ctx)).toBe(ctx.values()[0]);
       expect(ctx.input().getAttribute('aria-activedescendant')).toBe(
-        ctx.options()[0].id,
+        ctx.options()[0]?.id,
       );
     });
 
@@ -447,7 +447,7 @@ describe('AndesCommand', () => {
       ctx.fixture.detectChanges();
 
       expect(ctx.input().getAttribute('aria-activedescendant')).not.toBe(
-        ctx.options()[2].id,
+        ctx.options()[2]?.id,
       );
     });
 
@@ -461,13 +461,13 @@ describe('AndesCommand', () => {
       const ctx = createHost();
       ctx
         .options()[4]
-        .dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+        ?.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
       ctx.fixture.detectChanges();
       expect(active(ctx)).toBe('appearance');
 
       ctx
         .options()[2]
-        .dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+        ?.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
       ctx.fixture.detectChanges();
       expect(active(ctx)).toBe('appearance');
     });
@@ -506,7 +506,7 @@ describe('AndesCommand', () => {
       expect(event.defaultPrevented).toBe(true);
       expect(ran).toEqual(['profile']);
       expect(ctx.host.selected.map((e) => e.item.value)).toEqual(['profile']);
-      expect(ctx.host.selected[0].pages).toEqual([]);
+      expect(ctx.host.selected[0]?.pages).toEqual([]);
     });
 
     it('selects on click without taking focus from the search box', () => {
@@ -515,10 +515,10 @@ describe('AndesCommand', () => {
         bubbles: true,
         cancelable: true,
       });
-      ctx.options()[5].dispatchEvent(down);
+      ctx.options()[5]?.dispatchEvent(down);
       ctx
         .options()[5]
-        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
       expect(down.defaultPrevented).toBe(true);
       expect(ctx.host.selected.map((e) => e.item.value)).toEqual(['settings']);
@@ -529,7 +529,7 @@ describe('AndesCommand', () => {
       const ctx = createHost();
       ctx
         .options()[2]
-        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
       expect(ctx.host.selected).toEqual([]);
     });
@@ -615,8 +615,8 @@ describe('AndesCommand', () => {
       expect(ctx.host.pages().map((p) => p.value)).toEqual(['projects', 'sub']);
 
       key(ctx, 'Enter');
-      expect(ctx.host.selected[0].item.value).toBe('deep');
-      expect(ctx.host.selected[0].pages.map((p) => p.value)).toEqual([
+      expect(ctx.host.selected[0]?.item.value).toBe('deep');
+      expect(ctx.host.selected[0]?.pages.map((p) => p.value)).toEqual([
         'projects',
         'sub',
       ]);
@@ -655,7 +655,7 @@ describe('AndesCommand', () => {
       openProjects(ctx);
       type(ctx, 'al');
       const command = ctx.fixture.debugElement.children[0]
-        .componentInstance as AndesCommand;
+        ?.componentInstance as AndesCommand;
 
       command.reset();
       ctx.fixture.detectChanges();
@@ -690,7 +690,7 @@ describe('AndesCommand', () => {
         )?.[1] ?? '';
 
       expect(field).toContain('border-color: var(--andes-color-primary');
-      expect(field).toContain('box-shadow: 0 0 0 2px');
+      expect(field).toContain('box-shadow: 0 0 0 var(--andes-px-2, 2px)');
       expect(field).toContain('outline: none');
       expect(
         /\.andes-command__input\s*\{([\s\S]*?)\}/.exec(css())?.[1],
@@ -722,7 +722,7 @@ describe('AndesCommand', () => {
 
     it('slows the spinner under reduced motion', () => {
       expect(css()).toMatch(
-        /prefers-reduced-motion: reduce\) \{\s*\.andes-command__spinner \{\s*animation-duration: 1\.5s/,
+        /prefers-reduced-motion: reduce\) \{\s*\.andes-command__spinner \{\s*animation-duration: var\(--andes-motion-duration-1500ms, 1\.5s\)/,
       );
     });
   });

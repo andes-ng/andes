@@ -40,8 +40,8 @@ describe('andesCommandShortcutKeys', () => {
   });
 
   it('returns nothing for no shortcut', () => {
-    expect(andesCommandShortcutKeys(undefined)).toEqual([]);
-    expect(andesCommandShortcutKeys('')).toEqual([]);
+    expect(andesCommandShortcutKeys(undefined, false)).toEqual([]);
+    expect(andesCommandShortcutKeys('', false)).toEqual([]);
   });
 });
 
@@ -52,8 +52,8 @@ describe('andesCommandAriaShortcut', () => {
     expect(andesCommandAriaShortcut(['⌘', 'shift', 'p'], true)).toBe(
       'Meta+shift+P',
     );
-    expect(andesCommandAriaShortcut(undefined)).toBeNull();
-    expect(andesCommandAriaShortcut('G D')).toBeNull();
+    expect(andesCommandAriaShortcut(undefined, false)).toBeNull();
+    expect(andesCommandAriaShortcut('G D', false)).toBeNull();
   });
 });
 

@@ -15,6 +15,12 @@ const INTERNAL = /@internal\b/;
 /** A component page longer than this is split, one page per part. */
 const PAGE_LIMIT = 20_000;
 
+/**
+ * The index has one row per component, so it grows with the library rather than with any one
+ * component. It gets its own, larger room before it gives up its "Not for" column.
+ */
+const INDEX_LIMIT = 40_000;
+
 /** Attributes any element takes, so an example may write them on an Andes element. */
 const GLOBAL_ATTRIBUTE =
   /^(id|class|style|slot|role|title|type|tabindex|aria-.+|data-.+|andes.+)$/;
@@ -596,7 +602,7 @@ function tokenList(root: string): string {
  * The decision table. It is read whole, so when it would be too long it keeps only what each
  * component is for and leaves "Not for" to the page of each one.
  */
-function indexOf(
+export function indexOf(
   rows: { component: string; useFor: string; notFor: string }[],
 ): string {
   const build = (full: boolean): string =>
@@ -618,7 +624,7 @@ function indexOf(
       .concat('\n');
 
   const whole = build(true);
-  return whole.length <= PAGE_LIMIT ? whole : build(false);
+  return whole.length <= INDEX_LIMIT ? whole : build(false);
 }
 
 /** Every file of `packages/ui/docs`, by name. */

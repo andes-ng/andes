@@ -157,7 +157,7 @@ export * from './lib/tree';
 
 export * from './lib/tree-select';
 
-// @slot typography
+export * from './lib/typography';
 
 export * from './lib/upload';
 

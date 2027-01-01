@@ -36,12 +36,35 @@ document without it.
 The preview of a channel or of an email sits beside the text, which stays editable, on a line the reader can move; on a
 narrow editor they stack.
 
+## The "/" menu
+
+A "/" at the start of a line or after a space lists the blocks the editor allows (its channel, its policy and its
+toolbar decide which), filtered as the writer types; it stays closed in addresses, code, table cells and read-only
+editors. Escape leaves the "/" in the text. `slashMenu` turns it off, or adds and removes entries:
+
+```ts
+readonly slash = (own: readonly AndesCommandEntry[]) => [
+  ...own,
+  { value: 'app:sign-off', label: 'Add the sign-off', action: () => this.sign() },
+];
+```
+
+```html
+<andes-rich-text-editor aria-label="Notes" [slashMenu]="slash" />
+```
+
+## Links
+
+Resting the pointer on a link of the text, or reaching it with the keyboard in a read-only editor, shows where it
+leads.
+
 ## Find and replace
 
 Ctrl or Cmd+F with the focus in the editor, or `'find'` in the toolbar, opens a bar that marks every match and walks
 them with Enter and Shift+Enter. It matches case and whole words when asked, replaces one or all (all of them is one
 undo step) and closes with Escape. A read-only editor searches but does not replace. The marks are drawn over the text:
-they are not part of the value. Each header and footer region is searched on its own. Its texts are the `find...`
+they are not part of the value. Each header and footer region is searched on its own. Unless it matches case, what is replaced keeps its capitals: all upper case
+or an initial capital. Its texts are the `find...`
 entries of `labels`.
 
 ## Objects and shortcuts

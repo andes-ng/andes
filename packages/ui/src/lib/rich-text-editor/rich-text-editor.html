@@ -580,6 +580,18 @@
       </div>
     </ng-template>
   </andes-rich-text-floating-layer>
+  } @if (slashAt(); as at) {
+  <andes-rich-text-floating-layer [left]="at.left" [top]="at.top">
+    <ng-template>
+      <div class="andes-rte__suggest andes-rte__suggest--slash">
+        <andes-rich-text-slash-menu
+          [entries]="slashEntries()"
+          (picked)="pickSlash($event)"
+          (dismissed)="dismissSlash($event)"
+        />
+      </div>
+    </ng-template>
+  </andes-rich-text-floating-layer>
   } @if (touched() && editable() && (selectedObject() || inTable() ||
   regionInfo()) && objectBarAt(); as at) {
   <div
@@ -955,6 +967,7 @@
         />
         }
       </div>
+      <andes-rich-text-link-preview [surface]="surface" />
       @if (regionsOn() && footerOn()) {
       <div class="andes-rte__region" data-region="footer">
         <andes-rich-text-editor

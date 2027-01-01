@@ -1,0 +1,20 @@
+/* A corner the stand-in is measured from: it takes no room. */
+:host {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.andes-rte-link-preview__stand-in {
+  position: absolute;
+  pointer-events: none;
+}
+
+.andes-rte-link-preview__address {
+  color: var(--andes-color-popover-foreground);
+  font-family: var(--andes-font-family), sans-serif;
+  font-size: var(--andes-size-3-25, 0.8125rem);
+  overflow-wrap: anywhere;
+}

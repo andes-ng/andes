@@ -15,6 +15,7 @@ import { AndesAlert } from '../alert';
 import { AndesButton } from '../button';
 import { AndesFormField, provideAndesFieldBoundary } from '../form-field';
 import { AndesInput } from '../input';
+import { AndesInputNumber } from '../input-number';
 import { AndesSelect } from '../select';
 import {
   ANDES_RICH_TEXT_HOST,
@@ -58,6 +59,7 @@ export interface AndesRichTextTemplateFormHost extends AndesRichTextDocumentHost
     AndesButton,
     AndesFormField,
     AndesInput,
+    AndesInputNumber,
     AndesSelect,
     NgIcon,
   ],
@@ -112,11 +114,21 @@ export class AndesRichTextTemplateForm {
     return options;
   });
 
-  protected readonly hasArgument = computed(() => {
-    const formatter = this.editor
-      .formatterList()
-      .find((f) => f.name === this.formatter());
-    return formatter?.argument !== undefined;
+  private readonly defaultArgument = computed(
+    () =>
+      this.editor.formatterList().find((f) => f.name === this.formatter())
+        ?.argument,
+  );
+  protected readonly hasArgument = computed(
+    () => this.defaultArgument() !== undefined,
+  );
+  /** Decimals or a length: a formatter says so by the default it offers. */
+  protected readonly numericArgument = computed(() =>
+    /^\d+$/.test(this.defaultArgument() ?? ''),
+  );
+  protected readonly argumentNumber = computed(() => {
+    const value = Number(this.argument() || Number.NaN);
+    return Number.isFinite(value) ? value : null;
   });
 
   protected readonly conditionOptions = computed(() =>
@@ -177,6 +189,10 @@ export class AndesRichTextTemplateForm {
     this.formatter.set(name);
     const formatter = this.editor.formatterList().find((f) => f.name === name);
     this.argument.set(formatter?.argument ?? '');
+  }
+
+  protected onArgumentNumber(value: unknown): void {
+    this.argument.set(value === null ? '' : String(value));
   }
 
   protected applyVariable(): void {

@@ -193,6 +193,14 @@ export const ANDES_RICH_TEXT_BUBBLE_TOOLBAR: readonly AndesRichTextToolbarItem[]
 export interface AndesRichTextLabels {
   toolbar: string;
   bubbleToolbar: string;
+  /** The name of the "/" menu, its search box, its groups and its results. */
+  slashMenu: string;
+  slashSearch: string;
+  slashEmpty: string;
+  /** "{count} results", announced as the search narrows. */
+  slashResults: string;
+  slashGroupText: string;
+  slashGroupInsert: string;
   toolbarMore: string;
   /** The toolbar control and the name of the search bar. */
   find: string;
@@ -478,6 +486,12 @@ export interface AndesRichTextLabels {
 export const ANDES_RICH_TEXT_LABELS: AndesRichTextLabels = {
   toolbar: 'Text formatting',
   bubbleToolbar: 'Selection formatting',
+  slashMenu: 'Insert a block',
+  slashSearch: 'Search blocks…',
+  slashEmpty: 'No blocks found.',
+  slashResults: '{count} results',
+  slashGroupText: 'Text',
+  slashGroupInsert: 'Insert',
   toolbarMore: 'More tools',
   find: 'Find and replace',
   findQuery: 'Find',

@@ -40,6 +40,7 @@ Selector: `andes-rich-text-editor`
 | `markdownShortcuts` | input | `boolean` | `true` | Markdown shortcuts while typing (`# `, `- `, `**bold**`...). |
 | `autoLink` | input | `boolean` | `true` | Turns a typed address into a link when Space or Enter follows it. |
 | `newTabLinks` | input | `boolean` | `true` | Links open in a new tab (`target="_blank"`, written into HTML output as well). |
+| `slashMenu` | input | `AndesRichTextSlashMenu` | `true` | The menu a "/" opens at the start of a line or after a space, with the blocks the editor allows. `false` turns it off; a function adds or removes entries. |
 | `pastePlainText` | input | `boolean` | `false` | Pasting keeps only the text. |
 | `labels` | input | `Partial<AndesRichTextLabels>` | `{}` | Replaces any of the editor's texts (a partial object is merged over the English ones). |
 | `mode` | input | `AndesRichTextMode` | `'text'` | `text` (a field), `document` (a page canvas) or `email` (a centred email column). |
@@ -279,6 +280,14 @@ interface AndesRichTextFormatState {
 interface AndesRichTextLabels {
   toolbar: string;
   bubbleToolbar: string;
+  /** The name of the "/" menu, its search box, its groups and its results. */
+  slashMenu: string;
+  slashSearch: string;
+  slashEmpty: string;
+  /** "{count} results", announced as the search narrows. */
+  slashResults: string;
+  slashGroupText: string;
+  slashGroupInsert: string;
   toolbarMore: string;
   /** The toolbar control and the name of the search bar. */
   find: string;
@@ -598,6 +607,9 @@ interface AndesRichTextPreviewControls {
   /** In pixels; 375 when unset. */
   readonly mobileWidth?: number | undefined;
 }
+
+type AndesRichTextSlashMenu =
+  boolean | ((entries: readonly AndesCommandEntry[]) => AndesCommandEntry[]);
 
 interface AndesRichTextSnippet {
   readonly id: string;

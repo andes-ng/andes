@@ -161,3 +161,50 @@ describe('a search session', () => {
     expect(session.position()).toEqual({ current: 0, total: 0 });
   });
 });
+
+describe('keeping the capitals of what is replaced', () => {
+  const replaced = (
+    html: string,
+    query: string,
+    text: string,
+    matchCase = false,
+  ) => {
+    const blocks = blocksOf(html);
+    const state = createState(blocks);
+    const matches = andesRichTextFindMatches(blocks, query, { matchCase });
+    return andesRichTextToHtml(
+      andesRichTextReplaceAll(state, matches, text, { matchCase }).blocks,
+    );
+  };
+
+  it('writes lower case, capitalised and upper case like the word replaced', () => {
+    expect(replaced('<p>report Report REPORT</p>', 'report', 'summary')).toBe(
+      '<p>summary Summary SUMMARY</p>',
+    );
+  });
+
+  it('writes the replacement as typed when matching case', () => {
+    expect(
+      replaced('<p>Report REPORT report</p>', 'Report', 'summary', true),
+    ).toBe('<p>summary REPORT report</p>');
+  });
+
+  it('writes the replacement as typed over mixed capitals', () => {
+    expect(replaced('<p>RePort</p>', 'report', 'sumMary')).toBe(
+      '<p>sumMary</p>',
+    );
+  });
+
+  it('treats a single capital letter as a capital, not as a shout', () => {
+    expect(replaced('<p>A</p>', 'a', 'one')).toBe('<p>One</p>');
+  });
+
+  it('puts the caret after what was written when capitals grow the text', () => {
+    const blocks = blocksOf('<p>ABC end</p>');
+    const match = present(andesRichTextFindMatches(blocks, 'abc')[0]);
+
+    const next = andesRichTextReplaceOne(createState(blocks), match, 'ß');
+
+    expect(next.selection.focus).toEqual({ index: 0, offset: 2 });
+  });
+});

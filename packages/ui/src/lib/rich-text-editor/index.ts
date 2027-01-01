@@ -36,6 +36,7 @@ export type {
   AndesRichTextPreviewControls,
   AndesRichTextToolbarPosition,
 } from './rich-text-editor-types';
+export type { AndesRichTextSlashMenu } from './rich-text-slash';
 export type { AndesRichTextBlockKey } from './rich-text-commands';
 export type {
   AndesRichTextAlign,

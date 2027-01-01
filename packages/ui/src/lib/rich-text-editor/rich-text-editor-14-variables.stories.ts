@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import {
@@ -15,7 +15,10 @@ import {
   withRichTextKit,
 } from '../../testing/rich-text-story-kit';
 import { AndesRichTextEditor } from './rich-text-editor';
-import type { AndesTemplateIssue } from './rich-text-template';
+import {
+  andesTemplateSampleData,
+  type AndesTemplateIssue,
+} from './rich-text-template';
 
 /* Variables (merge fields): chips, the picker, typed tokens, formats, fallbacks, logic and checks. */
 
@@ -168,4 +171,57 @@ export const VariablePreview: Story = {
         <andes-rich-text-editor aria-label="Contract preview" mode="document" [variables]="catalogue" [previewData]="data()" [(preview)]="shown" [(value)]="doc" />
       </div>`,
   }),
+};
+
+/** Sample values, each asked for with the control of its type. */
+export const VariableSampleValues: Story = {
+  name: 'Sample values by type',
+  parameters: about(
+    'An application that lets the author try other data asks for a date with a date picker, a number with a number input and a yes or no with a switch, and hands the result to the preview.',
+  ),
+  render: () => {
+    const start = signal(new Date(2027, 1, 1));
+    const months = signal<number>(6);
+    const priority = signal(true);
+    const data = computed(() => {
+      const sample = andesTemplateSampleData(SAMPLE_VARIABLES);
+      const day = start();
+      return {
+        ...sample,
+        customer: { ...(sample['customer'] as object), vip: priority() },
+        contract: {
+          ...(sample['contract'] as object),
+          // The local day: an ISO instant would shift it west of Greenwich.
+          start: [day.getFullYear(), day.getMonth() + 1, day.getDate()]
+            .map((part) => String(part).padStart(2, '0'))
+            .join('-'),
+          months: months(),
+        },
+      };
+    });
+    return {
+      props: {
+        ...shared,
+        catalogue: SAMPLE_VARIABLES,
+        doc: signal(CONTRACT_HTML),
+        start,
+        months,
+        priority,
+        data,
+        pickStart: (value: unknown) => {
+          if (value instanceof Date) start.set(value);
+        },
+        pickMonths: (value: unknown) => months.set(Number(value ?? 0)),
+      },
+      template: `
+        <div [style]="wide">
+          <div [style]="row">
+            <andes-date-picker aria-label="Start date" [value]="start()" (valueChange)="pickStart($event)" />
+            <andes-input-number style="width: 8rem" aria-label="Months" [min]="1" [value]="months()" (valueChange)="pickMonths($event)" />
+            <andes-switch [(checked)]="priority">Priority customer</andes-switch>
+          </div>
+          <andes-rich-text-editor aria-label="Contract with sample values" mode="document" [variables]="catalogue" [previewData]="data()" [preview]="true" [(value)]="doc" />
+        </div>`,
+    };
+  },
 };

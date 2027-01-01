@@ -1048,6 +1048,11 @@ tr[data-each] .andes-rte__cell {
     var(--_shadow-ink);
 }
 
+.andes-rte__suggest--slash {
+  overflow: hidden;
+  padding: 0;
+}
+
 .andes-rte__object-bar {
   position: absolute;
   z-index: var(--andes-z-index-raised-high);

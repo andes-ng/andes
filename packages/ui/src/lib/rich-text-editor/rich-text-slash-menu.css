@@ -1,0 +1,17 @@
+:host {
+  display: block;
+  width: min(
+    var(--andes-size-72, 18rem),
+    calc(100vw - var(--andes-size-8, 2rem))
+  );
+
+  /* The floating panel around it draws the edge and the elevation. */
+  --andes-command-border: 0;
+  --andes-command-list-max-height: var(--andes-size-64, 16rem);
+}
+
+@media print {
+  :host {
+    display: none;
+  }
+}

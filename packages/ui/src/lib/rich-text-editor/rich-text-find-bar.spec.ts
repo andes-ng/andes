@@ -233,7 +233,7 @@ describe('find and replace in the editor', () => {
     await settle();
 
     expect(host.value()).toBe(
-      '<p>cow <strong>cow</strong> cowalog</p><ul><li>dog cow</li></ul>',
+      '<p>cow <strong>Cow</strong> cowalog</p><ul><li>dog cow</li></ul>',
     );
     editor().undo();
     await settle();

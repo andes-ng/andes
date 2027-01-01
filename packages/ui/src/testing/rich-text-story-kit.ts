@@ -14,11 +14,13 @@ import { AndesAvatar } from '../lib/avatar';
 import { AndesAvatarFallback } from '../lib/avatar';
 import { AndesBadge } from '../lib/badge';
 import { AndesButton } from '../lib/button';
+import { AndesDatePicker } from '../lib/date-picker';
 import { AndesForm } from '../lib/form-field';
 import { AndesFormDescription } from '../lib/form-field';
 import { AndesFormError } from '../lib/form-field';
 import { AndesFormField } from '../lib/form-field';
 import { AndesInput } from '../lib/input';
+import { AndesInputNumber } from '../lib/input-number';
 import { AndesRichTextEditor } from '../lib/rich-text-editor';
 import { AndesSwitch } from '../lib/switch';
 import { AndesTag } from '../lib/tag';
@@ -133,11 +135,13 @@ export const withRichTextKit: Decorator = moduleMetadata({
     AndesAvatarFallback,
     AndesBadge,
     AndesButton,
+    AndesDatePicker,
     AndesForm,
     AndesFormDescription,
     AndesFormError,
     AndesFormField,
     AndesInput,
+    AndesInputNumber,
     AndesRichTextEditor,
     AndesSwitch,
     AndesTag,

@@ -20,6 +20,7 @@ import {
   signal,
   untracked,
   viewChild,
+  type WritableSignal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -219,6 +220,7 @@ import {
   type AndesRichTextChangeKind,
 } from './rich-text-history';
 import { andesRichTextFromJson, andesRichTextToJson } from './rich-text-json';
+import { AndesRichTextLinkPreview } from './rich-text-link-preview';
 import { AndesRichTextLinkForm } from './rich-text-link-form';
 import {
   andesRichTextFromMarkdown,
@@ -309,6 +311,18 @@ import { AndesRichTextTemplateForm } from './rich-text-template-form';
 import { AndesRichTextFloatingLayer } from './rich-text-floating-layer';
 import { AndesRichTextToolbar } from './rich-text-toolbar';
 import { AndesRichTextVariableList } from './rich-text-variable-list';
+import type { AndesCommandItem } from '../command';
+import {
+  andesRichTextSlashAtCaret,
+  andesRichTextSlashBlockOf,
+  andesRichTextSlashEntries,
+  type AndesRichTextSlashBlock,
+  type AndesRichTextSlashMenu,
+} from './rich-text-slash';
+import {
+  AndesRichTextSlashPanel,
+  type AndesRichTextSlashDismissal,
+} from './rich-text-slash-menu';
 import {
   andesRichTextNormalizeLinkInput,
   andesRichTextSanitizeColor,
@@ -682,10 +696,12 @@ function shown<T extends string>(
     AndesPopoverContent,
     AndesPopoverTrigger,
     AndesRichTextLinkForm,
+    AndesRichTextLinkPreview,
     AndesRichTextObjectBar,
     AndesRichTextTaskBox,
     AndesRichTextTemplateForm,
     AndesRichTextToolbar,
+    AndesRichTextSlashPanel,
     AndesRichTextVariableList,
     AndesSegmented,
     AndesTag,
@@ -840,6 +856,11 @@ export class AndesRichTextEditor
   readonly autoLink = input(true, { transform: booleanAttribute });
   /** Links open in a new tab (`target="_blank"`, written into HTML output as well). */
   readonly newTabLinks = input(true, { transform: booleanAttribute });
+  /**
+   * The menu a "/" opens at the start of a line or after a space, with the blocks the editor
+   * allows. `false` turns it off; a function adds or removes entries.
+   */
+  readonly slashMenu = input<AndesRichTextSlashMenu>(true);
   /** Pasting keeps only the text. */
   readonly pastePlainText = input(false, { transform: booleanAttribute });
 
@@ -1831,6 +1852,22 @@ export class AndesRichTextEditor
     return { errors, warnings };
   });
 
+  // The "/" menu: open where `slashAt` points, under the caret.
+  private readonly slashOpen = signal(false);
+  protected readonly slashAt = signal<{ left: number; top: number } | null>(
+    null,
+  );
+  protected readonly slashEntries = computed(() => {
+    const setting = this.slashMenu();
+    if (setting === false) return [];
+    const own = andesRichTextSlashEntries(
+      this.policy(),
+      this.toolbarItems(),
+      this.resolvedLabels(),
+    );
+    return typeof setting === 'function' ? setting(own) : own;
+  });
+
   // The `{{` suggestions.
   protected readonly suggest = signal<{
     index: number;
@@ -2059,6 +2096,7 @@ export class AndesRichTextEditor
       const table = this.inTable() || !!this.regionInfo();
       this.state();
       const suggest = this.suggest();
+      const slash = this.slashOpen();
       const email = this.emailPreview();
       const frame = this.emailFrame()?.nativeElement;
       const print = this.printHtml();
@@ -2066,7 +2104,14 @@ export class AndesRichTextEditor
       this.objectBarBox();
       untracked(() => {
         this.placeObjectBar(object, table);
-        if (suggest) this.placeSuggest();
+        if (suggest) this.placeAtCaret(this.suggestAt);
+        if (slash && !this.slashAt()) this.placeAtCaret(this.slashAt);
+        // The value was written from outside, or the editor locked: the "/" is gone.
+        if (
+          slash &&
+          (!andesRichTextSlashAtCaret(this.state()) || !this.editable())
+        )
+          this.closeSlash();
         if (frame && frame.srcdoc !== email) frame.srcdoc = email;
         const printFrame = this.printFrame()?.nativeElement;
         if (printFrame && print !== null && printFrame.srcdoc !== print)
@@ -2317,7 +2362,9 @@ export class AndesRichTextEditor
     const state = this.state();
     const next = this.limit(
       state,
-      andesRichTextReplaceOne(state, match, this.findSession.replacement()),
+      andesRichTextReplaceOne(state, match, this.findSession.replacement(), {
+        matchCase: this.findSession.matchCase(),
+      }),
     );
     if (next === state) {
       return;
@@ -2334,7 +2381,9 @@ export class AndesRichTextEditor
     const state = this.state();
     const next = this.limit(
       state,
-      andesRichTextReplaceAll(state, matches, this.findSession.replacement()),
+      andesRichTextReplaceAll(state, matches, this.findSession.replacement(), {
+        matchCase: this.findSession.matchCase(),
+      }),
     );
     if (next === state) {
       return;
@@ -2642,7 +2691,7 @@ export class AndesRichTextEditor
       return;
     }
     // Focus moved into an overlay of this editor (the link popover or a menu): not a blur.
-    if (this.linkOpen()) {
+    if (this.linkOpen() || this.slashOpen()) {
       return;
     }
     this.hasFocus.set(false);
@@ -2837,6 +2886,79 @@ export class AndesRichTextEditor
     }
     this.commit(typed, 'typing');
     this.updateSuggest();
+    if (text === '/') this.openSlash();
+  }
+
+  // ---------------------------------------------------------------- the "/" menu
+
+  private openSlash(): void {
+    if (
+      this.slashEntries().length === 0 ||
+      !andesRichTextSlashAtCaret(this.state())
+    ) {
+      return;
+    }
+    // Placed once the "/" is on screen.
+    this.slashOpen.set(true);
+  }
+
+  private closeSlash(): void {
+    this.slashOpen.set(false);
+    this.slashAt.set(null);
+  }
+
+  protected pickSlash(item: AndesCommandItem): void {
+    if (!this.slashOpen()) return;
+    this.closeSlash();
+    this.commit(deleteBackward(this.state()), 'delete');
+    this.focusEditor();
+    const block = andesRichTextSlashBlockOf(item);
+    if (block) {
+      this.insertSlashBlock(block);
+    } else {
+      item.action?.(item);
+    }
+  }
+
+  private insertSlashBlock(block: AndesRichTextSlashBlock): void {
+    switch (block) {
+      case 'table':
+        this.insertTable(3, 3);
+        break;
+      case 'image':
+        this.pickImageFiles();
+        break;
+      case 'pageBreak':
+        this.run({ type: 'pageBreak' });
+        break;
+      case 'variable':
+        this.typeText('{{');
+        break;
+      default:
+        this.run({ type: 'block', key: block });
+    }
+  }
+
+  /** Closes the menu without a pick: what was typed stays, unless it is taken back. */
+  protected dismissSlash(dismissal: AndesRichTextSlashDismissal): void {
+    if (!this.slashOpen()) return;
+    this.closeSlash();
+    const { reason, search, next } = dismissal;
+    if (reason === 'backspace') {
+      this.commit(deleteBackward(this.state()), 'delete');
+    } else {
+      const typed = reason === 'space' ? ' ' : search;
+      if (typed) {
+        const state = this.state();
+        this.commit(this.limit(state, insertText(state, typed)), 'typing');
+      }
+    }
+    if (next) {
+      // The focus has already gone elsewhere: leaving the menu is leaving the editor.
+      this.onFocusOut(next);
+    } else {
+      this.focusEditor();
+    }
   }
 
   /** Opens, updates or closes the variable suggestions for what is typed after `{{`. */
@@ -3482,7 +3604,9 @@ export class AndesRichTextEditor
     }
   }
 
-  private placeSuggest(): void {
+  private placeAtCaret(
+    at: WritableSignal<{ left: number; top: number } | null>,
+  ): void {
     const live = this.host.nativeElement.ownerDocument.getSelection();
     if (!live || live.rangeCount === 0) return;
     const range = live.getRangeAt(0);
@@ -3504,9 +3628,9 @@ export class AndesRichTextEditor
       left: rect.left - frame.left,
       top: rect.bottom - frame.top + 4,
     };
-    const current = this.suggestAt();
+    const current = at();
     if (!current || current.left !== next.left || current.top !== next.top)
-      this.suggestAt.set(next);
+      at.set(next);
   }
 
   protected onToolbarPointerDown(event: Event): void {

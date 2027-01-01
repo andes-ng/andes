@@ -29,6 +29,17 @@
   </andes-form-field>
   @if (hasArgument()) {
   <andes-form-field [label]="labels().variableArgument">
+    @if (numericArgument()) {
+    <andes-input-number
+      size="sm"
+      [min]="0"
+      [precision]="0"
+      [value]="argumentNumber()"
+      [aria-label]="labels().variableArgument"
+      (valueChange)="onArgumentNumber($event)"
+      (keydown.enter)="applyVariable()"
+    />
+    } @else {
     <andes-input
       size="sm"
       [value]="argument()"
@@ -36,6 +47,7 @@
       (valueChange)="argument.set($event)"
       (pressEnter)="applyVariable()"
     />
+    }
   </andes-form-field>
   }
   <andes-form-field

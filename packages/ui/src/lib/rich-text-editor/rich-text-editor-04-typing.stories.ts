@@ -1,6 +1,8 @@
 import { signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 
+import type { AndesCommandEntry } from '../command';
+
 import {
   about,
   caption,
@@ -186,4 +188,36 @@ export const FindAndReplace: Story = {
         <andes-rich-text-editor aria-label="Minutes" [(value)]="html" />
       </div>`,
   }),
+};
+
+/** The "/" menu. */
+export const SlashMenu: Story = {
+  name: 'Blocks from the slash key',
+  parameters: about(
+    'A slash at the start of a line or after a space opens a searchable list of the blocks this editor allows, and the application can add its own entries or leave some out.',
+  ),
+  render: () => {
+    const html = signal('<p>Put the caret at the end and type a slash: </p>');
+    return {
+      props: {
+        ...shared,
+        html,
+        entries: (own: readonly AndesCommandEntry[]) => [
+          ...own,
+          {
+            key: 'app',
+            heading: 'Ours',
+            items: [
+              {
+                value: 'app:sign-off',
+                label: 'Add the sign-off',
+                action: () => html.update((now) => `${now}<p>Kind regards</p>`),
+              },
+            ],
+          },
+        ],
+      },
+      template: `<div [style]="column"><andes-rich-text-editor aria-label="Notes with a slash menu" [slashMenu]="entries" [(value)]="html" minHeight="8rem" /></div>`,
+    };
+  },
 };

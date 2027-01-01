@@ -75,6 +75,39 @@ export function andesRichTextFindMatches(
   return matches;
 }
 
+const LETTER = /\p{Lu}|\p{Ll}|\p{Lt}/gu;
+
+/**
+ * `text` with the capitals of the word it takes the place of: all capitals stay all capitals and
+ * an initial capital is kept. Lower case, mixed capitals and text without letters leave it as
+ * typed, which is also what keeps a name like "iPhone" intact.
+ */
+function withCapitalsOf(found: string, text: string): string {
+  const letters = found.match(LETTER) ?? [];
+  const [first, ...rest] = letters.map(
+    (letter) => letter !== letter.toLowerCase(),
+  );
+  if (!first) return text;
+  if (rest.length > 0 && rest.every(Boolean)) return text.toUpperCase();
+  if (rest.some(Boolean)) return text;
+  return text.replace(/\p{L}/u, (letter) => letter.toUpperCase());
+}
+
+/** What is written over a match: as typed when the search matches case. */
+function written(
+  block: AndesRichTextBlock,
+  match: AndesRichTextMatch,
+  text: string,
+  options: AndesRichTextFindOptions,
+): string {
+  if (options.matchCase) return text;
+  const found = block.runs
+    .map((run) => run.text)
+    .join('')
+    .slice(match.from, match.to);
+  return withCapitalsOf(found, text);
+}
+
 /** The block with the match swapped for `text`, in the format of the first character replaced. */
 function replaceIn(
   block: AndesRichTextBlock,
@@ -106,11 +139,18 @@ export function andesRichTextReplaceOne(
   state: AndesRichTextState,
   match: AndesRichTextMatch,
   text: string,
+  options: AndesRichTextFindOptions = {},
 ): AndesRichTextState {
-  const blocks = state.blocks.map((block, index) =>
-    index === match.index ? replaceIn(block, match, text) : block,
+  const insert = written(
+    present(state.blocks[match.index]),
+    match,
+    text,
+    options,
   );
-  const end = { index: match.index, offset: match.from + text.length };
+  const blocks = state.blocks.map((block, index) =>
+    index === match.index ? replaceIn(block, match, insert) : block,
+  );
+  const end = { index: match.index, offset: match.from + insert.length };
   return withBlocks(state, blocks, { anchor: end, focus: end });
 }
 
@@ -119,13 +159,19 @@ export function andesRichTextReplaceAll(
   state: AndesRichTextState,
   matches: readonly AndesRichTextMatch[],
   text: string,
+  options: AndesRichTextFindOptions = {},
 ): AndesRichTextState {
   if (matches.length === 0) return state;
   const blocks = [...state.blocks];
   // From the last one back, so the offsets of those still to come stay true.
   for (let i = matches.length - 1; i >= 0; i--) {
     const match = present(matches[i]);
-    blocks[match.index] = replaceIn(present(blocks[match.index]), match, text);
+    const block = present(blocks[match.index]);
+    blocks[match.index] = replaceIn(
+      block,
+      match,
+      written(block, match, text, options),
+    );
   }
   return withBlocks(state, blocks);
 }

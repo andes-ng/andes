@@ -8,6 +8,8 @@
 :host(.andes-card) {
   display: flex;
   flex-direction: column;
+  /* The border counts inside the width the screen gives, so `max-width: 100%` really fits. */
+  box-sizing: border-box;
   /* Card-local density knob - not a global design token, so it lives here rather than in
      packages/tokens/src/theme.css. Only the root overrides it; descendants merely consume
      the cascaded value. */

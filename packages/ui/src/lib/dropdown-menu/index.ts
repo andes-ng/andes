@@ -14,6 +14,13 @@ export { AndesDropdownMenuSub } from './dropdown-menu-sub';
 export { AndesDropdownMenuSubTrigger } from './dropdown-menu-sub-trigger';
 export { AndesDropdownMenuSubContent } from './dropdown-menu-sub-content';
 export { AndesDropdownButton } from './dropdown-button';
+// The contracts and the `items` renderer a menu that opens another way (the context menu) is
+// built from.
+export { AndesDropdownMenuItems } from './dropdown-menu-items';
+export { AndesDropdownMenuRoot } from './dropdown-menu-root';
+export type { AndesDropdownMenuActivation } from './dropdown-menu-root';
+export { AndesDropdownMenuLevel } from './dropdown-menu-types';
+export type { AndesDropdownMenuSubmenuRef } from './dropdown-menu-types';
 export { isAndesDropdownMenuSubmenu } from './dropdown-menu-types';
 export type {
   AndesDropdownMenuArrow,

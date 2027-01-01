@@ -119,6 +119,10 @@ interface AndesDropdownMenuItemOption {
   readonly icon?: TemplateRef<unknown>;
   /** Trailing content - a shortcut hint, a badge. */
   readonly extra?: AndesDropdownMenuLabelValue;
+  /** A combination or sequence (`'Mod+D'`, `'F2'`) that runs the item while it is on screen. */
+  readonly shortcut?: string;
+  /** Makes the item ask twice, showing this label before the press that activates it. */
+  readonly confirmLabel?: string;
   readonly danger?: boolean;
   readonly disabled?: boolean;
   /** Extra class(es) on the item's row, for styling a single entry from the outside. */

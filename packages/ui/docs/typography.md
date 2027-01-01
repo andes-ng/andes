@@ -2,13 +2,7 @@
 
 ## Use it for
 
-Text with the library styles: headings (`andes-title`), body copy (`andes-paragraph`), inline fragments (`andes-text`) and links (`andes-link`), with truncation, copying and in-place editing. The components carry no spacing of their own: the screen spaces them, for example with a flex `gap`.
-
-An `a[andesLinkAnchor]` inside `andes-link` is the anchor the link draws, so the application's router drives it; the address then belongs to that anchor, not to `href`, `target`, `rel`, `download` or `external` on the link.
-
-With `editable`, `validate` checks a changed draft before it is saved and may return a promise; `openOnDoubleClick` adds a double click on the text to the other triggers.
-
-A cut text with `ellipsis.tooltip` takes the focus, and its popup is an `andes-tooltip`: Escape closes it and the pointer can move onto it.
+Headings, body copy, inline text and links with the library styles, with truncation, copying and in-place editing.
 
 ## Not for
 

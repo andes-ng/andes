@@ -67,7 +67,7 @@ export function resolveStory(
     props: result.props ?? {},
     // `@storybook/angular` adds the meta's own component to the story's module itself.
     imports: [
-      meta.component as Type<unknown>,
+      ...(meta.component ? [meta.component as Type<unknown>] : []),
       ...(result.moduleMetadata?.imports ?? []),
     ],
     providers: result.moduleMetadata?.providers ?? [],

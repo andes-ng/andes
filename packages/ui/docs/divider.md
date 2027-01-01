@@ -107,4 +107,4 @@ type AndesDividerVariant = 'solid' | 'dashed' | 'dotted';
 
 ## Tokens it reads
 
-`--andes-color-border`, `--andes-color-foreground`, `--andes-color-muted-foreground`, `--andes-divider-color`, `--andes-divider-margin`, `--andes-divider-offset`, `--andes-divider-text-gap`, `--andes-divider-thickness`, `--andes-font-family`, `--andes-font-weight-medium`, `--andes-px-1`, `--andes-size-1`, `--andes-size-2`, `--andes-size-3`, `--andes-size-4`, `--andes-size-6`, `--andes-text-font-size`, `--andes-text-line-height`
+`--andes-color-border`, `--andes-color-foreground`, `--andes-color-muted-foreground`, `--andes-divider-color`, `--andes-divider-margin`, `--andes-divider-offset`, `--andes-divider-text-gap`, `--andes-divider-thickness`, `--andes-font-family`, `--andes-font-weight-medium`, `--andes-font-weight-regular`, `--andes-px-1`, `--andes-size-1`, `--andes-size-2`, `--andes-size-3`, `--andes-size-4`, `--andes-size-6`, `--andes-text-font-size`, `--andes-text-line-height`

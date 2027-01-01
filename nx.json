@@ -97,7 +97,7 @@
         "projects": ["tokens", "primitives", "ui", "testing"],
         "projectsRelationship": "fixed",
         "releaseTag": { "pattern": "v{version}" },
-        "versionPlans": true,
+        "versionPlans": { "ignorePatternsForPlanCheck": ["**/CHANGELOG.md"] },
         "changelog": { "projectChangelogs": true }
       }
     },

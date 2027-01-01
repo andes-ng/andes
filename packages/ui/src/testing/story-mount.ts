@@ -99,6 +99,14 @@ export function mountStory(resolved: ResolvedStory) {
   return fixture;
 }
 
+/**
+ * Time limit for a test that drives every trigger and button of a story. Its work grows with what
+ * the story draws, a dozen overlays opened and closed in turn, so the limit for a single behavior
+ * is too short for it on a busy machine. A run that is cut off also leaves overlays behind that
+ * fail the test after it.
+ */
+export const STORY_DRIVE_TIMEOUT = 60_000;
+
 export const asModule = (module: unknown) => module as StoryModule;
 
 export const storiesOf = (module: StoryModule) =>

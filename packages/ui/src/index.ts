@@ -161,4 +161,4 @@ export * from './lib/tree-select';
 
 export * from './lib/upload';
 
-// @slot watermark
+export * from './lib/watermark';

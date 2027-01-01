@@ -173,6 +173,7 @@ const TEMPLATES: Record<string, string> = {
   toast: `<andes-toast-viewport />`,
   tree: `<andes-tree [nodes]="[{ key: 'a', title: 'A' }]" /><andes-tree-select [nodes]="[{ key: 'a', title: 'A' }]" />`,
   upload: `<andes-upload><andes-button>u</andes-button></andes-upload><andes-upload-dragger />`,
+  watermark: `<andes-watermark content="c" [print]="true"><p>x</p></andes-watermark><div andesWatermarkInherit></div>`,
 };
 
 /** Runs `render` without the globals a server process should not be relied on to have. */

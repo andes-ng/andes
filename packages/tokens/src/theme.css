@@ -288,6 +288,7 @@
   --andes-size-96: 24rem;
   --andes-size-112: 28rem;
   --andes-size-128: 32rem;
+  --andes-size-144: 36rem;
   --andes-size-160: 40rem;
 
   /* Lengths that stay in device-independent pixels whatever the root font size: hairlines,

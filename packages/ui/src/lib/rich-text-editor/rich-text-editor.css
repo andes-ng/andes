@@ -1476,7 +1476,7 @@ tr[data-each] .andes-rte__cell {
 }
 
 .andes-rte__gallery-scroll {
-  --_gallery-height: 36rem;
+  --_gallery-height: var(--andes-size-144, 36rem);
 
   max-height: min(60vh, var(--_gallery-height));
 }

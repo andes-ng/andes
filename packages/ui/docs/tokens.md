@@ -184,6 +184,7 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-size-96` | `24rem` |
 | `--andes-size-112` | `28rem` |
 | `--andes-size-128` | `32rem` |
+| `--andes-size-144` | `36rem` |
 | `--andes-size-160` | `40rem` |
 | `--andes-px-0-25` | `0.25px` |
 | `--andes-px-0-5` | `0.5px` |

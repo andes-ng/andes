@@ -150,6 +150,8 @@ const TEMPLATES: Record<string, string> = {
   qrCode: `<andes-qr-code value="andes" />`,
   radio: `<andes-radio-group><andes-radio value="a">A</andes-radio></andes-radio-group>`,
   rate: `<andes-rate />`,
+  result: `<andes-result status="success" title="T" subTitle="S"><span slot="extra">x</span>B</andes-result>
+    <andes-result status="404" /><andes-result [icon]="false" />`,
   scrollArea: `<andes-scroll-area>x</andes-scroll-area>
     <andes-scroll-area restoreKey="sections" stickToBottom showScrollButton="bottom">x</andes-scroll-area>`,
   segmented: `<andes-segmented [options]="['a', 'b']" />

@@ -6,6 +6,7 @@ import {
   NATIVE_CONTROLS,
   resolveStory,
   storiesOf,
+  STORY_DRIVE_TIMEOUT,
   type AnyStory,
 } from '../../testing/story-mount';
 import * as overviewStories from './popconfirm-1-overview.stories';
@@ -155,71 +156,75 @@ describe.each(modules)('Popconfirm stories: %s', (_, module) => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
 
-    it('renders with every component it uses imported, and every trigger and button works', async () => {
-      const fixture = mountStory(
-        resolveStory(module.default, story as AnyStory),
-      );
-      const root: HTMLElement = fixture.nativeElement;
-      const settle = async (ms = 50) => {
-        fixture.detectChanges();
-        await vi.advanceTimersByTimeAsync(ms);
-        fixture.detectChanges();
-      };
-      let drawn = panelDrawn();
+    it(
+      'renders with every component it uses imported, and every trigger and button works',
+      async () => {
+        const fixture = mountStory(
+          resolveStory(module.default, story as AnyStory),
+        );
+        const root: HTMLElement = fixture.nativeElement;
+        const settle = async (ms = 50) => {
+          fixture.detectChanges();
+          await vi.advanceTimersByTimeAsync(ms);
+          fixture.detectChanges();
+        };
+        let drawn = panelDrawn();
 
-      for (const trigger of Array.from(root.querySelectorAll(TRIGGERS))) {
-        const target = trigger as HTMLElement;
-        for (const [type, wait] of [
-          ['mouseenter', 900],
-          ['mouseleave', 1200],
-          ['focusin', 50],
-          ['focusout', 50],
-          ['contextmenu', 50],
-          ['click', 50],
-        ] as const) {
-          target.dispatchEvent(
-            type.startsWith('focus')
-              ? new FocusEvent(type, { bubbles: true })
-              : new MouseEvent(type, { bubbles: true, cancelable: true }),
-          );
-          await settle(wait);
-          await settle(0);
-          drawn ||= panelDrawn();
-          if (type === 'click') {
-            // Answer the question both ways: the first button, then the last, reopening between.
-            for (const which of ['first', 'last'] as const) {
-              const buttons = Array.from(
-                document.querySelectorAll(`${PANEL} andes-button`),
-              );
-              const button = which === 'first' ? buttons[0] : buttons.at(-1);
-              (button as HTMLElement | undefined)?.click();
-              await settle(2500);
-              target.dispatchEvent(
-                new MouseEvent('click', { bubbles: true, cancelable: true }),
-              );
-              await settle();
+        for (const trigger of Array.from(root.querySelectorAll(TRIGGERS))) {
+          const target = trigger as HTMLElement;
+          for (const [type, wait] of [
+            ['mouseenter', 900],
+            ['mouseleave', 1200],
+            ['focusin', 50],
+            ['focusout', 50],
+            ['contextmenu', 50],
+            ['click', 50],
+          ] as const) {
+            target.dispatchEvent(
+              type.startsWith('focus')
+                ? new FocusEvent(type, { bubbles: true })
+                : new MouseEvent(type, { bubbles: true, cancelable: true }),
+            );
+            await settle(wait);
+            await settle(0);
+            drawn ||= panelDrawn();
+            if (type === 'click') {
+              // Answer the question both ways: the first button, then the last, reopening between.
+              for (const which of ['first', 'last'] as const) {
+                const buttons = Array.from(
+                  document.querySelectorAll(`${PANEL} andes-button`),
+                );
+                const button = which === 'first' ? buttons[0] : buttons.at(-1);
+                (button as HTMLElement | undefined)?.click();
+                await settle(2500);
+                target.dispatchEvent(
+                  new MouseEvent('click', { bubbles: true, cancelable: true }),
+                );
+                await settle();
+              }
             }
+            press('Escape');
+            await settle(300);
           }
-          press('Escape');
-          await settle(300);
         }
-      }
-      // Controls that are not triggers: the demo's own buttons and switches.
-      for (const control of Array.from(
-        root.querySelectorAll(
-          'andes-button:not([andespopconfirmtrigger]):not([andespopovertrigger]), [role="switch"]',
-        ),
-      )) {
-        if (control.hasAttribute('disabled')) {
-          continue;
+        // Controls that are not triggers: the demo's own buttons and switches.
+        for (const control of Array.from(
+          root.querySelectorAll(
+            'andes-button:not([andespopconfirmtrigger]):not([andespopovertrigger]), [role="switch"]',
+          ),
+        )) {
+          if (control.hasAttribute('disabled')) {
+            continue;
+          }
+          (control as HTMLElement).click();
+          await settle(2500);
+          drawn ||= panelDrawn();
         }
-        (control as HTMLElement).click();
-        await settle(2500);
-        drawn ||= panelDrawn();
-      }
 
-      expect(drawn).toBe(!NEVER_OPENS.has((story as AnyStory).name ?? ''));
-    }, 15000);
+        expect(drawn).toBe(!NEVER_OPENS.has((story as AnyStory).name ?? ''));
+      },
+      STORY_DRIVE_TIMEOUT,
+    );
   });
 });
 

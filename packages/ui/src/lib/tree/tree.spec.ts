@@ -26,6 +26,9 @@ import type {
   AndesTreeSelectEvent,
   AndesTreeStyles,
 } from './tree-types';
+// Imported here and not inside its test: loading the whole package counts against a test's time
+// limit, and it takes longer with every component the library gains.
+import * as barrel from '../../index';
 import { must } from '../../testing/must';
 import { resolveLiteralVars } from '../../testing/resolve-literals';
 
@@ -2793,8 +2796,7 @@ describe('AndesTree', () => {
     });
   });
 
-  it('is exported from the package entry point', async () => {
-    const barrel = await import('../../index');
+  it('is exported from the package entry point', () => {
     expect(barrel.AndesTree).toBe(AndesTree);
     expect(barrel.andesGetTreePath).toBeTypeOf('function');
     expect(barrel.andesMoveTreeNode).toBeTypeOf('function');

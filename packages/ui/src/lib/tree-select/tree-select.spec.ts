@@ -22,6 +22,9 @@ import type {
   AndesTreeSelectValue,
   AndesTreeSelectVariant,
 } from './tree-select-types';
+// Imported here and not inside its test: loading the whole package counts against a test's time
+// limit, and it takes longer with every component the library gains.
+import * as barrel from '../../index';
 import { must } from '../../testing/must';
 import { resolveLiteralVars } from '../../testing/resolve-literals';
 import { readLibFile } from '../../testing/source-file';
@@ -1521,8 +1524,7 @@ describe('AndesTreeSelect', () => {
     });
   });
 
-  it('is exported from the package entry point', async () => {
-    const barrel = await import('../../index');
+  it('is exported from the package entry point', () => {
     expect(barrel.AndesTreeSelect).toBe(AndesTreeSelect);
   });
 });

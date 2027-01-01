@@ -7,7 +7,7 @@ import {
   type AndesOverlayConfig,
   type AndesOverlaySide,
 } from '@andes-ng/primitives';
-import { NgTemplateOutlet } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -23,6 +23,7 @@ import {
   TemplateRef,
   untracked,
   viewChild,
+  PLATFORM_ID,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import clsx from 'clsx';
@@ -207,6 +208,7 @@ export class AndesHoverCard {
     return offset == null ? null : `${offset}px`;
   });
 
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private positionObserver: MutationObserver | null = null;
   private layoutObserver: ResizeObserver | null = null;
 
@@ -359,8 +361,11 @@ export class AndesHoverCard {
   }
 
   private onOpened(): void {
-    this.observePosition();
-    this.observeLayout();
+    // A server renders the card but lays nothing out, so there is nothing to measure there.
+    if (this.browser) {
+      this.observePosition();
+      this.observeLayout();
+    }
     if (!this.open()) {
       this.open.set(true);
     }

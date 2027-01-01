@@ -13,32 +13,28 @@
 .andes-hover-card {
   position: relative;
   box-sizing: border-box;
-  width: var(--andes-hover-card-width, 16rem);
-  max-width: min(var(--andes-hover-card-max-width, 24rem), calc(100vw - 1rem));
+  width: var(--andes-hover-card-width, var(--andes-size-64, 16rem));
+  max-width: min(
+    var(--andes-hover-card-max-width, var(--andes-size-96, 24rem)),
+    calc(100vw - var(--andes-size-4, 1rem))
+  );
   padding: var(--andes-hover-card-padding, var(--andes-space-4, 1rem));
   --_andes-hover-card-edge: var(
     --andes-hover-card-border-color,
-    var(--andes-color-border, #e2e8f0)
+    var(--andes-color-border)
   );
 
-  border: 1px solid var(--_andes-hover-card-edge);
+  border: var(--andes-px-1, 1px) solid var(--_andes-hover-card-edge);
   border-radius: var(--andes-hover-card-radius, var(--andes-radius-lg, 0.5rem));
   background-color: var(
     --andes-hover-card-background,
-    var(--andes-color-popover, #fff)
+    var(--andes-color-popover)
   );
   color: var(
     --andes-hover-card-foreground,
-    var(--andes-color-popover-foreground, #0f172a)
+    var(--andes-color-popover-foreground)
   );
-  box-shadow: var(
-    --andes-hover-card-shadow,
-    var(
-      --andes-shadow-md,
-      0 4px 6px -1px rgb(0 0 0 / 10%),
-      0 2px 4px -2px rgb(0 0 0 / 10%)
-    )
-  );
+  box-shadow: var(--andes-hover-card-shadow, var(--andes-shadow-md));
   font-family: var(--andes-font-family), sans-serif;
   font-size: var(--andes-text-font-size, 0.875rem);
   line-height: var(--andes-text-line-height, 1.375rem);
@@ -49,6 +45,11 @@
     var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 }
 
+.andes-hover-card:focus-visible {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
+}
+
 .andes-hover-card__body {
   display: block;
   min-width: 0;
@@ -57,25 +58,28 @@
 /* Entry: a fade plus a 4px drift away from the trigger - the card starts nudged toward the
    side it is anchored to and settles into place. No scale, so text never resamples mid-way. */
 .andes-hover-card[data-side='bottom'] {
-  --andes-hover-card-drift: 0 -4px;
+  --andes-hover-card-drift: 0 calc(-1 * var(--andes-px-4, 4px));
 }
 
 .andes-hover-card[data-side='top'] {
-  --andes-hover-card-drift: 0 4px;
+  --andes-hover-card-drift: 0 var(--andes-px-4, 4px);
 }
 
 .andes-hover-card[data-side='left'] {
-  --andes-hover-card-drift: 4px 0;
+  --andes-hover-card-drift: var(--andes-px-4, 4px) 0;
 }
 
 .andes-hover-card[data-side='right'] {
-  --andes-hover-card-drift: -4px 0;
+  --andes-hover-card-drift: calc(-1 * var(--andes-px-4, 4px)) 0;
 }
 
 @keyframes andes-hover-card-in {
   from {
     opacity: 0;
-    translate: var(--andes-hover-card-drift, 0 -4px);
+    translate: var(
+      --andes-hover-card-drift,
+      0 calc(-1 * var(--andes-px-4, 4px))
+    );
   }
   to {
     opacity: 1;
@@ -103,7 +107,10 @@
   }
   to {
     opacity: 0;
-    translate: var(--andes-hover-card-drift, 0 -4px);
+    translate: var(
+      --andes-hover-card-drift,
+      0 calc(-1 * var(--andes-px-4, 4px))
+    );
   }
 }
 
@@ -132,25 +139,25 @@
 .andes-hover-card[data-side='bottom'] > .andes-hover-card__bridge {
   inset-block-end: 100%;
   inset-inline: 0;
-  block-size: var(--andes-hover-card-bridge, 9px);
+  block-size: var(--andes-hover-card-bridge, var(--andes-px-9, 9px));
 }
 
 .andes-hover-card[data-side='top'] > .andes-hover-card__bridge {
   inset-block-start: 100%;
   inset-inline: 0;
-  block-size: var(--andes-hover-card-bridge, 9px);
+  block-size: var(--andes-hover-card-bridge, var(--andes-px-9, 9px));
 }
 
 .andes-hover-card[data-side='left'] > .andes-hover-card__bridge {
   left: 100%;
   inset-block: 0;
-  inline-size: var(--andes-hover-card-bridge, 9px);
+  inline-size: var(--andes-hover-card-bridge, var(--andes-px-9, 9px));
 }
 
 .andes-hover-card[data-side='right'] > .andes-hover-card__bridge {
   right: 100%;
   inset-block: 0;
-  inline-size: var(--andes-hover-card-bridge, 9px);
+  inline-size: var(--andes-hover-card-bridge, var(--andes-px-9, 9px));
 }
 
 /*
@@ -163,39 +170,43 @@
 .andes-hover-card__arrow {
   position: absolute;
   box-sizing: border-box;
-  width: 8px;
-  height: 8px;
+  width: var(--andes-px-8, 8px);
+  height: var(--andes-px-8, 8px);
   background-color: inherit;
   rotate: 45deg;
   pointer-events: none;
 }
 
 .andes-hover-card[data-side='bottom'] > .andes-hover-card__arrow {
-  top: -5px;
-  left: calc(var(--andes-hover-card-arrow-offset, 50%) - 5px);
-  border-top: 1px solid var(--_andes-hover-card-edge);
-  border-left: 1px solid var(--_andes-hover-card-edge);
+  top: calc(-1 * var(--andes-px-5, 5px));
+  left: calc(
+    var(--andes-hover-card-arrow-offset, 50%) - var(--andes-px-5, 5px)
+  );
+  border-top: var(--andes-px-1, 1px) solid var(--_andes-hover-card-edge);
+  border-left: var(--andes-px-1, 1px) solid var(--_andes-hover-card-edge);
 }
 
 .andes-hover-card[data-side='top'] > .andes-hover-card__arrow {
-  bottom: -5px;
-  left: calc(var(--andes-hover-card-arrow-offset, 50%) - 5px);
-  border-right: 1px solid var(--_andes-hover-card-edge);
-  border-bottom: 1px solid var(--_andes-hover-card-edge);
+  bottom: calc(-1 * var(--andes-px-5, 5px));
+  left: calc(
+    var(--andes-hover-card-arrow-offset, 50%) - var(--andes-px-5, 5px)
+  );
+  border-right: var(--andes-px-1, 1px) solid var(--_andes-hover-card-edge);
+  border-bottom: var(--andes-px-1, 1px) solid var(--_andes-hover-card-edge);
 }
 
 .andes-hover-card[data-side='left'] > .andes-hover-card__arrow {
-  right: -5px;
-  top: calc(var(--andes-hover-card-arrow-offset, 50%) - 5px);
-  border-top: 1px solid var(--_andes-hover-card-edge);
-  border-right: 1px solid var(--_andes-hover-card-edge);
+  right: calc(-1 * var(--andes-px-5, 5px));
+  top: calc(var(--andes-hover-card-arrow-offset, 50%) - var(--andes-px-5, 5px));
+  border-top: var(--andes-px-1, 1px) solid var(--_andes-hover-card-edge);
+  border-right: var(--andes-px-1, 1px) solid var(--_andes-hover-card-edge);
 }
 
 .andes-hover-card[data-side='right'] > .andes-hover-card__arrow {
-  left: -5px;
-  top: calc(var(--andes-hover-card-arrow-offset, 50%) - 5px);
-  border-bottom: 1px solid var(--_andes-hover-card-edge);
-  border-left: 1px solid var(--_andes-hover-card-edge);
+  left: calc(-1 * var(--andes-px-5, 5px));
+  top: calc(var(--andes-hover-card-arrow-offset, 50%) - var(--andes-px-5, 5px));
+  border-bottom: var(--andes-px-1, 1px) solid var(--_andes-hover-card-edge);
+  border-left: var(--andes-px-1, 1px) solid var(--_andes-hover-card-edge);
 }
 
 /* Forced-colors mode drops box-shadow and background images; the border still draws the edge. */

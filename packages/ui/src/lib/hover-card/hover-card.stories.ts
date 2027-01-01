@@ -1,7 +1,7 @@
 import { booleanAttribute, Component, input, signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
-import { AndesButton } from '../button/button';
+import { AndesButton } from '../button';
 import { AndesHoverCard } from './hover-card';
 import { AndesHoverCardContent } from './hover-card-content';
 import { ANDES_HOVER_CARD_PLACEMENTS } from './hover-card-placement';

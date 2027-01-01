@@ -830,7 +830,9 @@ describe('AndesHoverCard', () => {
         'utf8',
       );
       expect(css).toContain('--andes-shadow-md');
-      expect(css).toContain('1px solid var(--_andes-hover-card-edge)');
+      expect(css).toContain(
+        'var(--andes-px-1, 1px) solid var(--_andes-hover-card-edge)',
+      );
     });
 
     it('has an invisible bridge as long as the gap', () => {
@@ -894,7 +896,7 @@ describe('AndesHoverCard', () => {
         'var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1))',
       );
       const drifts = [...css.matchAll(/--andes-hover-card-drift: ([^;]+);/g)]
-        .flatMap((m) => m[1].match(/-?\d+px/g) ?? [])
+        .flatMap((m) => (m[1] ?? '').match(/-?\d+px/g) ?? [])
         .map((px) => Math.abs(Number.parseInt(px, 10)));
       expect(drifts.length).toBeGreaterThan(0);
       expect(Math.max(...drifts)).toBeLessThanOrEqual(4);

@@ -16,7 +16,7 @@ Depends on (must be on main first): none. Andes parts to reuse: button, input, t
 - [x] Action list
 - [x] Mobile filters
 - [x] Snap points
-- [ ] Sheet: order detail, edit with validation and unsaved-changes guard and cart are done; filters is missing
+- [x] Sheet: order detail, edit with validation and unsaved-changes guard, cart and filters
 
 ## Motion
 
@@ -34,4 +34,4 @@ Depends on (must be on main first): none. Andes parts to reuse: button, input, t
 
 ## Next step
 
-Bring the branch up to date with main; Sheet still lacks a filters example.
+Owner review.

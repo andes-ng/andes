@@ -31,7 +31,19 @@
             [ngTemplateOutlet]="fastPreviousIcon() ?? doubleChevronLeft"
           />
         </button>
-        }
+        } @if (navigator()) {
+        <andes-button
+          class="andes-calendar__nav-button"
+          data-slot="calendar-previous"
+          variant="ghost"
+          size="icon"
+          [aria-label]="previousLabel()"
+          [disabled]="!canGoPrevious()"
+          (click)="goToPrevious()"
+        >
+          <ng-container [ngTemplateOutlet]="previousIcon() ?? chevronLeft" />
+        </andes-button>
+        } @else {
         <button
           type="button"
           class="andes-calendar__nav"
@@ -42,7 +54,7 @@
         >
           <ng-container [ngTemplateOutlet]="previousIcon() ?? chevronLeft" />
         </button>
-        } @else {
+        } } @else {
         <span
           class="andes-calendar__nav-spacer"
           [class.andes-calendar__nav-spacer--single]="!showFastNav()"
@@ -58,7 +70,28 @@
           [ngTemplateOutlet]="captionDropdowns"
           [ngTemplateOutletContext]="{ $implicit: panel.index }"
         />
-        } @if (last) {
+        } @if (first && todayShown()) {
+        <andes-button
+          class="andes-calendar__today"
+          data-slot="calendar-today"
+          variant="outline"
+          [disabled]="isDisabled()"
+          (click)="goToToday()"
+          >{{ todayLabel() }}</andes-button
+        >
+        } @if (last) { @if (navigator()) {
+        <andes-button
+          class="andes-calendar__nav-button"
+          data-slot="calendar-next"
+          variant="ghost"
+          size="icon"
+          [aria-label]="nextLabel()"
+          [disabled]="!canGoNext()"
+          (click)="goToNext()"
+        >
+          <ng-container [ngTemplateOutlet]="nextIcon() ?? chevronRight" />
+        </andes-button>
+        } @else {
         <button
           type="button"
           class="andes-calendar__nav"
@@ -69,7 +102,7 @@
         >
           <ng-container [ngTemplateOutlet]="nextIcon() ?? chevronRight" />
         </button>
-        @if (showFastNav()) {
+        } @if (showFastNav()) {
         <button
           type="button"
           class="andes-calendar__nav"
@@ -323,6 +356,7 @@
     [attr.data-date]="cell.key"
     [attr.data-outside]="cell.outside || null"
     [attr.data-today]="cell.isToday || null"
+    [attr.data-marked]="cell.marked || null"
     [attr.data-selected]="cell.selected || null"
     [attr.data-in-range]="cell.inRange || null"
     [attr.data-in-preview]="cell.inPreview || null"

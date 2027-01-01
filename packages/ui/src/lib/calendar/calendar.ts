@@ -28,8 +28,14 @@ import {
   lucideChevronsRight,
 } from '@ng-icons/lucide';
 
+import { AndesButton } from '../button';
 import { AndesSelect } from '../select';
 import { andesNameWithVisibleText } from '../visible-text';
+
+import {
+  andesResolveHighlight,
+  type AndesCalendarHighlight,
+} from './calendar-highlight';
 
 import {
   addDays,
@@ -130,6 +136,10 @@ export type AndesDateDisabledFn = (
 ) => boolean;
 
 /** A cell with its rendered state resolved. Day cells and month/quarter/year cells share it. */
+/** A day to mark with a dot (`AndesCalendar` `marks`): the date, or the date and how many. */
+export type AndesCalendarMark =
+  Date | { readonly date: Date; readonly count?: number };
+
 export interface AndesCalendarCell extends AndesCalendarDay {
   /** Which grid the cell belongs to. */
   readonly view: AndesCalendarView;
@@ -151,6 +161,10 @@ export interface AndesCalendarCell extends AndesCalendarDay {
   readonly previewEnd: boolean;
   /** Today — or, in the period views, the current month/quarter/year. */
   readonly isToday: boolean;
+  /** Inside the days `highlight` marks (day cells only). */
+  readonly highlighted: boolean;
+  /** Listed in `marks` (day cells only). */
+  readonly marked: boolean;
   /** Out of `min`/`max` bounds, rejected by `dateDisabled`, or the whole calendar is disabled. */
   readonly disabled: boolean;
   /** The single cell holding `tabindex="0"` (roving tabindex). */
@@ -317,6 +331,28 @@ const PARENT_VIEW: Readonly<
  * full-page event calendar via `fullscreen` + `cellTemplate`) is a legitimate use
  * that should not have to fight a popover.
  *
+ * ## Modes
+ *
+ * One component, three ways to use it:
+ *
+ * - **Selection**: `mode` (`single`, `range`, `multiple`) with `value`, `min`, `max`, `dateDisabled`
+ *   and `picker`; the bands of a range and its preview are drawn behind the day chips.
+ * - **Panel**: the calendar as a surface of its own (`fullscreen`, `cellTemplate`, `headerTemplate`,
+ *   `monthCount`, `captionLayout`), what the date picker puts in its popover.
+ * - **Navigator**: `navigator` turns it into the small calendar beside a bigger view (a
+ *   schedule, an agenda). Its inputs: `navigator`, `showToday` (on by default in this mode),
+ *   `todayLabel`, `date` (two-way: the day the bigger view shows), `highlight` (`day`, `week`,
+ *   `month` or a range: the days that view shows, drawn as one band with the chips), `marks` (days
+ *   with events, a dot under the number, a bar for several) and `markedLabel`. The navigator mode
+ *   keeps the chips of the other modes: the same rounded square, no circles.
+ *
+ * ## Styling
+ *
+ * Hooks, read with a fallback: `--andes-calendar-chip-radius` (the radius of every day chip),
+ * `--andes-calendar-band-radius` (the corners of a band; the chip radius by default, so they never
+ * differ) and `--andes-calendar-mark-color` (the dot of a mark: the accent, and the color of text on
+ * the accent over a filled chip).
+ *
  * ## Grids
  *
  * `picker` sets what is selected — a day, a week, a month, a quarter or a year —
@@ -353,7 +389,7 @@ const PARENT_VIEW: Readonly<
       lucideChevronsRight,
     }),
   ],
-  imports: [NgIcon, AndesSelect, NgTemplateOutlet],
+  imports: [NgIcon, AndesButton, AndesSelect, NgTemplateOutlet],
   templateUrl: './calendar.html',
   styleUrl: './calendar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -543,6 +579,49 @@ export class AndesCalendar {
   });
 
   /**
+   * The date a bigger view beside the calendar is showing, two-way: bind the same field to this
+   * and to that view and the calendar is its navigator. In `single`
+   * mode a date given here becomes the selected day (and the month on show follows it), and
+   * picking a day writes it back. Left `null`, the calendar behaves as it does without it.
+   */
+  readonly date = model<Date | null>(null);
+
+  /**
+   * Marks the days the bigger view shows, behind the day cells: `week` the week of `date`,
+   * `month` its month, `day` the day, or a range of dates. In navigator mode beside a week view
+   * highlights the week it is showing. Nothing is marked when unset.
+   */
+  readonly highlight = input<AndesCalendarHighlight>(null);
+
+  /**
+   * Navigator mode, the small calendar beside a bigger view: a bold title on the left, the arrows and a
+   * `Today` button on the right (all the library's buttons at their default size), larger day chips
+   * (the same rounded square as in the other modes), a filled selected day and a dot under the days in `marks`. The year arrows give
+   * way. Off by default: the calendar keeps its compact picker look.
+   */
+  readonly navigator = input(false, { transform: booleanAttribute });
+
+  /** Shows a `Today` button in the header (always on in `navigator` mode unless set to `false`). */
+  readonly showToday = input<boolean | undefined, unknown>(undefined, {
+    transform: (value: unknown) =>
+      value === undefined || value === null
+        ? undefined
+        : booleanAttribute(value),
+  });
+
+  /** The text of the `Today` button. */
+  readonly todayLabel = input('Today');
+
+  /**
+   * Days to mark with a dot under the number, such as the days that hold events. Dates, or
+   * `{ date, count }`; a day with `count` above one gets a longer dot.
+   */
+  readonly marks = input<readonly AndesCalendarMark[]>([]);
+
+  /** Said after the date of a marked day, for assistive technology. */
+  readonly markedLabel = input('has events');
+
+  /**
    * The month on show, controlled: the calendar shows the month holding this date (the
    * first of several, with `numberOfMonths`) and goes back to it whenever it changes.
    * Pair it with `monthChange` - `[(month)]` - to follow the user's navigation; left
@@ -670,6 +749,15 @@ export class AndesCalendar {
 
   private readonly selectedDate = computed(() =>
     this.mode() === 'single' ? coerceDate(this.value()) : null,
+  );
+
+  /** The days `highlight` marks, around `date` (or the selected day). */
+  private readonly highlightedSpan = computed(() =>
+    andesResolveHighlight(
+      this.highlight(),
+      this.selectedDate() ?? coerceDate(this.date()),
+      this.weekStartsOn(),
+    ),
   );
 
   private readonly selectedRange = computed(() =>
@@ -850,8 +938,28 @@ export class AndesCalendar {
    * same job, so they give way to it and leave the room to the two selects.
    */
   protected readonly showFastNav = computed(
-    () => !(this.view() === 'date' && this.yearDropdown()),
+    () => !this.navigator() && !(this.view() === 'date' && this.yearDropdown()),
   );
+
+  /** Whether the `Today` button is drawn. */
+  protected readonly todayShown = computed(
+    () => this.showToday() ?? this.navigator(),
+  );
+
+  /** The marked days by key, with how many each holds. */
+  private readonly markCounts = computed(() => {
+    const counts = new Map<string, number>();
+    for (const mark of this.marks()) {
+      const date = coerceDate(mark instanceof Date ? mark : mark?.date);
+      if (date) {
+        const key = toDateKey(date);
+        const count =
+          mark instanceof Date ? 1 : Math.max(1, Math.trunc(mark.count ?? 1));
+        counts.set(key, (counts.get(key) ?? 0) + count);
+      }
+    }
+    return counts;
+  });
 
   /** Whether the header shows a year select (`captionLayout`). */
   protected readonly yearDropdown = computed(
@@ -965,32 +1073,105 @@ export class AndesCalendar {
         month,
         caption,
         gridLabel: this.ariaLabel() ?? caption,
-        rows: buildCalendarWeeks(month, weekStartsOn, this.fixedWeeks()).map(
-          (week) => ({
-            key: week.key,
-            weekNumber:
-              this.showWeekNumbers() && week.days[0] !== undefined
-                ? weekOfYear(week.days[0].date, weekStartsOn).week
-                : null,
-            cells: week.days.map((day) =>
-              day.outside && hideOutside
-                ? null
-                : this.resolveCell(
-                    day,
-                    'date',
-                    String(day.dayOfMonth),
-                    // A locale may write the label in other digits than the cell shows.
-                    andesNameWithVisibleText(
-                      formatDayLabel(day.date, locale),
+        rows: this.shapeBands(
+          buildCalendarWeeks(month, weekStartsOn, this.fixedWeeks()).map(
+            (week) => ({
+              key: week.key,
+              weekNumber:
+                this.showWeekNumbers() && week.days[0] !== undefined
+                  ? weekOfYear(week.days[0].date, weekStartsOn).week
+                  : null,
+              cells: week.days.map((day) =>
+                day.outside && hideOutside
+                  ? null
+                  : this.resolveCell(
+                      day,
+                      'date',
                       String(day.dayOfMonth),
+                      // A locale may write the label in other digits than the cell shows.
+                      andesNameWithVisibleText(
+                        formatDayLabel(day.date, locale),
+                        String(day.dayOfMonth),
+                      ),
                     ),
-                  ),
-            ),
-          }),
+              ),
+            }),
+          ),
         ),
       };
     });
   });
+
+  /**
+   * The bands (highlight, range, preview) as one shape: a cell with a banded neighbour above or
+   * below reaches that edge, and a corner is rounded only where the cell has no banded neighbour
+   * in either direction that meets at it. So days that touch, in a row or from one row to the
+   * next, are one block with rounded corners on its outline only. Left and right are the cell
+   * before and after it in the row, which is what start and end mean in right-to-left.
+   */
+  private shapeBands(rows: readonly CellRow[]): readonly CellRow[] {
+    const range = this.selectedRange();
+    const complete = !!range?.start && !!range.end;
+    const banded = (cell: AndesCalendarCell | null | undefined): boolean =>
+      !!cell &&
+      (cell.highlighted ||
+        cell.inRange ||
+        cell.inPreview ||
+        cell.previewStart ||
+        cell.previewEnd ||
+        (complete && (cell.rangeStart || cell.rangeEnd)));
+    const member = (cell: AndesCalendarCell | null): boolean =>
+      !!cell && (cell.highlighted || cell.inRange || cell.inPreview);
+    const boundary = (cell: AndesCalendarCell): boolean =>
+      (complete && (cell.rangeStart || cell.rangeEnd)) ||
+      cell.previewStart ||
+      cell.previewEnd;
+    return rows.map((row, r) => ({
+      ...row,
+      cells: row.cells.map((cell, c) => {
+        if (!cell) {
+          return cell;
+        }
+        const start = banded(row.cells[c - 1]);
+        const end = banded(row.cells[c + 1]);
+        if (!member(cell)) {
+          // The first day of a range with no band after it in its row, or its last day with none
+          // before it, is a chip with no stub of band beside it: the range goes on in another row.
+          const first = cell.rangeStart || cell.previewStart;
+          const last = cell.rangeEnd || cell.previewEnd;
+          const stub =
+            boundary(cell) && !(first && last) && (first ? !end : !start);
+          return stub
+            ? {
+                ...cell,
+                classes: `${cell.classes} andes-calendar__day--no-band`,
+              }
+            : cell;
+        }
+        const up = banded(rows[r - 1]?.cells[c]);
+        const down = banded(rows[r + 1]?.cells[c]);
+        const highlightStart = cell.classes.includes(
+          'andes-calendar__day--highlight-start',
+        );
+        const highlightEnd = cell.classes.includes(
+          'andes-calendar__day--highlight-end',
+        );
+        // Only the true ends of a band are rounded, and only where the band does not go on up or
+        // down; a row break is square. A band's end is as round as the chip at it.
+        const shape = [
+          up && 'andes-calendar__day--band-up',
+          down && 'andes-calendar__day--band-down',
+          highlightStart && !up && 'andes-calendar__day--band-ts',
+          highlightEnd && !up && 'andes-calendar__day--band-te',
+          highlightStart && !down && 'andes-calendar__day--band-bs',
+          highlightEnd && !down && 'andes-calendar__day--band-be',
+        ]
+          .filter(Boolean)
+          .join(' ');
+        return { ...cell, classes: `${cell.classes} ${shape}`.trim() };
+      }),
+    }));
+  }
 
   /** The month / quarter / year grid, as rows of cells. */
   protected readonly periodRows = computed<readonly CellRow[]>(() => {
@@ -1173,6 +1354,7 @@ export class AndesCalendar {
     clsx(
       'andes-calendar',
       this.fullscreen() && 'andes-calendar--fullscreen',
+      this.navigator() && 'andes-calendar--navigator',
       this.showWeekNumbers() &&
         this.view() === 'date' &&
         'andes-calendar--with-week',
@@ -1188,6 +1370,23 @@ export class AndesCalendar {
       if (this.autoFocus()) {
         this.focusActiveDay();
       }
+    });
+
+    // The bigger view moved `date`: the selected day follows it.
+    effect(() => {
+      const date = coerceDate(this.date());
+      untracked(() => {
+        if (date && this.mode() === 'single') {
+          const selected = startOfPeriod(
+            date,
+            this.picker(),
+            this.weekStartsOn(),
+          );
+          if (!isSameDay(selected, coerceDate(this.value()))) {
+            this.value.set(selected);
+          }
+        }
+      });
     });
 
     // The caption selects open on the popover layer rather than the select's usual
@@ -1281,6 +1480,32 @@ export class AndesCalendar {
     this.focusedDate.set(null);
     this.monthChange.emit(next);
     this.panelChange.emit({ date: next, view: this.view() });
+  }
+
+  /**
+   * Goes to today: the month is shown and, in `single` mode, the day is selected (and written to
+   * `date`). In the other modes only the month moves.
+   */
+  protected goToToday(): void {
+    if (this.isDisabled()) {
+      return;
+    }
+    const day = today();
+    const month = startOfMonth(day);
+    if (toDateKey(month) !== toDateKey(this.visibleMonth())) {
+      this.visibleMonth.set(month);
+      this.monthChange.emit(month);
+      this.panelChange.emit({ date: month, view: this.view() });
+    }
+    this.focusedDate.set(null);
+    if (this.mode() === 'single' && this.picker() === 'date') {
+      if (this.isSelectable(day, 'date')) {
+        this.value.set(day);
+        this.date.set(day);
+        this.daySelected.emit(day);
+        this.cellSelect.emit({ date: day, source: 'date' });
+      }
+    }
   }
 
   /** Shows the period containing `date`; a no-op when it is already on screen. */
@@ -1478,6 +1703,7 @@ export class AndesCalendar {
       this.value.set(this.toggled(date));
     } else {
       this.value.set(date);
+      this.date.set(date);
     }
 
     this.daySelected.emit(date);
@@ -1802,12 +2028,20 @@ export class AndesCalendar {
     const isPreviewStart = previewSpans && same(preview?.start);
     const isPreviewEnd = previewSpans && same(preview?.end);
 
+    const span = view === 'date' ? this.highlightedSpan() : null;
+    const highlighted =
+      !!span &&
+      compareDays(day.date, span.start) >= 0 &&
+      compareDays(day.date, span.end) <= 0;
+
     const isToday = isSamePeriod(
       day.date,
       today(),
       view === 'date' ? 'date' : view,
     );
     const isDisabled = !this.isSelectable(day.date, view);
+    const marked = view === 'date' && this.markCounts().has(day.key);
+    const markCount = marked ? (this.markCounts().get(day.key) ?? 1) : 0;
     const active = day.key === toDateKey(this.activeDate());
 
     return {
@@ -1822,9 +2056,11 @@ export class AndesCalendar {
       previewStart: isPreviewStart,
       previewEnd: isPreviewEnd,
       isToday,
+      highlighted,
+      marked,
       disabled: isDisabled,
       active,
-      label,
+      label: marked ? `${label}, ${this.markedLabel()}` : label,
       classes: clsx(
         view === 'date' ? 'andes-calendar__day' : 'andes-calendar__period',
         day.outside && 'andes-calendar__day--outside',
@@ -1836,6 +2072,15 @@ export class AndesCalendar {
         isPreviewStart && 'andes-calendar__day--preview-start',
         isPreviewEnd && 'andes-calendar__day--preview-end',
         isToday && 'andes-calendar__day--today',
+        highlighted && 'andes-calendar__day--highlight',
+        highlighted &&
+          isSameDay(day.date, span?.start ?? null) &&
+          'andes-calendar__day--highlight-start',
+        highlighted &&
+          isSameDay(day.date, span?.end ?? null) &&
+          'andes-calendar__day--highlight-end',
+        marked && 'andes-calendar__day--marked',
+        markCount > 1 && 'andes-calendar__day--marked-many',
         isDisabled && 'andes-calendar__day--disabled',
       ),
     };

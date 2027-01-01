@@ -164,6 +164,7 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-size-15` | `3.75rem` |
 | `--andes-size-16` | `4rem` |
 | `--andes-size-18` | `4.5rem` |
+| `--andes-size-22` | `5.5rem` |
 | `--andes-size-24` | `6rem` |
 | `--andes-size-25` | `6.25rem` |
 | `--andes-size-26` | `6.5rem` |

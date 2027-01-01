@@ -1,5 +1,7 @@
 /*
  * A centred column: status visual, title, sub title, actions, then an optional body block.
+ * `success`, `error` and `info` are a solid disc in the status color with a large white glyph;
+ * `warning` is a solid triangle. `--andes-result-icon-size` sizes all four.
  * Every colour comes from the token set; the status decides one accent colour
  * (`--andes-result-accent`) that the glyphs and the illustrations are drawn with, so light and
  * dark need no per-theme rules.
@@ -10,15 +12,17 @@
 }
 
 .andes-result {
-  --andes-result-accent: var(--andes-color-info, #1677ff);
+  /* The line length of the sub title and of the body block. */
+  --_andes-result-measure: 36rem;
+  --andes-result-accent: var(--andes-color-info);
   --andes-result-line: color-mix(
     in srgb,
-    var(--andes-color-muted-foreground, #64748b) 55%,
+    var(--andes-color-muted-foreground) 55%,
     transparent
   );
   --andes-result-soft: color-mix(
     in srgb,
-    var(--andes-color-muted-foreground, #64748b) 14%,
+    var(--andes-color-muted-foreground) 14%,
     transparent
   );
   --andes-result-tint: color-mix(
@@ -26,41 +30,49 @@
     var(--andes-result-accent) 14%,
     transparent
   );
+  --andes-result-icon-size: var(--andes-size-18);
+  /* The mark on a solid fill: white in both themes, the fills do not change with the theme
+     enough to need a dark one. */
+  --andes-result-glyph-color: var(--andes-color-ghost);
+  --andes-result-glyph-size: calc(var(--andes-result-icon-size) * 2 / 3);
+  --andes-result-glyph-stroke: 3;
 
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 3rem 2rem;
+  padding: var(--andes-size-12) var(--andes-size-8);
   font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: var(--andes-text-font-size);
+  line-height: var(--andes-text-line-height);
   color: var(--andes-color-foreground);
   text-align: center;
 }
 
 .andes-result--compact {
-  padding: 1.5rem 1rem;
+  --andes-result-icon-size: var(--andes-size-14);
+
+  padding: var(--andes-size-6) var(--andes-size-4);
 }
 
 .andes-result--success {
-  --andes-result-accent: var(--andes-color-success, #16a34a);
+  --andes-result-accent: var(--andes-color-success);
 }
 
 .andes-result--error,
 .andes-result--500 {
-  --andes-result-accent: var(--andes-color-danger, #dc2626);
+  --andes-result-accent: var(--andes-color-danger);
 }
 
 .andes-result--warning,
 .andes-result--403 {
-  --andes-result-accent: var(--andes-color-warning, #d97706);
+  --andes-result-accent: var(--andes-color-warning);
 }
 
 .andes-result--info,
 .andes-result--processing,
 .andes-result--404 {
-  --andes-result-accent: var(--andes-color-info, #1677ff);
+  --andes-result-accent: var(--andes-color-info);
 }
 
 /* --- Visual ------------------------------------------------------------------------------- */
@@ -68,8 +80,8 @@
 .andes-result__visual {
   display: flex;
   justify-content: center;
-  margin-block-end: 1.5rem;
-  font-size: 4.5rem;
+  margin-block-end: var(--andes-size-6);
+  font-size: var(--andes-result-icon-size);
   line-height: 1;
   color: var(--andes-result-accent);
 }
@@ -80,14 +92,15 @@
 
 /* A custom icon template may be a bare SVG or a font glyph: size both to the same square. */
 .andes-result__visual ::ng-deep svg {
-  width: 1em;
-  height: 1em;
+  width: var(--andes-result-icon-size);
+  height: auto;
+  aspect-ratio: 1;
 }
 
 .andes-result__svg {
   display: block;
-  width: 4.5rem;
-  height: 4.5rem;
+  width: var(--andes-result-icon-size);
+  height: var(--andes-result-icon-size);
   flex: none;
 }
 
@@ -96,9 +109,11 @@
 }
 
 .andes-result__visual--illustration .andes-result__svg {
-  width: 15rem;
+  width: var(--andes-size-60);
   max-width: 100%;
   height: auto;
+  /* Not the square a custom icon gets: these scenes are drawn 4:3. */
+  aspect-ratio: auto;
 }
 
 .andes-result__status {
@@ -106,21 +121,18 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  width: 4.5rem;
-  height: 4.5rem;
-  /* A 2px clear ring, so the tinted disc is the 68px one of a 72px box. */
-  border: 2px solid transparent;
+  width: var(--andes-result-icon-size);
+  height: var(--andes-result-icon-size);
   border-radius: 50%;
-  background-clip: padding-box;
-  background-color: var(--andes-result-tint);
+  background-color: var(--andes-result-accent);
+  color: var(--andes-result-glyph-color);
 }
 
-/* The glyph is a lucide icon in an `ng-icon`, 40px square inside the disc. Its svg takes the
-   icon's box, not the 1em a custom icon's svg gets from the rule above. */
+/* The glyph is a lucide icon in an `ng-icon`. Its svg takes the icon's box, not the size a
+   custom icon's svg gets from the rule above. */
 .andes-result__visual .andes-result__glyph {
-  --ng-icon__size: 2.5rem;
-  --ng-icon__stroke-width: 2.1;
+  --ng-icon__size: var(--andes-result-glyph-size);
+  --ng-icon__stroke-width: var(--andes-result-glyph-stroke);
 
   display: flex;
   flex: none;
@@ -131,8 +143,46 @@
   height: 100%;
 }
 
+/* The info icon brings its own ring; the disc already is one, so only the "i" is kept and drawn
+   at the full size of the disc. */
+.andes-result--info {
+  --andes-result-glyph-size: var(--andes-result-icon-size);
+  --andes-result-glyph-stroke: 2.6;
+}
+
+.andes-result--info .andes-result__glyph ::ng-deep circle {
+  display: none;
+}
+
+/* The warning shape is the triangle itself: its first path is filled, the mark is cut out. */
+.andes-result--warning {
+  --andes-result-glyph-size: calc(var(--andes-result-icon-size) * 1.1);
+  --andes-result-glyph-stroke: 2.4;
+}
+
+.andes-result--warning .andes-result__status {
+  background-color: transparent;
+  color: var(--andes-result-accent);
+}
+
+.andes-result--warning .andes-result__glyph ::ng-deep path:first-child {
+  fill: currentcolor;
+}
+
+.andes-result--warning .andes-result__glyph ::ng-deep path:not(:first-child) {
+  stroke: var(--andes-result-glyph-color);
+}
+
+/* Work still running is not an outcome: a calm tinted disc, not a solid one. */
+.andes-result--processing .andes-result__status {
+  background-color: var(--andes-result-tint);
+  /* The text shade of the color: the fill shade is too dim on a dark surface. */
+  color: var(--andes-color-info-text);
+}
+
 .andes-result__spin {
-  animation: andes-result-spin 1.8s linear infinite;
+  animation: andes-result-spin var(--andes-motion-duration-cycle) linear
+    infinite;
 }
 
 @keyframes andes-result-spin {
@@ -148,7 +198,7 @@
 }
 
 .andes-result__sheet {
-  fill: var(--andes-color-background, #fff);
+  fill: var(--andes-color-background);
   stroke: var(--andes-result-line);
   stroke-width: 2;
 }
@@ -184,7 +234,7 @@
 }
 
 .andes-result__badge {
-  fill: var(--andes-color-background, #fff);
+  fill: var(--andes-color-background);
   stroke: var(--andes-result-accent);
   stroke-width: 3;
 }
@@ -194,21 +244,21 @@
 .andes-result__title {
   margin: 0;
   max-width: 100%;
-  font-size: 1.5rem;
-  line-height: 2rem;
-  font-weight: 600;
+  font-size: var(--andes-font-size-2xl);
+  line-height: var(--andes-line-height-2xl);
+  font-weight: var(--andes-font-weight-semibold);
   color: var(--andes-color-foreground);
   overflow-wrap: anywhere;
 }
 
 .andes-result--compact .andes-result__title {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
+  font-size: var(--andes-font-size-xl);
+  line-height: var(--andes-line-height-xl);
 }
 
 .andes-result__subtitle {
-  margin-block-start: 0.25rem;
-  max-width: 36rem;
+  margin-block-start: var(--andes-space-1);
+  max-width: var(--_andes-result-measure);
   color: var(--andes-color-muted-foreground);
   overflow-wrap: anywhere;
 }
@@ -224,31 +274,54 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
-  margin-block-start: 1.5rem;
+  align-items: center;
+  gap: var(--andes-space-3);
+  margin-block-start: var(--andes-size-6);
+}
+
+/* Actions are often grouped in one wrapper element, which would otherwise be the only child of
+   the row and leave its buttons touching. */
+.andes-result__extra ::ng-deep :where(span, div)[slot='extra'] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--andes-space-3);
 }
 
 .andes-result__body {
   box-sizing: border-box;
-  align-self: stretch;
-  margin-block-start: 1.5rem;
-  padding: 1.5rem 2.5rem;
-  border-radius: var(--andes-radius-md, 0.5rem);
+  width: 100%;
+  max-width: var(--_andes-result-measure);
+  margin-block-start: var(--andes-size-6);
+  padding: var(--andes-size-6);
+  border-radius: var(--andes-radius-md);
   background-color: color-mix(
     in srgb,
-    var(--andes-color-muted, #f1f5f9) 60%,
+    var(--andes-color-muted) 60%,
     transparent
   );
-  text-align: start;
+  text-align: center;
+}
+
+/* Everything in the body is centred, lists included: the markers sit inside their line, so each
+   one travels with its text, and no indent pushes the block to one side. */
+.andes-result__body ::ng-deep :where(ul, ol) {
+  list-style-position: inside;
+  padding-inline-start: 0;
+}
+
+.andes-result__body ::ng-deep :where(dd) {
+  margin-inline: 0;
 }
 
 @media (max-width: 40rem) {
   .andes-result {
-    padding-inline: 1rem;
+    padding-inline: var(--andes-size-4);
   }
 
   .andes-result__body {
-    padding-inline: 1rem;
+    padding-inline: var(--andes-size-4);
   }
 }
 

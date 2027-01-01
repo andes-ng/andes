@@ -17,34 +17,20 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 
-/**
- * `success`, `error`, `info`, `warning` and `processing` draw a tinted status glyph. `403`,
- * `404` and `500` draw a calm line illustration for the matching error page.
- */
-export type AndesResultStatus =
-  | 'success'
-  | 'error'
-  | 'info'
-  | 'warning'
-  | 'processing'
-  | '403'
-  | '404'
-  | '500';
+import { resolveSemantic, toStyleMap } from '../semantic-style';
+import type {
+  AndesResultClassNamesInput,
+  AndesResultContent,
+  AndesResultPart,
+  AndesResultRole,
+  AndesResultStatus,
+  AndesResultStyleInfo,
+  AndesResultStylesInput,
+  AndesResultTemplateContext,
+  AndesResultTitleLevel,
+} from './result-types';
 
-/** `alert` interrupts assistive tech right away; `status` waits for a pause. */
-export type AndesResultRole = 'alert' | 'status';
-
-export type AndesResultTitleLevel = 1 | 2 | 3 | 4 | 5 | 6;
-
-/** Context handed to the `icon`, `title` and `subTitle` templates. */
-export interface AndesResultTemplateContext {
-  $implicit: AndesResultStatus;
-  status: AndesResultStatus;
-}
-
-/** Text inputs take a plain string for the common case and a template for rich content. */
-export type AndesResultContent =
-  string | TemplateRef<AndesResultTemplateContext> | null | undefined;
+export type * from './result-types';
 
 const ILLUSTRATED: readonly AndesResultStatus[] = ['403', '404', '500'];
 
@@ -58,6 +44,9 @@ const ASSERTIVE: readonly AndesResultStatus[] = ['error', '500'];
 /**
  * Outcome of an operation or a page: a status glyph (or an illustration for 403 / 404 / 500), a
  * title, a sub title, an optional body block and a row of follow-up actions.
+ *
+ * `icon` takes a template that replaces the visual, or `false` for none. `classNames` and
+ * `styles` reach each part.
  *
  * Slots: `[slot=title]`, `[slot=subtitle]`, `[slot=extra]` (actions) and the default slot for
  * the body. Each text input wins over its slot.
@@ -88,10 +77,10 @@ export class AndesResult {
   readonly status = input<AndesResultStatus>('info');
   readonly title = input<AndesResultContent>(undefined);
   readonly subTitle = input<AndesResultContent>(undefined);
-  /** Replaces the built-in glyph or illustration. */
-  readonly icon = input<TemplateRef<AndesResultTemplateContext> | undefined>(
-    undefined,
-  );
+  /** A template replaces the built-in glyph or illustration; `false` draws no visual. */
+  readonly icon = input<
+    TemplateRef<AndesResultTemplateContext> | false | undefined
+  >(undefined);
   /** Overrides the role derived from the status. */
   readonly role = input<AndesResultRole | undefined>(undefined);
   /** The title is exposed as a heading of this level. */
@@ -99,9 +88,17 @@ export class AndesResult {
   /** Tighter padding, for a result placed inside a card or a panel. */
   readonly compact = input(false, { transform: booleanAttribute });
 
-  protected readonly illustrated = computed(() =>
-    ILLUSTRATED.includes(this.status()),
+  /**
+   * Classes for each part (`root`, `icon`, `title`, `subtitle`, `extra`, `body`), as an object
+   * or a function of `{ props }`. They add to the classes the parts already have.
+   */
+  readonly classNames = input<AndesResultClassNamesInput | undefined>(
+    undefined,
   );
+  /** Inline styles for each part, as an object or a function of `{ props }`. */
+  readonly styles = input<AndesResultStylesInput | undefined>(undefined);
+
+  protected readonly customIcon = computed(() => this.icon() || null);
 
   protected readonly resolvedRole = computed<AndesResultRole>(
     () =>
@@ -115,13 +112,53 @@ export class AndesResult {
     }),
   );
 
+  private readonly styleInfo = computed<AndesResultStyleInfo>(() => ({
+    props: { status: this.status(), compact: this.compact() },
+  }));
+
+  private readonly ownClasses = computed(
+    () => resolveSemantic(this.classNames(), this.styleInfo()) ?? {},
+  );
+
   protected readonly classes = computed(() =>
     clsx(
       'andes-result',
       `andes-result--${this.status()}`,
       this.compact() && 'andes-result--compact',
+      this.ownClasses().root,
     ),
   );
+
+  /** The whole class list of each part below the root. */
+  protected readonly partClasses = computed(() => {
+    const own = this.ownClasses();
+    const illustration =
+      this.icon() === undefined && ILLUSTRATED.includes(this.status());
+    return {
+      icon: clsx(
+        'andes-result__visual',
+        illustration && 'andes-result__visual--illustration',
+        own.icon,
+      ),
+      title: own.title ?? '',
+      subtitle: own.subtitle ?? '',
+      extra: own.extra ?? '',
+      body: own.body ?? '',
+    };
+  });
+
+  protected readonly styleMaps = computed(() => {
+    const own = resolveSemantic(this.styles(), this.styleInfo()) ?? {};
+    const map = (part: AndesResultPart) => toStyleMap(own[part]);
+    return {
+      root: map('root'),
+      icon: map('icon'),
+      title: map('title'),
+      subtitle: map('subtitle'),
+      extra: map('extra'),
+      body: map('body'),
+    };
+  });
 
   protected asTemplate(
     content: AndesResultContent,

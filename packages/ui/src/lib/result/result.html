@@ -3,16 +3,17 @@
   [attr.data-status]="status()"
   [attr.role]="resolvedRole()"
   [class]="classes()"
+  [style]="styleMaps().root"
 >
   <div
-    class="andes-result__visual"
+    [class]="partClasses().icon"
+    [style]="styleMaps().icon"
     data-slot="result-icon"
-    [class.andes-result__visual--illustration]="illustrated() && !icon()"
     aria-hidden="true"
   >
-    @if (icon(); as customIcon) {
+    @if (icon() === false) { } @else if (customIcon(); as template) {
     <ng-container
-      [ngTemplateOutlet]="customIcon"
+      [ngTemplateOutlet]="template"
       [ngTemplateOutletContext]="templateContext()"
     />
     } @else { @switch (status()) { @case ('403') {
@@ -183,6 +184,8 @@
 
   <div
     class="andes-result__title"
+    [class]="partClasses().title"
+    [style]="styleMaps().title"
     data-slot="result-title"
     role="heading"
     [attr.aria-level]="titleLevel()"
@@ -197,7 +200,12 @@
     }
   </div>
 
-  <div class="andes-result__subtitle" data-slot="result-subtitle">
+  <div
+    class="andes-result__subtitle"
+    [class]="partClasses().subtitle"
+    [style]="styleMaps().subtitle"
+    data-slot="result-subtitle"
+  >
     @if (asTemplate(subTitle()); as tpl) {
     <ng-container
       [ngTemplateOutlet]="tpl"
@@ -208,11 +216,21 @@
     }
   </div>
 
-  <div class="andes-result__extra" data-slot="result-extra">
+  <div
+    class="andes-result__extra"
+    [class]="partClasses().extra"
+    [style]="styleMaps().extra"
+    data-slot="result-extra"
+  >
     <ng-content select="[slot=extra]" />
   </div>
 
-  <div class="andes-result__body" data-slot="result-body">
+  <div
+    class="andes-result__body"
+    [class]="partClasses().body"
+    [style]="styleMaps().body"
+    data-slot="result-body"
+  >
     <ng-content />
   </div>
 </div>

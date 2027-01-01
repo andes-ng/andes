@@ -65,7 +65,7 @@ export * from './lib/form-field';
 
 // @slot grid
 
-// @slot hover-card
+export * from './lib/hover-card';
 
 export * from './lib/image';
 

@@ -23,6 +23,9 @@ const ANDES_FORM_LOCALE_EN
 const ANDES_FORM_LOCALE_ES
 const ANDES_FORM_PROVIDER
 const ANDES_GRADIENT_DEFAULT_ANGLE
+const ANDES_HOVER_CARD_DEFAULT_CLOSE_DELAY
+const ANDES_HOVER_CARD_DEFAULT_OPEN_DELAY
+const ANDES_HOVER_CARD_PLACEMENTS
 const ANDES_IMAGE_LABELS
 const ANDES_IMAGE_PREVIEW_ACTIONS
 const ANDES_IMAGE_PREVIEW_BACKDROP_CLASS
@@ -2847,6 +2850,30 @@ interface AndesGradientValue
   .angle
   .stops
 function andesHighlightSegments
+class AndesHoverCard
+  .align
+  .alignOffset
+  .arrow
+  .autoAdjustOverflow
+  .cardClass
+  .closeDelay
+  .content
+  .disabled
+  .hide
+  .open
+  .openDelay
+  .placement
+  .show
+  .side
+  .sideOffset
+  .toggle
+  .updatePosition
+  .width
+class AndesHoverCardContent
+  .templateRef
+type AndesHoverCardPlacement
+class AndesHoverCardTrigger
+  .target
 interface AndesHsba
   .a
   .b

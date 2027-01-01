@@ -126,6 +126,7 @@ const TEMPLATES: Record<string, string> = {
     <andes-form-label>L</andes-form-label><andes-input formControlName="name" />
     <andes-form-description>D</andes-form-description><andes-form-error />
     </andes-form-field></andes-form-fieldset></form>`,
+  hoverCard: `<andes-hover-card [open]="true"><a href="#a" andesHoverCardTrigger>A</a><ng-template andesHoverCardContent>Preview</ng-template></andes-hover-card>`,
   image: `<andes-image-group><andes-image src="a.png" alt="A" /></andes-image-group>
     <andes-image-preview [items]="[{ src: 'a.png', alt: 'A' }]" />`,
   input: `<andes-input-group><andes-input [clearable]="true" /></andes-input-group><andes-input-number />

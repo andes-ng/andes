@@ -1,0 +1,12 @@
+<div
+  class="andes-collapsible-content__inner"
+  data-slot="collapsible-content-inner"
+>
+  <!-- Measured on its own: the inner box is clipped, so its size says nothing about the content. -->
+  <div class="andes-collapsible-content__body">
+    <ng-content />
+    @if (lazy(); as lazyBody) { @if (renderLazy()) {
+    <ng-container *ngTemplateOutlet="lazyBody.templateRef" />
+    } }
+  </div>
+</div>

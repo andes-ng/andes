@@ -114,6 +114,7 @@
   /* Backdrop scrim behind an overlay (Dialog/Drawer). Black-based rather than theme-based on
      purpose - a scrim dims whatever is behind it regardless of the page's own light/dark theme. */
   --andes-color-overlay: rgb(15 23 42 / 45%);
+  --andes-color-panel-shadow: rgb(15 23 42 / 20%);
 
   /* Typography. Geist is the house typeface; it only loads when the consumer imports
      `@andes-ng/tokens/fonts.css`, and every stack ends in the platform's system font so text
@@ -308,11 +309,15 @@
   --andes-px-14: 14px;
   --andes-px-16: 16px;
   --andes-px-20: 20px;
+  --andes-px-40: 40px;
   --andes-px-24: 24px;
   --andes-px-100: 100px;
+  --andes-px-180: 180px;
+  --andes-px-378: 378px;
   --andes-px-9999: 9999px;
 
   /* Lengths relative to the font size of the element that reads them. */
+  --andes-em-0-01: 0.01em;
   --andes-em-0-12: 0.12em;
   --andes-em-0-125: 0.125em;
   --andes-em-0-75: 0.75em;
@@ -361,6 +366,7 @@
   --andes-swatch-2563eb: #2563eb;
   --andes-swatch-2f54eb: #2f54eb;
   --andes-swatch-4aa3ff: #4aa3ff;
+  --andes-swatch-5f6f86: #5f6f86;
   --andes-swatch-64748b: #64748b;
   --andes-swatch-b91c1c: #b91c1c;
   --andes-swatch-black: #000000;
@@ -468,6 +474,7 @@
   --andes-color-focus-ring: #3b82f6;
 
   --andes-color-overlay: rgb(2 6 23 / 65%);
+  --andes-color-panel-shadow: rgb(15 23 42 / 20%);
 
   /* Redeclared because the ring colour it is built from changes in this theme. */
   --andes-focus-halo: 0 0 0 2px

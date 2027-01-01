@@ -1,0 +1,8 @@
+:host([data-block]) {
+  display: block;
+}
+
+:host([data-block]) .andes-markdown__formula:not([hidden]) {
+  display: block;
+  overflow: auto hidden;
+}

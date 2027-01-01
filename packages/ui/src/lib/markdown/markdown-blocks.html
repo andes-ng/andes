@@ -1,0 +1,205 @@
+@for (block of blocks(); track $index) { @switch (block.type) { @case
+('heading') { @if (renderer('heading'); as custom) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="headingContext(block)"
+/>
+} @else {
+<andes-title
+  class="andes-markdown__heading"
+  [level]="titleLevel(block)"
+  [as]="headingTag(block)"
+  [attr.data-heading]="level(block)"
+  [id]="id(block)"
+  ><ng-container
+    [ngTemplateOutlet]="headingBody"
+    [ngTemplateOutletContext]="{ $implicit: block }"
+/></andes-title>
+} } @case ('paragraph') { @if (renderer('paragraph'); as custom) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="{ $implicit: block }"
+/>
+} @else if (tight()) {
+<andes-markdown-inlines [nodes]="block.children" />
+} @else {
+<andes-paragraph class="andes-markdown__paragraph">
+  <andes-markdown-inlines [nodes]="block.children" />
+</andes-paragraph>
+} } @case ('blockquote') { @if (renderer('blockquote'); as custom) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="{ $implicit: block }"
+/>
+} @else if (block.alert) {
+<andes-alert
+  class="andes-markdown__callout"
+  role="status"
+  [severity]="severity(block.alert)"
+  [title]="context.resolvedLabels()[block.alert]"
+>
+  <andes-markdown-blocks [blocks]="block.children" />
+</andes-alert>
+} @else {
+<blockquote class="andes-markdown__blockquote">
+  <andes-markdown-blocks [blocks]="block.children" />
+</blockquote>
+} } @case ('code') { @if (renderer('code'); as custom) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="codeContext(block)"
+/>
+} @else if (drawingFor(block.language); as drawing) {
+<andes-markdown-drawing
+  class="andes-markdown__block-code"
+  [drawing]="drawing"
+  [value]="block.value"
+  [closed]="block.closed"
+/>
+} @else {
+<andes-markdown-code
+  class="andes-markdown__block-code"
+  [value]="block.value"
+  [language]="block.language"
+/>
+} } @case ('math') { @if (renderer('math'); as custom) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="{ $implicit: block }"
+/>
+} @else if (formula) {
+<andes-markdown-formula
+  class="andes-markdown__block-code"
+  block
+  [formula]="formula"
+  [value]="block.value"
+  [closed]="block.closed"
+/>
+} @else {
+<andes-markdown-code
+  class="andes-markdown__block-code"
+  language="tex"
+  [value]="block.value"
+/>
+} } @case ('hr') { @if (renderer('hr'); as custom) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="{ $implicit: block }"
+/>
+} @else {
+<andes-divider class="andes-markdown__hr" [size]="0" />
+} } @case ('table') { @if (renderer('table'); as custom) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="{ $implicit: block }"
+/>
+} @else {
+<div
+  class="andes-markdown__table-wrap"
+  role="group"
+  [attr.aria-label]="context.resolvedLabels().table"
+>
+  <andes-table class="andes-markdown__table">
+    <thead andesTableHeader>
+      <tr andesTableRow>
+        @for (cell of block.header; track $index) {
+        <th
+          andesTableHead
+          [align]="cellAlign(block.align[$index])"
+          [attr.data-align]="block.align[$index]"
+        >
+          <andes-markdown-inlines [nodes]="cell" />
+        </th>
+        }
+      </tr>
+    </thead>
+    @if (block.rows.length > 0) {
+    <tbody andesTableBody>
+      @for (row of block.rows; track $index) {
+      <tr andesTableRow>
+        @for (cell of row; track $index) {
+        <td
+          andesTableCell
+          [align]="cellAlign(block.align[$index])"
+          [attr.data-align]="block.align[$index]"
+        >
+          <andes-markdown-inlines [nodes]="cell" />
+        </td>
+        }
+      </tr>
+      }
+    </tbody>
+    }
+  </andes-table>
+</div>
+} } @case ('list') { @if (block.ordered) {
+<ol
+  class="andes-markdown__list"
+  [attr.start]="block.start === 1 ? null : block.start"
+  [attr.data-tight]="block.tight ? '' : null"
+>
+  @for (item of block.items; track $index) {
+  <li
+    class="andes-markdown__item"
+    [attr.data-task]="item.checked === null ? null : ''"
+  >
+    @if (item.checked !== null) {
+    <andes-checkbox
+      class="andes-markdown__task"
+      size="sm"
+      [checked]="item.checked"
+      [readOnly]="true"
+      [aria-label]="item.text"
+    />
+    }
+    <div class="andes-markdown__item-body">
+      <andes-markdown-blocks
+        [blocks]="item.children"
+        [tight]="block.tight"
+        [nested]="true"
+      />
+    </div>
+  </li>
+  }
+</ol>
+} @else {
+<ul class="andes-markdown__list" [attr.data-tight]="block.tight ? '' : null">
+  @for (item of block.items; track $index) {
+  <li
+    class="andes-markdown__item"
+    [attr.data-task]="item.checked === null ? null : ''"
+  >
+    @if (item.checked !== null) {
+    <andes-checkbox
+      class="andes-markdown__task"
+      size="sm"
+      [checked]="item.checked"
+      [readOnly]="true"
+      [aria-label]="item.text"
+    />
+    }
+    <div class="andes-markdown__item-body">
+      <andes-markdown-blocks
+        [blocks]="item.children"
+        [tight]="block.tight"
+        [nested]="true"
+      />
+    </div>
+  </li>
+  }
+</ul>
+} } } }
+
+<ng-template #headingBody let-block>
+  <andes-markdown-inlines [nodes]="block.children" />
+  @if (context.headingAnchors()) {
+  <a
+    class="andes-markdown__anchor"
+    [attr.href]="'#' + id(block)"
+    [attr.aria-label]="permalinkLabel(block)"
+    (click)="openAnchor($event, block)"
+  >
+    <ng-icon name="lucideLink" aria-hidden="true" />
+  </a>
+  }
+</ng-template>

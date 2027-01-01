@@ -1,0 +1,10 @@
+@if (!drawn()) { @if (block()) {
+<andes-markdown-code language="tex" [value]="value()" />
+} @else {<code class="andes-markdown__inline-code">{{ value() }}</code>} }<span
+  #stage
+  class="andes-markdown__formula"
+  [attr.role]="block() ? 'group' : null"
+  [attr.aria-label]="block() ? context.resolvedLabels().formula : null"
+  [attr.tabindex]="block() ? 0 : null"
+  [hidden]="!drawn()"
+></span>

@@ -1,0 +1,20 @@
+@if (!drawn() || sourceShown()) {
+<andes-markdown-code [value]="value()" [language]="drawing().language" />
+}
+<div
+  #stage
+  class="andes-markdown__drawing"
+  role="img"
+  [attr.aria-label]="label()"
+  [hidden]="!drawn()"
+></div>
+@if (drawn()) {
+<andes-button
+  class="andes-markdown__drawing-toggle"
+  variant="ghost"
+  size="sm"
+  (click)="sourceShown.set(!sourceShown())"
+>
+  {{ toggleLabel() }}
+</andes-button>
+}

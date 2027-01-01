@@ -157,13 +157,16 @@ jobs:
           CANDIDATE: ${{ needs.prepare.outputs.candidate }}
         run: |
           mkdir consumer && cd consumer && npm init -y >/dev/null
-          for _ in 1 2 3 4 5 6; do
-            npm view "@andes-ng/ui@$CANDIDATE" version >/dev/null 2>&1 && break
-            sleep 20
+          # The registry does not show the four packages at the same moment after a publish, so the
+          # install itself is retried. --prefer-online: a cached "no such version" must not be reused.
+          for attempt in $(seq 1 10); do
+            npm install --no-audit --no-fund --prefer-online \
+              "@andes-ng/ui@$CANDIDATE" "@andes-ng/primitives@$CANDIDATE" "@andes-ng/tokens@$CANDIDATE" \
+              "@andes-ng/testing@$CANDIDATE" @angular/core@22 @angular/common@22 @angular/forms@22 @angular/cdk@22 rxjs@7 \
+              && break
+            [ "$attempt" = 10 ] && { echo "::error::$CANDIDATE could not be installed from npm"; exit 1; }
+            sleep 30
           done
-          npm install --no-audit --no-fund \
-            "@andes-ng/ui@$CANDIDATE" "@andes-ng/primitives@$CANDIDATE" "@andes-ng/tokens@$CANDIDATE" \
-            "@andes-ng/testing@$CANDIDATE" @angular/core@22 @angular/common@22 @angular/forms@22 @angular/cdk@22 rxjs@7
           for p in ui primitives tokens testing; do
             v=$(node -p "require('./node_modules/@andes-ng/$p/package.json').version")
             [ "$v" = "$CANDIDATE" ] || { echo "::error::@andes-ng/$p resolved to $v, expected $CANDIDATE"; exit 1; }

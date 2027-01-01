@@ -1,0 +1,25 @@
+<div class="andes-markdown__code-head">
+  <span class="andes-markdown__code-language">{{ shownLanguage() }}</span>
+  <andes-button
+    class="andes-markdown__code-copy"
+    variant="ghost"
+    size="icon-xs"
+    [aria-label]="buttonLabel()"
+    (click)="copy()"
+  >
+    <ng-icon [name]="icon()" aria-hidden="true" />
+  </andes-button>
+</div>
+<pre
+  class="andes-markdown__pre"
+  role="group"
+  tabindex="0"
+  [attr.aria-label]="regionLabel()"
+><code
+  class="andes-markdown__code-text"
+  dir="ltr"
+  [attr.data-language]="language() || null"
+>@if (tokens(); as list) {@for (token of list; track $index) {@if (token.type === 'plain') {<ng-container>{{ token.text }}</ng-container>} @else {<span [class]="'andes-markdown__token andes-markdown__token--' + token.type">{{ token.text }}</span>}}} @else {<ng-container>{{ value() }}</ng-container>}</code></pre>
+<span class="andes-markdown__sr" role="status" aria-live="polite"
+  >{{ state() === 'idle' ? '' : buttonLabel() }}</span
+>

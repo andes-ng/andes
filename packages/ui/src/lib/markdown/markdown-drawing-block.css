@@ -1,0 +1,14 @@
+:host {
+  display: grid;
+  justify-items: start;
+  gap: var(--andes-size-2, 0.5rem);
+}
+
+andes-markdown-code {
+  justify-self: stretch;
+}
+
+.andes-markdown__drawing {
+  justify-self: stretch;
+  overflow: auto;
+}

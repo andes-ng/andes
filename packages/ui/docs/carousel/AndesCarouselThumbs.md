@@ -21,7 +21,7 @@ To keep a second *carousel* in step with the first instead, bind both to one mod
 | `carousel` | input | `AndesCarousel` | `required` | The carousel to follow and drive. |
 | `items` | input | `readonly unknown[]` | `[]` | One entry per slide: an image URL, or any value for `thumbTemplate`. |
 | `thumbTemplate` | input | `TemplateRef<AndesCarouselThumbContext> \| null` | `null` | Content of each thumbnail, in place of an image. |
-| `orientation` | input | `"horizontal" \| "vertical"` | `'horizontal'` | Lay the strip out in a row or in a column. |
+| `orientation` | input | `"vertical" \| "horizontal"` | `'horizontal'` | Lay the strip out in a row or in a column. |
 | `labels` | input | `AndesCarouselLabels \| null` | `null` | — |
 
 ## Types

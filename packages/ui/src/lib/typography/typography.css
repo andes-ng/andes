@@ -1,0 +1,441 @@
+/*
+ * Shared by andes-title, andes-text and andes-paragraph. The host carries the look (size,
+ * weight, colour) and everything inside inherits it, so the semantic element the text renders
+ * in (`h2`, `p`, `span`, ...) never decides how it looks. Colours are the token set; the
+ * semantic text colours fall back to the plain status colour while a theme has no `-text`
+ * variant.
+ */
+
+:host {
+  position: relative;
+  display: inline;
+  font-family: var(--andes-font-family), sans-serif;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
+  font-weight: var(--andes-font-weight-regular, 400);
+  color: var(--andes-color-foreground);
+  /* Read by the underlines here and by the anchor of andes-link, which renders inside. */
+  --_andes-typography-underline-offset: 0.15em;
+  /* Not resolved here: it becomes the font size of whichever element reads it. */
+  --_andes-typography-text-size: 1em;
+}
+
+:host([data-size='sm']) {
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+}
+
+:host(.andes-typography--title),
+:host(.andes-typography--paragraph) {
+  display: block;
+}
+
+:host(.andes-typography--title) {
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+/* Type scale: 24 / 20 / 18 / 16 / 14. */
+:host(.andes-typography--title[data-level='1']) {
+  font-size: var(--andes-font-size-2xl, 1.5rem);
+  line-height: var(--andes-line-height-2xl, 2rem);
+}
+
+:host(.andes-typography--title[data-level='2']) {
+  font-size: var(--andes-font-size-xl, 1.25rem);
+  line-height: var(--andes-line-height-xl, 1.75rem);
+}
+
+:host(.andes-typography--title[data-level='3']) {
+  --_andes-typography-level-3-line: 1.625rem;
+  font-size: var(--andes-font-size-lg, 1.125rem);
+  line-height: var(--_andes-typography-level-3-line);
+}
+
+:host(.andes-typography--title[data-level='4']) {
+  font-size: var(--andes-font-size-md, 1rem);
+  line-height: var(--andes-line-height-md, 1.5rem);
+}
+
+:host(.andes-typography--title[data-level='5']) {
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
+}
+
+/* Colour types. The buttons inside inherit the colour as their resting colour. */
+:host([data-type='secondary']) {
+  color: var(--andes-color-muted-foreground);
+}
+
+:host([data-type='success']) {
+  color: var(--andes-color-success-text, var(--andes-color-success));
+}
+
+:host([data-type='warning']) {
+  color: var(--andes-color-warning-text, var(--andes-color-warning));
+}
+
+:host([data-type='danger']) {
+  color: var(--andes-color-danger-text, var(--andes-color-danger));
+}
+
+:host([data-type='disabled']),
+:host([data-disabled]) {
+  color: color-mix(
+    in srgb,
+    var(--andes-color-muted-foreground) 65%,
+    transparent
+  );
+  cursor: not-allowed;
+}
+
+:host([data-disabled]) .andes-typography__text {
+  user-select: none;
+}
+
+/* A truncating host is a row: the text takes what is left, the buttons keep their size. */
+:host(.andes-typography--ellipsis) {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+}
+
+:host(.andes-typography--ellipsis.andes-typography--multiline) {
+  align-items: flex-end;
+}
+
+/* Once expanded the text is not a box to sit beside: the toggle follows the last word. */
+:host(.andes-typography--ellipsis[data-state='expanded']) {
+  display: block;
+}
+
+/* --- Popup of a cut text ------------------------------------------------------------------- */
+
+/* The tooltip adds no box: its trigger is what takes the place of the text in the row. */
+.andes-typography__hint {
+  display: contents;
+}
+
+.andes-typography__anchor {
+  display: inline;
+  border-radius: var(--andes-radius-sm);
+}
+
+:host(.andes-typography--ellipsis) .andes-typography__anchor {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+:host(.andes-typography--ellipsis[data-state='expanded'])
+  .andes-typography__anchor {
+  display: inline;
+}
+
+.andes-typography__anchor:focus-visible {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
+}
+
+/* --- Text element -------------------------------------------------------------------------- */
+
+.andes-typography__text {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  overflow-wrap: break-word;
+}
+
+.andes-typography__text--ellipsis {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.andes-typography__text--multiline {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--andes-typography-rows, 2);
+  line-clamp: var(--andes-typography-rows, 2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.andes-typography__text--expanded {
+  display: inline;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow-wrap: anywhere;
+}
+
+.andes-typography__text--trigger {
+  cursor: text;
+  border-radius: var(--andes-radius-sm);
+}
+
+.andes-typography__text--trigger:focus-visible {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
+}
+
+/* --- Modifiers ----------------------------------------------------------------------------- */
+
+.andes-typography__strong {
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+.andes-typography__italic {
+  font-style: italic;
+}
+
+.andes-typography__underline {
+  text-decoration: underline;
+  text-underline-offset: var(--_andes-typography-underline-offset);
+}
+
+.andes-typography__deleted {
+  text-decoration: line-through;
+}
+
+.andes-typography__mark {
+  padding-inline: var(--andes-em-0-125, 0.125em);
+  border-radius: var(--andes-radius-sm);
+  background-color: color-mix(
+    in srgb,
+    var(--andes-color-warning) 28%,
+    transparent
+  );
+  color: inherit;
+}
+
+.andes-typography__code,
+.andes-typography__kbd {
+  --_andes-typography-chip-inset: 0.1em;
+  --_andes-typography-chip-inline: 0.4em;
+  --_andes-typography-chip-size: 0.85em;
+  margin-inline: var(--_andes-typography-chip-inset);
+  padding: var(--_andes-typography-chip-inset)
+    var(--_andes-typography-chip-inline);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-radius-sm);
+  background-color: var(--andes-color-muted);
+  font-family: var(--andes-font-family-mono), monospace;
+  font-size: var(--_andes-typography-chip-size);
+  line-height: 1;
+}
+
+.andes-typography__kbd {
+  border-block-end-width: var(--andes-px-2, 2px);
+}
+
+/* --- Buttons ------------------------------------------------------------------------------- */
+
+.andes-typography__action,
+.andes-typography__expander {
+  flex: none;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
+}
+
+.andes-typography__action:focus-visible,
+.andes-typography__expander:focus-visible {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
+}
+
+.andes-typography__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* The glyph plus an inset: as tall as the line at every step of the type scale. */
+  inline-size: max(
+    var(--andes-size-5-5, 1.375rem),
+    calc(var(--_andes-typography-text-size) + var(--andes-size-2, 0.5rem))
+  );
+  block-size: max(
+    var(--andes-size-5-5, 1.375rem),
+    calc(var(--_andes-typography-text-size) + var(--andes-size-2, 0.5rem))
+  );
+  margin-inline-start: var(--andes-size-1, 0.25rem);
+  padding: 0;
+  border-radius: var(--andes-radius-sm);
+  color: var(--andes-color-muted-foreground);
+  vertical-align: middle;
+}
+
+@media (hover: hover) {
+  .andes-typography__action:hover {
+    background-color: var(--andes-color-accent);
+    color: var(--andes-color-foreground);
+  }
+}
+
+/* The copy, copied and edit glyphs are lucide icons in an `ng-icon`; as a flex box the svg
+   never sits on a text baseline, so it fills its box exactly. The box follows the size of the
+   text, with the body size as its floor. */
+.andes-typography__action ng-icon {
+  display: flex;
+  font-size: max(
+    var(--andes-size-3-5, 0.875rem),
+    var(--_andes-typography-text-size)
+  );
+  inline-size: var(--_andes-typography-text-size);
+  block-size: var(--_andes-typography-text-size);
+}
+
+.andes-typography__action--done {
+  color: var(--andes-color-success-text, var(--andes-color-success));
+}
+
+@media (hover: hover) {
+  .andes-typography__action--done:hover {
+    color: var(--andes-color-success-text, var(--andes-color-success));
+  }
+}
+
+.andes-typography__action:disabled,
+.andes-typography__expander:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.andes-typography__expander {
+  margin-inline-start: var(--andes-size-1, 0.25rem);
+  padding: 0;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
+  border-radius: var(--andes-radius-sm);
+  color: var(--andes-color-primary-text, var(--andes-color-primary));
+}
+
+@media (hover: hover) {
+  .andes-typography__expander:hover {
+    text-decoration: underline;
+    text-underline-offset: var(--_andes-typography-underline-offset);
+  }
+}
+
+/* Announces the copy result to assistive tech without taking any room. */
+.andes-typography__status {
+  position: absolute;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Editor -------------------------------------------------------------------------------- */
+
+/* The negative margins cancel the field's padding and border, so the text does not jump when
+   the editor opens. */
+.andes-typography__editor {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-block: calc(-1 * var(--andes-size-1-25, 0.3125rem));
+  margin-inline-start: calc(-1 * var(--andes-size-3, 0.75rem));
+}
+
+.andes-typography__field {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin: 0;
+  padding: var(--andes-size-1, 0.25rem) var(--andes-size-2-75, 0.6875rem);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-input);
+  border-radius: var(--andes-radius-md);
+  outline: 0;
+  background-color: var(--andes-color-background);
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  resize: none;
+  overflow-y: auto;
+  transition:
+    border-color var(--andes-motion-duration-mid, 150ms) ease,
+    box-shadow var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
+}
+
+.andes-typography__field--fixed {
+  resize: vertical;
+}
+
+@media (hover: hover) {
+  .andes-typography__field:hover {
+    border-color: color-mix(
+      in srgb,
+      var(--andes-color-primary) 65%,
+      var(--andes-color-input)
+    );
+  }
+}
+
+.andes-typography__field:focus {
+  border-color: var(--andes-color-primary);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px)
+    color-mix(in srgb, var(--andes-color-primary) 20%, transparent);
+  outline: none;
+}
+
+.andes-typography__field[aria-invalid='true'],
+.andes-typography__field[aria-invalid='true']:focus {
+  border-color: var(--andes-color-danger);
+}
+
+.andes-typography__error,
+.andes-typography__pending {
+  display: block;
+  margin-block-start: var(--andes-size-1, 0.25rem);
+  margin-inline-start: var(--andes-size-3, 0.75rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+  font-weight: var(--andes-font-weight-regular, 400);
+}
+
+.andes-typography__error {
+  color: var(--andes-color-danger-text, var(--andes-color-danger));
+}
+
+.andes-typography__pending {
+  color: var(--andes-color-muted-foreground);
+}
+
+.andes-typography__count {
+  display: block;
+  margin-block-start: var(--andes-size-1, 0.25rem);
+  margin-inline-start: var(--andes-size-3, 0.75rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+  color: var(--andes-color-muted-foreground);
+  text-align: end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .andes-typography__action,
+  .andes-typography__expander,
+  .andes-typography__field {
+    transition: none;
+  }
+}

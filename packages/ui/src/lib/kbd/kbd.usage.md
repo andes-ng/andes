@@ -27,8 +27,8 @@ keyboard.
 ## Run a command
 
 `andesShortcut` emits when its combination or sequence (`G then I`, at most a second between keys) is pressed anywhere
-in the page. It takes nothing typed in a text field, stays off while its host is disabled or inert, and cancels the
-browser's own action for the keys it takes.
+in the page. It takes nothing typed in a text field, stays off while its host is disabled, inert or not in the
+document, and cancels the browser's own action for the keys it takes.
 
 `andesShortcutInFields` also runs a shortcut from a text field, as a search palette on `Mod+K` needs. It only applies
 when every step holds a modifier.

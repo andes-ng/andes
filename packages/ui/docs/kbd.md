@@ -92,7 +92,8 @@ Runs `andesShortcutPressed` when its combination or sequence is pressed anywhere
 
 Keys typed in a text field are not taken, unless `andesShortcutInFields` is set and every step
 holds `Mod`, `Ctrl`, `Meta` or `Alt`, so that nothing being typed is lost. It does nothing while its host, or the control its
-host renders, is disabled or inside an inert region. A match cancels the browser's own action
+host renders, is disabled or inside an inert region, or while the host is not in the document
+(projected content that is not being shown). A match cancels the browser's own action
 for those keys, and a key another handler has already cancelled is left to it.
 
 | Name | Kind | Type | Default | Description |

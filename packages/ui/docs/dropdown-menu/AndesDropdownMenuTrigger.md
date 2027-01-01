@@ -11,7 +11,8 @@ of its own; which interactions open the menu is the root's `trigger` input.
 
 `aria-haspopup`/`aria-expanded`/`aria-controls` and `data-state` come for free
 from the composed `AndesOverlayTriggerPrimitive`; `aria-disabled`/`data-disabled`
-reflect the root's `disabled`.
+reflect the root's `disabled`. On a wrapper such as `<andes-button>` the first three
+are repeated on the control inside it, the one that takes focus and is announced.
 
 ```html
 <button type="button" andesDropdownMenuTrigger>Options</button>

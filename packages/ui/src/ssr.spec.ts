@@ -74,6 +74,8 @@ const TEMPLATES: Record<string, string> = {
     <andes-alert-dialog-acknowledge>ok</andes-alert-dialog-acknowledge>
     <andes-alert-dialog-countdown [seconds]="3" /><andes-alert-dialog-error />
     </andes-alert-dialog-content></andes-alert-dialog>`,
+  anchor: `<andes-anchor [compactBelow]="768" [showProgress]="true" [items]="[{ key: 'a', href: '#a', title: 'A' }]">
+    <andes-anchor-link href="#b" title="B" /></andes-anchor>`,
   avatar: `<andes-avatar><andes-avatar-image src="a.png" alt="A" /><andes-avatar-fallback>AB</andes-avatar-fallback>
     <andes-avatar-badge label="online" /><andes-avatar-icon label="user" /></andes-avatar>
     <andes-avatar-group><andes-avatar /><andes-avatar-group-count [count]="3" /></andes-avatar-group>`,
@@ -94,10 +96,14 @@ const TEMPLATES: Record<string, string> = {
   cascader: `<andes-cascader [options]="[{ value: 'a', label: 'A' }]" />`,
   checkbox: `<andes-checkbox-group><andes-checkbox value="a">A</andes-checkbox></andes-checkbox-group>
     <andes-checkable-tag-group [options]="['a']" />`,
+  collapsible: `<andes-collapsible group="g" [open]="true"><andes-button andesCollapsibleTrigger>T</andes-button>
+    <andes-collapsible-content collapsedHeight="2rem">C</andes-collapsible-content></andes-collapsible>`,
   colorPicker: `<andes-color-picker /><andes-color-picker-panel />`,
   combobox: `<andes-combobox [items]="['a']" />`,
   command: `<andes-command [items]="[{ heading: 'G', items: [{ value: 'a' }] }, { separator: true }, { value: 'b' }]" />
     <andes-command-dialog />`,
+  contextMenu: `<andes-context-menu><div andesContextMenuTrigger>area</div>
+    <andes-dropdown-menu-items [items]="[]" /></andes-context-menu>`,
   datePicker: `<andes-date-picker /><andes-date-picker mode="range" />`,
   dialog: `<andes-dialog><andes-dialog-content></andes-dialog-content></andes-dialog>`,
   divider: `<andes-divider>T</andes-divider><andes-separator />`,
@@ -132,9 +138,14 @@ const TEMPLATES: Record<string, string> = {
     <andes-popover><andes-popover-content></andes-popover-content></andes-popover>
     <andes-popconfirm title="t"><button type="button">x</button></andes-popconfirm>
     <andes-tooltip content="c"><button type="button">x</button></andes-tooltip>`,
+  progress: `<andes-progress [percent]="60" aria-label="bar" />
+    <andes-progress type="circle" [percent]="50" aria-label="circle" />
+    <andes-progress type="dashboard" [percent]="50" aria-label="dashboard" />`,
   qrCode: `<andes-qr-code value="andes" />`,
   radio: `<andes-radio-group><andes-radio value="a">A</andes-radio></andes-radio-group>`,
   rate: `<andes-rate />`,
+  scrollArea: `<andes-scroll-area>x</andes-scroll-area>
+    <andes-scroll-area restoreKey="sections" stickToBottom showScrollButton="bottom">x</andes-scroll-area>`,
   segmented: `<andes-segmented [options]="['a', 'b']" />
     <andes-segmented><andes-segmented-option value="a">A</andes-segmented-option></andes-segmented>`,
   select: `<andes-select><andes-select-trigger><andes-select-value /></andes-select-trigger>
@@ -150,6 +161,8 @@ const TEMPLATES: Record<string, string> = {
   slider: `<andes-slider aria-label="s" />`,
   spinner: `<andes-spinner percent="auto" /><andes-spin [minDuration]="500">C</andes-spin>
     <andes-spin fullscreen [delay]="100" />`,
+  splitter: `<andes-splitter><andes-splitter-panel>A</andes-splitter-panel>
+    <andes-splitter-panel>B</andes-splitter-panel></andes-splitter>`,
   steps: `<andes-steps><andes-step title="A" /><andes-step title="B" />
     <andes-step-panel /></andes-steps>`,
   switchToggle: `<andes-switch aria-label="s" /><andes-toggle aria-label="t">t</andes-toggle>
@@ -166,6 +179,7 @@ const TEMPLATES: Record<string, string> = {
   toast: `<andes-toast-viewport />`,
   tree: `<andes-tree [nodes]="[{ key: 'a', title: 'A' }]" /><andes-tree-select [nodes]="[{ key: 'a', title: 'A' }]" />`,
   upload: `<andes-upload><andes-button>u</andes-button></andes-upload><andes-upload-dragger />`,
+  watermark: `<andes-watermark content="c" [print]="true"><p>x</p></andes-watermark><div andesWatermarkInherit></div>`,
 };
 
 /** Runs `render` without the globals a server process should not be relied on to have. */

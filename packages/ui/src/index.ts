@@ -11,7 +11,7 @@ export * from './lib/accordion';
 
 export * from './lib/alert';
 
-// @slot anchor
+export * from './lib/anchor';
 
 // @slot aspect-ratio
 
@@ -33,7 +33,7 @@ export * from './lib/cascader';
 
 export * from './lib/checkbox';
 
-// @slot collapsible
+export * from './lib/collapsible';
 
 export * from './lib/color-picker';
 
@@ -41,7 +41,7 @@ export * from './lib/combobox';
 
 export * from './lib/command';
 
-// @slot context-menu
+export * from './lib/context-menu';
 
 export * from './lib/date-picker';
 
@@ -99,7 +99,7 @@ export * from './lib/popconfirm';
 
 export * from './lib/popover';
 
-// @slot progress
+export * from './lib/progress';
 
 export * from './lib/qr-code';
 
@@ -109,7 +109,7 @@ export * from './lib/rate';
 
 // @slot result
 
-// @slot scroll-area
+export * from './lib/scroll-area';
 
 export * from './lib/segmented';
 
@@ -125,7 +125,7 @@ export * from './lib/slider';
 
 export * from './lib/spinner';
 
-// @slot splitter
+export * from './lib/splitter';
 
 // @slot statistic
 
@@ -161,4 +161,4 @@ export * from './lib/tree-select';
 
 export * from './lib/upload';
 
-// @slot watermark
+export * from './lib/watermark';

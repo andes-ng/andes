@@ -1,13 +1,6 @@
 ## Use it for
 
-Showing that something is loading. `andes-spinner` is the indicator on its own, next to a sentence or inside a panel. `andes-spin` wraps content and covers it while `spinning`.
-
-- A quick load that should not flash: `delay` holds the indicator back, and `minDuration` keeps a shown one long enough to be read.
-- A narrow block, such as a button or a small card: `inline`, so the indicator centres on it.
-- Your own drawing: an `ng-template` in `indicator`, named by `tip` or `label`.
-- Work that blocks the whole page: `fullscreen`, with `percent` when its progress is known.
-
-The veil stops the pointer, not the keyboard: disable the controls that must not be used while loading.
+Showing that something is loading: `andes-spinner` is the indicator alone, `andes-spin` covers its content while `spinning`, or the page with `fullscreen`. It stops the pointer, not the keyboard, so disable the controls that must wait.
 
 ## Not for
 

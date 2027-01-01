@@ -39,7 +39,7 @@ export * from './lib/color-picker';
 
 export * from './lib/combobox';
 
-// @slot command
+export * from './lib/command';
 
 export * from './lib/context-menu';
 
@@ -123,7 +123,7 @@ export * from './lib/slider';
 
 // @slot space
 
-// @slot spinner
+export * from './lib/spinner';
 
 export * from './lib/splitter';
 

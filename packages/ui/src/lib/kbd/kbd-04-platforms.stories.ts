@@ -1,5 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 
+import {
+  AndesTable,
+  AndesTableBody,
+  AndesTableCell,
+  AndesTableHead,
+  AndesTableHeader,
+  AndesTableRow,
+} from '../table';
 import { AndesKbd } from './kbd';
 
 const meta: Meta<AndesKbd> = {
@@ -27,6 +35,17 @@ export const PerPlatform: Story = {
 /** The same combinations on the three platforms, then as the current browser reads them. */
 export const CommonShortcuts: Story = {
   render: () => ({
+    moduleMetadata: {
+      imports: [
+        AndesKbd,
+        AndesTable,
+        AndesTableBody,
+        AndesTableCell,
+        AndesTableHead,
+        AndesTableHeader,
+        AndesTableRow,
+      ],
+    },
     props: {
       platforms: ['mac', 'windows', 'linux', 'auto'],
       rows: [
@@ -37,16 +56,24 @@ export const CommonShortcuts: Story = {
       ],
     },
     template: `
-      <div style="display: grid; grid-template-columns: repeat(5, auto); gap: 0.75rem 2rem; align-items: center; font-size: 0.875rem; line-height: 1.375rem;">
-        <strong>Action</strong>
-        @for (platform of platforms; track platform) { <strong>{{ platform }}</strong> }
-        @for (row of rows; track row.label) {
-          <span>{{ row.label }}</span>
-          @for (platform of platforms; track platform) {
-            <andes-kbd [shortcut]="row.shortcut" [platform]="platform" />
+      <andes-table style="display: block; max-width: calc(100vw - 2rem);">
+        <thead andesTableHeader>
+          <tr andesTableRow>
+            <th andesTableHead>Action</th>
+            @for (platform of platforms; track platform) { <th andesTableHead>{{ platform }}</th> }
+          </tr>
+        </thead>
+        <tbody andesTableBody>
+          @for (row of rows; track row.label) {
+            <tr andesTableRow>
+              <td andesTableCell>{{ row.label }}</td>
+              @for (platform of platforms; track platform) {
+                <td andesTableCell><andes-kbd [shortcut]="row.shortcut" [platform]="platform" /></td>
+              }
+            </tr>
           }
-        }
-      </div>
+        </tbody>
+      </andes-table>
     `,
   }),
 };

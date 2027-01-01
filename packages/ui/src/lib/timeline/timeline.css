@@ -1,0 +1,91 @@
+:host {
+  display: block;
+  font-family: var(--andes-font-family), sans-serif;
+  font-size: var(--andes-text-font-size);
+  line-height: var(--andes-text-line-height);
+  color: var(--andes-color-foreground);
+}
+
+.andes-timeline {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Newest first: only the painting order flips, the document (and reading) order stays. */
+:host([data-reverse]) .andes-timeline {
+  flex-direction: column-reverse;
+}
+
+/* A row: the entries share three rows (before the axis, the axis, after it) and scroll sideways
+   when they do not fit. */
+:host([data-orientation='horizontal']) .andes-timeline {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(var(--andes-size-36), 1fr);
+  grid-template-rows: auto auto auto;
+  overflow-x: auto;
+}
+
+.andes-timeline:focus-visible {
+  outline: var(--andes-px-2) solid var(--andes-color-ring);
+  outline-offset: var(--andes-px-2);
+}
+
+/* Pending content */
+
+.andes-timeline__ellipsis {
+  display: inline-flex;
+  gap: var(--andes-size-1);
+  align-items: center;
+  block-size: var(--andes-size-5-5);
+}
+
+.andes-timeline__ellipsis i {
+  inline-size: var(--andes-size-1);
+  block-size: var(--andes-size-1);
+  border-radius: var(--andes-radius-full);
+  background-color: var(--andes-color-muted-foreground);
+  animation: andes-timeline-ellipsis var(--andes-motion-duration-1400ms)
+    ease-in-out infinite;
+}
+
+.andes-timeline__ellipsis i:nth-child(2) {
+  animation-delay: var(--andes-motion-duration-slow);
+}
+
+.andes-timeline__ellipsis i:nth-child(3) {
+  animation-delay: var(--andes-motion-duration-400ms);
+}
+
+@keyframes andes-timeline-ellipsis {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.andes-timeline__sr {
+  position: absolute;
+  inline-size: var(--andes-px-1);
+  block-size: var(--andes-px-1);
+  margin: calc(-1 * var(--andes-px-1));
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .andes-timeline__ellipsis i {
+    animation: none;
+    opacity: 0.6;
+  }
+}

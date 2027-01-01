@@ -7939,6 +7939,49 @@ type AndesTimeDisabledFn
 interface AndesTimeDisabledInfo
   .from
   .side
+class AndesTimeline
+  .ariaLabel
+  .ariaLabelledby
+  .connector
+  .density
+  .indexOf
+  .labelWidth
+  .labels
+  .layout
+  .locale
+  .mode
+  .orientation
+  .pending
+  .pendingDot
+  .reverse
+  .sizedLabels
+  .timeFormat
+  .total
+  .variant
+type AndesTimelineColor
+type AndesTimelineConnector
+type AndesTimelineContent
+type AndesTimelineDensity
+class AndesTimelineItem
+  .color
+  .connector
+  .dot
+  .dotLabel
+  .hasOpposite
+  .heading
+  .icon
+  .label
+  .pending
+  .position
+  .side
+  .time
+interface AndesTimelineLabels
+  .pending
+type AndesTimelineMode
+type AndesTimelineOrientation
+type AndesTimelineSeverity
+type AndesTimelineSide
+type AndesTimelineVariant
 interface AndesTimeOfDay
   .hours
   .minutes

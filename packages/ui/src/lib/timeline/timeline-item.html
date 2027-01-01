@@ -1,0 +1,39 @@
+@if (hasOpposite()) {
+<div class="andes-timeline-item__label">
+  @if (time() !== undefined) {
+  <time [attr.datetime]="isoTime()">
+    @if (labelTemplate(); as template) {
+    <ng-container *ngTemplateOutlet="template" />
+    } @else { {{ labelText() || time() }} }
+  </time>
+  } @else if (labelTemplate(); as template) {
+  <ng-container *ngTemplateOutlet="template" />
+  } @else { {{ labelText() }} }
+</div>
+}
+<div class="andes-timeline-item__axis" aria-hidden="true">
+  <span class="andes-timeline-item__marker">
+    @if (dot(); as template) {
+    <ng-container *ngTemplateOutlet="template" />
+    } @else if (pending()) {
+    <andes-spinner class="andes-timeline-item__spinner" size="sm" />
+    } @else if (icon(); as name) {
+    <span class="andes-timeline-item__badge">
+      <ng-icon class="andes-timeline-item__icon" [name]="name" />
+    </span>
+    } @else {
+    <span class="andes-timeline-item__dot"></span>
+    }
+  </span>
+  @if (!isLast()) {
+  <span class="andes-timeline-item__tail"></span>
+  }
+</div>
+<div class="andes-timeline-item__content">
+  @if (dotLabel(); as text) {
+  <span class="andes-timeline-item__sr">{{ text }}: </span>
+  } @if (heading(); as text) {
+  <div class="andes-timeline-item__heading">{{ text }}</div>
+  }
+  <ng-content />
+</div>

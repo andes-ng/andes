@@ -2,7 +2,7 @@
 
 ## Use it for
 
-A bounded surface that groups the content and actions of one subject, with an optional header, tabs and loading state.
+A bounded surface that groups the content and actions of one subject, with an optional header, tabs and loading state. The whole card can be a link (`href`), a button (`clickable`), a toggle (`selectable`) or `collapsible`. Name an actionable card with `andes-card-title` or `actionLabel`.
 
 ## Not for
 

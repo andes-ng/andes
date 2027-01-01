@@ -123,7 +123,7 @@ export * from './lib/slider';
 
 // @slot space
 
-// @slot spinner
+export * from './lib/spinner';
 
 export * from './lib/splitter';
 

@@ -1,19 +1,11 @@
 ## Use it for
 
-A bounded surface that groups the content and actions of one subject, with an optional header, tabs and loading state.
+A bounded surface that groups the content and actions of one subject, with an optional header, tabs and loading state. The whole card can be a link (`href`), a button (`clickable`), a toggle (`selectable`) or `collapsible`. Name an actionable card with `andes-card-title` or `actionLabel`.
 
 ## Not for
 
 - Uniform rows of a collection: `andes-table`.
 - Content that floats over the page next to its trigger: `andes-popover`.
-
-## The whole card as a control
-
-- The whole card as one destination or action: `href`, or `clickable` with `(cardClick)`. Its own buttons and links keep working on their own.
-- Choosing a plan or an option: `selectable` with `selected`.
-- A group of settings the reader can close: `collapsible` with `collapsed`. The toggle lives in `andes-card-header`, so a collapsible card needs one. The height animates where the browser supports `interpolate-size`, and snaps elsewhere.
-
-Give an actionable card an `andes-card-title` or an `actionLabel` so its link or button has a name. Text under it can't be selected with the pointer, and `selectable` is ignored when `href` is set.
 
 ## Example
 

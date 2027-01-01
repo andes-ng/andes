@@ -1,3 +1,14 @@
+## 0.6.0 (2027-01-01)
+
+### 🚀 Features
+
+- Add AndesSpace (even `gap`-based spacing in a row or column with presets, pixel or paired sizes, alignment, wrapping and a `split` separator rendered as real sibling elements through the `andesSpaceItem` marker) and AndesSpaceCompact, which joins adjacent controls into one continuous group: squared inner corners, collapsed shared borders, raised hovered/focused control, vertical and block modes, written against the group's children so it works with any control. AndesSpaceAddon is a non-interactive cell for a unit, a currency or a protocol inside a compact group. `align` also takes `stretch`. ([#237](https://github.com/andes-ng/andes/pull/237))
+- Add AndesMasonry and AndesMasonryItem: a shortest-column-first layout for items of varying height with columns set by viewport or by a minimum column width, responsive gutters, data-driven or projected items, items that span several columns, column pinning, left-to-right order, stable or fresh placement, smooth repositioning, and a CSS-columns fallback before measurement. ([#237](https://github.com/andes-ng/andes/pull/237))
+
+### ❤️ Thank You
+
+- Gutierrez Soto Jhosepmyr Orlando @jhosepmyr
+
 ## 0.5.0 (2027-01-01)
 
 ### 🚀 Features

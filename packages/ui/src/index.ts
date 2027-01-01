@@ -11,7 +11,7 @@ export * from './lib/accordion';
 
 export * from './lib/alert';
 
-// @slot anchor
+export * from './lib/anchor';
 
 // @slot aspect-ratio
 
@@ -125,7 +125,7 @@ export * from './lib/slider';
 
 export * from './lib/spinner';
 
-// @slot splitter
+export * from './lib/splitter';
 
 // @slot statistic
 
@@ -161,4 +161,4 @@ export * from './lib/tree-select';
 
 export * from './lib/upload';
 
-// @slot watermark
+export * from './lib/watermark';

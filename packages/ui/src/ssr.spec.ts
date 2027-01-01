@@ -74,6 +74,8 @@ const TEMPLATES: Record<string, string> = {
     <andes-alert-dialog-acknowledge>ok</andes-alert-dialog-acknowledge>
     <andes-alert-dialog-countdown [seconds]="3" /><andes-alert-dialog-error />
     </andes-alert-dialog-content></andes-alert-dialog>`,
+  anchor: `<andes-anchor [compactBelow]="768" [showProgress]="true" [items]="[{ key: 'a', href: '#a', title: 'A' }]">
+    <andes-anchor-link href="#b" title="B" /></andes-anchor>`,
   avatar: `<andes-avatar><andes-avatar-image src="a.png" alt="A" /><andes-avatar-fallback>AB</andes-avatar-fallback>
     <andes-avatar-badge label="online" /><andes-avatar-icon label="user" /></andes-avatar>
     <andes-avatar-group><andes-avatar /><andes-avatar-group-count [count]="3" /></andes-avatar-group>`,
@@ -157,6 +159,8 @@ const TEMPLATES: Record<string, string> = {
   slider: `<andes-slider aria-label="s" />`,
   spinner: `<andes-spinner percent="auto" /><andes-spin [minDuration]="500">C</andes-spin>
     <andes-spin fullscreen [delay]="100" />`,
+  splitter: `<andes-splitter><andes-splitter-panel>A</andes-splitter-panel>
+    <andes-splitter-panel>B</andes-splitter-panel></andes-splitter>`,
   steps: `<andes-steps><andes-step title="A" /><andes-step title="B" />
     <andes-step-panel /></andes-steps>`,
   switchToggle: `<andes-switch aria-label="s" /><andes-toggle aria-label="t">t</andes-toggle>
@@ -173,6 +177,7 @@ const TEMPLATES: Record<string, string> = {
   toast: `<andes-toast-viewport />`,
   tree: `<andes-tree [nodes]="[{ key: 'a', title: 'A' }]" /><andes-tree-select [nodes]="[{ key: 'a', title: 'A' }]" />`,
   upload: `<andes-upload><andes-button>u</andes-button></andes-upload><andes-upload-dragger />`,
+  watermark: `<andes-watermark content="c" [print]="true"><p>x</p></andes-watermark><div andesWatermarkInherit></div>`,
 };
 
 /** Runs `render` without the globals a server process should not be relied on to have. */

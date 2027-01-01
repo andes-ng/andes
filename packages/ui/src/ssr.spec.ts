@@ -81,6 +81,11 @@ const TEMPLATES: Record<string, string> = {
   breadcrumb: `<andes-breadcrumb><andes-breadcrumb-ellipsis /></andes-breadcrumb>`,
   button: `<andes-button-group><andes-button [loading]="true">A</andes-button></andes-button-group>`,
   calendar: `<andes-calendar />`,
+  card: `<andes-card [loading]="true" /><andes-card [tabList]="[{ key: 'a', label: 'A' }]">
+    <andes-card-header><andes-card-title>T</andes-card-title><andes-card-description>D</andes-card-description>
+    <andes-card-action>x</andes-card-action></andes-card-header>
+    <andes-card-content><andes-card-meta title="M" /><andes-card-grid>G</andes-card-grid></andes-card-content>
+    <andes-card-actions><span>a</span></andes-card-actions><andes-card-footer>F</andes-card-footer></andes-card>`,
   carousel: `<andes-carousel aria-label="c" [autoplay]="true" #c>
     <andes-carousel-slide>1</andes-carousel-slide><andes-carousel-slide>2</andes-carousel-slide></andes-carousel>
     <andes-carousel-thumbs [carousel]="c" />
@@ -89,8 +94,12 @@ const TEMPLATES: Record<string, string> = {
   cascader: `<andes-cascader [options]="[{ value: 'a', label: 'A' }]" />`,
   checkbox: `<andes-checkbox-group><andes-checkbox value="a">A</andes-checkbox></andes-checkbox-group>
     <andes-checkable-tag-group [options]="['a']" />`,
+  collapsible: `<andes-collapsible group="g" [open]="true"><andes-button andesCollapsibleTrigger>T</andes-button>
+    <andes-collapsible-content collapsedHeight="2rem">C</andes-collapsible-content></andes-collapsible>`,
   colorPicker: `<andes-color-picker /><andes-color-picker-panel />`,
   combobox: `<andes-combobox [items]="['a']" />`,
+  contextMenu: `<andes-context-menu><div andesContextMenuTrigger>area</div>
+    <andes-dropdown-menu-items [items]="[]" /></andes-context-menu>`,
   datePicker: `<andes-date-picker /><andes-date-picker mode="range" />`,
   dialog: `<andes-dialog><andes-dialog-content></andes-dialog-content></andes-dialog>`,
   divider: `<andes-divider>T</andes-divider><andes-separator />`,
@@ -125,9 +134,14 @@ const TEMPLATES: Record<string, string> = {
     <andes-popover><andes-popover-content></andes-popover-content></andes-popover>
     <andes-popconfirm title="t"><button type="button">x</button></andes-popconfirm>
     <andes-tooltip content="c"><button type="button">x</button></andes-tooltip>`,
+  progress: `<andes-progress [percent]="60" aria-label="bar" />
+    <andes-progress type="circle" [percent]="50" aria-label="circle" />
+    <andes-progress type="dashboard" [percent]="50" aria-label="dashboard" />`,
   qrCode: `<andes-qr-code value="andes" />`,
   radio: `<andes-radio-group><andes-radio value="a">A</andes-radio></andes-radio-group>`,
   rate: `<andes-rate />`,
+  scrollArea: `<andes-scroll-area>x</andes-scroll-area>
+    <andes-scroll-area restoreKey="sections" stickToBottom showScrollButton="bottom">x</andes-scroll-area>`,
   segmented: `<andes-segmented [options]="['a', 'b']" />
     <andes-segmented><andes-segmented-option value="a">A</andes-segmented-option></andes-segmented>`,
   select: `<andes-select><andes-select-trigger><andes-select-value /></andes-select-trigger>

@@ -25,7 +25,7 @@ export * from './lib/button';
 
 export * from './lib/calendar';
 
-// @slot card
+export * from './lib/card';
 
 export * from './lib/carousel';
 
@@ -33,7 +33,7 @@ export * from './lib/cascader';
 
 export * from './lib/checkbox';
 
-// @slot collapsible
+export * from './lib/collapsible';
 
 export * from './lib/color-picker';
 
@@ -41,7 +41,7 @@ export * from './lib/combobox';
 
 // @slot command
 
-// @slot context-menu
+export * from './lib/context-menu';
 
 export * from './lib/date-picker';
 
@@ -99,7 +99,7 @@ export * from './lib/popconfirm';
 
 export * from './lib/popover';
 
-// @slot progress
+export * from './lib/progress';
 
 export * from './lib/qr-code';
 
@@ -109,7 +109,7 @@ export * from './lib/rate';
 
 // @slot result
 
-// @slot scroll-area
+export * from './lib/scroll-area';
 
 export * from './lib/segmented';
 

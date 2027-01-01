@@ -1,7 +1,10 @@
 import { signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 
-import { CONTRACT_HTML } from '../../testing/rich-text-document-kit';
+import {
+  CONTRACT_HTML,
+  SAMPLE_VARIABLES,
+} from '../../testing/rich-text-document-kit';
 import {
   about,
   pretendConverters,
@@ -26,7 +29,7 @@ type Story = StoryObj<AndesRichTextEditor>;
 
 const template = `
   <div [style]="wide">
-    <andes-rich-text-editor aria-label="Contract" mode="document" footer="<p>Page {{ '{{' }} system.page }}</p>" [converters]="writers" [(value)]="doc" />
+    <andes-rich-text-editor aria-label="Contract" mode="document" footer="<p>Page {{ '{{' }} system.page }}</p>" [variables]="catalogue" [converters]="writers" [(value)]="doc" />
     @if (sent()) { <pre [style]="mono">{{ sent() }}</pre> }
   </div>`;
 
@@ -36,6 +39,7 @@ function render(outcome: 'done' | 'failed' | 'slow') {
     return {
       props: {
         ...shared,
+        catalogue: SAMPLE_VARIABLES,
         doc: signal(CONTRACT_HTML),
         sent,
         writers: pretendConverters(outcome, (summary) => sent.set(summary)),

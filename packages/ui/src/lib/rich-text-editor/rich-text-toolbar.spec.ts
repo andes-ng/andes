@@ -545,6 +545,31 @@ describe('AndesRichTextEditor selection toolbar', () => {
     expect(root.querySelector('.andes-rte__bubble')).toBeNull();
   });
 
+  it('keeps the selection toolbar inside the editor when the text is at its edge', async () => {
+    const { host, editor, root, type, flush } = await setup();
+    const box = (left: number, top: number, width: number, height: number) =>
+      new DOMRect(left, top, width, height);
+    vi.spyOn(Range.prototype, 'getBoundingClientRect').mockReturnValue(
+      box(0, 200, 40, 20),
+    );
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+      box(0, 0, 390, 600),
+    );
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(200);
+    host.bubble.set(true);
+    await flush();
+    editor.focus();
+    await type('abc');
+    editor.focus({ cursor: 'all' });
+    document.dispatchEvent(new Event('selectionchange'));
+    await flush();
+
+    const bubble = root.querySelector<HTMLElement>('.andes-rte__bubble');
+
+    expect(bubble?.style.left).toBe('4px');
+    vi.restoreAllMocks();
+  });
+
   describe('in a row too narrow for every control', () => {
     const sizes = ['offsetWidth', 'clientWidth'] as const;
 

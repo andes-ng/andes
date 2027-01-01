@@ -251,6 +251,11 @@
   align-items: center;
   gap: var(--andes-space-1);
   padding: var(--andes-rich-text-toolbar-padding, var(--andes-space-1));
+  /* A filled button reads as touching the frame with the space an icon needs. */
+  padding-inline-end: var(
+    --andes-rich-text-toolbar-padding,
+    var(--andes-space-2)
+  );
 }
 
 .andes-rte__toolbar-end:empty {
@@ -512,7 +517,8 @@
 .andes-rte__bubble {
   position: absolute;
   z-index: var(--andes-z-index-raised-high);
-  transform: translate(-50%, calc(-100% - var(--andes-size-2, 0.5rem)));
+  width: max-content;
+  max-width: calc(100% - var(--andes-space-2));
   border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--andes-radius-md, 0.375rem);
   background-color: var(--andes-color-popover);

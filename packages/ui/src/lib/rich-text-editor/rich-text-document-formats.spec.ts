@@ -400,3 +400,18 @@ describe('email and print that survive limited clients', () => {
     expect(page).toContain('@page :first{@top-center{content:"Cover"');
   });
 });
+
+describe('merged cells and text sizes in the sent formats', () => {
+  const blocks = andesRichTextFromHtml(
+    '<table><tbody><tr><td colspan="2" rowspan="2"><span style="font-size:24px">Total</span></td><td>One</td></tr><tr><td>Two</td></tr></tbody></table>',
+  );
+
+  it.each([
+    ['print', andesRichTextToPrintHtml(blocks)],
+    ['email', andesRichTextToEmailHtml(blocks)],
+  ])('keeps the merged cell and its text size in %s', (_name, html) => {
+    expect(html).toContain('colspan="2"');
+    expect(html).toContain('rowspan="2"');
+    expect(html).toContain('font-size:24px');
+  });
+});

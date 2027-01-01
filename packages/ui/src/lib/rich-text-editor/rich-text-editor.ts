@@ -2016,6 +2016,9 @@ export class AndesRichTextEditor
   );
   private readonly objectBarBox =
     viewChild<ElementRef<HTMLElement>>('objectBarBox');
+  private readonly bubbleBox = viewChild<ElementRef<HTMLElement>>('bubbleBox');
+  private bubbleRange: Range | null = null;
+  protected readonly bubblePlace = signal({ left: 0, top: 0 });
   private objectTarget: Element | null = null;
   protected readonly resizing = signal<{ id: string; width: number } | null>(
     null,
@@ -2201,7 +2204,9 @@ export class AndesRichTextEditor
       const print = this.printHtml();
       // The bar is measured once it exists.
       this.objectBarBox();
+      this.bubbleBox();
       untracked(() => {
+        if (this.bubbleAt()) this.positionBubble();
         this.placeObjectBar(object, table);
         if (suggest) this.placeAtCaret(this.suggestAt);
         if (slash && !this.slashAt()) this.placeAtCaret(this.slashAt);
@@ -2228,6 +2233,7 @@ export class AndesRichTextEditor
       // The object moves with any scroll around it, and with the size of the window.
       const follow = () => {
         if (this.objectBarAt()) this.positionObjectBar();
+        if (this.bubbleAt()) this.positionBubble();
       };
       doc.addEventListener('scroll', follow, true);
       doc.defaultView?.addEventListener('resize', follow);
@@ -2936,15 +2942,35 @@ export class AndesRichTextEditor
       return;
     }
     const range = live.getRangeAt(0);
-    const rect =
-      typeof range.getBoundingClientRect === 'function'
-        ? range.getBoundingClientRect()
-        : this.surfaceRef().nativeElement.getBoundingClientRect();
+    this.bubbleRange = range.cloneRange();
+    const rect = this.selectionRect(range);
     const frame = this.frameRef().nativeElement.getBoundingClientRect();
     this.bubbleAt.set({
       left: rect.left + rect.width / 2 - frame.left,
       top: rect.top - frame.top,
     });
+    this.positionBubble();
+  }
+
+  private selectionRect(range: Range): DOMRect {
+    return typeof range.getBoundingClientRect === 'function'
+      ? range.getBoundingClientRect()
+      : this.surfaceRef().nativeElement.getBoundingClientRect();
+  }
+
+  /** Puts the selection toolbar next to the selected text, inside what is visible of the editor. */
+  private positionBubble(): void {
+    const range = this.bubbleRange;
+    if (!range) return;
+    const place = this.placeBar(
+      this.selectionRect(range),
+      this.surfaceRef().nativeElement,
+      this.bubbleBox()?.nativeElement,
+    );
+    const current = this.bubblePlace();
+    if (current.left !== place.left || current.top !== place.top) {
+      this.bubblePlace.set(place);
+    }
   }
 
   // ---------------------------------------------------------------- input
@@ -3930,11 +3956,31 @@ export class AndesRichTextEditor
   private positionObjectBar(): void {
     const target = this.objectTarget;
     if (!target?.isConnected) return;
+    const place = this.placeBar(
+      target.getBoundingClientRect(),
+      target,
+      this.objectBarBox()?.nativeElement,
+    );
+    const current = this.objectBarAt();
+    if (
+      !current ||
+      current.left !== place.left ||
+      current.top !== place.top ||
+      current.side !== place.side
+    ) {
+      this.objectBarAt.set(place);
+    }
+  }
+
+  /** Where a floating bar of the editor goes for a box of the window. */
+  private placeBar(
+    rect: DOMRect,
+    within: Element,
+    box: HTMLElement | undefined,
+  ): AndesRichTextFloatingPlace {
     const view = this.host.nativeElement.ownerDocument.defaultView;
     const frame = this.frameRef().nativeElement.getBoundingClientRect();
-    const body = target.closest('.andes-rte__body')?.getBoundingClientRect();
-    const rect = target.getBoundingClientRect();
-    const box = this.objectBarBox()?.nativeElement;
+    const body = within.closest('.andes-rte__body')?.getBoundingClientRect();
     const inset = 4;
     const local = (x: number, y: number) => ({
       x: x - frame.left,
@@ -3950,21 +3996,12 @@ export class AndesRichTextEditor
     );
     const start = local(rect.left, rect.top);
     const end = local(rect.right, rect.bottom);
-    const place = andesRichTextPlaceFloating(
+    return andesRichTextPlaceFloating(
       { left: start.x, top: start.y, right: end.x, bottom: end.y },
       { width: box?.offsetWidth ?? 0, height: box?.offsetHeight ?? 0 },
       { left: from.x, top: from.y, right: to.x, bottom: to.y },
       8,
     );
-    const current = this.objectBarAt();
-    if (
-      !current ||
-      current.left !== place.left ||
-      current.top !== place.top ||
-      current.side !== place.side
-    ) {
-      this.objectBarAt.set(place);
-    }
   }
 
   private placeAtCaret(

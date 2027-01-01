@@ -699,9 +699,10 @@
   </andes-drawer>
   } @if (bubbleVisible()) {
   <div
+    #bubbleBox
     class="andes-rte__bubble"
-    [style.left.px]="anchorPosition().left"
-    [style.top.px]="anchorPosition().top"
+    [style.left.px]="bubblePlace().left"
+    [style.top.px]="bubblePlace().top"
     (mousedown)="onToolbarPointerDown($event)"
   >
     <andes-rich-text-toolbar

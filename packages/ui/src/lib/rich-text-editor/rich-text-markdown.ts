@@ -625,8 +625,10 @@ function readLink(
   }
   const label = text.slice(start + 1, close);
   let target = text.slice(close + 2, end).trim();
-  if (target.startsWith('<') && target.endsWith('>')) {
-    target = target.slice(1, -1);
+  // An address in angle brackets ends at its ">": a title may follow it.
+  const bracket = target.startsWith('<') ? target.indexOf('>') : -1;
+  if (bracket !== -1) {
+    target = target.slice(1, bracket);
   } else {
     const space = target.indexOf(' ');
     target = space === -1 ? target : target.slice(0, space);

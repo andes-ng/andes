@@ -1,0 +1,171 @@
+/*
+ * The frames a channel message arrives in: a chat bubble, a phone notification, an in-app card.
+ * A preview's theme fills the private properties; what it leaves out comes from the values here,
+ * which stay light or dark as asked, whatever the theme of the page around them.
+ */
+:host {
+  display: block;
+}
+
+.andes-rte-channel {
+  --_base-wallpaper: var(--andes-swatch-e2e8f0);
+  --_base-surface: var(--andes-swatch-white);
+  --_base-text: var(--andes-swatch-0f172a);
+  --_base-quiet: var(--andes-swatch-5f6f86);
+  --_base-accent: var(--andes-swatch-2563eb);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--andes-size-3, 0.75rem);
+  padding: var(--andes-size-4, 1rem) var(--andes-size-3, 0.75rem);
+  background: var(--_wallpaper, var(--_base-wallpaper));
+  color: var(--_text, var(--_base-text));
+  font-family: var(--_font, var(--andes-font-family)), sans-serif;
+  font-size: var(--andes-font-size-sm);
+  line-height: var(--andes-size-5, 1.25rem);
+}
+
+.andes-rte-channel[data-theme='dark'] {
+  --_base-wallpaper: var(--andes-swatch-0f172a);
+  --_base-surface: color-mix(
+    in srgb,
+    var(--andes-swatch-white) 14%,
+    var(--andes-swatch-0f172a)
+  );
+  --_base-text: var(--andes-swatch-f1f5f9);
+  --_base-quiet: var(--andes-swatch-cbd5e1);
+  --_base-accent: color-mix(
+    in srgb,
+    var(--andes-swatch-2563eb) 55%,
+    var(--andes-swatch-white)
+  );
+}
+
+.andes-rte-channel__item {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-size-1-5, 0.375rem);
+  width: min(var(--_width, var(--andes-size-90, 22.5rem)), 100%);
+}
+
+.andes-rte-channel__from {
+  display: flex;
+  align-items: center;
+  gap: var(--andes-size-2, 0.5rem);
+  min-width: 0;
+}
+
+.andes-rte-channel__avatar {
+  --andes-avatar-box: var(--andes-size-6, 1.5rem);
+  --andes-avatar-background: var(--_accent, var(--_base-accent));
+  --andes-avatar-foreground: var(--_base-surface);
+
+  flex: none;
+}
+
+.andes-rte-channel__sender {
+  overflow: hidden;
+  font-weight: var(--andes-font-weight-semibold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.andes-rte-channel__time {
+  margin-inline-start: auto;
+  color: var(--_quiet, var(--_base-quiet));
+  font-size: var(--andes-font-size-xs);
+}
+
+.andes-rte-channel__content {
+  box-sizing: border-box;
+  padding: var(--andes-size-3, 0.75rem);
+  border-radius: var(--_round, var(--andes-radius-xl));
+  background: var(--_surface, var(--_base-surface));
+  box-shadow: var(--andes-shadow-sm);
+  overflow-wrap: anywhere;
+}
+
+/* A bubble hugs its text and points at who sent it. */
+.andes-rte-channel[data-frame='bubble'] .andes-rte-channel__content {
+  align-self: flex-start;
+  max-width: 100%;
+  border-start-start-radius: var(--andes-radius-sm);
+}
+
+/* A notification carries its sender inside the card. */
+.andes-rte-channel[data-frame='notification'] .andes-rte-channel__item {
+  padding: var(--andes-size-3, 0.75rem);
+  border-radius: var(--_round, var(--andes-radius-xl));
+  background: var(--_surface, var(--_base-surface));
+  box-shadow: var(--andes-shadow-sm);
+}
+
+.andes-rte-channel[data-frame='notification'] .andes-rte-channel__content {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.andes-rte-channel__title {
+  font-weight: var(--andes-font-weight-semibold);
+}
+
+.andes-rte-channel__body {
+  white-space: pre-wrap;
+}
+
+.andes-rte-channel--clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--_lines);
+  line-clamp: var(--_lines);
+}
+
+.andes-rte-channel__line {
+  display: block;
+}
+
+.andes-rte-channel__line[data-kind='quote'] {
+  padding-inline-start: var(--andes-size-2, 0.5rem);
+  border-inline-start: var(--andes-px-2, 2px) solid
+    var(--_quiet, var(--_base-quiet));
+  color: var(--_quiet, var(--_base-quiet));
+}
+
+.andes-rte-channel__line[data-kind='bullet']::before {
+  content: '• ';
+}
+
+.andes-rte-channel__line[data-kind='code'],
+.andes-rte-channel [data-marks~='code'] {
+  font-family: var(--andes-font-family-mono, ui-monospace, monospace);
+}
+
+.andes-rte-channel [data-marks~='bold'] {
+  font-weight: var(--andes-font-weight-bold);
+}
+
+.andes-rte-channel [data-marks~='italic'] {
+  font-style: italic;
+}
+
+.andes-rte-channel [data-marks~='underline'] {
+  text-decoration: underline;
+}
+
+.andes-rte-channel [data-marks~='strike'] {
+  text-decoration: line-through;
+}
+
+.andes-rte-channel__note {
+  margin: 0;
+  color: color-mix(
+    in srgb,
+    var(--_quiet, var(--_base-quiet)) 70%,
+    currentColor
+  );
+  font-size: var(--andes-font-size-xs);
+}

@@ -1,0 +1,142 @@
+@if (kind() === 'variable') {
+<div
+  class="andes-rte-form"
+  role="group"
+  [attr.aria-label]="labels().variableEdit"
+>
+  <div class="andes-rte-form__head">
+    <ng-icon name="lucideBraces" aria-hidden="true" />
+    <span class="andes-rte-form__title">{{ entry()?.label ?? path() }}</span>
+    <code class="andes-rte-form__path">{{ path() }}</code>
+  </div>
+  @if (entry() === null && editor.variableCatalogue().length > 0) {
+  <andes-alert
+    severity="warning"
+    size="sm"
+    [description]="labels().variableUnknown"
+  />
+  } @if (entry()?.description) {
+  <p class="andes-rte-form__hint">{{ entry()?.description }}</p>
+  }
+  <andes-form-field [label]="labels().variableFormatter">
+    <andes-select
+      size="sm"
+      [options]="formatterOptions()"
+      [value]="formatter()"
+      [aria-label]="labels().variableFormatter"
+      (selectionChange)="onFormatter($event)"
+    />
+  </andes-form-field>
+  @if (hasArgument()) {
+  <andes-form-field [label]="labels().variableArgument">
+    @if (numericArgument()) {
+    <andes-input-number
+      size="sm"
+      [min]="0"
+      [precision]="0"
+      [value]="argumentNumber()"
+      [aria-label]="labels().variableArgument"
+      (valueChange)="onArgumentNumber($event)"
+      (keydown.enter)="applyVariable()"
+    />
+    } @else {
+    <andes-input
+      size="sm"
+      [value]="argument()"
+      [aria-label]="labels().variableArgument"
+      (valueChange)="argument.set($event)"
+      (pressEnter)="applyVariable()"
+    />
+    }
+  </andes-form-field>
+  }
+  <andes-form-field
+    [label]="labels().variableFallback"
+    [help]="entry()?.required && fallback().trim() === '' ? labels().variableRequired : undefined"
+    [validateStatus]="entry()?.required && fallback().trim() === '' ? 'warning' : undefined"
+  >
+    <andes-input
+      size="sm"
+      [value]="fallback()"
+      [aria-label]="labels().variableFallback"
+      [placeholder]="labels().variableFallbackPlaceholder"
+      (valueChange)="fallback.set($event)"
+      (pressEnter)="applyVariable()"
+    />
+  </andes-form-field>
+  <div class="andes-rte-form__actions">
+    <andes-button
+      variant="ghost"
+      size="sm"
+      [ripple]="false"
+      (click)="removeVariable()"
+    >
+      <ng-icon name="lucideTrash2" slot="icon-start" />
+      {{ labels().variableRemove }}
+    </andes-button>
+    <andes-button size="sm" (click)="applyVariable()"
+      >{{ labels().variableApply }}</andes-button
+    >
+  </div>
+</div>
+} @else { @let m = marker(); @if (m) {
+<div class="andes-rte-form" role="group" [attr.aria-label]="labels().logicEdit">
+  @if (m.kind === 'each') {
+  <andes-form-field [label]="labels().logicList">
+    <andes-select
+      size="sm"
+      [options]="listOptions()"
+      [value]="list()"
+      [aria-label]="labels().logicList"
+      (selectionChange)="chooseList($event)"
+    />
+  </andes-form-field>
+  <andes-form-field [label]="labels().logicAlias">
+    <andes-input
+      size="sm"
+      [value]="alias()"
+      [aria-label]="labels().logicAlias"
+      (valueChange)="alias.set($event)"
+      (pressEnter)="applyLogic()"
+    />
+  </andes-form-field>
+  } @else if (m.kind === 'if') { @if (conditionOptions().length > 0) {
+  <andes-form-field [label]="labels().variableInsert">
+    <andes-select
+      size="sm"
+      [options]="conditionOptions()"
+      [value]="null"
+      [aria-label]="labels().variableInsert"
+      (selectionChange)="pickCondition($event)"
+    />
+  </andes-form-field>
+  }
+  <andes-form-field [label]="labels().logicCondition">
+    <andes-input
+      size="sm"
+      [value]="expr()"
+      [aria-label]="labels().logicCondition"
+      [placeholder]="labels().logicConditionPlaceholder"
+      (valueChange)="expr.set($event)"
+      (pressEnter)="applyLogic()"
+    />
+  </andes-form-field>
+  }
+  <div class="andes-rte-form__actions">
+    <andes-button
+      variant="ghost"
+      size="sm"
+      [ripple]="false"
+      (click)="editor.unwrapMarker()"
+    >
+      <ng-icon name="lucideTrash2" slot="icon-start" />
+      {{ labels().logicUnwrap }}
+    </andes-button>
+    @if (m.kind === 'if' || m.kind === 'each') {
+    <andes-button size="sm" (click)="applyLogic()"
+      >{{ labels().logicApply }}</andes-button
+    >
+    }
+  </div>
+</div>
+} }

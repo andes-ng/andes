@@ -1,0 +1,64 @@
+<div
+  class="andes-rte-link"
+  role="group"
+  [attr.aria-label]="editor.labelStrings().linkEdit"
+>
+  <div class="andes-rte-link__row">
+    <andes-form-field
+      class="andes-rte-link__input"
+      [validateStatus]="invalid() ? 'error' : undefined"
+    >
+      <andes-input
+        size="sm"
+        [value]="address()"
+        [placeholder]="editor.labelStrings().linkPlaceholder"
+        [aria-label]="editor.labelStrings().linkUrl"
+        [status]="invalid() ? 'error' : undefined"
+        [aria-invalid]="invalid()"
+        (valueChange)="onAddress($event)"
+        (pressEnter)="apply()"
+      />
+      <andes-form-error
+        >{{ editor.labelStrings().linkInvalid }}</andes-form-error
+      >
+    </andes-form-field>
+    <andes-tooltip [content]="editor.labelStrings().linkApply" side="bottom">
+      <andes-button
+        andesTooltipTrigger
+        variant="ghost"
+        size="icon-sm"
+        [ripple]="false"
+        [aria-label]="editor.labelStrings().linkApply"
+        (click)="apply()"
+      >
+        <ng-icon name="lucideCheck" />
+      </andes-button>
+    </andes-tooltip>
+    @if (editor.link()) {
+    <andes-tooltip [content]="editor.labelStrings().linkRemove" side="bottom">
+      <andes-button
+        andesTooltipTrigger
+        variant="ghost"
+        size="icon-sm"
+        [ripple]="false"
+        [aria-label]="editor.labelStrings().linkRemove"
+        (click)="remove()"
+      >
+        <ng-icon name="lucideUnlink" />
+      </andes-button>
+    </andes-tooltip>
+    }
+    <andes-tooltip [content]="editor.labelStrings().linkCancel" side="bottom">
+      <andes-button
+        andesTooltipTrigger
+        variant="ghost"
+        size="icon-sm"
+        [ripple]="false"
+        [aria-label]="editor.labelStrings().linkCancel"
+        (click)="cancel()"
+      >
+        <ng-icon name="lucideX" />
+      </andes-button>
+    </andes-tooltip>
+  </div>
+</div>

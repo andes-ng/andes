@@ -1,0 +1,734 @@
+<!-- The box keeps the text's selection while its buttons are pressed: the pointer handler only
+  prevents the focus change, the controls inside are library buttons with their own keys. -->
+<div class="andes-rte-bar" (mousedown)="keep($event)">
+  <andes-toolbar
+    size="sm"
+    [aria-label]="table() ? labels().tableToolbar : labels().objectEdit"
+    [moreLabel]="labels().toolbarMore"
+    (escaped)="editor.focusEditor()"
+  >
+    @if (columns()) { @let region = regionState();
+    <ng-container andesToolbarGroup>
+      <ng-template andesToolbarItem>
+        <andes-tooltip
+          [content]="labels().columnsLayout"
+          side="bottom"
+          [openDelay]="400"
+        >
+          <andes-dropdown-menu
+            trigger="click"
+            [items]="presetItems()"
+            (itemClick)="onPreset($event)"
+          >
+            <andes-button
+              andesDropdownMenuTrigger
+              andesTooltipTrigger
+              variant="ghost"
+              size="icon-sm"
+              [ripple]="false"
+              [aria-label]="labels().columnsLayout"
+            >
+              <ng-icon name="lucideColumns3" />
+            </andes-button>
+          </andes-dropdown-menu>
+        </andes-tooltip>
+      </ng-template>
+    </ng-container>
+    <ng-container andesToolbarGroup>
+      <ng-template andesToolbarItem>
+        <andes-toggle-group
+          type="single"
+          [allowEmpty]="false"
+          [spacing]="2"
+          size="sm"
+          [aria-label]="labels().columnsVerticalAlign"
+          [value]="region?.valign ?? 'top'"
+          (selectionChange)="alignColumns($event.value)"
+        >
+          @for (option of valignOptions(); track option.value) {
+          <andes-tooltip
+            [content]="option.label"
+            side="bottom"
+            [openDelay]="400"
+          >
+            <andes-toggle
+              andesTooltipTrigger
+              [value]="option.value"
+              [aria-label]="option.label"
+            >
+              <ng-icon [name]="option.icon" />
+            </andes-toggle>
+          </andes-tooltip>
+          }
+        </andes-toggle-group>
+      </ng-template>
+      <ng-template andesToolbarItem>
+        <andes-tooltip
+          [content]="labels().columnsBorder"
+          side="bottom"
+          [openDelay]="400"
+        >
+          <andes-toggle
+            andesTooltipTrigger
+            size="sm"
+            [pressed]="!!region?.border"
+            [aria-label]="labels().columnsBorder"
+            (click)="editor.columnsAction('border')"
+          >
+            <ng-icon name="lucideSquare" />
+          </andes-toggle>
+        </andes-tooltip>
+      </ng-template>
+    </ng-container>
+    <ng-container andesToolbarGroup>
+      <ng-template andesToolbarItem>
+        <andes-tooltip
+          [content]="labels().columnsUnwrap"
+          side="bottom"
+          [openDelay]="400"
+        >
+          <andes-button
+            andesTooltipTrigger
+            variant="ghost"
+            size="icon-sm"
+            [ripple]="false"
+            [aria-label]="labels().columnsUnwrap"
+            (click)="editor.columnsAction('unwrap')"
+          >
+            <ng-icon name="lucideUngroup" />
+          </andes-button>
+        </andes-tooltip>
+      </ng-template>
+      <ng-template andesToolbarItem [pinned]="true">
+        <andes-tooltip
+          [content]="labels().columnsDelete"
+          side="bottom"
+          [openDelay]="400"
+        >
+          <andes-button
+            andesTooltipTrigger
+            variant="ghost"
+            size="icon-sm"
+            [ripple]="false"
+            color="danger"
+            [aria-label]="labels().columnsDelete"
+            (click)="editor.columnsAction('delete')"
+          >
+            <ng-icon name="lucideTrash2" />
+          </andes-button>
+        </andes-tooltip>
+      </ng-template>
+    </ng-container>
+    } @else if (table()) { @let info = tableState();
+    <ng-container andesToolbarGroup>
+      <ng-template andesToolbarItem>
+        <ng-container
+          *ngTemplateOutlet="iconButton; context: { icon: 'lucideArrowUpToLine', label: labels().tableRowAbove, run: 'rowAbove' }"
+        />
+      </ng-template>
+      <ng-template andesToolbarItem [pinned]="true">
+        <ng-container
+          *ngTemplateOutlet="iconButton; context: { icon: 'lucideArrowDownToLine', label: labels().tableRowBelow, run: 'rowBelow' }"
+        />
+      </ng-template>
+      <ng-template andesToolbarItem>
+        <ng-container
+          *ngTemplateOutlet="iconButton; context: { icon: 'lucideArrowLeftToLine', label: labels().tableColumnBefore, run: 'columnBefore' }"
+        />
+      </ng-template>
+      <ng-template andesToolbarItem [pinned]="true">
+        <ng-container
+          *ngTemplateOutlet="iconButton; context: { icon: 'lucideArrowRightToLine', label: labels().tableColumnAfter, run: 'columnAfter' }"
+        />
+      </ng-template>
+    </ng-container>
+    @if (info?.canMerge || info?.canSplit) {
+    <ng-container andesToolbarGroup>
+      @if (info?.canMerge) {
+      <ng-template andesToolbarItem [pinned]="true">
+        <ng-container
+          *ngTemplateOutlet="iconButton; context: { icon: 'lucideTableCellsMerge', label: labels().tableMergeCells, run: 'mergeCells' }"
+        />
+      </ng-template>
+      } @if (info?.canSplit) {
+      <ng-template andesToolbarItem [pinned]="true">
+        <ng-container
+          *ngTemplateOutlet="iconButton; context: { icon: 'lucideTableCellsSplit', label: labels().tableSplitCell, run: 'splitCell' }"
+        />
+      </ng-template>
+      }
+    </ng-container>
+    }
+    <ng-container andesToolbarGroup>
+      <ng-template andesToolbarItem>
+        <andes-tooltip
+          [content]="labels().tableHeaderRow"
+          side="bottom"
+          [openDelay]="400"
+        >
+          <andes-toggle
+            andesTooltipTrigger
+            size="sm"
+            [pressed]="!!info?.header"
+            [aria-label]="labels().tableHeaderRow"
+            (click)="editor.tableAction('headerRow')"
+          >
+            <ng-icon name="lucidePanelTop" />
+          </andes-toggle>
+        </andes-tooltip>
+      </ng-template>
+      <ng-template andesToolbarItem>
+        <andes-tooltip
+          [content]="labels().tableCellAlign"
+          side="bottom"
+          [openDelay]="400"
+        >
+          <andes-dropdown-menu
+            trigger="click"
+            [items]="cellAlignItems()"
+            selectable
+            [selectedKeys]="cellAlignSelected()"
+            (itemClick)="onCellAlign($event)"
+          >
+            <andes-button
+              andesDropdownMenuTrigger
+              andesTooltipTrigger
+              variant="ghost"
+              size="icon-sm"
+              [ripple]="false"
+              [aria-label]="labels().tableCellAlign"
+            >
+              <ng-icon name="lucideAlignLeft" />
+            </andes-button>
+          </andes-dropdown-menu>
+        </andes-tooltip>
+      </ng-template>
+      @if (editor.variablesEnabled()) {
+      <ng-template andesToolbarItem key="repeat">
+        <andes-tooltip
+          [content]="labels().tableRepeatRow"
+          side="bottom"
+          [openDelay]="400"
+        >
+          <andes-popover
+            [(open)]="repeatOpen"
+            [disabled]="onPhone()"
+            side="bottom"
+            align="start"
+          >
+            <andes-toggle
+              andesPopoverTrigger
+              (click)="onPhone() && repeatOpen.set(true)"
+              andesTooltipTrigger
+              size="sm"
+              [pressed]="!!info?.each"
+              [aria-label]="labels().tableRepeatRow"
+            >
+              <ng-icon name="lucideRepeat" />
+            </andes-toggle>
+
+            <andes-popover-content>
+              <ng-container *ngTemplateOutlet="repeatForm" />
+            </andes-popover-content>
+          </andes-popover>
+        </andes-tooltip>
+      </ng-template>
+      }
+    </ng-container>
+    <ng-container andesToolbarGroup>
+      <ng-template andesToolbarItem>
+        <ng-container
+          *ngTemplateOutlet="iconButton; context: { icon: 'lucideRows2', label: labels().tableDeleteRow, run: 'deleteRow' }"
+        />
+      </ng-template>
+      <ng-template andesToolbarItem>
+        <ng-container
+          *ngTemplateOutlet="iconButton; context: { icon: 'lucideColumns2', label: labels().tableDeleteColumn, run: 'deleteColumn' }"
+        />
+      </ng-template>
+      <ng-template andesToolbarItem [pinned]="true">
+        <ng-container
+          *ngTemplateOutlet="iconButton; context: { icon: 'lucideTrash2', label: labels().tableDelete, run: 'deleteTable', color: 'danger' }"
+        />
+      </ng-template>
+    </ng-container>
+    } @else { @let b = block(); @if (b) { @switch (b.type) { @case ('image') {
+    <ng-container andesToolbarGroup>
+      <ng-template andesToolbarItem>
+        <andes-toggle-group
+          type="single"
+          [allowEmpty]="false"
+          [spacing]="2"
+          size="sm"
+          [aria-label]="labels().imageAlignment"
+          [value]="b.image?.align ?? 'center'"
+          (selectionChange)="setImageAlign($event.value)"
+        >
+          @for (option of imageAligns(); track option.value) {
+          <andes-tooltip
+            [content]="option.label"
+            side="bottom"
+            [openDelay]="400"
+          >
+            <andes-toggle
+              andesTooltipTrigger
+              [value]="option.value"
+              [aria-label]="option.label"
+            >
+              <ng-icon [name]="option.icon" />
+            </andes-toggle>
+          </andes-tooltip>
+          }
+        </andes-toggle-group>
+      </ng-template>
+    </ng-container>
+    <ng-container andesToolbarGroup>
+      <ng-template andesToolbarItem>
+        <andes-input-number
+          class="andes-rte-bar__number"
+          size="sm"
+          [min]="16"
+          [max]="4000"
+          [step]="10"
+          [value]="b.image?.width ?? null"
+          [aria-label]="labels().imageWidth"
+          [placeholder]="labels().imageWidth"
+          (valueChange)="setImageWidth($event)"
+        />
+      </ng-template>
+      <ng-template andesToolbarItem key="details">
+        <andes-tooltip
+          [content]="b.image?.alt ? labels().imageEdit : labels().imageAltMissing"
+          side="bottom"
+          [openDelay]="400"
+        >
+          <andes-popover
+            [(open)]="detailsOpen"
+            [disabled]="onPhone()"
+            side="bottom"
+            align="center"
+          >
+            <andes-button
+              andesPopoverTrigger
+              (click)="onPhone() && detailsOpen.set(true)"
+              andesTooltipTrigger
+              variant="ghost"
+              size="icon-sm"
+              [ripple]="false"
+              [aria-label]="b.image?.alt ? labels().imageEdit : labels().imageAltMissing"
+            >
+              <ng-icon
+                [name]="b.image?.alt ? 'lucidePencil' : 'lucideTriangleAlert'"
+                [class.andes-rte-bar__warn]="!b.image?.alt"
+              />
+            </andes-button>
+
+            <andes-popover-content>
+              <ng-container *ngTemplateOutlet="imageForm" />
+            </andes-popover-content>
+          </andes-popover>
+        </andes-tooltip>
+      </ng-template>
+      <ng-template andesToolbarItem>
+        <andes-upload
+          class="andes-rte-bar__upload"
+          accept="image/*"
+          [autoUpload]="false"
+          [showUploadList]="false"
+          [beforeUpload]="beforeReplace"
+        >
+          <andes-tooltip
+            [content]="labels().imageReplace"
+            side="bottom"
+            [openDelay]="400"
+          >
+            <andes-button
+              andesTooltipTrigger
+              variant="ghost"
+              size="icon-sm"
+              [ripple]="false"
+              [aria-label]="labels().imageReplace"
+            >
+              <ng-icon name="lucideImageUp" />
+            </andes-button>
+          </andes-tooltip>
+        </andes-upload>
+      </ng-template>
+    </ng-container>
+    } @case ('button') {
+    <ng-container andesToolbarGroup>
+      <ng-template andesToolbarItem key="details">
+        <andes-tooltip
+          [content]="labels().objectEdit"
+          side="bottom"
+          [openDelay]="400"
+        >
+          <andes-popover
+            [(open)]="detailsOpen"
+            [disabled]="onPhone()"
+            side="bottom"
+            align="center"
+          >
+            <andes-button
+              andesPopoverTrigger
+              (click)="onPhone() && detailsOpen.set(true)"
+              andesTooltipTrigger
+              variant="ghost"
+              size="icon-sm"
+              [ripple]="false"
+              [aria-label]="labels().objectEdit"
+            >
+              <ng-icon name="lucidePencil" />
+            </andes-button>
+            <andes-popover-content>
+              <ng-container *ngTemplateOutlet="buttonForm" />
+            </andes-popover-content>
+          </andes-popover>
+        </andes-tooltip>
+      </ng-template>
+    </ng-container>
+    } @case ('signature') {
+    <ng-container andesToolbarGroup>
+      <ng-template andesToolbarItem key="details">
+        <andes-tooltip
+          [content]="labels().objectEdit"
+          side="bottom"
+          [openDelay]="400"
+        >
+          <andes-popover
+            [(open)]="detailsOpen"
+            [disabled]="onPhone()"
+            side="bottom"
+            align="center"
+          >
+            <andes-button
+              andesPopoverTrigger
+              (click)="onPhone() && detailsOpen.set(true)"
+              andesTooltipTrigger
+              variant="ghost"
+              size="icon-sm"
+              [ripple]="false"
+              [aria-label]="labels().objectEdit"
+            >
+              <ng-icon name="lucidePencil" />
+            </andes-button>
+            <andes-popover-content>
+              <ng-container *ngTemplateOutlet="signatureForm" />
+            </andes-popover-content>
+          </andes-popover>
+        </andes-tooltip>
+      </ng-template>
+      <ng-template andesToolbarItem>
+        <andes-tooltip
+          [content]="labels().signatureLine"
+          side="bottom"
+          [openDelay]="400"
+        >
+          <andes-dropdown-menu
+            trigger="click"
+            [items]="lineItems()"
+            selectable
+            [selectedKeys]="[b.signature?.line ?? 'solid']"
+            (itemClick)="setSignature({ line: $event.key })"
+          >
+            <andes-button
+              andesDropdownMenuTrigger
+              andesTooltipTrigger
+              variant="ghost"
+              size="icon-sm"
+              [ripple]="false"
+              [aria-label]="labels().signatureLine"
+            >
+              <ng-icon name="lucideMinus" />
+            </andes-button>
+          </andes-dropdown-menu>
+        </andes-tooltip>
+      </ng-template>
+    </ng-container>
+    } @case ('spacer') {
+    <ng-container andesToolbarGroup>
+      <ng-template andesToolbarItem>
+        <andes-input-number
+          class="andes-rte-bar__number"
+          size="sm"
+          [min]="4"
+          [max]="400"
+          [step]="8"
+          [value]="b.height ?? 24"
+          [aria-label]="labels().spacerHeight"
+          (valueChange)="setSpacer($event)"
+        />
+      </ng-template>
+    </ng-container>
+    } } @if (alignable(); as align) {
+    <ng-container andesToolbarGroup>
+      <ng-template andesToolbarItem>
+        <andes-toggle-group
+          type="single"
+          [allowEmpty]="false"
+          [spacing]="2"
+          size="sm"
+          [aria-label]="labels().objectAlignment"
+          [value]="align.current"
+          (selectionChange)="setAlign(align.kind, $event.value)"
+        >
+          @for (option of imageAligns().slice(0, 3); track option.value) {
+          <andes-tooltip
+            [content]="option.label"
+            side="bottom"
+            [openDelay]="400"
+          >
+            <andes-toggle
+              andesTooltipTrigger
+              [value]="option.value"
+              [aria-label]="option.label"
+            >
+              <ng-icon [name]="option.icon" />
+            </andes-toggle>
+          </andes-tooltip>
+          }
+        </andes-toggle-group>
+      </ng-template>
+    </ng-container>
+    }
+    <ng-container andesToolbarGroup>
+      <ng-template andesToolbarItem [pinned]="true">
+        <ng-container
+          *ngTemplateOutlet="removeButton; context: { label: b.type === 'image' ? labels().imageRemove : labels().objectRemove }"
+        />
+      </ng-template>
+    </ng-container>
+    } }
+  </andes-toolbar>
+</div>
+
+<ng-template #alignLeftIcon><ng-icon name="lucideAlignLeft" /></ng-template>
+<ng-template #alignCenterIcon><ng-icon name="lucideAlignCenter" /></ng-template>
+<ng-template #alignRightIcon><ng-icon name="lucideAlignRight" /></ng-template>
+
+<ng-template
+  #iconButton
+  let-icon="icon"
+  let-label="label"
+  let-run="run"
+  let-color="color"
+>
+  <andes-tooltip [content]="label" side="bottom" [openDelay]="400">
+    <andes-button
+      andesTooltipTrigger
+      variant="ghost"
+      size="icon-sm"
+      [color]="color"
+      [ripple]="false"
+      [aria-label]="label"
+      (click)="editor.tableAction(run)"
+    >
+      <ng-icon [name]="icon" />
+    </andes-button>
+  </andes-tooltip>
+</ng-template>
+
+<ng-template #removeButton let-label="label">
+  <andes-tooltip [content]="label" side="bottom" [openDelay]="400">
+    <andes-button
+      andesTooltipTrigger
+      variant="ghost"
+      size="icon-sm"
+      color="danger"
+      [ripple]="false"
+      [aria-label]="label"
+      (click)="remove()"
+    >
+      <ng-icon name="lucideTrash2" />
+    </andes-button>
+  </andes-tooltip>
+</ng-template>
+
+@if (onPhone()) {
+<andes-drawer
+  [open]="!!drawerForm()"
+  [closeLabel]="labels().imageDismiss"
+  destroyOnHidden
+  (openChange)="onDrawerOpenChange($event)"
+>
+  <andes-drawer-header>
+    <andes-drawer-title>{{ drawerTitle() }}</andes-drawer-title>
+  </andes-drawer-header>
+  <ng-template andesDrawerContent>
+    <div class="andes-rte-bar__sheet">
+      @switch (drawerForm()) { @case ('repeat') {
+      <ng-container *ngTemplateOutlet="repeatForm" />
+      } @case ('image') {
+      <ng-container *ngTemplateOutlet="imageForm" />
+      } @case ('button') {
+      <ng-container *ngTemplateOutlet="buttonForm" />
+      } @case ('signature') {
+      <ng-container *ngTemplateOutlet="signatureForm" />
+      } }
+    </div>
+  </ng-template>
+</andes-drawer>
+}
+
+<ng-template #repeatForm>
+  <div
+    class="andes-rte-bar__form"
+    role="group"
+    [attr.aria-label]="labels().tableRepeatRow"
+  >
+    <andes-form-field [label]="labels().logicList">
+      <andes-select
+        size="sm"
+        [options]="listOptions()"
+        [value]="repeatList()"
+        [aria-label]="labels().logicList"
+        (selectionChange)="chooseRepeatList($event)"
+      />
+    </andes-form-field>
+    <andes-form-field [label]="labels().logicAlias">
+      <andes-input
+        size="sm"
+        [value]="repeatAlias()"
+        [aria-label]="labels().logicAlias"
+        (valueChange)="repeatAlias.set($event)"
+        (pressEnter)="applyRepeat()"
+      />
+    </andes-form-field>
+    <div class="andes-rte-bar__actions">
+      @if (tableState()?.each) {
+      <andes-button variant="ghost" size="sm" (click)="stopRepeat()"
+        >{{ labels().tableStopRepeat }}</andes-button
+      >
+      }
+      <andes-button size="sm" [disabled]="!repeatList()" (click)="applyRepeat()"
+        >{{ labels().logicApply }}</andes-button
+      >
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #imageForm>
+  <div
+    class="andes-rte-bar__form"
+    role="group"
+    [attr.aria-label]="labels().imageEdit"
+  >
+    <andes-form-field [label]="labels().imageAlt">
+      <andes-input
+        size="sm"
+        [value]="alt()"
+        [aria-label]="labels().imageAlt"
+        [placeholder]="labels().imageAltPlaceholder"
+        (valueChange)="alt.set($event)"
+        (pressEnter)="applyImageDetails()"
+      />
+    </andes-form-field>
+    <andes-form-field [label]="labels().imageCaption">
+      <andes-input
+        size="sm"
+        [value]="caption()"
+        [aria-label]="labels().imageCaption"
+        (valueChange)="caption.set($event)"
+        (pressEnter)="applyImageDetails()"
+      />
+    </andes-form-field>
+    <andes-form-field [label]="labels().imageLink">
+      <andes-input
+        size="sm"
+        [value]="href()"
+        [aria-label]="labels().imageLink"
+        [placeholder]="labels().linkPlaceholder"
+        (valueChange)="href.set($event)"
+        (pressEnter)="applyImageDetails()"
+      />
+    </andes-form-field>
+    <div class="andes-rte-bar__actions">
+      <andes-button size="sm" (click)="applyImageDetails()"
+        >{{ labels().done }}</andes-button
+      >
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #buttonForm>
+  <div
+    class="andes-rte-bar__form"
+    role="group"
+    [attr.aria-label]="labels().button"
+  >
+    <andes-form-field [label]="labels().buttonLabel">
+      <andes-input
+        size="sm"
+        [value]="label()"
+        [aria-label]="labels().buttonLabel"
+        (valueChange)="label.set($event)"
+        (pressEnter)="applyButton()"
+      />
+    </andes-form-field>
+    <andes-form-field [label]="labels().buttonLink">
+      <andes-input
+        size="sm"
+        [value]="href()"
+        [aria-label]="labels().buttonLink"
+        [placeholder]="labels().linkPlaceholder"
+        (valueChange)="href.set($event)"
+        (pressEnter)="applyButton()"
+      />
+    </andes-form-field>
+    <div class="andes-rte-bar__actions">
+      <andes-button size="sm" (click)="applyButton()"
+        >{{ labels().done }}</andes-button
+      >
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #signatureForm>
+  <div
+    class="andes-rte-bar__form"
+    role="group"
+    [attr.aria-label]="labels().signature"
+  >
+    <andes-form-field [label]="labels().signatureName">
+      <andes-input
+        size="sm"
+        [value]="sigName()"
+        [aria-label]="labels().signatureName"
+        (valueChange)="sigName.set($event)"
+        (pressEnter)="applySignature()"
+      />
+    </andes-form-field>
+    <andes-form-field [label]="labels().signatureRole">
+      <andes-input
+        size="sm"
+        [value]="sigRole()"
+        [aria-label]="labels().signatureRole"
+        (valueChange)="sigRole.set($event)"
+        (pressEnter)="applySignature()"
+      />
+    </andes-form-field>
+    <andes-form-field [label]="labels().signatureDate">
+      <andes-input
+        size="sm"
+        [value]="sigDate()"
+        [aria-label]="labels().signatureDate"
+        (valueChange)="sigDate.set($event)"
+        (pressEnter)="applySignature()"
+      />
+    </andes-form-field>
+    <andes-form-field [label]="labels().signatureImage">
+      <andes-input
+        size="sm"
+        [value]="sigImage()"
+        [aria-label]="labels().signatureImage"
+        (valueChange)="sigImage.set($event)"
+        (pressEnter)="applySignature()"
+      />
+    </andes-form-field>
+    <div class="andes-rte-bar__actions">
+      <andes-button size="sm" (click)="applySignature()"
+        >{{ labels().done }}</andes-button
+      >
+    </div>
+  </div>
+</ng-template>

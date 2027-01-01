@@ -1,0 +1,149 @@
+@if (narrow()) {
+<andes-drawer
+  [(open)]="editor.versionsOpen"
+  [closeLabel]="labels().imageDismiss"
+  destroyOnHidden
+  [restoreFocus]="!restoring()"
+  (afterOpenChange)="afterOpenChange($event)"
+>
+  <andes-drawer-header>
+    <andes-drawer-title>{{ labels().versions }}</andes-drawer-title>
+  </andes-drawer-header>
+  <ng-template andesDrawerContent>
+    <ng-container *ngTemplateOutlet="body" />
+  </ng-template>
+</andes-drawer>
+} @else {
+<andes-sheet
+  side="right"
+  [(open)]="editor.versionsOpen"
+  [closeLabel]="labels().imageDismiss"
+  destroyOnHidden
+  [restoreFocus]="!restoring()"
+  (afterOpenChange)="afterOpenChange($event)"
+>
+  <andes-sheet-header>
+    <andes-sheet-title>{{ labels().versions }}</andes-sheet-title>
+  </andes-sheet-header>
+  <ng-template andesSheetContent>
+    <ng-container *ngTemplateOutlet="body" />
+  </ng-template>
+</andes-sheet>
+}
+
+<ng-template #body>
+  <div class="andes-rte-versions">
+    @if (current(); as version) {
+    <andes-button
+      class="andes-rte-versions__back"
+      variant="ghost"
+      size="sm"
+      (click)="selected.set(null)"
+    >
+      <ng-icon name="lucideArrowLeft" aria-hidden="true" />
+      {{ labels().versionsBack }}
+    </andes-button>
+    <div>
+      <p class="andes-rte-versions__name">{{ row()?.name }}</p>
+      <p class="andes-rte-versions__meta">{{ row()?.meta }}</p>
+    </div>
+    <andes-segmented
+      size="sm"
+      [aria-label]="labels().versions"
+      [options]="views()"
+      [value]="view()"
+      (valueChange)="chooseView($event)"
+    />
+    @if (view() === 'version') {
+    <div class="andes-rte-versions__preview">
+      <ng-container
+        *ngTemplateOutlet="preview(); context: { $implicit: version }"
+      />
+    </div>
+    } @else {
+    <p class="andes-rte-versions__meta">
+      {{ changed() ? labels().versionsChangesHint : labels().versionsSame }}
+    </p>
+    <div class="andes-rte-versions__diff">
+      @for (line of changes(); track $index) { @switch (line.type) { @case
+      ('added') {
+      <ins class="andes-rte-versions__line" data-change="added">
+        <span class="andes-rte-versions__sign" aria-hidden="true">+</span>
+        <span class="andes-rte-versions__sr">{{ labels().versionsAdded }}</span>
+        <span>{{ line.text }}</span>
+      </ins>
+      } @case ('removed') {
+      <del class="andes-rte-versions__line" data-change="removed">
+        <span class="andes-rte-versions__sign" aria-hidden="true">−</span>
+        <span class="andes-rte-versions__sr"
+          >{{ labels().versionsRemoved }}</span
+        >
+        <span>{{ line.text }}</span>
+      </del>
+      } @default {
+      <div class="andes-rte-versions__line">
+        <span class="andes-rte-versions__sign" aria-hidden="true"></span>
+        <span>{{ line.text }}</span>
+      </div>
+      } } }
+    </div>
+    } @if (editor.canRestore()) {
+    <andes-popconfirm
+      [title]="labels().versionsRestoreConfirm"
+      [okText]="labels().versionsRestoreOk"
+      [cancelText]="labels().linkCancel"
+      (confirm)="restore()"
+    >
+      <andes-button size="sm" andesPopconfirmTrigger
+        >{{ labels().versionsRestore }}</andes-button
+      >
+    </andes-popconfirm>
+    } } @else {
+    <div class="andes-rte-versions__save">
+      <andes-input
+        size="sm"
+        class="andes-rte-versions__field"
+        [value]="name()"
+        [placeholder]="labels().versionsName"
+        [aria-label]="labels().versionsName"
+        (valueChange)="name.set($event)"
+      />
+      <andes-button
+        size="sm"
+        variant="secondary"
+        [disabled]="editor.isDisabled()"
+        (click)="save()"
+        >{{ labels().versionsSave }}</andes-button
+      >
+    </div>
+    @if (editor.versionsBusy()) {
+    <andes-spinner size="sm" [label]="labels().versionsLoading" />
+    } @else {
+    <ul class="andes-rte-versions__list">
+      @for (item of rows(); track item.id) {
+      <li class="andes-rte-versions__item">
+        <div class="andes-rte-versions__entry">
+          <p class="andes-rte-versions__name">{{ item.name }}</p>
+          <p class="andes-rte-versions__meta">{{ item.meta }}</p>
+        </div>
+        <andes-button
+          variant="outline"
+          size="sm"
+          [aria-label]="
+            labels().versionsView + ' ' + item.name + ', ' + item.meta
+          "
+          (click)="selected.set(item.id)"
+          >{{ labels().versionsView }}</andes-button
+        >
+      </li>
+      }
+    </ul>
+    @if (rows().length === 0) {
+    <andes-empty
+      image="simple"
+      size="small"
+      [description]="labels().versionsEmpty"
+    />
+    } } }
+  </div>
+</ng-template>

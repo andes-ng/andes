@@ -67,6 +67,10 @@ const TEMPLATES: Record<string, string> = {
   accordion: `<andes-accordion><andes-accordion-item value="a">
     <andes-accordion-trigger>T</andes-accordion-trigger><andes-accordion-content>C</andes-accordion-content>
     </andes-accordion-item></andes-accordion>`,
+  richTextEditor: `<andes-rich-text-editor aria-label="Text" value="<p>A</p>" />`,
+  toolbar: `<andes-toolbar aria-label="Tools"><ng-container andesToolbarGroup>
+    <ng-template andesToolbarItem><andes-button>B</andes-button></ng-template>
+    </ng-container></andes-toolbar>`,
   alert: `<andes-alert heading="H" [closable]="true">Body</andes-alert>`,
   alertDialog: `<andes-alert-dialog><andes-alert-dialog-content>
     <andes-alert-dialog-icon type="warning" />

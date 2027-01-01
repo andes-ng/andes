@@ -1,0 +1,1231 @@
+<ng-template #runs let-block
+  >@for (run of block.runs; track $index) { @if (run.atom) {<span
+    class="andes-rte__var"
+    data-rte-atom
+    contenteditable="false"
+    role="img"
+    [attr.data-state]="chipState(block.id, run)"
+    [attr.data-marks]="marksOf(run)"
+    [attr.data-value]="variableDisplay() === 'value' ? '' : null"
+    [attr.aria-label]="chipLabel(block.id, run)"
+    [style.color]="run.color ?? null"
+    [style.background-color]="run.highlight ?? null"
+    [style.font-size.px]="run.fontSize ?? null"
+    >@if (variableDisplay() !== 'value') {<span
+      class="andes-rte__var-brace"
+      aria-hidden="true"
+      >{{ '{' + '{' }}</span
+    >}<span class="andes-rte__var-text">{{ chipText(run) }}</span>@if
+    (chipFormatter(run); as f) {<span
+      class="andes-rte__var-filter"
+      aria-hidden="true"
+      >{{ f }}</span
+    >}@if (variableDisplay() !== 'value') {<span
+      class="andes-rte__var-brace"
+      aria-hidden="true"
+      >{{ '}' + '}' }}</span
+    >}@if (chipState(block.id, run)) {<ng-icon
+      class="andes-rte__var-flag"
+      name="lucideTriangleAlert"
+      aria-hidden="true"
+    />}</span
+  >} @else if (run.href) {<a
+    data-rte-run
+    class="andes-rte__run andes-rte__link"
+    [attr.data-marks]="marksOf(run)"
+    [attr.data-href]="run.href"
+    [attr.data-color]="run.color ?? null"
+    [attr.data-highlight]="run.highlight ?? null"
+    [attr.data-font-size]="run.fontSize ?? null"
+    [style.font-size.px]="run.fontSize ?? null"
+    [style.color]="run.color ?? null"
+    [style.background-color]="run.highlight ?? null"
+    [attr.href]="run.href"
+    [attr.target]="newTabLinks() ? '_blank' : null"
+    rel="noopener noreferrer"
+    >{{ run.text }}</a
+  >} @else {<span
+    data-rte-run
+    class="andes-rte__run"
+    [attr.data-marks]="marksOf(run)"
+    [attr.data-color]="run.color ?? null"
+    [attr.data-highlight]="run.highlight ?? null"
+    [attr.data-font-size]="run.fontSize ?? null"
+    [style.font-size.px]="run.fontSize ?? null"
+    [style.color]="run.color ?? null"
+    [style.background-color]="run.highlight ?? null"
+    >{{ run.text }}</span
+  >} }@if (needsFiller(block)) {<br data-rte-filler />}</ng-template
+>
+
+<ng-template #groupView let-group>
+  @switch (group.kind) { @case ('list') { @if (group.ordered) {
+  <ol class="andes-rte__list" role="list" [style.--_logic]="group.logic">
+    @for (item of group.items; track item.key) {
+    <li
+      class="andes-rte__item"
+      [attr.data-rte-block]="item.block.id"
+      [attr.data-list]="item.block.list"
+      [attr.data-checked]="item.block.checked ? '' : null"
+      [attr.aria-level]="(item.block.depth ?? 0) + 1"
+      [attr.data-marker]="item.marker"
+      [style.--_depth]="item.block.depth ?? 0"
+    >
+      @if (item.block.list === 'task') {
+      <span class="andes-rte__task" contenteditable="false">
+        <andes-rich-text-task-box
+          [checked]="!!item.block.checked"
+          [label]="resolvedLabels().taskItem"
+          [disabled]="isDisabled()"
+          [readOnly]="readonly()"
+          (toggled)="toggleTask(item.block.id, $event)"
+        />
+      </span>
+      }
+      <div class="andes-rte__text" data-rte-text dir="auto">
+        <ng-container
+          *ngTemplateOutlet="runs; context: { $implicit: item.block }"
+        />
+      </div>
+    </li>
+    }
+  </ol>
+  } @else {
+  <ul class="andes-rte__list" role="list" [style.--_logic]="group.logic">
+    @for (item of group.items; track item.key) {
+    <li
+      class="andes-rte__item"
+      [attr.data-rte-block]="item.block.id"
+      [attr.data-list]="item.block.list"
+      [attr.data-checked]="item.block.checked ? '' : null"
+      [attr.aria-level]="(item.block.depth ?? 0) + 1"
+      [attr.data-marker]="item.marker"
+      [style.--_depth]="item.block.depth ?? 0"
+    >
+      @if (item.block.list === 'task') {
+      <span class="andes-rte__task" contenteditable="false">
+        <andes-rich-text-task-box
+          [checked]="!!item.block.checked"
+          [label]="resolvedLabels().taskItem"
+          [disabled]="isDisabled()"
+          [readOnly]="readonly()"
+          (toggled)="toggleTask(item.block.id, $event)"
+        />
+      </span>
+      }
+      <div class="andes-rte__text" data-rte-text dir="auto">
+        <ng-container
+          *ngTemplateOutlet="runs; context: { $implicit: item.block }"
+        />
+      </div>
+    </li>
+    }
+  </ul>
+  } } @case ('quote') {
+  <blockquote class="andes-rte__quote" [style.--_logic]="group.logic">
+    @for (item of group.items; track item.key) {
+    <p
+      class="andes-rte__block"
+      [attr.data-rte-block]="item.block.id"
+      data-rte-text
+      dir="auto"
+    >
+      <ng-container
+        *ngTemplateOutlet="runs; context: { $implicit: item.block }"
+      />
+    </p>
+    }
+  </blockquote>
+  } @case ('columns') {
+  <div
+    class="andes-rte__columns"
+    [attr.data-rte-region]="group.key"
+    [attr.data-valign]="group.region?.valign ?? null"
+    [attr.data-border]="group.region?.border ? '' : null"
+    [style.--_logic]="group.logic"
+    [style.--_cols]="columnTemplate(group)"
+    [style.column-gap.px]="group.region?.gap ?? 24"
+    [style.--_col-gap.px]="group.region?.gap ?? 24"
+  >
+    @for (column of group.columns; track $index) {
+    <div class="andes-rte__column" [attr.data-col]="$index">
+      @for (inner of column; track inner.key) {
+      <ng-container
+        *ngTemplateOutlet="groupView; context: { $implicit: inner }"
+      />
+      } @if (!$last && editable() && !previewLocked()) {
+      <span
+        class="andes-rte__column-divider"
+        contenteditable="false"
+        aria-hidden="true"
+        (pointerdown)="startColumnResize($event, group, $index)"
+      ></span>
+      }
+    </div>
+    }
+  </div>
+  } @case ('table') {
+  <table
+    class="andes-rte__table"
+    [attr.data-cells-selected]="selectedCellIds().size > 0 ? '' : null"
+    [style.--_logic]="group.logic"
+  >
+    @if (hasWidths(group)) {
+    <colgroup>
+      @for (width of group.widths; track $index) {
+      <col [style.width.%]="width" />
+      }
+    </colgroup>
+    }
+    <tbody>
+      @for (row of group.rows; track row.key) { @if (row.each) {
+      <tr class="andes-rte__each-row" contenteditable="false">
+        <td [attr.colspan]="group.cols">
+          <ng-icon name="lucideRepeat" aria-hidden="true" />
+          {{ rowRepeatText(row.each) }}
+        </td>
+      </tr>
+      }
+      <tr [attr.data-each]="row.each">
+        @for (item of row.cells; track item.key) { @if (item.block.cell?.header)
+        {
+        <th
+          class="andes-rte__cell"
+          scope="col"
+          [attr.colspan]="item.block.cell.colspan ?? null"
+          [attr.rowspan]="item.block.cell.rowspan ?? null"
+          [attr.data-edge-top]="item.block.cell.row === 0 ? '' : null"
+          [attr.data-edge-start]="item.block.cell.col === 0 ? '' : null"
+          [attr.data-edge-end]="(item.block.cell.col + (item.block.cell.colspan ?? 1)) === group.cols ? '' : null"
+          [attr.data-edge-bottom]="(item.block.cell.row + (item.block.cell.rowspan ?? 1)) === group.rows.length ? '' : null"
+          [attr.data-rte-cell-selected]="selectedCellIds().has(item.block.id) ? '' : null"
+          [attr.data-rte-block]="item.block.id"
+          data-rte-text
+          dir="auto"
+          [style.text-align]="item.block.align ?? null"
+        >
+          <ng-container
+            *ngTemplateOutlet="runs; context: { $implicit: item.block }"
+          />
+        </th>
+        } @else {
+        <td
+          class="andes-rte__cell"
+          [attr.colspan]="item.block.cell?.colspan ?? null"
+          [attr.rowspan]="item.block.cell?.rowspan ?? null"
+          [attr.data-edge-top]="item.block.cell?.row === 0 ? '' : null"
+          [attr.data-edge-start]="item.block.cell?.col === 0 ? '' : null"
+          [attr.data-edge-end]="((item.block.cell?.col ?? 0) + (item.block.cell?.colspan ?? 1)) === group.cols ? '' : null"
+          [attr.data-edge-bottom]="((item.block.cell?.row ?? 0) + (item.block.cell?.rowspan ?? 1)) === group.rows.length ? '' : null"
+          [attr.data-rte-cell-selected]="selectedCellIds().has(item.block.id) ? '' : null"
+          [attr.data-rte-block]="item.block.id"
+          data-rte-text
+          dir="auto"
+          [style.text-align]="item.block.align ?? null"
+        >
+          <ng-container
+            *ngTemplateOutlet="runs; context: { $implicit: item.block }"
+          />
+        </td>
+        } }
+      </tr>
+      }
+    </tbody>
+  </table>
+  } @default { @let block = group.blocks[0]; @switch (block.type) { @case
+  ('heading') { @switch (block.level) { @case (1) {
+  <h1
+    class="andes-rte__block andes-rte__h1"
+    [attr.id]="outlineOn() ? headingId(block.id) : null"
+    [style.--_logic]="group.logic"
+    [style]="layoutStyle(block)"
+    [attr.data-break]="block.breakBefore ? '' : null"
+    [style.text-align]="block.align ?? null"
+    [attr.data-rte-block]="block.id"
+    data-rte-text
+    dir="auto"
+  >
+    <ng-container *ngTemplateOutlet="runs; context: { $implicit: block }" />
+  </h1>
+  } @case (2) {
+  <h2
+    class="andes-rte__block andes-rte__h2"
+    [attr.id]="outlineOn() ? headingId(block.id) : null"
+    [style.--_logic]="group.logic"
+    [style]="layoutStyle(block)"
+    [attr.data-break]="block.breakBefore ? '' : null"
+    [style.text-align]="block.align ?? null"
+    [attr.data-rte-block]="block.id"
+    data-rte-text
+    dir="auto"
+  >
+    <ng-container *ngTemplateOutlet="runs; context: { $implicit: block }" />
+  </h2>
+  } @default {
+  <h3
+    class="andes-rte__block andes-rte__h3"
+    [attr.id]="outlineOn() ? headingId(block.id) : null"
+    [style.--_logic]="group.logic"
+    [style]="layoutStyle(block)"
+    [attr.data-break]="block.breakBefore ? '' : null"
+    [style.text-align]="block.align ?? null"
+    [attr.data-rte-block]="block.id"
+    data-rte-text
+    dir="auto"
+  >
+    <ng-container *ngTemplateOutlet="runs; context: { $implicit: block }" />
+  </h3>
+  } } } @case ('code') {
+  <pre
+    class="andes-rte__block andes-rte__code"
+    [style.--_logic]="group.logic"
+    [attr.data-rte-block]="block.id"
+    [attr.data-language]="block.language ?? null"
+    data-rte-text
+    dir="ltr"
+    spellcheck="false"
+  ><ng-container *ngTemplateOutlet="runs; context: { $implicit: block }" /></pre>
+  } @case ('divider') {
+  <hr
+    class="andes-rte__divider"
+    contenteditable="false"
+    [style.--_logic]="group.logic"
+    [attr.data-selected]="isSelected(block) ? '' : null"
+    [attr.data-rte-block]="block.id"
+    (mousedown)="selectObject($event, block)"
+  />
+  } @case ('image') {
+  <figure
+    class="andes-rte__figure"
+    contenteditable="false"
+    [style.--_logic]="group.logic"
+    [attr.data-rte-block]="block.id"
+    [attr.data-align]="block.image?.align ?? 'center'"
+    [attr.data-selected]="isSelected(block) ? '' : null"
+    (mousedown)="selectObject($event, block)"
+  >
+    <span class="andes-rte__img-box" [style.width.px]="imageWidth(block)">
+      @if (imageSrc(block); as src) {
+      <img
+        class="andes-rte__img"
+        [src]="src"
+        [alt]="block.image?.alt ?? ''"
+        draggable="false"
+      />
+      } @else {
+      <span class="andes-rte__img-placeholder">
+        <ng-icon name="lucideImage" aria-hidden="true" />
+        <code>{{ block.image?.src }}</code>
+      </span>
+      } @if (isSelected(block) && editable()) {
+      <span
+        class="andes-rte__handle"
+        data-rte-handle
+        data-side="start"
+        aria-hidden="true"
+        (pointerdown)="startResize($event, block, -1)"
+      ></span>
+      <span
+        class="andes-rte__handle"
+        data-rte-handle
+        data-side="end"
+        aria-hidden="true"
+        (pointerdown)="startResize($event, block, 1)"
+      ></span>
+      } @if (!block.image?.alt && editable() && !previewLocked()) {
+      <span class="andes-rte__alt-flag" aria-hidden="true"
+        ><ng-icon name="lucideTriangleAlert"
+      /></span>
+      }
+    </span>
+    @if (block.image?.caption) {
+    <figcaption class="andes-rte__caption">
+      {{ block.image?.caption }}
+    </figcaption>
+    }
+  </figure>
+  } @case ('template') {
+  <div
+    class="andes-rte__logic"
+    contenteditable="false"
+    [style.--_logic]="group.logic"
+    [attr.data-kind]="block.template?.kind"
+    [attr.data-rte-block]="block.id"
+    (mousedown)="onMarkerClick($event, block)"
+  >
+    <ng-icon
+      [name]="block.template?.kind === 'each' ? 'lucideRepeat' : 'lucideGitBranch'"
+      aria-hidden="true"
+    />
+    <span class="andes-rte__logic-label">{{ markerText(block) }}</span>
+    @if (markerExpr(block); as expr) {
+    <code class="andes-rte__logic-expr">{{ expr }}</code>
+    }
+  </div>
+  } @case ('button') {
+  <div
+    class="andes-rte__button-block"
+    contenteditable="false"
+    [style.--_logic]="group.logic"
+    [style.text-align]="block.button?.align ?? 'center'"
+    [attr.data-rte-block]="block.id"
+    [attr.data-selected]="isSelected(block) ? '' : null"
+    (mousedown)="selectObject($event, block)"
+  >
+    <span
+      class="andes-rte__button"
+      [style.background-color]="block.button?.color ?? null"
+      [style.color]="block.button?.textColor ?? null"
+      >{{ block.button?.label }}</span
+    >
+  </div>
+  } @case ('spacer') {
+  <div
+    class="andes-rte__spacer"
+    contenteditable="false"
+    [style.height.px]="spacerHeightOf(block)"
+    [attr.data-rte-block]="block.id"
+    [attr.data-selected]="isSelected(block) ? '' : null"
+    (mousedown)="selectObject($event, block)"
+  ></div>
+  } @case ('page-break') {
+  <div
+    class="andes-rte__page-break"
+    contenteditable="false"
+    [attr.data-rte-block]="block.id"
+    [attr.data-selected]="isSelected(block) ? '' : null"
+    (mousedown)="selectObject($event, block)"
+  >
+    <span>{{ resolvedLabels().pageBreak }}</span>
+  </div>
+  } @case ('signature') {
+  <div
+    class="andes-rte__signature"
+    contenteditable="false"
+    [attr.data-align]="block.signature?.align ?? 'left'"
+    [attr.data-line]="block.signature?.line ?? 'solid'"
+    [attr.data-rte-block]="block.id"
+    [attr.data-selected]="isSelected(block) ? '' : null"
+    (mousedown)="selectObject($event, block)"
+  >
+    @if (signatureImage(block); as src) {
+    <img
+      class="andes-rte__img andes-rte__signature-img"
+      [src]="src"
+      alt=""
+      draggable="false"
+    />
+    } @else {
+    <span class="andes-rte__signature-space"></span>
+    }
+    <span class="andes-rte__signature-line"></span>
+    <span class="andes-rte__signature-name"
+      >{{ signatureText(block.signature?.name) }}</span
+    >
+    @if (block.signature?.role) {
+    <span class="andes-rte__signature-meta"
+      >{{ signatureText(block.signature?.role) }}</span
+    >
+    } @if (block.signature?.date) {
+    <span class="andes-rte__signature-meta"
+      >{{ signatureText(block.signature?.date) }}</span
+    >
+    }
+  </div>
+  } @case ('toc') {
+  <div
+    class="andes-rte__toc"
+    contenteditable="false"
+    [attr.data-rte-block]="block.id"
+    [attr.data-selected]="isSelected(block) ? '' : null"
+    (mousedown)="selectObject($event, block)"
+  >
+    <span class="andes-rte__toc-title">{{ resolvedLabels().toc }}</span>
+    @for (heading of tocEntries(); track heading.id) {
+    <span
+      class="andes-rte__toc-item"
+      [style.padding-inline-start.rem]="(heading.level - 1) * 1"
+      >{{ heading.text }}</span
+    >
+    } @empty {
+    <span class="andes-rte__toc-item">{{ resolvedLabels().tocEmpty }}</span>
+    }
+  </div>
+  } @case ('social') {
+  <div
+    class="andes-rte__social"
+    contenteditable="false"
+    [style.text-align]="block.align ?? 'center'"
+    [attr.data-rte-block]="block.id"
+    [attr.data-selected]="isSelected(block) ? '' : null"
+    (mousedown)="selectObject($event, block)"
+  >
+    @for (item of block.social ?? []; track $index) {
+    <span class="andes-rte__social-link">{{ item.label }}</span>
+    }
+  </div>
+  } @default {
+  <p
+    class="andes-rte__block"
+    [style.--_logic]="group.logic"
+    [attr.data-tone]="block.tone ?? null"
+    [attr.data-keep]="block.keepNext ? '' : null"
+    [attr.data-break]="block.breakBefore ? '' : null"
+    [style]="layoutStyle(block)"
+    [style.text-align]="block.align ?? null"
+    [attr.data-rte-block]="block.id"
+    data-rte-text
+    dir="auto"
+  >
+    <ng-container *ngTemplateOutlet="runs; context: { $implicit: block }" />
+  </p>
+  } } } }
+</ng-template>
+
+<div
+  #frame
+  [class]="rootClasses()"
+  [style]="frameStyle()"
+  (focusin)="onFocusIn($event)"
+  (focusout)="onFocusOut($event)"
+>
+  @if (toolbarItems().length > 0 || findSession.open()) {
+  <div
+    class="andes-rte__toolbar"
+    [class.andes-rte__toolbar--find]="findSession.open()"
+    (mousedown)="onToolbarPointerDown($event)"
+  >
+    @if (toolbarItems().length > 0) {
+    <andes-rich-text-toolbar
+      #formattingBar
+      variant="bar"
+      [layout]="toolbarLayout()"
+      [placement]="toolbarPosition()"
+      [items]="toolbarItems()"
+      [size]="toolbarSizeResolved()"
+      [label]="resolvedLabels().toolbar"
+    />
+    <div class="andes-rte__toolbar-end">
+      <ng-content select="[slot=toolbar-end]" />
+    </div>
+    } @if (findSession.open()) {
+    <andes-rich-text-find-bar />
+    }
+  </div>
+  } @if (uploads().length > 0) {
+  <div class="andes-rte__uploads" role="status" aria-live="polite">
+    @for (upload of uploads(); track upload.id) { @if (upload.error) {
+    <andes-alert
+      class="andes-rte__upload-error"
+      severity="danger"
+      size="sm"
+      closable
+      [closeLabel]="resolvedLabels().imageDismiss"
+      [description]="uploadText(upload)"
+      (afterClose)="dismissUpload(upload.id)"
+    />
+    } @else {
+    <div class="andes-rte__upload">
+      <ng-icon name="lucideImage" aria-hidden="true" />
+      <span class="andes-rte__upload-text">{{ uploadText(upload) }}</span>
+      <andes-progress
+        class="andes-rte__upload-bar"
+        size="sm"
+        [percent]="upload.progress * 100"
+        [showInfo]="false"
+        [aria-label]="uploadText(upload)"
+      />
+      <andes-button
+        variant="ghost"
+        size="sm"
+        [ripple]="false"
+        (click)="cancelUpload(upload.id)"
+        >{{ resolvedLabels().imageCancel }}</andes-button
+      >
+    </div>
+    } }
+  </div>
+  } @if (downloadState(); as download) { @if (download.failed) {
+  <andes-alert
+    class="andes-rte__download-error"
+    severity="danger"
+    size="sm"
+    closable
+    [closeLabel]="resolvedLabels().imageDismiss"
+    [description]="resolvedLabels().downloadError"
+    [action]="downloadRetry"
+    (afterClose)="cancelDownload()"
+  />
+  } @else {
+  <div class="andes-rte__download">
+    <andes-spinner size="sm" [label]="resolvedLabels().downloadBusy" />
+    <span class="andes-rte__download-text" aria-hidden="true"
+      >{{ resolvedLabels().downloadBusy }}</span
+    >
+    <andes-button
+      variant="ghost"
+      size="sm"
+      [ripple]="false"
+      (click)="cancelDownload()"
+      >{{ resolvedLabels().downloadCancel }}</andes-button
+    >
+  </div>
+  } } @for (field of channelFieldViews(); track field.key) {
+  <div class="andes-rte__field">
+    <andes-form-field
+      [label]="field.label"
+      [validateStatus]="
+        field.invalid ? 'error' : field.over ? 'warning' : undefined
+      "
+    >
+      <andes-input
+        size="sm"
+        [value]="field.value"
+        [aria-label]="field.label"
+        [disabled]="isDisabled()"
+        [readOnly]="readonly()"
+        (valueChange)="setChannelField(field.key, $event)"
+      />
+    </andes-form-field>
+    @if (field.count) {
+    <span
+      class="andes-rte__field-count"
+      [class.andes-rte__count--exceeded]="field.over"
+      >{{ field.count }}</span
+    >
+    }
+  </div>
+  } @if (splitPreview()) {
+  <andes-splitter
+    class="andes-rte__split"
+    stackBelow="640"
+    [handleLabel]="resolvedLabels().previewResize"
+  >
+    <andes-splitter-panel min="160">
+      <ng-container *ngTemplateOutlet="writing" />
+    </andes-splitter-panel>
+    <andes-splitter-panel min="160">
+      <ng-container *ngTemplateOutlet="previewPane" />
+    </andes-splitter-panel>
+  </andes-splitter>
+  } @else if (watermarkText(); as mark) {
+  <andes-watermark class="andes-rte__watermark" [content]="mark">
+    <ng-container *ngTemplateOutlet="writing" />
+  </andes-watermark>
+  } @else {
+  <ng-container *ngTemplateOutlet="previewPane" />
+  <ng-container *ngTemplateOutlet="writing" />
+  } @if (suggest() && suggestAt(); as at) {
+  <andes-rich-text-floating-layer [left]="at.left" [top]="at.top">
+    <ng-template>
+      <div class="andes-rte__suggest">
+        <andes-rich-text-variable-list
+          #suggestList
+          [searchable]="false"
+          [query]="suggest()?.query ?? ''"
+          (picked)="pickSuggestion($event)"
+        />
+      </div>
+    </ng-template>
+  </andes-rich-text-floating-layer>
+  } @if (slashAt(); as at) {
+  <andes-rich-text-floating-layer [left]="at.left" [top]="at.top">
+    <ng-template>
+      <div class="andes-rte__suggest andes-rte__suggest--slash">
+        <andes-rich-text-slash-menu
+          [entries]="slashEntries()"
+          (picked)="pickSlash($event)"
+          (dismissed)="dismissSlash($event)"
+        />
+      </div>
+    </ng-template>
+  </andes-rich-text-floating-layer>
+  } @if (touched() && editable() && (selectedObject() || inTable() ||
+  regionInfo()) && objectBarAt(); as at) {
+  <div
+    #objectBarBox
+    class="andes-rte__object-bar"
+    [attr.data-side]="at.side"
+    [style.left.px]="at.left"
+    [style.top.px]="at.top"
+    (mousedown)="onToolbarPointerDown($event)"
+  >
+    <andes-rich-text-object-bar
+      [block]="selectedObject()"
+      [table]="!selectedObject() && inTable()"
+      [columns]="!selectedObject() && !inTable() && !!regionInfo()"
+    />
+  </div>
+  }
+  <andes-popover
+    [(open)]="formOpen"
+    [disabled]="onPhone()"
+    side="bottom"
+    align="start"
+    [restoreFocus]="false"
+    (openChange)="formOpenChange($event)"
+  >
+    <span
+      andesPopoverTrigger
+      class="andes-rte__anchor"
+      aria-hidden="true"
+      [style.left.px]="formAt().left"
+      [style.top.px]="formAt().top"
+    ></span>
+    <andes-popover-content>
+      @if (formOpen() && !onPhone()) {
+      <andes-rich-text-template-form [kind]="formKind()" />
+      }
+    </andes-popover-content>
+  </andes-popover>
+  @if (onPhone()) {
+  <andes-drawer
+    [open]="formOpen()"
+    [closeLabel]="resolvedLabels().imageDismiss"
+    destroyOnHidden
+    (openChange)="onFormDrawerOpenChange($event)"
+  >
+    <andes-drawer-header>
+      <andes-drawer-title
+        >{{ formKind() === 'logic' ? resolvedLabels().logicEdit :
+        resolvedLabels().variableEdit }}</andes-drawer-title
+      >
+    </andes-drawer-header>
+    <ng-template andesDrawerContent>
+      <div class="andes-rte__sheet">
+        <andes-rich-text-template-form [kind]="formKind()" />
+      </div>
+    </ng-template>
+  </andes-drawer>
+  } @if (bubbleVisible()) {
+  <div
+    #bubbleBox
+    class="andes-rte__bubble"
+    [style.left.px]="bubblePlace().left"
+    [style.top.px]="bubblePlace().top"
+    (mousedown)="onToolbarPointerDown($event)"
+  >
+    <andes-rich-text-toolbar
+      #selectionBar
+      variant="bubble"
+      [items]="bubbleItems()"
+      [size]="'sm'"
+      [label]="resolvedLabels().bubbleToolbar"
+    />
+  </div>
+  } @if (!hasLinkTool()) {
+  <andes-popover
+    [(open)]="linkOpen"
+    side="bottom"
+    align="start"
+    [restoreFocus]="false"
+    (openChange)="linkOpenChange($event)"
+  >
+    <span
+      andesPopoverTrigger
+      class="andes-rte__anchor"
+      aria-hidden="true"
+      [style.left.px]="anchorPosition().left"
+      [style.top.px]="anchorPosition().top"
+    ></span>
+    <andes-popover-content>
+      <andes-rich-text-link-form />
+    </andes-popover-content>
+  </andes-popover>
+  }
+</div>
+
+@if (savingFile(); as file) {
+<andes-link
+  #saveLink
+  class="andes-rte__save"
+  [href]="file.href"
+  [download]="file.name"
+  [target]="file.target"
+  rel="noopener noreferrer"
+  >{{ file.name }}</andes-link
+>
+}
+
+<ng-template #downloadRetry>
+  <andes-button variant="outline" size="sm" (click)="retryDownload()"
+    >{{ resolvedLabels().downloadRetry }}</andes-button
+  >
+</ng-template>
+
+@if (versions() !== null) {
+<andes-rich-text-versions [preview]="versionPreview" />
+}
+
+<ng-template #versionPreview let-version>
+  <andes-rich-text-editor
+    class="andes-rte__region-editor"
+    variant="borderless"
+    minHeight="0"
+    readonly
+    [aria-label]="version.name || resolvedLabels().versionsUnnamed"
+    [value]="version.content"
+    [format]="format()"
+    [toolbar]="false"
+    [bubbleToolbar]="false"
+    [marks]="marks()"
+    [blocks]="blocks()"
+    [links]="links()"
+    [variables]="variables()"
+    [variableDisplay]="variableDisplay()"
+    [images]="true"
+    [tables]="true"
+    [brand]="brand()"
+    [renderer]="renderer()"
+    [locale]="locale()"
+    [newTabLinks]="newTabLinks()"
+    [showHeader]="false"
+    [showFooter]="false"
+  />
+</ng-template>
+
+<andes-context-menu
+  #objectMenu
+  [items]="menuEntries"
+  (itemClick)="onMenuItem($event)"
+/>
+
+<andes-upload
+  #picker
+  class="andes-rte__picker"
+  accept="image/*"
+  [multiple]="true"
+  [autoUpload]="false"
+  [showUploadList]="false"
+  [beforeUpload]="beforePick"
+/>
+@if (printHtml() !== null) {
+<iframe
+  #printFrame
+  class="andes-rte__print"
+  sandbox="allow-same-origin allow-modals"
+  aria-hidden="true"
+  tabindex="-1"
+  (load)="onPrintFrameLoad()"
+></iframe>
+} @if (templates().length > 0) {
+<andes-dialog [(open)]="templatesOpen" size="lg">
+  <andes-dialog-content *andesDialogContent>
+    <div andesDialogHeader>
+      <h2 andesDialogTitle>{{ resolvedLabels().templatesTitle }}</h2>
+    </div>
+    <div class="andes-rte__gallery-tools">
+      <andes-input
+        size="sm"
+        class="andes-rte__gallery-search"
+        [value]="templateQuery()"
+        [placeholder]="resolvedLabels().templatesSearch"
+        [aria-label]="resolvedLabels().templatesSearch"
+        (valueChange)="templateQuery.set($event)"
+      />
+      @if (templateCategories().length > 2) {
+      <andes-segmented
+        size="sm"
+        [options]="templateCategories()"
+        [value]="templateCategory()"
+        (valueChange)="chooseTemplateCategory($event)"
+      />
+      }
+    </div>
+    <andes-scroll-area
+      class="andes-rte__gallery-scroll"
+      [aria-label]="resolvedLabels().templatesTitle"
+    >
+      <div class="andes-rte__gallery">
+        @for (template of visibleTemplates(); track template.id) {
+        <andes-card class="andes-rte__card" size="sm">
+          <span
+            class="andes-rte__thumb"
+            aria-hidden="true"
+            [style.background-image]="thumbOf(template)"
+          >
+            @if (!template.thumbnail) {
+            <span class="andes-rte__thumb-lines"
+              ><span></span><span></span><span></span><span></span
+            ></span>
+            }
+          </span>
+          <andes-card-header>
+            <andes-card-title>{{ template.name }}</andes-card-title>
+            @if (template.description) {
+            <andes-card-description
+              >{{ template.description }}</andes-card-description
+            >
+            }
+          </andes-card-header>
+          @if (template.category || template.locale) {
+          <andes-card-content>
+            <span class="andes-rte__card-meta">
+              @if (template.category) {
+              <andes-tag>{{ template.category }}</andes-tag> } @if
+              (template.locale) { <andes-tag>{{ template.locale }}</andes-tag> }
+            </span>
+          </andes-card-content>
+          }
+          <andes-card-footer class="andes-rte__card-actions">
+            @if (isEmpty()) {
+            <andes-button size="sm" (click)="applyTemplate(template, 'replace')"
+              >{{ resolvedLabels().templatesReplace }}</andes-button
+            >
+            } @else {
+            <andes-popconfirm
+              [title]="resolvedLabels().templatesReplaceConfirm"
+              [okText]="resolvedLabels().templatesReplace"
+              [cancelText]="resolvedLabels().linkCancel"
+              (confirm)="applyTemplate(template, 'replace')"
+            >
+              <andes-button size="sm" andesPopconfirmTrigger
+                >{{ resolvedLabels().templatesReplace }}</andes-button
+              >
+            </andes-popconfirm>
+            }
+            <andes-button
+              size="sm"
+              variant="secondary"
+              (click)="applyTemplate(template, 'insert')"
+              >{{ resolvedLabels().templatesInsert }}</andes-button
+            >
+          </andes-card-footer>
+        </andes-card>
+        } @empty {
+        <andes-empty
+          class="andes-rte__gallery-empty"
+          image="simple"
+          size="small"
+          [description]="resolvedLabels().templatesEmpty"
+        />
+        }
+      </div>
+    </andes-scroll-area>
+    <div andesDialogFooter class="andes-rte__gallery-footer">
+      <andes-input
+        size="sm"
+        class="andes-rte__gallery-search"
+        [value]="templateName()"
+        [placeholder]="resolvedLabels().templatesSaveNamePlaceholder"
+        [aria-label]="resolvedLabels().templatesSaveName"
+        (valueChange)="templateName.set($event)"
+      />
+      <andes-button
+        size="sm"
+        variant="secondary"
+        [disabled]="templateName().trim() === '' || isEmpty()"
+        (click)="saveTemplate(templateName())"
+        >{{ resolvedLabels().templatesSave }}</andes-button
+      >
+    </div>
+  </andes-dialog-content>
+</andes-dialog>
+} @if (counterOn()) {
+<span
+  class="andes-rte__count"
+  aria-hidden="true"
+  [class.andes-rte__count--exceeded]="countExceeded()"
+  >{{ countText() }}</span
+>
+<span class="andes-rte__sr" [id]="countId">{{ countLabel() }}</span>
+}
+<span class="andes-rte__sr" [id]="hintIdValue">{{ hintText() }}</span>
+<span class="andes-rte__sr" role="status" aria-live="polite"
+  >{{ announcementText() }}</span
+>
+
+<ng-template #writing>
+  <div
+    class="andes-rte__main"
+    [class]="mainClasses()"
+    [attr.data-outline]="outlineOn() ? '' : null"
+  >
+    @if (outlineOn() && outlineItems().length > 0) {
+    <andes-scroll-area class="andes-rte__outline" [focusable]="false">
+      <andes-anchor
+        [items]="outlineItems()"
+        [container]="outlineContainer()"
+        [label]="resolvedLabels().toc"
+        compactBelow="640"
+      />
+    </andes-scroll-area>
+    }
+    <div
+      class="andes-rte__body"
+      [style.max-height]="bodyStyle().maxHeight"
+      [style.height]="bodyStyle().height"
+    >
+      @if (shownMode() === 'document' && pageHeader()) {
+      <div class="andes-rte__page-header" aria-hidden="true">
+        {{ pageHeader() }}
+      </div>
+      } @if (regionsOn() && headerOn()) {
+      <div class="andes-rte__region" data-region="header">
+        @if (shownMode() === 'document' && differentFirstPage()) {
+        <andes-rich-text-editor
+          class="andes-rte__region-editor"
+          variant="borderless"
+          minHeight="0"
+          [aria-label]="resolvedLabels().firstPageHeader"
+          [placeholder]="resolvedLabels().headerPlaceholder"
+          [value]="firstPageHeader()"
+          (valueChange)="firstPageHeader.set($event)"
+          [toolbar]="false"
+          [bubbleToolbar]="true"
+          [variables]="variables()"
+          [images]="true"
+          [tables]="true"
+          [fontSizes]="fontSizes()"
+          [brand]="brand()"
+          [renderer]="renderer()"
+          [locale]="locale()"
+          [previewData]="sampleData()"
+          [preview]="previewLocked()"
+          [variableDisplay]="variableDisplay()"
+          [disabled]="isDisabled()"
+          [readonly]="readonly()"
+          [newTabLinks]="newTabLinks()"
+          [showHeader]="false"
+          [showFooter]="false"
+        />
+        }
+        <andes-rich-text-editor
+          class="andes-rte__region-editor"
+          variant="borderless"
+          minHeight="0"
+          [aria-label]="resolvedLabels().header"
+          [placeholder]="resolvedLabels().headerPlaceholder"
+          [value]="header()"
+          (valueChange)="header.set($event)"
+          [toolbar]="false"
+          [bubbleToolbar]="true"
+          [variables]="variables()"
+          [images]="true"
+          [tables]="true"
+          [fontSizes]="fontSizes()"
+          [brand]="brand()"
+          [renderer]="renderer()"
+          [locale]="locale()"
+          [previewData]="sampleData()"
+          [preview]="previewLocked()"
+          [variableDisplay]="variableDisplay()"
+          [disabled]="isDisabled()"
+          [readonly]="readonly()"
+          [newTabLinks]="newTabLinks()"
+          [showHeader]="false"
+          [showFooter]="false"
+        />
+      </div>
+      } @if (showPlaceholder()) {
+      <div class="andes-rte__placeholder" aria-hidden="true">
+        {{ placeholder() }}
+      </div>
+      }
+      <div
+        #surface
+        class="andes-rte__surface"
+        role="textbox"
+        aria-multiline="true"
+        [attr.id]="controlId()"
+        [attr.contenteditable]="editable() && !previewLocked() ? 'true' : null"
+        [attr.tabindex]="isDisabled() ? null : 0"
+        [attr.spellcheck]="spellcheck() && editable() ? 'true' : 'false'"
+        [attr.aria-label]="ariaLabel() ?? null"
+        [attr.aria-labelledby]="labelledBy() ?? null"
+        [attr.aria-describedby]="describedBy() ?? null"
+        [attr.aria-invalid]="isInvalid() || null"
+        [attr.aria-required]="isRequired() || null"
+        [attr.aria-readonly]="readonly() || null"
+        [attr.aria-disabled]="isDisabled() || null"
+        [attr.aria-placeholder]="placeholder() ?? null"
+        [attr.aria-autocomplete]="variablesEnabled() ? 'list' : null"
+        [attr.aria-controls]="suggest() ? suggestList()?.listId : null"
+        [attr.aria-activedescendant]="suggest() ? suggestList()?.activeId() : null"
+        [attr.data-preview]="previewLocked() ? '' : null"
+        [style.min-height]="surfaceStyle().minHeight"
+        [style.max-height]="surfaceStyle().maxHeight"
+        [style.height]="surfaceStyle().height"
+        (beforeinput)="onBeforeInput($event)"
+        (keydown)="onKeydown($event)"
+        (paste)="onPaste($event)"
+        (copy)="onCopy($event)"
+        (cut)="onCut($event)"
+        (dragover)="onDragOver($event)"
+        (drop)="onDrop($event)"
+        (dragstart)="onDragStart($event)"
+        (mousedown)="onSurfaceMouseDown($event)"
+        (click)="onClick($event)"
+        (contextmenu)="onContextMenu($event)"
+        (compositionstart)="onCompositionStart()"
+        (compositionend)="onCompositionEnd()"
+      >
+        @for (group of groups(); track group.key) {
+        <ng-container
+          *ngTemplateOutlet="groupView; context: { $implicit: group }"
+        />
+        }
+      </div>
+      <andes-rich-text-link-preview [surface]="surface" />
+      @if (regionsOn() && footerOn()) {
+      <div class="andes-rte__region" data-region="footer">
+        <andes-rich-text-editor
+          class="andes-rte__region-editor"
+          variant="borderless"
+          minHeight="0"
+          [aria-label]="resolvedLabels().footer"
+          [placeholder]="resolvedLabels().footerPlaceholder"
+          [value]="footer()"
+          (valueChange)="footer.set($event)"
+          [toolbar]="false"
+          [bubbleToolbar]="true"
+          [variables]="variables()"
+          [images]="true"
+          [tables]="true"
+          [fontSizes]="fontSizes()"
+          [brand]="brand()"
+          [renderer]="renderer()"
+          [locale]="locale()"
+          [previewData]="sampleData()"
+          [preview]="previewLocked()"
+          [variableDisplay]="variableDisplay()"
+          [disabled]="isDisabled()"
+          [readonly]="readonly()"
+          [newTabLinks]="newTabLinks()"
+          [showHeader]="false"
+          [showFooter]="false"
+        />
+        @if (shownMode() === 'document' && differentFirstPage()) {
+        <andes-rich-text-editor
+          class="andes-rte__region-editor"
+          variant="borderless"
+          minHeight="0"
+          [aria-label]="resolvedLabels().firstPageFooter"
+          [placeholder]="resolvedLabels().footerPlaceholder"
+          [value]="firstPageFooter()"
+          (valueChange)="firstPageFooter.set($event)"
+          [toolbar]="false"
+          [bubbleToolbar]="true"
+          [variables]="variables()"
+          [images]="true"
+          [tables]="true"
+          [fontSizes]="fontSizes()"
+          [brand]="brand()"
+          [renderer]="renderer()"
+          [locale]="locale()"
+          [previewData]="sampleData()"
+          [preview]="previewLocked()"
+          [variableDisplay]="variableDisplay()"
+          [disabled]="isDisabled()"
+          [readonly]="readonly()"
+          [newTabLinks]="newTabLinks()"
+          [showHeader]="false"
+          [showFooter]="false"
+        />
+        }
+      </div>
+      } @if (shownMode() === 'document' && pageFooter()) {
+      <div class="andes-rte__page-footer" aria-hidden="true">
+        {{ pageFooter() }}
+      </div>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #previewPane>
+  @if (previewOn() && channelPreviewOptions().length > 0 && (framedPreview() ||
+  channelPreviewOptions().length > 1)) {
+  <div class="andes-rte__preview-bar andes-rte__frame-bar">
+    @if (channelPreviewOptions().length > 1) {
+    <andes-segmented
+      size="sm"
+      [options]="channelPreviewOptions()"
+      [value]="shownChannelPreview()?.id ?? ''"
+      (valueChange)="chooseChannelPreview($event)"
+      [aria-label]="resolvedLabels().previewFrame"
+    />
+    } @if (framedPreview() && themeOptions().length > 1) {
+    <andes-segmented
+      size="sm"
+      [options]="themeOptions()"
+      [value]="shownTheme()"
+      (valueChange)="choosePreviewTheme($event)"
+      [aria-label]="resolvedLabels().previewTheme"
+    />
+    }
+  </div>
+  } @if (framedPreview(); as frame) { @if (channelProfile(); as profile) { @if
+  (framedMessage(); as message) {
+  <andes-rich-text-channel-preview
+    [profile]="profile"
+    [preview]="frame"
+    [message]="message"
+    [sender]="senderName() ?? resolvedLabels().previewSender"
+    [dark]="shownTheme() === 'dark'"
+    [labels]="resolvedLabels()"
+    [frames]="channelFrames()"
+  />
+  } } } @if (previewOn() && shownMode() === 'email') {
+  <div class="andes-rte__preview-bar">
+    @if (deviceOptions().length > 1) {
+    <andes-segmented
+      size="sm"
+      [options]="deviceOptions()"
+      [value]="shownDevice()"
+      (valueChange)="choosePreviewDevice($event)"
+      [aria-label]="resolvedLabels().previewWidth"
+    />
+    } @if (themeOptions().length > 1) {
+    <andes-segmented
+      size="sm"
+      [options]="themeOptions()"
+      [value]="shownTheme()"
+      (valueChange)="choosePreviewTheme($event)"
+      [aria-label]="resolvedLabels().previewTheme"
+    />
+    } @if (formatOptions().length > 1) {
+    <andes-segmented
+      size="sm"
+      [options]="formatOptions()"
+      [value]="shownFormat()"
+      (valueChange)="choosePreviewFormat($event)"
+      [aria-label]="resolvedLabels().previewFormat"
+    />
+    }
+  </div>
+  <div
+    class="andes-rte__email-preview"
+    [attr.data-device]="shownDevice()"
+    [attr.data-theme]="shownTheme()"
+    [style.--_preview-width.px]="previewWidth()"
+  >
+    @if (mergedSubject() && senderName()) {
+    <div class="andes-rte__inbox">
+      <andes-avatar class="andes-rte__inbox-avatar" aria-hidden="true">
+        <andes-avatar-fallback
+          >{{ (senderName() ?? '').charAt(0) }}</andes-avatar-fallback
+        >
+      </andes-avatar>
+      <span class="andes-rte__inbox-lines">
+        <span class="andes-rte__inbox-label"
+          >{{ resolvedLabels().previewInbox }}</span
+        >
+        <span class="andes-rte__inbox-from">{{ senderName() }}</span>
+        <span class="andes-rte__inbox-subject">{{ mergedSubject() }}</span>
+        <span class="andes-rte__inbox-pre">{{ mergedPreheader() }}</span>
+      </span>
+    </div>
+    } @if (shownFormat() === 'text') {
+    <pre class="andes-rte__plain">{{ emailPreviewText() }}</pre>
+    } @else {
+    <iframe
+      #emailFrame
+      class="andes-rte__frame"
+      sandbox=""
+      [attr.aria-label]="resolvedLabels().previewEmail"
+    ></iframe>
+    }
+  </div>
+  }
+</ng-template>

@@ -1,0 +1,67 @@
+/*
+ * The bar is an `andes-toolbar`; the editor's own custom properties are handed to its hooks.
+ */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+andes-toolbar {
+  --andes-toolbar-padding: var(
+    --andes-rich-text-toolbar-padding,
+    var(--andes-size-1, 0.25rem)
+  );
+  --andes-toolbar-gap: var(
+    --andes-rich-text-toolbar-gap,
+    var(--andes-size-0-5, 0.125rem)
+  );
+  --andes-toolbar-row-gap: var(
+    --andes-rich-text-toolbar-row-gap,
+    var(--andes-size-1, 0.25rem)
+  );
+  --andes-toolbar-separator: var(
+    --andes-rich-text-toolbar-separator,
+    var(--andes-color-border)
+  );
+}
+
+:host([data-size='md']) andes-toolbar {
+  --andes-toolbar-padding: var(
+    --andes-rich-text-toolbar-padding,
+    var(--andes-size-1-5, 0.375rem)
+  );
+  --andes-toolbar-gap: var(
+    --andes-rich-text-toolbar-gap,
+    var(--andes-size-1, 0.25rem)
+  );
+}
+
+.andes-rte-toolbar__size {
+  --_size-width: var(--andes-size-24, 6rem);
+
+  width: auto;
+  min-width: var(--_size-width);
+}
+
+.andes-rte-toolbar__block {
+  --_block-width: 8.5rem;
+
+  width: auto;
+  min-width: var(--_block-width);
+}
+
+:host([data-variant='bubble']) andes-toolbar {
+  max-width: min(
+    var(--andes-size-128, 32rem),
+    calc(100vw - var(--andes-size-8, 2rem))
+  );
+}
+
+/* Key caps in a tooltip sit on its inverted surface, so they borrow its ink. */
+.andes-rte-toolbar__keys {
+  --andes-kbd-bg: transparent;
+  --andes-kbd-border: currentColor;
+  --andes-kbd-color: currentColor;
+
+  margin-inline-start: var(--andes-size-1-5, 0.375rem);
+}

@@ -1,0 +1,56 @@
+:host {
+  display: block;
+}
+
+.andes-rte-bar {
+  --andes-toolbar-padding: var(--andes-space-1);
+  --andes-toolbar-gap: var(--andes-space-1);
+
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-radius-lg);
+  background-color: var(--andes-color-popover);
+  color: var(--andes-color-popover-foreground);
+  box-shadow: var(--andes-shadow-lg);
+  font-family: var(--andes-font-family), sans-serif;
+}
+
+.andes-rte-bar__number {
+  width: var(--andes-size-26, 6.5rem);
+}
+
+/* On a phone the width field narrows. */
+@media (max-width: 30rem) {
+  .andes-rte-bar__number {
+    width: var(--andes-size-18, 4.5rem);
+  }
+}
+
+.andes-rte-bar__warn {
+  color: var(--andes-color-warning-hover);
+}
+
+.andes-rte-bar__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-size-2, 0.5rem);
+  width: var(
+    --_form-width,
+    min(var(--andes-size-72, 18rem), calc(100vw - var(--andes-size-8, 2rem)))
+  );
+}
+
+.andes-rte-bar__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--andes-size-2, 0.5rem);
+}
+
+.andes-rte-bar__upload {
+  display: inline-flex;
+  width: auto;
+}
+
+/* In the drawer of a phone a form takes the whole width. */
+.andes-rte-bar__sheet {
+  --_form-width: 100%;
+}

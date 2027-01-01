@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+
+.andes-rte-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-space-1, 0.25rem);
+  min-width: min(
+    var(--andes-size-80, 20rem),
+    calc(100vw - var(--andes-size-16, 4rem))
+  );
+}
+
+.andes-rte-link__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--andes-size-0-5, 0.125rem);
+}
+
+.andes-rte-link__input {
+  flex: 1 1 auto;
+  min-width: 0;
+}

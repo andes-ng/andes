@@ -235,6 +235,7 @@
 
   /* Dimensions in rem that are written more than once. The number counts steps of 0.25rem, as in
      --andes-space-*; a dash stands for the decimal point (size-0-5 = 0.125rem). */
+  --andes-size-0-25: 0.0625rem;
   --andes-size-0-5: 0.125rem;
   --andes-size-0-75: 0.1875rem;
   --andes-size-1: 0.25rem;
@@ -269,6 +270,7 @@
   --andes-size-18: 4.5rem;
   --andes-size-24: 6rem;
   --andes-size-25: 6.25rem;
+  --andes-size-26: 6.5rem;
   --andes-size-30: 7.5rem;
   --andes-size-32: 8rem;
   --andes-size-36: 9rem;
@@ -280,11 +282,13 @@
   --andes-size-56: 14rem;
   --andes-size-60: 15rem;
   --andes-size-64: 16rem;
+  --andes-size-72: 18rem;
   --andes-size-80: 20rem;
   --andes-size-90: 22.5rem;
   --andes-size-96: 24rem;
   --andes-size-112: 28rem;
   --andes-size-128: 32rem;
+  --andes-size-160: 40rem;
 
   /* Lengths that stay in device-independent pixels whatever the root font size: hairlines,
      strokes, ring widths and the shapes drawn with them. The name is the number. */
@@ -314,14 +318,20 @@
   --andes-px-100: 100px;
   --andes-px-180: 180px;
   --andes-px-378: 378px;
+  --andes-px-600: 600px;
   --andes-px-9999: 9999px;
 
   /* Lengths relative to the font size of the element that reads them. */
   --andes-em-0-01: 0.01em;
+  --andes-em-0-04: 0.04em;
+  --andes-em-0-1: 0.1em;
   --andes-em-0-12: 0.12em;
   --andes-em-0-125: 0.125em;
+  --andes-em-0-15: 0.15em;
   --andes-em-0-75: 0.75em;
+  --andes-em-0-85: 0.85em;
   --andes-em-0-875: 0.875em;
+  --andes-em-0-9: 0.9em;
   --andes-em-1: 1em;
   --andes-em-6-5625: 6.5625em;
 
@@ -360,6 +370,8 @@
   /* Fixed inks, the same in every theme. A component reads one where it has no theme colour to
      follow: a fallback for a page without the theme, a preset or a shadow. Named by the value. */
   --andes-swatch-0f172a: #0f172a;
+  --andes-swatch-15-23-42-12: rgb(15 23 42 / 12%);
+  --andes-swatch-15-23-42-18: rgb(15 23 42 / 18%);
   --andes-swatch-15-23-42-45: rgb(15 23 42 / 45%);
   --andes-swatch-15803d: #15803d;
   --andes-swatch-16a34a: #16a34a;

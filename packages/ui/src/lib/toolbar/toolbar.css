@@ -1,0 +1,119 @@
+/*
+ * Hooks: --andes-toolbar-padding, --andes-toolbar-gap, --andes-toolbar-row-gap and
+ * --andes-toolbar-separator.
+ *
+ * The line between two groups sits at the start of the second one. In a wrapping toolbar the rows
+ * start half a group gap before the bar's edge, so the line of a group that opens a row falls
+ * outside the bar and is clipped instead of dangling.
+ */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.andes-toolbar {
+  --_sep: var(--andes-size-3, 0.75rem);
+  --_gap: var(--andes-toolbar-gap, var(--andes-size-0-5, 0.125rem));
+  --_row-gap: var(--andes-toolbar-row-gap, var(--andes-size-1, 0.25rem));
+
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--andes-toolbar-padding, var(--andes-size-1, 0.25rem));
+}
+
+:host([data-size='md']) .andes-toolbar {
+  --_gap: var(--andes-toolbar-gap, var(--andes-size-1, 0.25rem));
+
+  padding: var(--andes-toolbar-padding, var(--andes-size-1-5, 0.375rem));
+}
+
+.andes-toolbar__row,
+.andes-toolbar__panel-rows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--_row-gap);
+  min-width: 0;
+}
+
+.andes-toolbar__group {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--_gap);
+  padding-inline-start: var(--_sep);
+}
+
+.andes-toolbar__group > .andes-toolbar__separator {
+  --andes-divider-color: var(
+    --andes-toolbar-separator,
+    var(--andes-color-border)
+  );
+
+  position: absolute;
+  inset-block: var(--andes-size-1, 0.25rem);
+  inset-inline-start: calc(var(--_sep) / 2);
+  block-size: auto;
+}
+
+.andes-toolbar__item {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* Collapsing: pinned controls that are wider than the bar take a second row, never get lost. */
+/* prettier-ignore */
+:host([data-layout='collapse']) .andes-toolbar__row > .andes-toolbar__group:first-child {
+  padding-inline-start: 0;
+}
+
+:host([data-layout='wrap']) .andes-toolbar {
+  overflow-x: clip;
+}
+
+:host([data-layout='wrap']) .andes-toolbar__row {
+  margin-inline-start: calc(var(--_sep) * -1);
+}
+
+:host([data-layout='scroll']) .andes-toolbar {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+:host([data-layout='scroll']) .andes-toolbar__row {
+  flex-wrap: nowrap;
+}
+
+.andes-toolbar__sizer {
+  max-width: 100%;
+  height: 0;
+  pointer-events: none;
+}
+
+.andes-toolbar__panel {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: var(--andes-space-1);
+  z-index: var(--andes-z-index-raised-top);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - var(--andes-space-2));
+  padding: var(--andes-space-1);
+  overflow-x: clip;
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-radius-md);
+  background-color: var(--andes-color-popover);
+  color: var(--andes-color-popover-foreground);
+  box-shadow: var(--andes-shadow-md);
+}
+
+.andes-toolbar__panel-rows {
+  margin-inline-start: calc(var(--_sep) * -1);
+}
+
+:host([data-side='top']) .andes-toolbar__panel {
+  inset-block: auto 100%;
+}

@@ -1,0 +1,1880 @@
+/*
+ * Rich text editor.
+ *
+ * Public custom properties (all optional, set on the element, a class or globally):
+ *   --andes-rich-text-background, --andes-rich-text-foreground, --andes-rich-text-border-color,
+ *   --andes-rich-text-radius, --andes-rich-text-padding, --andes-rich-text-font-size,
+ *   --andes-rich-text-line-height, --andes-rich-text-block-gap, --andes-rich-text-placeholder-color,
+ *   --andes-rich-text-toolbar-background, --andes-rich-text-toolbar-border-color,
+ *   --andes-rich-text-quote-border-color, --andes-rich-text-quote-color,
+ *   --andes-rich-text-code-background, --andes-rich-text-code-color,
+ *   --andes-rich-text-link-color, --andes-rich-text-divider-color,
+ *   --andes-rich-text-indent (the step of a nested list).
+ * Colours come from the theme tokens, so dark mode and the other themes need nothing more. Spacing
+ * and alignment use logical properties, so right-to-left text mirrors by itself.
+ */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-space-1, 0.25rem);
+  width: 100%;
+  font-family: var(--andes-font-family), sans-serif;
+}
+
+.andes-rte {
+  --_border: var(
+    --andes-rich-text-border-color,
+    var(--andes-color-input, #d1d5db)
+  );
+  --_border-hover: color-mix(
+    in srgb,
+    var(--andes-color-primary, #2563eb) 65%,
+    var(--_border)
+  );
+  --_border-focus: var(--andes-color-primary, #2563eb);
+  --_bg: var(--andes-rich-text-background, var(--andes-color-background, #fff));
+  --_ring: color-mix(
+    in srgb,
+    var(--andes-color-primary, #2563eb) 20%,
+    transparent
+  );
+  --_pad-y: var(--andes-size-2, 0.5rem);
+  --_pad-x: var(--andes-size-3, 0.75rem);
+  --_fs: var(--andes-rich-text-font-size, var(--andes-size-3-5, 0.875rem));
+  --_lh: var(--andes-rich-text-line-height, 1.5);
+  --_gap: var(--andes-rich-text-block-gap, 0.5em);
+  --_indent: var(--andes-rich-text-indent, var(--andes-size-6, 1.5rem));
+  --_muted: var(--andes-color-muted-foreground, #5f6f86);
+
+  --_radius: var(--andes-rich-text-radius, var(--andes-control-radius-md));
+  /* What the parts that paint their own background round to, inside the frame's border. */
+  --_inner-radius: max(0px, calc(var(--_radius) - var(--andes-px-1, 1px)));
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border: var(--andes-px-1, 1px) solid var(--_border);
+  border-radius: var(--_radius);
+  background-color: var(--_bg);
+  color: var(--andes-rich-text-foreground, var(--andes-color-foreground));
+  transition:
+    border-color var(--andes-motion-duration-mid) ease,
+    box-shadow var(--andes-motion-duration-mid) ease,
+    background-color var(--andes-motion-duration-mid) ease;
+}
+
+.andes-rte--sm {
+  --_pad-y: var(--andes-size-1-5, 0.375rem);
+  --_pad-x: var(--andes-size-2, 0.5rem);
+}
+
+.andes-rte--lg {
+  --_pad-y: var(--andes-size-2-5, 0.625rem);
+  --_pad-x: var(--andes-size-3-5, 0.875rem);
+  --_fs: var(--andes-rich-text-font-size, var(--andes-size-4, 1rem));
+}
+
+@media (hover: hover) {
+  .andes-rte:hover {
+    border-color: var(--_border-hover);
+  }
+}
+
+.andes-rte:focus-within {
+  border-color: var(--_border-focus);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px) var(--_ring);
+}
+
+@media (forced-colors: active) {
+  .andes-rte:focus-within {
+    outline: var(--andes-px-2, 2px) solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .andes-rte {
+    transition: none;
+  }
+}
+
+/* Reading is not editing: no hover or focus frame for a pointer, only for the keyboard. */
+@media (hover: hover) {
+  .andes-rte--readonly:hover {
+    border-color: var(--_border);
+    box-shadow: none;
+  }
+}
+
+.andes-rte--readonly:focus-within {
+  border-color: var(--_border);
+  box-shadow: none;
+}
+
+.andes-rte--readonly:has(:focus-visible) {
+  border-color: var(--andes-color-primary);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px) var(--_ring);
+}
+
+.andes-rte--filled {
+  --_border: transparent;
+  --_bg: var(--andes-rich-text-background, var(--andes-color-muted, #f1f5f9));
+}
+
+@media (hover: hover) {
+  .andes-rte--filled:hover {
+    --_border-hover: transparent;
+  }
+}
+
+.andes-rte--filled:focus-within {
+  --_bg: var(--andes-rich-text-background, var(--andes-color-background, #fff));
+}
+
+.andes-rte--borderless {
+  --_border: transparent;
+  --_border-focus: transparent;
+}
+
+@media (hover: hover) {
+  .andes-rte--borderless:hover {
+    --_border-hover: transparent;
+  }
+}
+
+.andes-rte--invalid {
+  --_border: var(--andes-color-danger, #dc2626);
+  --_border-hover: var(--andes-color-danger, #dc2626);
+  --_border-focus: var(--andes-color-danger, #dc2626);
+  --_ring: color-mix(
+    in srgb,
+    var(--andes-color-danger, #dc2626) 20%,
+    transparent
+  );
+}
+
+.andes-rte--warning {
+  --_border: var(--andes-color-warning-hover, #d97706);
+  --_border-hover: var(--andes-color-warning-hover, #d97706);
+  --_border-focus: var(--andes-color-warning-hover, #d97706);
+  --_ring: color-mix(
+    in srgb,
+    var(--andes-color-warning-hover, #d97706) 20%,
+    transparent
+  );
+}
+
+.andes-rte--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .andes-rte--disabled:hover {
+    border-color: var(--_border);
+  }
+}
+
+.andes-rte--disabled .andes-rte__surface {
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------------ toolbar */
+
+.andes-rte__toolbar {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-block-end: var(--andes-px-1, 1px) solid
+    var(--andes-rich-text-toolbar-border-color, var(--andes-color-border));
+  border-start-start-radius: var(--_inner-radius);
+  border-start-end-radius: var(--_inner-radius);
+  background-color: var(--andes-rich-text-toolbar-background, var(--_bg));
+}
+
+.andes-rte__toolbar andes-rich-text-toolbar {
+  flex: 1 1 auto;
+}
+
+/* The search bar takes a row of its own under the tools. */
+.andes-rte__toolbar--find {
+  flex-wrap: wrap;
+}
+
+.andes-rte__toolbar--find andes-rich-text-toolbar {
+  flex-basis: 0;
+}
+
+.andes-rte__toolbar andes-rich-text-find-bar {
+  flex: 1 0 100%;
+}
+
+/* Search matches: painted over the text, never written into it. */
+.andes-rte__surface ::highlight(andes-rte-find) {
+  background-color: color-mix(
+    in srgb,
+    var(--andes-color-warning) 35%,
+    transparent
+  );
+}
+
+.andes-rte__surface ::highlight(andes-rte-find-current) {
+  background-color: var(--andes-color-warning);
+  color: var(--andes-color-warning-foreground);
+}
+
+@media (forced-colors: active) {
+  .andes-rte__surface ::highlight(andes-rte-find) {
+    background-color: Mark;
+    color: MarkText;
+  }
+
+  .andes-rte__surface ::highlight(andes-rte-find-current) {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
+.andes-rte--toolbar-bottom .andes-rte__toolbar {
+  order: 3;
+  border-block-end: 0;
+  border-block-start: var(--andes-px-1, 1px) solid
+    var(--andes-rich-text-toolbar-border-color, var(--andes-color-border));
+  border-radius: 0 0 var(--_inner-radius) var(--_inner-radius);
+}
+
+/* What follows the text in the bar keeps the same space to the frame as the controls do. */
+.andes-rte__toolbar-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--andes-space-1);
+  padding: var(--andes-rich-text-toolbar-padding, var(--andes-space-1));
+  /* A filled button reads as touching the frame with the space an icon needs. */
+  padding-inline-end: var(
+    --andes-rich-text-toolbar-padding,
+    var(--andes-space-2)
+  );
+}
+
+.andes-rte__toolbar-end:empty {
+  display: none;
+}
+
+/* The writing area paints a background in the document and email modes: it rounds with the
+   frame wherever it is the part that touches a corner. */
+.andes-rte > .andes-rte__main:first-child > .andes-rte__body {
+  border-start-start-radius: var(--_inner-radius);
+  border-start-end-radius: var(--_inner-radius);
+}
+
+/* prettier-ignore */
+.andes-rte:not(.andes-rte--toolbar-bottom) > .andes-rte__main > .andes-rte__body,
+.andes-rte > .andes-rte__email-preview {
+  border-end-start-radius: var(--_inner-radius);
+  border-end-end-radius: var(--_inner-radius);
+}
+
+.andes-rte--toolbar-bottom > .andes-rte__main > .andes-rte__body {
+  border-start-start-radius: var(--_inner-radius);
+  border-start-end-radius: var(--_inner-radius);
+}
+
+:host([data-sticky]) .andes-rte__toolbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--andes-z-index-raised);
+}
+
+:host([data-sticky]) .andes-rte--toolbar-bottom .andes-rte__toolbar {
+  top: auto;
+  bottom: 0;
+}
+
+/* ------------------------------------------------------------------ writing area */
+
+.andes-rte__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.andes-rte__surface {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--andes-rich-text-padding, var(--_pad-y) var(--_pad-x));
+  overflow: auto;
+  outline: none;
+  font-size: var(--_fs);
+  line-height: var(--_lh);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  caret-color: currentColor;
+}
+
+.andes-rte__surface > * + * {
+  margin-block-start: var(--_gap);
+}
+
+.andes-rte__placeholder {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  padding: var(--andes-rich-text-padding, var(--_pad-y) var(--_pad-x));
+  color: var(--andes-rich-text-placeholder-color, var(--_muted));
+  font-size: var(--_fs);
+  line-height: var(--_lh);
+  pointer-events: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.andes-rte__block {
+  margin: 0;
+  min-height: 1lh;
+}
+
+.andes-rte__h1,
+.andes-rte__h2,
+.andes-rte__h3 {
+  font-weight: var(--andes-font-weight-semibold);
+  line-height: 1.3;
+}
+
+.andes-rte__h1 {
+  --_h1-size: 1.5em;
+
+  font-size: var(--_h1-size);
+}
+
+.andes-rte__h2 {
+  --_h2-size: 1.25em;
+
+  font-size: var(--_h2-size);
+}
+
+.andes-rte__h3 {
+  --_h3-size: 1.1em;
+
+  font-size: var(--_h3-size);
+}
+
+.andes-rte__quote {
+  margin: 0;
+  padding-inline-start: var(--andes-size-3, 0.75rem);
+  border-inline-start: var(--andes-px-3, 3px) solid
+    var(--andes-rich-text-quote-border-color, var(--andes-color-border));
+  color: var(--andes-rich-text-quote-color, var(--_muted));
+}
+
+.andes-rte__quote > * + * {
+  margin-block-start: var(--_gap);
+}
+
+/* Lists: every item is a flex row of marker and text, indented by its depth. */
+.andes-rte__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.andes-rte__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--andes-size-1-5, 0.375rem);
+  margin: 0;
+  padding-inline-start: calc(var(--_depth, 0) * var(--_indent));
+}
+
+.andes-rte__item + .andes-rte__item {
+  margin-block-start: var(--andes-em-0-125, 0.125em);
+}
+
+.andes-rte__item::before {
+  content: attr(data-marker);
+  flex: none;
+  min-width: var(--andes-size-5, 1.25rem);
+  color: var(--_muted);
+  text-align: end;
+  user-select: none;
+}
+
+.andes-rte__item[data-list='task']::before {
+  content: none;
+}
+
+.andes-rte__task {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 1lh;
+}
+
+.andes-rte__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 1lh;
+}
+
+.andes-rte__item[data-checked] .andes-rte__text {
+  color: var(--_muted);
+  text-decoration: line-through;
+}
+
+.andes-rte__code {
+  margin: 0;
+  padding: var(--andes-size-2, 0.5rem) var(--andes-size-3, 0.75rem);
+  border-radius: var(--andes-radius-md, 0.375rem);
+  background-color: var(
+    --andes-rich-text-code-background,
+    var(--andes-color-muted)
+  );
+  color: var(--andes-rich-text-code-color, inherit);
+  font-family: var(--andes-font-family-mono, ui-monospace, monospace);
+  font-size: var(--andes-em-0-875, 0.875em);
+  line-height: 1.5;
+  white-space: pre;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+.andes-rte__code[data-language]::before {
+  content: attr(data-language);
+  display: block;
+  margin-block-end: var(--andes-size-1, 0.25rem);
+  color: var(--_muted);
+  font-size: var(--andes-em-0-75, 0.75em);
+  user-select: none;
+}
+
+.andes-rte__divider {
+  height: 0;
+  margin-block: var(--andes-size-3, 0.75rem);
+  border: 0;
+  border-block-start: var(--andes-px-1, 1px) solid
+    var(--andes-rich-text-divider-color, var(--andes-color-border));
+}
+
+/* Inline marks. */
+.andes-rte__run[data-marks~='bold'] {
+  font-weight: var(--andes-font-weight-semibold);
+}
+
+.andes-rte__run[data-marks~='italic'] {
+  font-style: italic;
+}
+
+.andes-rte__run[data-marks~='underline'] {
+  text-decoration: underline;
+}
+
+.andes-rte__run[data-marks~='strike'] {
+  text-decoration: line-through;
+}
+
+.andes-rte__run[data-marks~='underline'][data-marks~='strike'] {
+  text-decoration: underline line-through;
+}
+
+.andes-rte__run[data-marks~='code'] {
+  --_code-pad-y: var(--andes-em-0-1);
+  --_code-pad-x: 0.3em;
+
+  padding: var(--_code-pad-y) var(--_code-pad-x);
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  background-color: var(
+    --andes-rich-text-code-background,
+    var(--andes-color-muted)
+  );
+  font-family: var(--andes-font-family-mono, ui-monospace, monospace);
+  font-size: var(--andes-em-0-9, 0.9em);
+}
+
+.andes-rte__link {
+  --_underline-offset: var(--andes-em-0-15);
+
+  color: var(--andes-rich-text-link-color, var(--andes-color-primary-text));
+  text-decoration: underline;
+  text-underline-offset: var(--_underline-offset);
+  cursor: text;
+}
+
+.andes-rte--readonly .andes-rte__link {
+  cursor: pointer;
+}
+
+.andes-rte__link[data-marks~='strike'] {
+  text-decoration: underline line-through;
+}
+
+/* ------------------------------------------------------------------ extras */
+
+.andes-rte__bubble {
+  position: absolute;
+  z-index: var(--andes-z-index-raised-high);
+  width: max-content;
+  max-width: calc(100% - var(--andes-space-2));
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-radius-md, 0.375rem);
+  background-color: var(--andes-color-popover);
+  color: var(--andes-color-popover-foreground);
+  box-shadow: 0 var(--andes-px-4, 4px) var(--andes-px-12, 12px)
+    var(--andes-swatch-15-23-42-12);
+}
+
+.andes-rte__anchor {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.andes-rte__count {
+  align-self: flex-end;
+  color: var(--andes-color-muted-foreground, var(--andes-swatch-5f6f86));
+  font-size: var(--andes-size-3, 0.75rem);
+  line-height: var(--andes-size-4, 1rem);
+}
+
+.andes-rte__count--exceeded {
+  color: var(--andes-color-danger-text);
+}
+
+.andes-rte__sr {
+  position: absolute;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------ documents and templates */
+
+/*
+ * More custom properties: --andes-rich-text-chip-background, --andes-rich-text-chip-color,
+ * --andes-rich-text-chip-border, --andes-rich-text-logic-color, --andes-rich-text-page-background,
+ * --andes-rich-text-table-border. The brand is set by the `brand` input as --andes-rte-brand-*
+ * and --andes-rte-button-* (read by the email canvas, buttons and links), and the page size of
+ * the document mode as --andes-rte-page-width, --andes-rte-page-height and --andes-rte-page-margin.
+ */
+
+/* Blocks inside a condition or a loop sit on a quiet rule, one step in per level. */
+.andes-rte__surface > [style*='--_logic'] {
+  margin-inline-start: calc(var(--_logic, 0) * var(--andes-size-3-5, 0.875rem));
+}
+
+/* prettier-ignore */
+.andes-rte__surface [style*='--_logic']:not([style*='--_logic: 0']):not(.andes-rte__logic) {
+  padding-inline-start: var(--andes-size-2-5, 0.625rem);
+  border-inline-start: var(--andes-px-2, 2px) solid
+    var(
+      --andes-rich-text-logic-color,
+      color-mix(in srgb, var(--andes-color-border) 85%, transparent)
+    );
+}
+
+/* Variable chips: a soft neutral pill, one character of the text. */
+.andes-rte__var {
+  text-indent: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--andes-size-0-25, 0.0625rem);
+  max-width: 100%;
+  margin-inline: var(--andes-size-0-25, 0.0625rem);
+  padding: 0 var(--andes-size-1-25, 0.3125rem);
+  border: var(--andes-px-1, 1px) solid
+    var(
+      --andes-rich-text-chip-border,
+      color-mix(in srgb, var(--andes-color-border) 90%, transparent)
+    );
+  border-radius: var(--andes-size-1-25, 0.3125rem);
+  background-color: var(
+    --andes-rich-text-chip-background,
+    color-mix(in srgb, var(--andes-color-muted) 80%, transparent)
+  );
+  color: var(--andes-rich-text-chip-color, inherit);
+  font-size: var(--andes-em-0-9, 0.9em);
+  line-height: 1.35;
+  white-space: nowrap;
+  vertical-align: baseline;
+  cursor: pointer;
+  user-select: none;
+}
+
+@media (hover: hover) {
+  .andes-rte__var:hover {
+    border-color: color-mix(
+      in srgb,
+      var(--andes-color-primary) 45%,
+      var(--andes-color-border)
+    );
+  }
+}
+
+.andes-rte__var-text {
+  /* A step towards the text colour: a quiet colour of the content stays readable on the chip. */
+  color: color-mix(in srgb, currentColor 80%, var(--andes-color-foreground));
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.andes-rte__var-brace,
+.andes-rte__var-filter {
+  --_brace-size: var(--andes-em-0-85);
+
+  color: color-mix(in srgb, var(--_muted) 70%, currentColor);
+  font-family: var(--andes-font-family-mono, ui-monospace, monospace);
+  font-size: var(--_brace-size);
+}
+
+.andes-rte__var-filter::before {
+  content: '| ';
+}
+
+.andes-rte__var-filter {
+  margin-inline-start: var(--andes-size-1, 0.25rem);
+}
+
+.andes-rte__var-flag {
+  align-self: center;
+  margin-inline-start: var(--andes-size-0-75, 0.1875rem);
+  font-size: var(--andes-em-0-75, 0.75em);
+  color: var(--andes-color-warning-hover);
+}
+
+.andes-rte__var[data-state='error'] .andes-rte__var-flag {
+  color: var(--andes-color-danger);
+}
+
+.andes-rte__var[data-value] {
+  border-style: dashed;
+  background-color: transparent;
+}
+
+.andes-rte__var[data-state='warning'] {
+  border-color: var(--andes-color-warning-hover);
+}
+
+.andes-rte__var[data-state='error'] {
+  border-color: var(--andes-color-danger);
+  background-color: color-mix(
+    in srgb,
+    var(--andes-color-danger) 8%,
+    transparent
+  );
+}
+
+.andes-rte__var[data-marks~='bold'] {
+  font-weight: var(--andes-font-weight-semibold);
+}
+
+.andes-rte__var[data-marks~='italic'] {
+  font-style: italic;
+}
+
+/* A column follows its chips: it grows rather than cut a name. In a narrow writing area the
+   braces and the format give their room to the name; the full text shows on hover. */
+.andes-rte__cell .andes-rte__var {
+  max-width: none;
+}
+
+@container (max-width: 30rem) {
+  .andes-rte__cell .andes-rte__var-brace,
+  .andes-rte__cell .andes-rte__var-filter {
+    display: none;
+  }
+}
+
+.andes-rte--preview .andes-rte__surface {
+  cursor: default;
+}
+
+/* Logic markers: a quiet labelled strip. */
+.andes-rte__logic {
+  display: flex;
+  align-items: center;
+  gap: var(--andes-size-1-5, 0.375rem);
+  min-height: var(--andes-size-7, 1.75rem);
+  padding: var(--andes-size-0-5, 0.125rem) var(--andes-size-2, 0.5rem);
+  border: var(--andes-px-1, 1px) dashed var(--andes-color-border);
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  color: var(--_muted);
+  font-size: var(--andes-size-3-25, 0.8125rem);
+  line-height: var(--andes-size-5, 1.25rem);
+  user-select: none;
+  cursor: pointer;
+}
+
+.andes-rte__logic[data-kind='end'],
+.andes-rte__logic[data-kind='else'] {
+  border-style: dotted;
+  min-height: var(--andes-size-6, 1.5rem);
+  font-size: var(--andes-size-3, 0.75rem);
+}
+
+.andes-rte__logic-label {
+  font-weight: var(--andes-font-weight-semibold);
+}
+
+.andes-rte__logic-expr {
+  padding: 0 var(--andes-size-1-25, 0.3125rem);
+  border-radius: var(--andes-size-1, 0.25rem);
+  background-color: var(--andes-color-muted);
+  color: var(--andes-rich-text-foreground, var(--andes-color-foreground));
+  font-family: var(--andes-font-family-mono, ui-monospace, monospace);
+  font-size: var(--andes-size-3, 0.75rem);
+}
+
+.andes-rte--preview .andes-rte__logic {
+  display: none;
+}
+
+/* Images. */
+.andes-rte__figure {
+  position: relative;
+  margin: 0;
+  text-align: center;
+  user-select: none;
+}
+
+.andes-rte__figure[data-align='left'] {
+  text-align: start;
+}
+
+.andes-rte__figure[data-align='right'] {
+  text-align: end;
+}
+
+.andes-rte__figure[data-align='float-left'] {
+  float: inline-start;
+  max-width: 50%;
+  margin-inline-end: var(--andes-size-4, 1rem);
+  margin-block-end: var(--andes-size-2, 0.5rem);
+}
+
+.andes-rte__figure[data-align='float-right'] {
+  float: inline-end;
+  max-width: 50%;
+  margin-inline-start: var(--andes-size-4, 1rem);
+  margin-block-end: var(--andes-size-2, 0.5rem);
+}
+
+.andes-rte__img-box {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.andes-rte__figure[data-align='full'] .andes-rte__img-box {
+  display: block;
+  width: 100%;
+}
+
+.andes-rte__img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--andes-radius-sm, 0.25rem);
+}
+
+.andes-rte__img-box:not([style*='width']) .andes-rte__img {
+  width: auto;
+}
+
+.andes-rte__figure[data-selected] .andes-rte__img,
+.andes-rte__figure[data-selected] .andes-rte__img-placeholder {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-primary);
+  outline-offset: var(--andes-px-2, 2px);
+}
+
+.andes-rte__img-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--andes-size-2, 0.5rem);
+  min-width: var(--andes-size-40, 10rem);
+  min-height: var(--andes-size-24, 6rem);
+  padding: var(--andes-size-2, 0.5rem) var(--andes-size-4, 1rem);
+  border: var(--andes-px-1, 1px) dashed var(--andes-color-border);
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  background-color: var(--andes-color-muted);
+  color: var(--_muted);
+  font-size: var(--andes-size-3, 0.75rem);
+}
+
+.andes-rte__handle {
+  position: absolute;
+  top: 50%;
+  width: var(--andes-size-2, 0.5rem);
+  height: var(--andes-size-9, 2.25rem);
+  margin-top: calc(-1 * var(--andes-size-4-5, 1.125rem));
+  border: var(--andes-px-1, 1px) solid var(--andes-color-background);
+  border-radius: var(--andes-radius-full, 9999px);
+  background-color: var(--andes-color-primary);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.andes-rte__handle[data-side='start'] {
+  inset-inline-start: calc(-1 * var(--andes-size-1-25, 0.3125rem));
+}
+
+.andes-rte__handle[data-side='end'] {
+  inset-inline-end: calc(-1 * var(--andes-size-1-25, 0.3125rem));
+}
+
+.andes-rte__alt-flag {
+  position: absolute;
+  inset-block-start: var(--andes-size-1, 0.25rem);
+  inset-inline-start: var(--andes-size-1, 0.25rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--andes-size-5, 1.25rem);
+  height: var(--andes-size-5, 1.25rem);
+  border-radius: var(--andes-radius-full, 9999px);
+  background-color: var(--andes-color-warning-hover);
+  color: var(--andes-swatch-white);
+  font-size: var(--andes-size-3, 0.75rem);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px) var(--andes-color-background);
+}
+
+.andes-rte__caption {
+  margin-block-start: var(--andes-size-1-5, 0.375rem);
+  color: var(--_muted);
+  font-size: var(--andes-size-3-25, 0.8125rem);
+}
+
+/* Tables. The frame and the corner cells share one radius; inner lines are drawn once, on the
+   end and bottom side of each cell, so no edge is doubled. */
+.andes-rte__table {
+  --_line: var(--andes-rich-text-table-border, var(--andes-color-border));
+  --_corner: max(0px, calc(var(--andes-radius-md) - var(--andes-px-1, 1px)));
+
+  width: 100%;
+  border: var(--andes-px-1, 1px) solid var(--_line);
+  border-radius: var(--andes-radius-md);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.andes-rte__cell {
+  min-width: var(--andes-size-8, 2rem);
+  padding: var(--andes-size-1-5, 0.375rem) var(--andes-size-2, 0.5rem);
+  border: 0 solid var(--_line);
+  border-inline-end-width: var(--andes-px-1, 1px);
+  border-block-end-width: var(--andes-px-1, 1px);
+  vertical-align: top;
+  text-align: start;
+}
+
+/* Marked by the cell's place, not by its order in the row: a merged cell can leave the last row
+   or column to a neighbour. */
+.andes-rte__cell[data-edge-end] {
+  border-inline-end-width: 0;
+}
+
+.andes-rte__cell[data-edge-bottom] {
+  border-block-end-width: 0;
+}
+
+.andes-rte__cell[data-edge-top][data-edge-start] {
+  border-start-start-radius: var(--_corner);
+}
+
+.andes-rte__cell[data-edge-top][data-edge-end] {
+  border-start-end-radius: var(--_corner);
+}
+
+.andes-rte__cell[data-edge-bottom][data-edge-start] {
+  border-end-start-radius: var(--_corner);
+}
+
+.andes-rte__cell[data-edge-bottom][data-edge-end] {
+  border-end-end-radius: var(--_corner);
+}
+
+th.andes-rte__cell {
+  background-color: var(--andes-color-muted);
+  font-weight: var(--andes-font-weight-semibold);
+}
+
+/* Cells selected as a block are tinted whole, so the text selection inside them is not drawn
+   a second time. */
+.andes-rte__cell[data-rte-cell-selected] {
+  background-color: color-mix(
+    in srgb,
+    var(--andes-color-primary) 18%,
+    transparent
+  );
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px) var(--andes-color-primary);
+}
+
+.andes-rte__table[data-cells-selected] ::selection {
+  background-color: transparent;
+}
+
+.andes-rte__each-row td {
+  padding: var(--andes-size-0-5, 0.125rem) var(--andes-size-2, 0.5rem);
+  border-block-end: var(--andes-px-1, 1px) dashed var(--_line);
+  color: var(--_muted);
+  font-size: var(--andes-size-3, 0.75rem);
+  line-height: var(--andes-size-4-5, 1.125rem);
+  user-select: none;
+}
+
+.andes-rte__each-row ng-icon {
+  vertical-align: calc(-1 * var(--andes-em-0-125, 0.125em));
+}
+
+tr[data-each] .andes-rte__cell {
+  border-style: dashed;
+}
+
+.andes-rte--preview .andes-rte__each-row {
+  display: none;
+}
+
+/* Layout blocks. */
+.andes-rte__button-block {
+  user-select: none;
+}
+
+.andes-rte__button {
+  display: inline-block;
+  padding: var(--andes-size-2-5, 0.625rem) var(--andes-size-5, 1.25rem);
+  border-radius: var(
+    --andes-rte-button-radius,
+    var(--andes-size-1-5, 0.375rem)
+  );
+  background-color: var(
+    --andes-rte-button-background,
+    var(--andes-color-primary)
+  );
+  color: var(--andes-rte-button-color, var(--andes-color-primary-foreground));
+  font-weight: var(--andes-font-weight-semibold);
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.andes-rte__button-block[data-selected] .andes-rte__button,
+.andes-rte__social[data-selected],
+.andes-rte__divider[data-selected] {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-primary);
+  outline-offset: var(--andes-px-2, 2px);
+}
+
+.andes-rte__spacer {
+  --_stripe-end: 7px;
+
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .andes-rte__spacer:hover {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 var(--andes-px-6, 6px),
+      color-mix(in srgb, var(--andes-color-border) 60%, transparent)
+        var(--andes-px-6, 6px) var(--_stripe-end)
+    );
+  }
+}
+
+.andes-rte__spacer[data-selected] {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 var(--andes-px-6, 6px),
+    color-mix(in srgb, var(--andes-color-border) 60%, transparent)
+      var(--andes-px-6, 6px) var(--_stripe-end)
+  );
+}
+
+.andes-rte__spacer[data-selected] {
+  outline: var(--andes-px-1, 1px) dashed var(--andes-color-primary);
+}
+
+@media (hover: hover) {
+  .andes-rte--preview .andes-rte__spacer:hover {
+    background-image: none;
+  }
+}
+
+.andes-rte__page-break {
+  display: flex;
+  align-items: center;
+  gap: var(--andes-size-2, 0.5rem);
+  color: var(--_muted);
+  font-size: var(--andes-size-2-75, 0.6875rem);
+  letter-spacing: var(--andes-em-0-04, 0.04em);
+  text-transform: uppercase;
+  user-select: none;
+  cursor: pointer;
+}
+
+.andes-rte__page-break::before,
+.andes-rte__page-break::after {
+  content: '';
+  flex: 1 1 auto;
+  border-block-start: var(--andes-px-1, 1px) dashed var(--andes-color-border);
+}
+
+.andes-rte__page-break[data-selected] {
+  color: var(--andes-color-primary-text);
+}
+
+.andes-rte__social {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--andes-size-3, 0.75rem);
+  user-select: none;
+  cursor: pointer;
+}
+
+.andes-rte__social[style*='left'] {
+  justify-content: flex-start;
+}
+
+.andes-rte__social[style*='right'] {
+  justify-content: flex-end;
+}
+
+.andes-rte__social-link {
+  color: var(
+    --andes-rte-brand-link,
+    var(--andes-rich-text-link-color, var(--andes-color-primary-text))
+  );
+  font-size: var(--andes-em-0-875, 0.875em);
+  font-weight: var(--andes-font-weight-semibold);
+}
+
+/* Floating parts. */
+.andes-rte__suggest {
+  --_shadow-ink: rgb(15 23 42 / 14%);
+
+  padding: var(--andes-size-1, 0.25rem) 0;
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-radius-md, 0.375rem);
+  background-color: var(--andes-color-popover);
+  box-shadow: 0 var(--andes-px-8, 8px) var(--andes-px-24, 24px)
+    var(--_shadow-ink);
+}
+
+.andes-rte__suggest--slash {
+  overflow: hidden;
+  padding: 0;
+}
+
+.andes-rte__object-bar {
+  position: absolute;
+  z-index: var(--andes-z-index-raised-high);
+  width: max-content;
+  max-width: calc(100% - var(--andes-space-2));
+}
+
+/* Uploads. */
+.andes-rte__uploads {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-size-1, 0.25rem);
+  padding: var(--andes-size-1-5, 0.375rem) var(--_pad-x);
+  border-block-end: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  font-size: var(--andes-size-3-25, 0.8125rem);
+}
+
+.andes-rte__download-error,
+.andes-rte__download {
+  padding: var(--andes-size-1-5, 0.375rem) var(--_pad-x);
+  border-block-end: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  font-size: var(--andes-size-3-25, 0.8125rem);
+}
+
+/* The link a file is saved with is followed the moment it is drawn, and never seen. */
+.andes-rte__save {
+  position: absolute;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.andes-rte__download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--andes-size-2, 0.5rem);
+}
+
+.andes-rte__download-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.andes-rte__upload {
+  display: flex;
+  align-items: center;
+  gap: var(--andes-size-2, 0.5rem);
+  color: var(--_muted);
+}
+
+.andes-rte__upload-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.andes-rte__upload-bar {
+  flex: 0 0 var(--andes-size-24, 6rem);
+}
+
+/* Only its file dialog is used: kept out of the page, the tab order and the accessibility tree. */
+.andes-rte__picker {
+  display: none;
+}
+
+.andes-rte__print {
+  position: absolute;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+}
+
+/* Document mode: a sheet of the page size on a quiet backdrop. */
+.andes-rte__main--document > .andes-rte__body {
+  align-items: center;
+  padding: var(--andes-size-6, 1.5rem) var(--andes-size-4, 1rem);
+  overflow: auto;
+  background-color: var(
+    --andes-rich-text-page-background,
+    var(--andes-color-muted)
+  );
+}
+
+.andes-rte__main--document > .andes-rte__body > .andes-rte__surface,
+.andes-rte__main--document > .andes-rte__body > .andes-rte__page-header,
+.andes-rte__main--document > .andes-rte__body > .andes-rte__page-footer {
+  box-sizing: border-box;
+  width: min(var(--andes-rte-page-width, 210mm), 100%);
+}
+
+.andes-rte__main--document > .andes-rte__body > .andes-rte__surface {
+  --_sheet-ink: rgb(15 23 42 / 8%);
+
+  flex: none;
+  min-height: var(--andes-rte-page-height, 297mm);
+  padding: var(--andes-rte-page-margin, 20mm);
+  overflow: visible;
+  background-color: var(--andes-color-background);
+  box-shadow:
+    0 0 0 var(--andes-px-1, 1px) var(--andes-color-border),
+    0 var(--andes-px-2, 2px) var(--andes-px-8, 8px) var(--_sheet-ink);
+  /* A faint line where each page ends. */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0
+      calc(var(--andes-rte-page-height, 297mm) - var(--andes-px-1, 1px)),
+    color-mix(in srgb, var(--andes-color-border) 80%, transparent)
+      calc(var(--andes-rte-page-height, 297mm) - var(--andes-px-1, 1px))
+      var(--andes-rte-page-height, 297mm)
+  );
+}
+
+/* On a page or an email the header may sit above the text, so the placeholder takes no height
+   of its own right before the text and is moved down into it. */
+.andes-rte__main--document > .andes-rte__body > .andes-rte__placeholder {
+  position: relative;
+  z-index: var(--andes-z-index-raised);
+  box-sizing: border-box;
+  flex: none;
+  width: min(var(--andes-rte-page-width, 210mm), 100%);
+  height: 0;
+  padding-block: 0;
+  padding-inline: var(--andes-rte-page-margin-inline, 20mm);
+  overflow: visible;
+  white-space: normal;
+  transform: translateY(var(--andes-rte-page-margin-top, 20mm));
+}
+
+.andes-rte__page-header,
+.andes-rte__page-footer {
+  padding: var(--andes-size-1, 0.25rem) 0;
+  color: var(--_muted);
+  font-size: var(--andes-size-3, 0.75rem);
+  text-align: center;
+}
+
+/* Email mode: the email column on the brand backdrop. */
+.andes-rte__main--email > .andes-rte__body {
+  align-items: center;
+  padding: var(--andes-size-6, 1.5rem) var(--andes-size-3, 0.75rem);
+  background-color: var(--andes-rte-brand-background, var(--andes-color-muted));
+}
+
+.andes-rte__main--email > .andes-rte__body > .andes-rte__surface {
+  box-sizing: border-box;
+  flex: none;
+  width: min(var(--andes-rte-email-width, var(--andes-px-600, 600px)), 100%);
+  padding: var(--andes-size-8, 2rem);
+  border-radius: var(--andes-size-2, 0.5rem);
+  background-color: var(
+    --andes-rte-brand-canvas,
+    var(--andes-color-background)
+  );
+  color: var(--andes-rte-brand-text, inherit);
+  font-family: var(--andes-rte-brand-font, inherit);
+}
+
+.andes-rte--mode-email .andes-rte__h1,
+.andes-rte--mode-email .andes-rte__h2,
+.andes-rte--mode-email .andes-rte__h3 {
+  font-family: var(--andes-rte-brand-heading-font, inherit);
+}
+
+.andes-rte--mode-email .andes-rte__link {
+  color: var(
+    --andes-rte-brand-link,
+    var(--andes-rich-text-link-color, var(--andes-color-primary-text))
+  );
+}
+
+.andes-rte__main--email > .andes-rte__body > .andes-rte__placeholder {
+  position: relative;
+  z-index: var(--andes-z-index-raised);
+  box-sizing: border-box;
+  flex: none;
+  width: min(var(--andes-rte-email-width, var(--andes-px-600, 600px)), 100%);
+  height: 0;
+  padding-block: 0;
+  padding-inline: var(--andes-size-8, 2rem);
+  overflow: visible;
+  white-space: normal;
+  transform: translateY(var(--andes-size-8, 2rem));
+}
+
+/* A branded email is read on its own paper in either app theme, so what is drawn on that
+   paper (chips, tables, callouts, logic strips) takes its surfaces from the brand. The private
+   surface colours are set again because they were already resolved on the editor. */
+.andes-rte__main--branded.andes-rte__main--email > .andes-rte__body {
+  --_bg: var(--andes-rte-brand-canvas);
+  --_muted: var(--andes-rte-brand-muted);
+  --andes-color-background: var(--andes-rte-brand-canvas);
+  --andes-color-foreground: var(--andes-rte-brand-text);
+  --andes-color-muted: color-mix(
+    in srgb,
+    var(--andes-rte-brand-text) 6%,
+    var(--andes-rte-brand-canvas)
+  );
+  --andes-color-muted-foreground: var(--andes-rte-brand-muted);
+  --andes-color-border: color-mix(
+    in srgb,
+    var(--andes-rte-brand-text) 20%,
+    var(--andes-rte-brand-canvas)
+  );
+
+  color: var(--andes-rte-brand-text);
+  color-scheme: light;
+}
+
+/* The plain fields of a channel, above the body. */
+.andes-rte__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-space-1, 0.25rem);
+  padding: var(--andes-size-2, 0.5rem) var(--_pad-x) 0;
+}
+
+.andes-rte__field-count {
+  align-self: flex-end;
+  color: var(--_muted);
+  font-size: var(--andes-size-3, 0.75rem);
+}
+
+.andes-rte__field-count.andes-rte__count--exceeded {
+  color: var(--andes-color-danger-text);
+}
+
+/* The email preview. */
+.andes-rte__preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--andes-size-2, 0.5rem);
+  padding: var(--andes-size-2, 0.5rem) var(--_pad-x);
+  border-block-end: var(--andes-px-1, 1px) solid var(--andes-color-border);
+}
+
+.andes-rte__email-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--andes-size-3, 0.75rem);
+  padding: var(--andes-size-4, 1rem) var(--andes-size-3, 0.75rem);
+  background-color: var(--andes-color-muted);
+}
+
+.andes-rte__inbox {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--andes-size-3, 0.75rem);
+  width: min(var(--_preview-width), 100%);
+  padding: var(--andes-size-3, 0.75rem) var(--andes-size-4, 1rem);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-size-2, 0.5rem);
+  background-color: var(--andes-color-background);
+  font-size: var(--andes-size-3-25, 0.8125rem);
+  line-height: var(--andes-size-5, 1.25rem);
+}
+
+.andes-rte__inbox-avatar {
+  --andes-avatar-box: var(--andes-size-8, 2rem);
+  --andes-avatar-background: var(
+    --andes-rte-brand-primary,
+    var(--andes-color-primary)
+  );
+  --andes-avatar-foreground: var(--andes-swatch-white);
+
+  flex: none;
+  font-weight: var(--andes-font-weight-semibold);
+}
+
+.andes-rte__inbox-lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.andes-rte__inbox-label {
+  color: var(--_muted);
+  font-size: var(--andes-font-size-xs);
+}
+
+.andes-rte__inbox-from {
+  font-weight: var(--andes-font-weight-semibold);
+}
+
+.andes-rte__inbox-subject,
+.andes-rte__inbox-pre {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.andes-rte__inbox-pre {
+  color: var(--_muted);
+}
+
+.andes-rte__frame {
+  box-sizing: border-box;
+  /* The message adds its own margin around the column. */
+  width: min(calc(var(--_preview-width) + var(--andes-size-12, 3rem)), 100%);
+  height: var(--andes-size-160, 40rem);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-size-2, 0.5rem);
+  background-color: var(--andes-swatch-white);
+}
+
+.andes-rte__plain {
+  box-sizing: border-box;
+  width: min(var(--_preview-width), 100%);
+  margin: 0;
+  padding: var(--andes-size-4, 1rem);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-size-2, 0.5rem);
+  background-color: var(--andes-color-background);
+  font-family: var(--andes-font-family-mono, ui-monospace, monospace);
+  font-size: var(--andes-size-3-25, 0.8125rem);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* The template gallery. */
+.andes-rte__gallery-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--andes-size-2, 0.5rem);
+  margin-block-end: var(--andes-size-3, 0.75rem);
+}
+
+.andes-rte__gallery-search {
+  flex: 1 1 var(--andes-size-48, 12rem);
+}
+
+.andes-rte__gallery {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(var(--andes-size-48, 12rem), 1fr)
+  );
+  gap: var(--andes-size-3, 0.75rem);
+  font-family: var(--andes-font-family), sans-serif;
+}
+
+.andes-rte__thumb {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  background-color: var(--andes-color-muted);
+  background-position: top center;
+  background-size: cover;
+}
+
+.andes-rte__thumb-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-size-1-5, 0.375rem);
+  padding: var(--andes-size-4, 1rem);
+}
+
+.andes-rte__thumb-lines > span {
+  display: block;
+  height: var(--andes-size-1-5, 0.375rem);
+  border-radius: var(--andes-radius-full, 9999px);
+  background-color: color-mix(
+    in srgb,
+    var(--andes-color-border) 90%,
+    transparent
+  );
+}
+
+.andes-rte__thumb-lines > span:first-child {
+  width: 55%;
+  height: var(--andes-size-2, 0.5rem);
+}
+
+.andes-rte__thumb-lines > span:last-child {
+  width: 70%;
+}
+
+.andes-rte__card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--andes-size-1, 0.25rem);
+}
+
+.andes-rte__card-actions {
+  flex-wrap: wrap;
+  gap: var(--andes-size-1-5, 0.375rem);
+  margin-block-start: auto;
+}
+
+.andes-rte__gallery-scroll {
+  --_gallery-height: 36rem;
+
+  max-height: min(60vh, var(--_gallery-height));
+}
+
+.andes-rte__gallery-empty {
+  grid-column: 1 / -1;
+}
+
+.andes-rte__gallery-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--andes-size-2, 0.5rem);
+}
+
+@media print {
+  .andes-rte__toolbar,
+  .andes-rte__object-bar,
+  .andes-rte__suggest,
+  .andes-rte__logic,
+  .andes-rte__each-row {
+    display: none;
+  }
+
+  .andes-rte__page-break {
+    visibility: hidden;
+    break-after: page;
+  }
+}
+
+.andes-rte__body[hidden] {
+  display: none;
+}
+
+/* Header and footer regions: the same width as the page or email column, set apart by a
+   quiet dashed line. */
+.andes-rte__region {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--andes-size-1, 0.25rem);
+  width: min(var(--andes-rte-page-width, 100%), 100%);
+  padding: var(--andes-size-1, 0.25rem)
+    var(--_region-pad, var(--andes-size-2, 0.5rem));
+  background-color: var(--andes-color-background);
+}
+
+.andes-rte__main--document > .andes-rte__body > .andes-rte__region {
+  --_region-pad: 0;
+
+  padding-inline: 0;
+}
+
+.andes-rte__main--email > .andes-rte__body > .andes-rte__region {
+  width: min(var(--andes-rte-email-width, var(--andes-px-600, 600px)), 100%);
+  background-color: var(
+    --andes-rte-brand-canvas,
+    var(--andes-color-background)
+  );
+}
+
+.andes-rte__region[data-region='header'] {
+  border-block-end: var(--andes-px-1, 1px) dashed var(--andes-color-border);
+}
+
+.andes-rte__region[data-region='footer'] {
+  border-block-start: var(--andes-px-1, 1px) dashed var(--andes-color-border);
+}
+
+.andes-rte--mode-email .andes-rte__region[data-region='header'] {
+  border-start-start-radius: var(--andes-size-2, 0.5rem);
+  border-start-end-radius: var(--andes-size-2, 0.5rem);
+}
+
+.andes-rte--mode-email .andes-rte__region[data-region='footer'] {
+  border-end-start-radius: var(--andes-size-2, 0.5rem);
+  border-end-end-radius: var(--andes-size-2, 0.5rem);
+}
+
+/* The header, the message and the footer read as one sheet: the message is square where it
+   meets one of them. */
+.andes-rte--mode-email .andes-rte__region + .andes-rte__surface {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+/* prettier-ignore */
+.andes-rte__main--email > .andes-rte__body .andes-rte__surface:has(+ .andes-rte__region) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.andes-rte__region-editor {
+  --andes-rich-text-padding: var(--andes-size-2, 0.5rem)
+    var(--andes-size-8, 2rem);
+  --andes-rich-text-font-size: var(--andes-size-3-25, 0.8125rem);
+}
+
+.andes-rte--mode-document .andes-rte__region-editor {
+  --andes-rich-text-padding: var(
+    --andes-rte-region-padding,
+    var(--andes-size-2, 0.5rem) 20mm
+  );
+}
+
+/* Columns: a grid row whose columns stack when the writing area is narrow. */
+.andes-rte__surface {
+  container-type: inline-size;
+}
+
+.andes-rte__columns {
+  display: grid;
+  grid-template-columns: var(--_cols);
+  align-items: start;
+  position: relative;
+}
+
+.andes-rte__columns[data-valign='middle'] {
+  align-items: center;
+}
+
+.andes-rte__columns[data-valign='bottom'] {
+  align-items: end;
+}
+
+.andes-rte__column {
+  position: relative;
+  min-width: 0;
+  min-height: 1lh;
+  padding: var(--andes-size-1, 0.25rem);
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  outline: var(--andes-px-1, 1px) dashed
+    color-mix(in srgb, var(--andes-color-border) 70%, transparent);
+  outline-offset: 0;
+}
+
+.andes-rte__column > * + * {
+  margin-block-start: var(--_gap);
+}
+
+.andes-rte__columns[data-border] .andes-rte__column {
+  padding: var(--andes-size-3, 0.75rem);
+  outline: var(--andes-px-1, 1px) solid var(--andes-color-border);
+}
+
+.andes-rte--preview .andes-rte__column {
+  outline: 0;
+}
+
+.andes-rte__column-divider {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(
+    var(--_col-gap, var(--andes-px-24, 24px)) / -2 - var(--andes-px-4, 4px)
+  );
+  width: var(--andes-px-8, 8px);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.andes-rte__column-divider::after {
+  content: '';
+  position: absolute;
+  inset-block: var(--andes-size-2, 0.5rem);
+  inset-inline-start: var(--andes-px-3, 3px);
+  width: var(--andes-px-2, 2px);
+  border-radius: var(--andes-px-1, 1px);
+  background-color: transparent;
+  transition: background-color var(--andes-motion-duration-fast) ease;
+}
+
+@media (hover: hover) {
+  .andes-rte__columns:hover .andes-rte__column-divider::after {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-primary) 55%,
+      transparent
+    );
+  }
+}
+
+.andes-rte__column-divider:active::after {
+  background-color: color-mix(
+    in srgb,
+    var(--andes-color-primary) 55%,
+    transparent
+  );
+}
+
+@container (max-width: 30rem) {
+  .andes-rte__columns {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--andes-size-3, 0.75rem);
+  }
+
+  .andes-rte__column-divider {
+    display: none;
+  }
+}
+
+/* Signatures. */
+.andes-rte__signature {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--andes-size-0-5, 0.125rem);
+  padding-block: var(--andes-size-1, 0.25rem);
+  user-select: none;
+  cursor: pointer;
+}
+
+.andes-rte__signature[data-align='center'] {
+  align-items: center;
+  text-align: center;
+}
+
+.andes-rte__signature[data-align='right'] {
+  align-items: flex-end;
+  text-align: end;
+}
+
+.andes-rte__signature-space {
+  display: block;
+  height: var(--andes-size-10, 2.5rem);
+}
+
+.andes-rte__signature-img {
+  height: var(--andes-size-12, 3rem);
+  width: auto;
+}
+
+.andes-rte__signature-line {
+  display: block;
+  width: min(var(--andes-size-56, 14rem), 100%);
+  border-block-start: var(--andes-px-1, 1px) solid currentColor;
+  margin-block-end: var(--andes-size-1, 0.25rem);
+}
+
+.andes-rte__signature[data-line='dashed'] .andes-rte__signature-line {
+  border-block-start-style: dashed;
+}
+
+.andes-rte__signature[data-line='none'] .andes-rte__signature-line {
+  border-block-start-color: transparent;
+}
+
+.andes-rte__signature-name {
+  font-weight: var(--andes-font-weight-semibold);
+}
+
+.andes-rte__signature-meta {
+  color: var(--_muted);
+  font-size: var(--andes-em-0-9, 0.9em);
+}
+
+.andes-rte__signature[data-selected],
+.andes-rte__toc[data-selected] {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-primary);
+  outline-offset: var(--andes-px-2, 2px);
+  border-radius: var(--andes-radius-sm, 0.25rem);
+}
+
+/* Table of contents. */
+.andes-rte__toc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-size-1, 0.25rem);
+  padding: var(--andes-size-3, 0.75rem) var(--andes-size-4, 1rem);
+  border: var(--andes-px-1, 1px) dashed var(--andes-color-border);
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  user-select: none;
+  cursor: pointer;
+}
+
+.andes-rte__toc-title {
+  font-weight: var(--andes-font-weight-semibold);
+}
+
+.andes-rte__toc-item {
+  color: var(--andes-rich-text-link-color, var(--andes-color-primary-text));
+}
+
+/* Callouts: a soft tint inside a thin line of the same tone. */
+.andes-rte__block[data-tone] {
+  padding: var(--andes-size-2-5, 0.625rem) var(--andes-size-3-5, 0.875rem);
+  border: var(--andes-px-1, 1px) solid
+    color-mix(in srgb, var(--_tone) 35%, var(--_bg));
+  border-radius: var(--andes-radius-md);
+  background-color: color-mix(in srgb, var(--_tone) 8%, var(--_bg));
+}
+
+.andes-rte__block[data-tone='neutral'] {
+  --_tone: var(--andes-color-muted-foreground, #6b7280);
+}
+
+.andes-rte__block[data-tone='info'] {
+  --_tone: var(--andes-color-info, #0369a1);
+}
+
+.andes-rte__block[data-tone='success'] {
+  --_tone: var(--andes-color-success, #15803d);
+}
+
+.andes-rte__block[data-tone='warning'] {
+  --_tone: var(--andes-color-warning, #f59e0b);
+}
+
+.andes-rte__block[data-tone='danger'] {
+  --_tone: var(--andes-color-danger, #dc2626);
+}
+
+/* Paragraphs kept with the next one, or starting a page: a quiet mark in the margin. */
+.andes-rte__block[data-break] {
+  border-block-start: var(--andes-px-1, 1px) dashed var(--andes-color-border);
+  padding-block-start: var(--andes-size-2, 0.5rem);
+}
+
+/* A narrow screen: the page keeps a small margin instead of its printed one. */
+.andes-rte__body {
+  container-type: inline-size;
+}
+
+@container (max-width: 40rem) {
+  .andes-rte__main--document > .andes-rte__body > .andes-rte__surface {
+    padding: var(--andes-size-5, 1.25rem) var(--andes-size-4, 1rem);
+  }
+
+  .andes-rte__main--document > .andes-rte__body > .andes-rte__placeholder {
+    padding-inline: var(--andes-size-4, 1rem);
+    transform: translateY(var(--andes-size-5, 1.25rem));
+  }
+
+  .andes-rte--mode-document .andes-rte__region-editor {
+    --andes-rich-text-padding: var(--andes-size-2, 0.5rem)
+      var(--andes-size-4, 1rem);
+  }
+
+  .andes-rte__main--email > .andes-rte__body > .andes-rte__surface {
+    padding: var(--andes-size-5, 1.25rem) var(--andes-size-4, 1rem);
+  }
+
+  .andes-rte__main--email > .andes-rte__body > .andes-rte__placeholder {
+    padding-inline: var(--andes-size-4, 1rem);
+    transform: translateY(var(--andes-size-5, 1.25rem));
+  }
+}
+
+/* Without an outline the wrapper draws nothing: the body stays the direct child it was. */
+.andes-rte__main {
+  display: contents;
+}
+
+.andes-rte__main[data-outline] {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.andes-rte__main[data-outline] > .andes-rte__body {
+  min-width: 0;
+}
+
+.andes-rte__outline {
+  flex: 0 0 var(--andes-size-48, 12rem);
+  max-height: min(70vh, var(--andes-size-96, 24rem));
+  padding: var(--andes-size-3, 0.75rem);
+  border-inline-end: var(--andes-px-1, 1px) solid var(--andes-color-border);
+}
+
+@media (max-width: 639.98px) {
+  .andes-rte__main[data-outline] {
+    flex-direction: column;
+  }
+
+  .andes-rte__outline {
+    flex: none;
+    border-inline-end: 0;
+    border-block-end: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  }
+}
+
+/* The text and its preview share a height, side by side, or stacked where there is no room. */
+.andes-rte__split {
+  --_split-height: 34rem;
+
+  height: min(80vh, var(--_split-height));
+}
+
+.andes-rte__watermark {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* In the drawer of a phone a form takes the whole width. */
+.andes-rte__sheet {
+  --_form-width: 100%;
+}

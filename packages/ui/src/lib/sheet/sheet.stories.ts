@@ -172,17 +172,18 @@ export const Sizing: Story = {
 };
 
 /**
- * The backdrop. `maskBlur` blurs the page behind it; `[mask]="false"` drops it and makes the
+ * The backdrop darkens the page (`--andes-color-overlay`). `maskBlur` also blurs it; `[mask]="false"` drops it and makes the
  * sheet non-modal: the page stays usable.
  */
 export const Mask: Story = {
   render: () => ({
     moduleMetadata: { imports },
     template: row(
+      sheetDemo('', 'Dimmed (default)', 'The page behind is darkened.'),
       sheetDemo(
         'maskBlur',
-        'Blurred mask',
-        'The page behind the backdrop is blurred.',
+        'Dimmed and blurred',
+        'The page behind is darkened and blurred.',
       ),
       sheetDemo(
         '[mask]="false" [closeOnOutsideClick]="false"',

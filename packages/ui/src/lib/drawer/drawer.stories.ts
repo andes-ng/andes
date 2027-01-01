@@ -18,6 +18,10 @@ import { AndesDrawerTrigger } from './drawer-trigger';
 @Component({
   selector: 'andes-story-goal',
   imports: [AndesButton],
+  // As tall as the body of a default-size drawer, so the counter sits in its middle.
+  host: {
+    style: 'display: grid; align-content: center; min-height: 11rem;',
+  },
   template: `
     <div
       style="display: flex; align-items: center; justify-content: center; gap: 1.5rem;"
@@ -132,7 +136,7 @@ const meta: Meta<AndesDrawer> = {
         ${goalBody}
 
         <andes-drawer-footer>
-          <andes-button variant="primary" fullWidth andesDrawerClose>Submit</andes-button>
+          <andes-button variant="primary" fullWidth andesDrawerClose [disabled]="loading">Submit</andes-button>
           <andes-button variant="outline" fullWidth andesDrawerClose>Cancel</andes-button>
         </andes-drawer-footer>
       </andes-drawer>
@@ -190,17 +194,18 @@ export const Sizing: Story = {
 };
 
 /**
- * The backdrop. `maskBlur` blurs the page behind it; `[mask]="false"` drops it and makes the
+ * The backdrop darkens the page (`--andes-color-overlay`). `maskBlur` also blurs it; `[mask]="false"` drops it and makes the
  * drawer non-modal, so the page stays usable.
  */
 export const Mask: Story = {
   render: () => ({
     moduleMetadata: { imports },
     template: row(
+      drawerDemo('', 'Dimmed (default)', 'The page behind is darkened.'),
       drawerDemo(
         'maskBlur',
-        'Blurred mask',
-        'The page behind the backdrop is blurred.',
+        'Dimmed and blurred',
+        'The page behind is darkened and blurred.',
       ),
       drawerDemo(
         '[mask]="false" [closeOnOutsideClick]="false"',
@@ -239,7 +244,10 @@ export const Dismissal: Story = {
   }),
 };
 
-/** `loading` swaps the body for a skeleton; header, footer and close stay usable. */
+/**
+ * `loading` swaps only the body for a skeleton: the title and the ways out stay usable, and
+ * the action that needs the data waits for it.
+ */
 export const Loading: Story = {
   args: { loading: true },
 };
@@ -250,6 +258,7 @@ export const Loading: Story = {
  * (kept alive between opens unless `destroyOnHidden`).
  */
 export const ExtraAndLazyContent: Story = {
+  name: 'Header action and deferred body',
   render: () => ({
     moduleMetadata: { imports },
     template: `

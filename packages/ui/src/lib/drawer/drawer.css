@@ -36,8 +36,12 @@
      white halo in the dark theme). Larger blur than a dialog: the panel sits over
      a scrim and spans the full viewport width. */
   --_shadow-color: var(--andes-color-panel-shadow, rgb(15 23 42 / 20%));
-  box-shadow: 0 calc(-1 * var(--andes-px-10, 10px)) var(--andes-px-40, 40px)
-    var(--_shadow-color);
+  /* The second layer is the panel's own surface continuing below it: pulled past its
+     resting place (or lifted by a nested drawer) it would otherwise leave a gap. */
+  box-shadow:
+    0 20vh 0 0 var(--andes-color-popover),
+    0 calc(-1 * var(--andes-px-10, 10px)) var(--andes-px-40, 40px)
+      var(--_shadow-color);
   outline: none;
   overflow: hidden;
   /* Slide timings kept short and plain (ease-out in, ease-in out, no overshoot), so the

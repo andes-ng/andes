@@ -30,6 +30,9 @@ trustPolicyExclude:
 trustPolicyIgnoreAfter: 525600
 
 overrides:
+  # Angular 22.3 asks for 6.0.0 in one package and accepts 6.0.1 in another. Two copies install the icon library
+  # twice, and a spec then looks for an icon class the component does not render.
+  'chokidar@>=6.0.0 <6.0.1': '6.0.1'
   # attw pins its own TypeScript release candidate; one TypeScript in the lockfile keeps every type check on the same compiler.
   '@arethetypeswrong/core>typescript': '$typescript'
   'cross-spawn@<7.1.1': '>=7.1.1'

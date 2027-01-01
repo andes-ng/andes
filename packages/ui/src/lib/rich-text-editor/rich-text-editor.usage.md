@@ -84,6 +84,27 @@ The control shows only when `fontSizes` lists sizes, in pixels. Its first entry 
 8 to 96 pixels in the value, paste, email and print; a paste into an editor with no list, and channels that cannot carry
 them, drop them.
 
+## Version history
+
+```html
+<andes-rich-text-editor
+  aria-label="Offer"
+  [(value)]="offer"
+  [versions]="versions()"
+  [versionsLoading]="loading()"
+  (versionSave)="save($event)"
+  (versionRestore)="log($event)"
+/>
+```
+
+Nothing shows while `versions` is `null`. The application keeps the versions: the editor stores and requests nothing.
+`versionSave` carries the optional name and the text in the editor's `format`; add the stored version, with its id, date
+and author, to the list. The panel lists them (a drawer on a narrow window), shows one as read-only text or as the lines
+added and removed since, and restores it after asking, in one undo step, cleaned like any other input. A read-only
+editor offers no restore. Dates follow `locale`. The comparison is of the plain text, so a change of format alone shows
+no difference, and the header and footer of a document are not part of a version. A toolbar you spell out shows the
+control only when it lists `'versions'`; `openVersions()` opens the panel from your own button.
+
 ## Objects and shortcuts
 
 Images, tables, variables and other objects offer their actions in a floating bar and in a context menu (right click or

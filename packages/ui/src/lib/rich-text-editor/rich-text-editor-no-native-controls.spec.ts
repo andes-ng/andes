@@ -142,6 +142,7 @@ describe('the rich text editor draws no native control', () => {
       'rich-text-template-form.html',
       'rich-text-toolbar.html',
       'rich-text-variable-list.html',
+      'rich-text-versions.html',
     ]);
   });
 

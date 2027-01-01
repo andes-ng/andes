@@ -63,6 +63,7 @@ const EVERY_TOOL: readonly AndesRichTextToolbarItem[] = [
   'preview',
   'separator',
   'find',
+  'versions',
 ];
 
 /** The switches of the playground: each one turns a feature on or off. */
@@ -81,6 +82,7 @@ interface AllOptions {
   readonly useVariables: boolean;
   readonly useTemplates: boolean;
   readonly useSnippets: boolean;
+  readonly useVersions: boolean;
   readonly useBrand: boolean;
   readonly useHeader: boolean;
   readonly useFooter: boolean;
@@ -105,6 +107,7 @@ const TOGGLES = {
   useVariables: 'variables',
   useTemplates: 'templates',
   useSnippets: 'snippets',
+  useVersions: 'versions',
   useBrand: 'brand',
   useHeader: 'header',
   useFooter: 'footer',
@@ -167,6 +170,7 @@ export const EveryOption: Story = {
     useVariables: true,
     useTemplates: true,
     useSnippets: true,
+    useVersions: true,
     useBrand: true,
     useHeader: true,
     useFooter: true,
@@ -189,6 +193,17 @@ export const EveryOption: Story = {
       starters: args.useTemplates ? SAMPLE_TEMPLATES : [],
       pieces: args.useSnippets ? SAMPLE_SNIPPETS : [],
       look: args.useBrand ? SAMPLE_BRAND : null,
+      past: args.useVersions
+        ? [
+            {
+              id: '1',
+              date: '2026-11-12T09:40:00Z',
+              author: 'Rosa Quispe',
+              name: 'First draft',
+              content: '<p>Welcome aboard.</p>',
+            },
+          ]
+        : null,
     },
     template: `
       <div [style]="wide">
@@ -196,7 +211,7 @@ export const EveryOption: Story = {
           [toolbar]="items" [toolbarPosition]="barPosition" [toolbarLayout]="barLayout"
           [toolbarSize]="barSize" [toolbarSticky]="barSticky" [bubbleToolbar]="useBubble"
           [images]="useImages" [tables]="useTables" [fontSizes]="sizes" [links]="useLinks" [variables]="catalogue"
-          [templates]="starters" [snippets]="pieces" [brand]="look" [showHeader]="useHeader" [showFooter]="useFooter"
+          [templates]="starters" [snippets]="pieces" [versions]="past" [brand]="look" [showHeader]="useHeader" [showFooter]="useFooter"
           [preview]="usePreview" [showCount]="useCount" [markdownShortcuts]="useShortcuts"
           [autoLink]="useAutoLink" [spellcheck]="useSpelling" [readonly]="lockReading" [disabled]="lockOff"
           emailSubject="Welcome to Northwind Andes" emailPreheader="Your account is ready" emailFrom="Northwind Andes" />

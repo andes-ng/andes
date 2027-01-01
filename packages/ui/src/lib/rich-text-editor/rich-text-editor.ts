@@ -152,6 +152,9 @@ import { ANDES_RICH_TEXT_HOST } from './rich-text-editor-types';
 import type {
   AndesRichTextDocumentHost,
   AndesRichTextFindHost,
+  AndesRichTextVersion,
+  AndesRichTextVersionSave,
+  AndesRichTextVersionsHost,
   AndesRichTextMode,
   AndesRichTextSnippet,
   AndesRichTextTemplate,
@@ -196,6 +199,7 @@ import {
   andesRichTextPageSize,
   andesRichTextToEmailHtml,
   andesRichTextToInlineHtml,
+  andesRichTextToCompareText,
   andesRichTextToPlainText,
   andesRichTextEmailDarkRules,
   andesRichTextToPrintHtml,
@@ -328,6 +332,7 @@ import {
 import { AndesRichTextTemplateForm } from './rich-text-template-form';
 import { AndesRichTextFloatingLayer } from './rich-text-floating-layer';
 import { AndesRichTextToolbar } from './rich-text-toolbar';
+import { AndesRichTextVersions } from './rich-text-versions';
 import { AndesRichTextVariableList } from './rich-text-variable-list';
 import type { AndesCommandItem } from '../command';
 import {
@@ -687,6 +692,7 @@ function shown<T extends string>(
     AndesPopconfirmTrigger,
     AndesRichTextChannelPreview,
     AndesRichTextFindBar,
+    AndesRichTextVersions,
     AndesRichTextFloatingLayer,
     AndesButton,
     AndesDialog,
@@ -779,7 +785,8 @@ export class AndesRichTextEditor
     ControlValueAccessor,
     AndesRichTextToolbarHost,
     AndesRichTextDocumentHost,
-    AndesRichTextFindHost
+    AndesRichTextFindHost,
+    AndesRichTextVersionsHost
 {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly pending = new Set<ReturnType<typeof setTimeout>>();
@@ -1045,6 +1052,18 @@ export class AndesRichTextEditor
     alias: 'aria-invalid',
     transform: booleanAttribute,
   });
+
+  /**
+   * The saved versions of the text, which the application keeps. `null` (the default) leaves the
+   * whole feature out; `[]` offers it with nothing saved yet.
+   */
+  readonly versions = input<readonly AndesRichTextVersion[] | null>(null);
+  /** The application is still fetching `versions`. */
+  readonly versionsLoading = input(false, { transform: booleanAttribute });
+  /** The user asks to keep the text as a version; the application stores it. */
+  readonly versionSave = output<AndesRichTextVersionSave>();
+  /** A version has replaced the text. */
+  readonly versionRestore = output<AndesRichTextVersion>();
 
   readonly focused = output<FocusEvent>();
   readonly blurred = output<FocusEvent>();
@@ -1475,39 +1494,47 @@ export class AndesRichTextEditor
   protected readonly toolbarItems = computed<
     readonly AndesRichTextToolbarItem[]
   >(() => {
-    const toolbar = this.toolbar();
-    if (toolbar === false) {
-      return [];
-    }
-    if (Array.isArray(toolbar)) {
-      return toolbar;
-    }
-    const channelToolbar = this.channelProfile()?.toolbar;
-    if (channelToolbar !== undefined) {
-      return channelToolbar || [];
-    }
-    if (this.shownMode() === 'document') {
-      return ANDES_RICH_TEXT_DOCUMENT_TOOLBAR;
-    }
-    if (this.shownMode() === 'email') {
-      return ANDES_RICH_TEXT_EMAIL_TOOLBAR;
-    }
-    const base = this.compact()
-      ? ANDES_RICH_TEXT_COMPACT_TOOLBAR
-      : ANDES_RICH_TEXT_DEFAULT_TOOLBAR;
-    const extra: AndesRichTextToolbarItem[] = [];
-    if (this.images()) extra.push(...TEXT_TOOLBAR_EXTRAS.image);
-    if (this.tables()) extra.push(...TEXT_TOOLBAR_EXTRAS.table);
-    if (this.variablesEnabled()) extra.push(...TEXT_TOOLBAR_EXTRAS.variables);
-    if (this.templates().length > 0) extra.push('templates');
-    if (this.snippets().length > 0) extra.push('snippets');
-    if (this.variablesEnabled()) extra.push('preview');
-    const items = extra.length > 0 ? [...base, 'separator', ...extra] : base;
-    if (this.fontSizes().length === 0) return items;
-    // Beside the block style, so a narrow bar folds it away last among the text controls.
-    const after = items.indexOf('blockType') + 1;
-    return [...items.slice(0, after), 'fontSize', ...items.slice(after)];
+    const items = this.barItems();
+    // A list the application spelled out is left as it is.
+    const own = Array.isArray(this.toolbar()) || items.length === 0;
+    return own || this.versions() === null ? items : [...items, 'versions'];
   });
+  private readonly barItems = computed<readonly AndesRichTextToolbarItem[]>(
+    () => {
+      const toolbar = this.toolbar();
+      if (toolbar === false) {
+        return [];
+      }
+      if (Array.isArray(toolbar)) {
+        return toolbar;
+      }
+      const channelToolbar = this.channelProfile()?.toolbar;
+      if (channelToolbar !== undefined) {
+        return channelToolbar || [];
+      }
+      if (this.shownMode() === 'document') {
+        return ANDES_RICH_TEXT_DOCUMENT_TOOLBAR;
+      }
+      if (this.shownMode() === 'email') {
+        return ANDES_RICH_TEXT_EMAIL_TOOLBAR;
+      }
+      const base = this.compact()
+        ? ANDES_RICH_TEXT_COMPACT_TOOLBAR
+        : ANDES_RICH_TEXT_DEFAULT_TOOLBAR;
+      const extra: AndesRichTextToolbarItem[] = [];
+      if (this.images()) extra.push(...TEXT_TOOLBAR_EXTRAS.image);
+      if (this.tables()) extra.push(...TEXT_TOOLBAR_EXTRAS.table);
+      if (this.variablesEnabled()) extra.push(...TEXT_TOOLBAR_EXTRAS.variables);
+      if (this.templates().length > 0) extra.push('templates');
+      if (this.snippets().length > 0) extra.push('snippets');
+      if (this.variablesEnabled()) extra.push('preview');
+      const items = extra.length > 0 ? [...base, 'separator', ...extra] : base;
+      if (this.fontSizes().length === 0) return items;
+      // Beside the block style, so a narrow bar folds it away last among the text controls.
+      const after = items.indexOf('blockType') + 1;
+      return [...items.slice(0, after), 'fontSize', ...items.slice(after)];
+    },
+  );
   protected readonly bubbleItems = computed<
     readonly AndesRichTextToolbarItem[]
   >(() => {
@@ -2371,6 +2398,47 @@ export class AndesRichTextEditor
     return key ? `Mod+${key}` : '';
   }
 
+  // ---------------------------------------------------------------- versions
+
+  readonly versionsOpen = signal(false);
+  readonly versionsOffered = computed(() => this.versions() !== null);
+  readonly versionList = computed(() => this.versions() ?? []);
+  readonly versionsBusy = computed(() => this.versionsLoading());
+  readonly dateLocale = computed(() => this.locale() ?? 'en');
+  readonly canRestore = computed(() => this.canReplace());
+  readonly currentText = computed(() =>
+    andesRichTextToCompareText(this.state().blocks),
+  );
+
+  /** Shows the saved versions; nothing when there are none to offer (`versions` is `null`). */
+  openVersions(): void {
+    if (this.versions() === null || this.isDisabled()) return;
+    this.versionsOpen.set(true);
+  }
+
+  versionText(version: AndesRichTextVersion): string {
+    return andesRichTextToCompareText(this.versionBlocks(version));
+  }
+
+  saveVersion(name: string): void {
+    this.versionSave.emit({
+      name: name.trim() || undefined,
+      content: this.serialize(this.state().blocks),
+    });
+  }
+
+  restoreVersion(version: AndesRichTextVersion): void {
+    if (!this.canRestore()) return;
+    this.commit(setBlocks(this.versionBlocks(version)), 'structure');
+    this.versionsOpen.set(false);
+    this.versionRestore.emit(version);
+    this.announce(this.resolvedLabels().versionsRestored);
+  }
+
+  private versionBlocks(version: AndesRichTextVersion): AndesRichTextBlock[] {
+    return applyPolicy(this.parse(version.content), this.policy());
+  }
+
   /** Opens search and replace, or goes back to its field when it is open. */
   openFind(): void {
     if (this.isDisabled()) {
@@ -2492,6 +2560,10 @@ export class AndesRichTextEditor
 
   run(action: AndesRichTextAction): void {
     // Searching changes nothing, so a read-only editor searches too.
+    if (action.type === 'versions') {
+      this.openVersions();
+      return;
+    }
     if (action.type === 'find') {
       this.openFind();
       return;
@@ -3422,7 +3494,9 @@ export class AndesRichTextEditor
     };
     const next: AndesRichTextState = {
       blocks: applyPolicy(blocks, this.policy()),
-      selection,
+      // Read again: against the block as it was, the caret is held to its old length, which
+      // puts it before the text just composed.
+      selection: readDomSelection(root, blocks) ?? selection,
       pending: null,
     };
     // The browser edited this block in place: build its DOM again from the model.

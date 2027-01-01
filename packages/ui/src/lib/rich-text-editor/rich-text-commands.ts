@@ -545,9 +545,44 @@ export function insertLineBreak(state: AndesRichTextState): AndesRichTextState {
   return insertRaw(state, '\n');
 }
 
-/** Enter. */
+/**
+ * Enter. The size being typed with goes on to the new line: an empty line has no text to take it
+ * from, so it is held at the caret until something is typed. A line after a heading starts plain,
+ * and inside a cell or a code block Enter only adds a line to the block it is in.
+ */
 export function splitBlock(state: AndesRichTextState): AndesRichTextState {
   const cleared = deleteSelection(state);
+  const next = splitAtCaret(cleared);
+  const { index, offset } = cleared.selection.focus;
+  const block = present(cleared.blocks[index]);
+  if (
+    !isTextBlock(block) ||
+    isCell(block) ||
+    block.type === 'code' ||
+    (block.type === 'heading' && offset === blockLength(block))
+  ) {
+    return next;
+  }
+  const chosen =
+    cleared.pendingSize?.index === index &&
+    cleared.pendingSize.offset === offset;
+  const value = withPendingSize(
+    cleared,
+    index,
+    offset,
+    runStyle(runNear(block.runs, offset)),
+  ).fontSize;
+  const opened = present(next.blocks[next.selection.focus.index]);
+  if (chosen || (blockLength(opened) === 0 && value !== undefined)) {
+    return {
+      ...next,
+      pendingSize: { ...next.selection.focus, value: value ?? null },
+    };
+  }
+  return next;
+}
+
+function splitAtCaret(cleared: AndesRichTextState): AndesRichTextState {
   const { index, offset } = cleared.selection.focus;
   const block = present(cleared.blocks[index]);
   const blocks = [...cleared.blocks];

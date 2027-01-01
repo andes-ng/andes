@@ -25,6 +25,8 @@ export type {
   AndesRichTextTemplateSave,
   AndesRichTextUpload,
   AndesRichTextUploadHandler,
+  AndesRichTextVersion,
+  AndesRichTextVersionSave,
   AndesRichTextVariableDisplay,
   AndesRichTextEditorSize,
   AndesRichTextEditorStatus,

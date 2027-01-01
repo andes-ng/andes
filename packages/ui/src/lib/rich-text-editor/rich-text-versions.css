@@ -1,0 +1,112 @@
+:host {
+  display: contents;
+}
+
+.andes-rte-versions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-space-3);
+  min-width: 0;
+}
+
+.andes-rte-versions p {
+  margin: 0;
+}
+
+.andes-rte-versions__back {
+  align-self: flex-start;
+}
+
+.andes-rte-versions__save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--andes-space-2);
+}
+
+.andes-rte-versions__field {
+  flex: 1 1 var(--andes-size-48, 12rem);
+}
+
+.andes-rte-versions__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.andes-rte-versions__item {
+  display: flex;
+  align-items: center;
+  gap: var(--andes-space-2);
+  padding: var(--andes-space-2);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-radius-md);
+}
+
+.andes-rte-versions__entry {
+  flex: 1;
+  min-width: 0;
+}
+
+.andes-rte-versions__name {
+  font-weight: var(--andes-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.andes-rte-versions__meta {
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-size-3, 0.75rem);
+}
+
+.andes-rte-versions__preview {
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-radius-md);
+  min-width: 0;
+}
+
+.andes-rte-versions__diff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-space-1);
+}
+
+.andes-rte-versions__line {
+  display: grid;
+  grid-template-columns: var(--andes-space-4) minmax(0, 1fr);
+  padding-inline: var(--andes-space-1);
+  border-radius: var(--andes-radius-sm);
+  text-decoration: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.andes-rte-versions__line[data-change='added'] {
+  color: var(--andes-color-success-text);
+  background: color-mix(
+    in srgb,
+    var(--andes-color-success) 12%,
+    var(--andes-color-background)
+  );
+  text-decoration: underline;
+}
+
+.andes-rte-versions__line[data-change='removed'] {
+  color: var(--andes-color-danger-text);
+  background: color-mix(
+    in srgb,
+    var(--andes-color-danger) 10%,
+    var(--andes-color-background)
+  );
+  text-decoration: line-through;
+}
+
+.andes-rte-versions__sr {
+  position: absolute;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

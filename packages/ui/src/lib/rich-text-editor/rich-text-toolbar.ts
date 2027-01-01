@@ -13,6 +13,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBold,
+  lucideHistory,
   lucideIndentDecrease,
   lucideIndentIncrease,
   lucideItalic,
@@ -229,6 +230,13 @@ const TOOLS: Readonly<
     label: 'find',
     action: { type: 'find' },
   },
+  versions: {
+    kind: 'button',
+    key: 'versions',
+    icon: 'lucideHistory',
+    label: 'versions',
+    action: { type: 'versions' },
+  },
   clearFormatting: {
     kind: 'button',
     key: 'clearFormatting',
@@ -286,6 +294,7 @@ const SHORTCUT_NAMES: Partial<Record<AndesRichTextToolbarItem, string>> = {
     provideIcons({
       lucideBold,
       lucideCode,
+      lucideHistory,
       lucideIndentDecrease,
       lucideIndentIncrease,
       lucideItalic,
@@ -381,6 +390,8 @@ export class AndesRichTextToolbar {
           return policy.colors !== false;
         case 'align':
           return policy.align !== false;
+        case 'versions':
+          return this.editor.versionsOffered();
         case 'fontSize':
           return (
             policy.fontSize !== false && this.editor.fontSizes().length > 0
@@ -510,14 +521,15 @@ export class AndesRichTextToolbar {
   }
 
   protected press(entry: ButtonEntry): void {
-    // The search bar opens in the editor, which an open "More" panel would cover.
-    if (entry.action.type === 'find') this.toolbar().moreOpen.set(false);
+    // The search bar opens in the editor, and the versions over it: neither behind "More".
+    if (entry.action.type === 'find' || entry.action.type === 'versions')
+      this.toolbar().moreOpen.set(false);
     this.editor.run(entry.action);
   }
 
   protected isDisabled(entry: ToggleEntry | ButtonEntry): boolean {
     // Searching changes nothing, so it stays on in a read-only editor.
-    if (entry.key === 'find') {
+    if (entry.key === 'find' || entry.key === 'versions') {
       return this.editor.isDisabled();
     }
     if (!this.editor.editable()) {

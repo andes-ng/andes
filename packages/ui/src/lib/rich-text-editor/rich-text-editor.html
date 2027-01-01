@@ -709,6 +709,37 @@
   }
 </div>
 
+@if (versions() !== null) {
+<andes-rich-text-versions [preview]="versionPreview" />
+}
+
+<ng-template #versionPreview let-version>
+  <andes-rich-text-editor
+    class="andes-rte__region-editor"
+    variant="borderless"
+    minHeight="0"
+    readonly
+    [aria-label]="version.name || resolvedLabels().versionsUnnamed"
+    [value]="version.content"
+    [format]="format()"
+    [toolbar]="false"
+    [bubbleToolbar]="false"
+    [marks]="marks()"
+    [blocks]="blocks()"
+    [links]="links()"
+    [variables]="variables()"
+    [variableDisplay]="variableDisplay()"
+    [images]="true"
+    [tables]="true"
+    [brand]="brand()"
+    [renderer]="renderer()"
+    [locale]="locale()"
+    [newTabLinks]="newTabLinks()"
+    [showHeader]="false"
+    [showFooter]="false"
+  />
+</ng-template>
+
 <andes-context-menu
   #objectMenu
   [items]="menuEntries"

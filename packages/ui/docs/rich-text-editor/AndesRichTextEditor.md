@@ -88,6 +88,10 @@ Selector: `andes-rich-text-editor`
 | `aria-labelledby` | input | `string \| undefined` | `undefined` | — |
 | `aria-describedby` | input | `string \| undefined` | `undefined` | — |
 | `aria-invalid` | input | `boolean` | `false` | — |
+| `versions` | input | `readonly AndesRichTextVersion[] \| null` | `null` | The saved versions of the text, which the application keeps. `null` (the default) leaves the whole feature out; `[]` offers it with nothing saved yet. |
+| `versionsLoading` | input | `boolean` | `false` | The application is still fetching `versions`. |
+| `versionSave` | output | `AndesRichTextVersionSave` | — | The user asks to keep the text as a version; the application stores it. |
+| `versionRestore` | output | `AndesRichTextVersion` | — | A version has replaced the text. |
 | `focused` | output | `FocusEvent` | — | — |
 | `blurred` | output | `FocusEvent` | — | — |
 | `submitted` | output | `string` | — | Ctrl/Cmd+Enter, for a composer that sends on it. |
@@ -308,6 +312,24 @@ interface AndesRichTextLabels {
   findNoResults: string;
   /** "{count} replaced", announced after "Replace all". */
   findReplaced: string;
+  versions: string;
+  versionsName: string;
+  versionsSave: string;
+  versionsEmpty: string;
+  versionsLoading: string;
+  versionsUnnamed: string;
+  versionsView: string;
+  versionsShow: string;
+  versionsBack: string;
+  versionsChanges: string;
+  versionsChangesHint: string;
+  versionsSame: string;
+  versionsAdded: string;
+  versionsRemoved: string;
+  versionsRestore: string;
+  versionsRestoreConfirm: string;
+  versionsRestoreOk: string;
+  versionsRestored: string;
   undo: string;
   redo: string;
   blockType: string;
@@ -688,6 +710,8 @@ type AndesRichTextToolbarItem =
   | 'paragraph'
   /** Opens search and replace (also Ctrl/Cmd+F with the focus in the editor). */
   | 'find'
+  /** Opens the saved versions; only offered when the application gives `versions`. */
+  | 'versions'
   | 'separator';
 
 type AndesRichTextToolbarLayout = 'collapse' | 'wrap' | 'scroll';
@@ -700,6 +724,21 @@ type AndesRichTextUploadHandler = (
 ) => Promise<string>;
 
 type AndesRichTextVariableDisplay = 'name' | 'value';
+
+interface AndesRichTextVersion {
+  readonly id: string;
+  /** When it was saved: a `Date` or an ISO 8601 string. */
+  readonly date: Date | string;
+  readonly author: string;
+  readonly name?: string | undefined;
+  /** In the editor's own `format`; it is cleaned like any other input. */
+  readonly content: string;
+}
+
+interface AndesRichTextVersionSave {
+  readonly name: string | undefined;
+  readonly content: string;
+}
 
 type AndesTemplateEngineIssue = Omit<
   AndesTemplateIssue,

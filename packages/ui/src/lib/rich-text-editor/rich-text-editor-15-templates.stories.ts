@@ -13,10 +13,14 @@ import {
   withRichTextKit,
 } from '../../testing/rich-text-story-kit';
 import { AndesRichTextEditor } from './rich-text-editor';
-import type { AndesRichTextTemplateSave } from './rich-text-editor-types';
+import type {
+  AndesRichTextTemplateSave,
+  AndesRichTextVersion,
+  AndesRichTextVersionSave,
+} from './rich-text-editor-types';
 import { present } from './present';
 
-/* Starter templates, saving a template and reusable snippets. */
+/* Starter templates, saving a template, reusable snippets and version history. */
 
 const meta: Meta<AndesRichTextEditor> = {
   title: 'Data Entry/Rich Text Editor/Templates',
@@ -102,4 +106,53 @@ export const TemplateSnippets: Story = {
         <andes-rich-text-editor aria-label="Letter" [snippets]="pieces" [variables]="catalogue" [images]="true" [(value)]="doc" minHeight="12rem" />
       </div>`,
   }),
+};
+
+/** Versions. */
+export const VersionHistory: Story = {
+  name: 'Version history',
+  parameters: about(
+    'The history button lists the versions the application keeps, shows one as read-only text or as what changed since, and restores it in a single undo step; saving and storing them is up to the application.',
+  ),
+  render: () => {
+    const versions = signal<readonly AndesRichTextVersion[]>([
+      {
+        id: '2',
+        date: '2026-11-18T16:05:00Z',
+        author: 'Rosa Quispe',
+        name: 'Sent to review',
+        content:
+          '<h2>Offer</h2><p>Delivery in ten days.</p><p>Payment in 30 days.</p>',
+      },
+      {
+        id: '1',
+        date: '2026-11-12T09:40:00Z',
+        author: 'Luis Vargas',
+        content: '<h2>Offer</h2><p>Delivery in two weeks.</p>',
+      },
+    ]);
+    return {
+      props: {
+        ...shared,
+        kept: versions,
+        doc: signal(
+          '<h2>Offer</h2><p>Delivery in seven days.</p><p>Payment in 30 days.</p>',
+        ),
+        keep: (save: AndesRichTextVersionSave) =>
+          versions.update((all) => [
+            {
+              id: String(all.length + 1),
+              date: new Date().toISOString(),
+              author: 'Rosa Quispe',
+              ...save,
+            },
+            ...all,
+          ]),
+      },
+      template: `
+      <div [style]="wide">
+        <andes-rich-text-editor aria-label="Offer" [(value)]="doc" [versions]="kept()" (versionSave)="keep($event)" />
+      </div>`,
+    };
+  },
 };

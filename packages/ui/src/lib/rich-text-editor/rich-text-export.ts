@@ -979,6 +979,8 @@ export interface AndesRichTextTextStyle {
   readonly code: (text: string) => string;
   /** A message keeps one line per block; a text alternative also puts a blank one between. */
   readonly spaced?: boolean | undefined;
+  /** How a button reads; without it, in capitals. */
+  readonly button?: ((label: string) => string) | undefined;
 }
 
 /** A block's runs with `label (address)` for links; `spell` writes each stretch. */
@@ -1020,6 +1022,17 @@ export function andesRichTextToPlainText(
   blocks: readonly AndesRichTextBlock[],
 ): string {
   return andesRichTextWriteText(blocks, PLAIN_STYLE);
+}
+
+/** The text two versions are compared by: everything as it is written, no email capitals. */
+export function andesRichTextToCompareText(
+  blocks: readonly AndesRichTextBlock[],
+): string {
+  return andesRichTextWriteText(blocks, {
+    ...PLAIN_STYLE,
+    heading: PLAIN_STYLE.inline,
+    button: (label) => label,
+  });
 }
 
 /** The one walk of the document that every text output shares. */
@@ -1074,7 +1087,7 @@ export function andesRichTextWriteText(
       case 'button':
         if (block.button)
           lines.push(
-            `${block.button.label.toLocaleUpperCase()}: ${block.button.href}`,
+            `${style.button?.(block.button.label) ?? block.button.label.toLocaleUpperCase()}: ${block.button.href}`,
             ...gap,
           );
         break;

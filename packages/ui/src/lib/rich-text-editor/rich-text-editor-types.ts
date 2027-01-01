@@ -106,6 +106,23 @@ export interface AndesRichTextPreviewControls {
 }
 
 /** Everything the toolbar can show; `'separator'` draws a divider between groups. */
+/** A version of the text the application keeps, as the editor lists it. */
+export interface AndesRichTextVersion {
+  readonly id: string;
+  /** When it was saved: a `Date` or an ISO 8601 string. */
+  readonly date: Date | string;
+  readonly author: string;
+  readonly name?: string | undefined;
+  /** In the editor's own `format`; it is cleaned like any other input. */
+  readonly content: string;
+}
+
+/** What the application is asked to keep when the user saves a version. */
+export interface AndesRichTextVersionSave {
+  readonly name: string | undefined;
+  readonly content: string;
+}
+
 export type AndesRichTextToolbarItem =
   | 'undo'
   | 'redo'
@@ -145,6 +162,8 @@ export type AndesRichTextToolbarItem =
   | 'paragraph'
   /** Opens search and replace (also Ctrl/Cmd+F with the focus in the editor). */
   | 'find'
+  /** Opens the saved versions; only offered when the application gives `versions`. */
+  | 'versions'
   | 'separator';
 
 export const ANDES_RICH_TEXT_DEFAULT_TOOLBAR: readonly AndesRichTextToolbarItem[] =
@@ -220,6 +239,24 @@ export interface AndesRichTextLabels {
   findNoResults: string;
   /** "{count} replaced", announced after "Replace all". */
   findReplaced: string;
+  versions: string;
+  versionsName: string;
+  versionsSave: string;
+  versionsEmpty: string;
+  versionsLoading: string;
+  versionsUnnamed: string;
+  versionsView: string;
+  versionsShow: string;
+  versionsBack: string;
+  versionsChanges: string;
+  versionsChangesHint: string;
+  versionsSame: string;
+  versionsAdded: string;
+  versionsRemoved: string;
+  versionsRestore: string;
+  versionsRestoreConfirm: string;
+  versionsRestoreOk: string;
+  versionsRestored: string;
   undo: string;
   redo: string;
   blockType: string;
@@ -512,6 +549,24 @@ export const ANDES_RICH_TEXT_LABELS: AndesRichTextLabels = {
   findCount: '{current} of {total}',
   findNoResults: 'No results',
   findReplaced: '{count} replaced',
+  versions: 'Version history',
+  versionsName: 'Version name (optional)',
+  versionsSave: 'Save version',
+  versionsEmpty: 'No saved versions yet.',
+  versionsLoading: 'Loading versions',
+  versionsUnnamed: 'Unnamed version',
+  versionsView: 'View',
+  versionsShow: 'Version',
+  versionsBack: 'All versions',
+  versionsChanges: 'Changes',
+  versionsChangesHint: 'What changed from this version to the current text.',
+  versionsSame: 'No text differences.',
+  versionsAdded: 'Added',
+  versionsRemoved: 'Removed',
+  versionsRestore: 'Restore this version',
+  versionsRestoreConfirm: 'Replace the current text with this version?',
+  versionsRestoreOk: 'Restore',
+  versionsRestored: 'Version restored',
   undo: 'Undo',
   redo: 'Redo',
   blockType: 'Text style',
@@ -783,7 +838,8 @@ export type AndesRichTextAction =
   | { readonly type: 'clearFormatting' }
   | { readonly type: 'align'; readonly align: AndesRichTextAlign }
   | { readonly type: 'pageBreak' }
-  | { readonly type: 'find' };
+  | { readonly type: 'find' }
+  | { readonly type: 'versions' };
 
 /** What the toolbar reads from, and asks of, the editor it sits in. */
 export interface AndesRichTextToolbarHost {
@@ -806,6 +862,8 @@ export interface AndesRichTextToolbarHost {
   readonly link: Signal<{ href: string; text: string } | null>;
   readonly editable: Signal<boolean>;
   readonly isDisabled: Signal<boolean>;
+  /** The application gives a list of versions, even an empty one. */
+  readonly versionsOffered: Signal<boolean>;
   readonly linkOpen: WritableSignal<boolean>;
   /** The shortcut of a command for its key caps ("Mod+B"), or ''. */
   shortcutHint(name: string): string;
@@ -871,6 +929,22 @@ export interface AndesRichTextDocumentHost extends AndesRichTextToolbarHost {
   saveTemplate(name: string): void;
   updateObject(id: string, patch: AndesRichTextBlockExtra): void;
   removeObject(id: string): void;
+}
+
+/** What the versions panel uses of the editor. */
+export interface AndesRichTextVersionsHost extends AndesRichTextToolbarHost {
+  readonly versionsOpen: WritableSignal<boolean>;
+  readonly versionList: Signal<readonly AndesRichTextVersion[]>;
+  readonly versionsBusy: Signal<boolean>;
+  /** The BCP 47 locale dates are written in. */
+  readonly dateLocale: Signal<string>;
+  /** The text can be replaced by a version. */
+  readonly canRestore: Signal<boolean>;
+  /** The text as it is now, in plain lines. */
+  readonly currentText: Signal<string>;
+  versionText(version: AndesRichTextVersion): string;
+  saveVersion(name: string): void;
+  restoreVersion(version: AndesRichTextVersion): void;
 }
 
 /** What the search bar uses of the editor. */

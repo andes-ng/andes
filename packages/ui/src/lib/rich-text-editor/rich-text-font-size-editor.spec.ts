@@ -132,4 +132,67 @@ describe('AndesRichTextEditor text size', () => {
       '<p>words<span style="font-size:24px">á</span></p>',
     );
   });
+
+  it('keeps the size on the line Enter opens, and one undo closes it', async () => {
+    const page = await setup((host) =>
+      host.value.set('<p><span style="font-size:24px">words</span></p>'),
+    );
+    const surface = (page.fixture.nativeElement as HTMLElement).querySelector(
+      '.andes-rte__surface',
+    ) as HTMLElement;
+    page.editor.focus({ cursor: 'end' });
+    await page.flush();
+    const input = async (inputType: string, data?: string) => {
+      surface.dispatchEvent(
+        new InputEvent('beforeinput', {
+          inputType,
+          data: data ?? null,
+          cancelable: true,
+          bubbles: true,
+        }),
+      );
+      await page.flush();
+    };
+
+    await input('insertParagraph');
+    expect(page.select()?.value()).toBe('24');
+    await input('insertText', 'x');
+
+    expect(page.host.value()).toBe(
+      '<p><span style="font-size:24px">words</span></p><p><span style="font-size:24px">x</span></p>',
+    );
+    page.editor.undo();
+    page.editor.undo();
+    await page.flush();
+    expect(page.host.value()).toBe(
+      '<p><span style="font-size:24px">words</span></p>',
+    );
+  });
+
+  it('leaves the caret after composed text, so typing goes on from it', async () => {
+    const page = await setup();
+    const surface = (page.fixture.nativeElement as HTMLElement).querySelector(
+      '.andes-rte__surface',
+    ) as HTMLElement;
+    page.editor.focus({ cursor: 'end' });
+    await page.flush();
+
+    surface.dispatchEvent(new CompositionEvent('compositionstart'));
+    const text = surface.querySelector('[data-rte-run]')?.firstChild as Text;
+    text.data = 'wordsá';
+    document.getSelection()?.collapse(text, 6);
+    surface.dispatchEvent(new CompositionEvent('compositionend'));
+    await page.flush();
+    surface.dispatchEvent(
+      new InputEvent('beforeinput', {
+        inputType: 'insertText',
+        data: 'z',
+        cancelable: true,
+        bubbles: true,
+      }),
+    );
+    await page.flush();
+
+    expect(page.host.value()).toBe('<p>wordsáz</p>');
+  });
 });

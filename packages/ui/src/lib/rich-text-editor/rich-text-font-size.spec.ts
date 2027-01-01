@@ -2,7 +2,7 @@ import {
   andesChannelWrite,
   ANDES_CHANNEL_NOTIFICATION,
 } from './rich-text-channel';
-import { insertText } from './rich-text-commands';
+import { insertText, splitBlock } from './rich-text-commands';
 import { fontSizeAt, setFontSize } from './rich-text-document';
 import {
   andesRichTextToInlineHtml,
@@ -67,6 +67,50 @@ describe('text size', () => {
     const chosen = setFontSize(createState([paragraph('ab')], caret(0, 2)), 18);
     const moved = insertText({ ...chosen, selection: caret(0, 1) }, 'x');
     expect(sizes(moved)).toEqual(['axb:-']);
+  });
+
+  describe('across Enter', () => {
+    const big = (type: 'paragraph' | 'list-item' | 'heading') =>
+      createState(
+        [
+          {
+            ...paragraph('ab'),
+            type,
+            ...(type === 'list-item' ? { list: 'bullet' as const } : {}),
+            ...(type === 'heading' ? { level: 2 as const } : {}),
+            runs: [{ text: 'ab', marks: [], fontSize: 24 }],
+          },
+        ],
+        caret(0, 2),
+      );
+
+    it.each(['paragraph', 'list-item'] as const)(
+      'keeps typing at the same size on the new %s',
+      (type) => {
+        const typed = insertText(splitBlock(big(type)), 'c');
+        expect(sizes(typed)).toEqual(['ab:24', 'c:24']);
+      },
+    );
+
+    it('keeps a size chosen at the caret and not yet typed with', () => {
+      const chosen = setFontSize(
+        createState([paragraph('ab')], caret(0, 2)),
+        18,
+      );
+      const typed = insertText(splitBlock(splitBlock(chosen)), 'c');
+      expect(sizes(typed)).toEqual(['ab:-', 'c:18']);
+    });
+
+    it('keeps it when an empty list item leaves the list', () => {
+      const out = splitBlock(splitBlock(big('list-item')));
+      expect(out.blocks[1]?.type).toBe('paragraph');
+      expect(sizes(insertText(out, 'c'))).toEqual(['ab:24', 'c:24']);
+    });
+
+    it('does not carry the size of a heading into the line after it', () => {
+      const typed = insertText(splitBlock(big('heading')), 'c');
+      expect(sizes(typed)).toEqual(['ab:24', 'c:-']);
+    });
   });
 
   it('survives find and replace', () => {

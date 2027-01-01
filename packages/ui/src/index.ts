@@ -25,7 +25,7 @@ export * from './lib/button';
 
 export * from './lib/calendar';
 
-// @slot card
+export * from './lib/card';
 
 export * from './lib/carousel';
 

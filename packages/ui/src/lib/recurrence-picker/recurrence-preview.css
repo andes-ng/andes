@@ -1,0 +1,144 @@
+/* The dates of a series: a list of chips, a month, or the days of one cycle. */
+
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--andes-space-3, 0.75rem);
+  min-inline-size: 0;
+}
+
+:host:empty {
+  display: none;
+}
+
+.andes-recurrence-preview__next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--andes-space-2, 0.5rem);
+  inline-size: 100%;
+}
+
+.andes-recurrence-preview__next-label {
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+}
+
+.andes-recurrence-preview__dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--andes-space-2, 0.5rem);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.andes-recurrence-preview__dates li {
+  padding: 0 var(--andes-space-2, 0.5rem);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-radius-full, 9999px);
+  background: var(--andes-color-background);
+  color: var(--andes-color-foreground);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-size-5, 1.25rem);
+  white-space: nowrap;
+}
+
+/* With hours, a row per date: the date at one end and the hours at the other. */
+.andes-recurrence-preview__dates[data-hours] {
+  flex: 1 0 100%;
+  flex-direction: column;
+  gap: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.andes-recurrence-preview__dates[data-hours] li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--andes-space-3, 0.75rem);
+  padding: var(--andes-size-1-5, 0.375rem) 0;
+  border: 0;
+  border-block-end: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+.andes-recurrence-preview__dates[data-hours] li:last-child {
+  border-block-end: 0;
+}
+
+.andes-recurrence-preview__hours {
+  color: var(--andes-color-muted-foreground);
+}
+
+.andes-recurrence-preview__calendar {
+  max-inline-size: 100%;
+}
+
+.andes-recurrence-preview__day,
+.andes-recurrence-preview__plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--andes-size-6, 1.5rem);
+  block-size: var(--andes-size-6, 1.5rem);
+  border-radius: var(--andes-radius-full, 9999px);
+}
+
+.andes-recurrence-preview__day {
+  background: var(--andes-color-primary);
+  color: var(--andes-color-primary-foreground);
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+.andes-recurrence-preview__strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, var(--andes-size-11, 2.75rem)));
+  gap: var(--andes-size-1-5, 0.375rem);
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.andes-recurrence-preview__strip li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--andes-space-1, 0.25rem) 0;
+  border: var(--andes-px-1, 1px) dashed var(--andes-color-border);
+  border-radius: var(--andes-radius-md, 0.375rem);
+  color: var(--andes-color-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.andes-recurrence-preview__strip li[data-on] {
+  border: var(--andes-px-1, 1px) solid var(--andes-color-primary);
+  background: var(--andes-color-primary);
+  color: var(--andes-color-primary-foreground);
+}
+
+.andes-recurrence-preview__weekday {
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-size-4, 1rem);
+}
+
+.andes-recurrence-preview__hidden {
+  position: absolute;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .andes-recurrence-preview__strip li[data-on],
+  .andes-recurrence-preview__day {
+    border: var(--andes-px-2, 2px) solid Highlight;
+  }
+}

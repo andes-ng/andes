@@ -1,0 +1,436 @@
+/* A stack of rows, each a label and its control. Hooks:
+     --andes-recurrence-picker-gap          space between rows and inside a row
+     --andes-recurrence-picker-label-width  width of the label column (default: var(--andes-size-30, 7.5rem))
+   Controls are the library's own at their default size; the room comes from the gaps. `compact`
+   stacks each label over its control.
+   The labels and numbers are the library's own controls, so size, variant and the focus ring
+   come from them. */
+
+:host {
+  display: block;
+  max-inline-size: 100%;
+  font-family: var(--andes-font-family), sans-serif;
+  font-size: var(--andes-text-font-size, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
+  color: var(--andes-color-foreground);
+}
+
+:host([data-disabled]) {
+  opacity: 0.6;
+}
+
+.andes-recurrence-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-recurrence-picker-gap, var(--andes-space-4, 1rem));
+}
+
+.andes-recurrence-picker__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--andes-recurrence-picker-gap, var(--andes-space-3, 0.75rem));
+  min-block-size: var(--andes-size-8, 2rem);
+}
+
+.andes-recurrence-picker__row--wrap {
+  align-items: flex-start;
+}
+
+.andes-recurrence-picker__label {
+  flex: none;
+  min-inline-size: var(
+    --andes-recurrence-picker-label-width,
+    var(--andes-size-30, 7.5rem)
+  );
+  color: var(
+    --andes-recurrence-picker-label-color,
+    var(--andes-color-muted-foreground)
+  );
+  font-weight: var(--andes-recurrence-picker-label-weight, inherit);
+}
+
+.andes-recurrence-picker__label--inline {
+  min-inline-size: 0;
+  margin-inline-start: var(--andes-space-4, 1rem);
+}
+
+/* A second label and its control wrap together, never one without the other. */
+.andes-recurrence-picker__pair {
+  display: flex;
+  align-items: center;
+  gap: var(--andes-recurrence-picker-gap, var(--andes-space-3, 0.75rem));
+}
+
+.andes-recurrence-picker__control {
+  min-inline-size: var(--andes-size-56, 14rem);
+}
+
+/* The weekday buttons share the row: seven equal chips. */
+.andes-recurrence-picker__weekdays {
+  display: flex;
+  flex: 1 1 var(--andes-size-80, 20rem);
+  max-inline-size: var(--andes-size-112, 28rem);
+}
+
+.andes-recurrence-picker__weekdays andes-toggle {
+  flex: 1 1 0;
+}
+
+/* Seven names have to fit a phone, whatever the language: a chip shrinks before the row spills. */
+.andes-recurrence-picker__weekdays andes-toggle {
+  min-inline-size: 0;
+}
+
+.andes-recurrence-picker__weekdays ::ng-deep .andes-toggle__button {
+  min-width: 0;
+  padding-inline: var(--andes-space-1, 0.25rem);
+}
+
+/* The toggle's own button fills its share of the row, so the seven chips are one width. */
+.andes-recurrence-picker__weekdays ::ng-deep .andes-toggle__button {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.andes-recurrence-picker__number {
+  inline-size: var(--andes-size-26, 6.5rem);
+}
+
+.andes-recurrence-picker__unit {
+  color: var(--andes-color-foreground);
+}
+
+/* Each block stacks its own rows. Without `sectioned` the blocks are invisible: the picker reads
+   as one column of rows. */
+.andes-recurrence-picker__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-recurrence-picker-gap, var(--andes-space-4, 1rem));
+  min-inline-size: 0;
+}
+
+/* A container is sized from outside, so it must not depend on its content: without a width of
+   its own it would collapse in a box that shrinks to fit (a popover, a centered row). */
+:host([data-sectioned]) {
+  container-type: inline-size;
+  inline-size: 100%;
+  min-inline-size: min(
+    var(--andes-size-80, 20rem),
+    100vw - var(--andes-size-8, 2rem)
+  );
+}
+
+:host([data-sectioned]) .andes-recurrence-picker {
+  gap: 0;
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-radius-lg, 0.5rem);
+  background: var(--andes-color-background);
+}
+
+:host([data-sectioned]) .andes-recurrence-picker__section {
+  gap: var(--andes-recurrence-picker-gap, var(--andes-space-3, 0.75rem));
+  padding: var(--andes-space-4, 1rem) var(--andes-space-5, 1.25rem);
+}
+
+:host([data-sectioned]) .andes-recurrence-picker__section:not(:first-child) {
+  border-block-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
+}
+
+/* The result closes the panel on a tint of its own, so it reads apart from what is edited. */
+:host([data-sectioned]) .andes-recurrence-picker__section--result {
+  border-radius: 0 0 var(--andes-radius-lg, 0.5rem)
+    var(--andes-radius-lg, 0.5rem);
+  background: color-mix(in srgb, var(--andes-color-muted) 50%, transparent);
+}
+
+:host([data-sectioned]) .andes-recurrence-picker__card {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+:host([data-sectioned]) .andes-recurrence-picker__card[data-empty] {
+  padding: var(--andes-space-3, 0.75rem);
+  background-color: color-mix(
+    in srgb,
+    var(--andes-color-warning) 10%,
+    transparent
+  );
+}
+
+.andes-recurrence-picker__heading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: var(--andes-font-weight-semibold, 600);
+  line-height: inherit;
+}
+
+.andes-recurrence-picker__templates {
+  --_template-width: 9.5rem;
+
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(var(--_template-width), 100%), 1fr)
+  );
+  gap: var(--andes-space-2, 0.5rem);
+}
+
+.andes-recurrence-picker__templates andes-toggle {
+  display: flex;
+}
+
+/* The toggle's button is a fixed-height, centered pill: a template is a two-line card. */
+.andes-recurrence-picker__templates ::ng-deep .andes-toggle__button {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  height: auto;
+  padding-block: var(--andes-space-2, 0.5rem);
+  text-align: start;
+  white-space: normal;
+}
+
+/* prettier-ignore */
+.andes-recurrence-picker__templates ::ng-deep .andes-toggle__button[aria-pressed='true'] {
+  border-color: var(--andes-color-primary);
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px) var(--andes-color-primary);
+}
+
+/* The pressed card has a darker fill, on which the muted ink is too faint to read. */
+/* prettier-ignore */
+.andes-recurrence-picker__templates ::ng-deep .andes-toggle__button[aria-pressed='true'] .andes-recurrence-picker__template-hint {
+  color: var(--andes-color-foreground);
+}
+
+/* An empty icon slot would indent the text. */
+.andes-recurrence-picker__templates ::ng-deep .andes-toggle__icon:empty {
+  display: none;
+}
+
+.andes-recurrence-picker__template {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.andes-recurrence-picker__template-name {
+  font-weight: var(--andes-font-weight-medium, 500);
+}
+
+.andes-recurrence-picker__template-hint {
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-size-4-5, 1.125rem);
+}
+
+.andes-recurrence-picker__editor {
+  display: contents;
+}
+
+:host([data-sectioned]) .andes-recurrence-picker__editor {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+:host([data-sectioned]) .andes-recurrence-picker__section--result {
+  border-block-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
+}
+
+/* Room for two columns: what is edited on the leading side, what it amounts to beside it. */
+@container (min-width: 52rem) {
+  :host([data-sectioned]) .andes-recurrence-picker {
+    --_result-width: 22rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--_result-width));
+    align-items: stretch;
+  }
+
+  :host([data-sectioned])
+    .andes-recurrence-picker__section.andes-recurrence-picker__section--result {
+    border-block-start: 0;
+    border-inline-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
+    border-start-start-radius: 0;
+    border-start-end-radius: var(--andes-radius-lg, 0.5rem);
+    border-end-start-radius: 0;
+  }
+}
+
+/* A narrow panel: labels over their controls, whatever the window is. */
+@container (max-width: 30rem) {
+  .andes-recurrence-picker__label:not(.andes-recurrence-picker__label--inline) {
+    flex: 1 0 100%;
+    min-inline-size: 0;
+  }
+
+  .andes-recurrence-picker__control {
+    flex: 1 1 100%;
+    min-inline-size: 0;
+  }
+
+  .andes-recurrence-picker .andes-recurrence-picker__weekdays {
+    max-inline-size: none;
+  }
+
+  .andes-recurrence-picker .andes-recurrence-picker__stack {
+    inline-size: 100%;
+    align-items: stretch;
+  }
+}
+
+/* The summary, the next dates and the "nothing left" notice are one card: the icon in the first
+   column, centered on the first line, and the lines in the second. */
+.andes-recurrence-picker__card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--andes-space-3, 0.75rem);
+  box-sizing: border-box;
+  padding: var(--andes-space-3, 0.75rem) var(--andes-space-4, 1rem);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  border-radius: var(--andes-radius-lg, 0.5rem);
+  background-color: color-mix(
+    in srgb,
+    var(--andes-color-muted) 60%,
+    transparent
+  );
+}
+
+/* A pattern is chosen: the card keeps the height of a summary and a row of dates, so changing the
+   pattern does not move what is under it. */
+.andes-recurrence-picker__card[data-reserve] {
+  --_card-height: 5.25rem;
+
+  min-block-size: var(--_card-height);
+}
+
+.andes-recurrence-picker__card[data-empty] {
+  border-color: color-mix(in srgb, var(--andes-color-warning) 40%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--andes-color-warning) 10%,
+    transparent
+  );
+}
+
+.andes-recurrence-picker__card-icon {
+  flex: none;
+  /* The line is 22px tall and the icon 16px: 3px puts the icon on its middle. */
+  margin-block-start: var(--andes-px-3, 3px);
+  color: var(--andes-color-primary-text, var(--andes-color-primary));
+  font-size: var(--andes-size-4, 1rem);
+}
+
+.andes-recurrence-picker__card[data-empty] .andes-recurrence-picker__card-icon {
+  color: var(--andes-color-warning-text, var(--andes-color-warning));
+}
+
+.andes-recurrence-picker__card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-space-2, 0.5rem);
+  min-inline-size: 0;
+}
+
+.andes-recurrence-picker__summary {
+  margin: 0;
+  color: var(--andes-color-foreground);
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+.andes-recurrence-picker__warning {
+  margin: 0;
+  color: var(--andes-color-foreground);
+}
+
+.andes-recurrence-picker__warning strong {
+  display: block;
+  font-weight: var(--andes-font-weight-medium, 500);
+}
+
+.andes-recurrence-picker__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--andes-space-3, 0.75rem);
+  min-inline-size: 0;
+}
+
+.andes-recurrence-picker__presets {
+  max-inline-size: 100%;
+}
+
+.andes-recurrence-picker__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--andes-space-2, 0.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.andes-recurrence-picker__error {
+  margin: 0;
+  color: var(--andes-color-danger-text, var(--andes-color-danger));
+  font-size: var(--andes-font-size-sm, 0.875rem);
+}
+
+:host([data-status='error']) .andes-recurrence-picker__summary {
+  color: var(--andes-color-danger-text, var(--andes-color-danger));
+}
+
+:host([data-size='sm']) {
+  font-size: var(--andes-font-size-sm, 0.875rem);
+}
+
+:host([data-compact]) .andes-recurrence-picker {
+  gap: var(--andes-recurrence-picker-gap, var(--andes-space-3, 0.75rem));
+}
+
+:host([data-compact]) .andes-recurrence-picker__row {
+  gap: var(--andes-space-2, 0.5rem) var(--andes-space-3, 0.75rem);
+}
+
+/* Label over control: each label takes a line of its own, its control the next. */
+:host([data-compact]) .andes-recurrence-picker__label {
+  flex: 1 0 100%;
+  min-inline-size: 0;
+}
+
+:host([data-compact]) .andes-recurrence-picker__control {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+/* Stacked: the label of a row over its control, and the control as wide as the form. */
+:host([data-stacked]) .andes-recurrence-picker__row {
+  gap: var(--andes-space-2, 0.5rem) var(--andes-space-3, 0.75rem);
+}
+
+:host([data-stacked])
+  .andes-recurrence-picker__label:not(.andes-recurrence-picker__label--inline) {
+  flex: 1 0 100%;
+  min-inline-size: 0;
+}
+
+:host([data-stacked]) .andes-recurrence-picker__control {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+:host([data-stacked]) .andes-recurrence-picker__weekdays {
+  max-inline-size: none;
+}
+
+:host([data-stacked]) .andes-recurrence-picker__stack {
+  inline-size: 100%;
+  align-items: stretch;
+}
+
+@media (forced-colors: active) {
+  .andes-recurrence-picker__card {
+    border: var(--andes-px-1, 1px) solid CanvasText;
+  }
+}

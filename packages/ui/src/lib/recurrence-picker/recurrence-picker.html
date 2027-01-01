@@ -1,0 +1,438 @@
+<div
+  class="andes-recurrence-picker"
+  andesRecurrenceFieldBoundary
+  role="group"
+  [attr.id]="controlId() ?? null"
+  [attr.aria-label]="labelledBy() ? null : (ariaLabel() ?? text().group)"
+  [attr.aria-labelledby]="labelledBy() ?? null"
+  [attr.aria-describedby]="describedBy() ?? null"
+  [attr.aria-invalid]="invalid() ? 'true' : null"
+  [attr.aria-disabled]="isDisabled() ? 'true' : null"
+>
+  <div class="andes-recurrence-picker__editor">
+    @if (shown().templates) {
+    <div class="andes-recurrence-picker__section" data-section="templates">
+      @if (sectioned()) {
+      <h3 class="andes-recurrence-picker__heading">
+        {{ text().templatesSection }}
+      </h3>
+      }
+      <div
+        class="andes-recurrence-picker__templates"
+        role="group"
+        [attr.aria-label]="text().templatesSection"
+      >
+        @for (item of templateOptions(); track item.template.id) {
+        <andes-toggle
+          #chip
+          variant="outline"
+          [pressed]="item.selected"
+          [disabled]="!interactive()"
+          (pressedChange)="pickTemplate(item.template.id, chip)"
+        >
+          <span class="andes-recurrence-picker__template">
+            <span class="andes-recurrence-picker__template-name"
+              >{{ item.template.label }}</span
+            >
+            @if (item.template.hint) {
+            <span class="andes-recurrence-picker__template-hint"
+              >{{ item.template.hint }}</span
+            >
+            }
+          </span>
+        </andes-toggle>
+        }
+      </div>
+    </div>
+    } @if (shown().repeat) {
+    <div class="andes-recurrence-picker__section" data-section="repeat">
+      @if (sectioned()) {
+      <h3 class="andes-recurrence-picker__heading">
+        {{ text().repeatSection }}
+      </h3>
+      }
+      <div class="andes-recurrence-picker__row">
+        <span class="andes-recurrence-picker__label" [id]="idFor('repeat')"
+          >{{ text().repeat }}</span
+        >
+        <andes-select
+          class="andes-recurrence-picker__control"
+          [aria-labelledby]="idFor('repeat')"
+          [options]="choiceOptions()"
+          [value]="choice()"
+          [size]="resolvedSize()"
+          [disabled]="!interactive()"
+          (valueChange)="setChoice($event)"
+        />
+      </div>
+
+      @if (choice() === 'cycle') { @if (cycleOptions().length) {
+      <div class="andes-recurrence-picker__row">
+        <span class="andes-recurrence-picker__label" [id]="idFor('presets')"
+          >{{ text().cyclePresets }}</span
+        >
+        <andes-segmented
+          class="andes-recurrence-picker__presets"
+          data-slot="recurrence-cycle-presets"
+          [aria-labelledby]="idFor('presets')"
+          [options]="cycleOptions()"
+          [value]="cycleKey()"
+          [disabled]="!interactive()"
+          (valueChange)="setCyclePreset($event)"
+        />
+      </div>
+      }
+      <div class="andes-recurrence-picker__row">
+        <span class="andes-recurrence-picker__label" [id]="idFor('on')"
+          >{{ text().daysOn }}</span
+        >
+        <andes-input-number
+          class="andes-recurrence-picker__number"
+          [aria-labelledby]="idFor('on')"
+          [min]="1"
+          [max]="3660"
+          [precision]="0"
+          [size]="resolvedSize()"
+          [disabled]="!interactive()"
+          [value]="cycleOn()"
+          (valueChange)="setCycle('on', $event)"
+        />
+        <div class="andes-recurrence-picker__pair">
+          <span
+            class="andes-recurrence-picker__label andes-recurrence-picker__label--inline"
+            [id]="idFor('off')"
+            >{{ text().daysOff }}</span
+          >
+          <andes-input-number
+            class="andes-recurrence-picker__number"
+            [aria-labelledby]="idFor('off')"
+            [min]="0"
+            [max]="3660"
+            [precision]="0"
+            [size]="resolvedSize()"
+            [disabled]="!interactive()"
+            [value]="cycleOff()"
+            (valueChange)="setCycle('off', $event)"
+          />
+        </div>
+      </div>
+      } @else if (choice() !== 'none' && choice() !== 'weekday') {
+      <div class="andes-recurrence-picker__row">
+        <span class="andes-recurrence-picker__label" [id]="idFor('interval')"
+          >{{ text().interval }}</span
+        >
+        <andes-input-number
+          class="andes-recurrence-picker__number"
+          [aria-labelledby]="idFor('interval')"
+          [min]="1"
+          [max]="999"
+          [precision]="0"
+          [size]="resolvedSize()"
+          [disabled]="!interactive()"
+          [value]="interval()"
+          (valueChange)="setInterval($event)"
+        />
+        <span class="andes-recurrence-picker__unit">{{ unit() }}</span>
+      </div>
+      } @if (showWeekdays()) {
+      <div
+        class="andes-recurrence-picker__row andes-recurrence-picker__row--wrap"
+      >
+        <span class="andes-recurrence-picker__label" [id]="idFor('weekdays')"
+          >{{ text().weekdays }}</span
+        >
+        <andes-toggle-group
+          class="andes-recurrence-picker__weekdays"
+          type="multiple"
+          variant="outline"
+          [aria-labelledby]="idFor('weekdays')"
+          [minCount]="1"
+          [size]="resolvedSize()"
+          [disabled]="!interactive()"
+          [value]="selectedWeekdays()"
+          (valueChange)="setWeekdays($event)"
+        >
+          @for (day of weekdayButtons(); track day.weekday) {
+          <andes-toggle [value]="day.weekday" [aria-label]="day.name"
+            >{{ day.short }}</andes-toggle
+          >
+          }
+        </andes-toggle-group>
+      </div>
+      } @if (choice() === 'monthly') {
+      <div
+        class="andes-recurrence-picker__row andes-recurrence-picker__row--wrap"
+      >
+        <span class="andes-recurrence-picker__label" [id]="idFor('pattern')"
+          >{{ text().monthlyPattern }}</span
+        >
+        <andes-radio-group
+          [aria-labelledby]="idFor('pattern')"
+          [size]="resolvedSize()"
+          [disabled]="!interactive()"
+          [value]="monthlyPattern()"
+          (valueChange)="setMonthlyPattern($event)"
+        >
+          @for (option of monthlyOptions(); track option.value) {
+          <andes-radio [value]="option.value">{{ option.label }}</andes-radio>
+          }
+        </andes-radio-group>
+      </div>
+      } @if (choice() === 'yearly') {
+      <div class="andes-recurrence-picker__row">
+        <span class="andes-recurrence-picker__label" [id]="idFor('month')"
+          >{{ text().month }}</span
+        >
+        <andes-select
+          class="andes-recurrence-picker__control"
+          [aria-labelledby]="idFor('month')"
+          [options]="months()"
+          [value]="yearlyMonth()"
+          [size]="resolvedSize()"
+          [disabled]="!interactive()"
+          (valueChange)="setYearlyMonth($event)"
+        />
+        <div class="andes-recurrence-picker__pair">
+          <span
+            class="andes-recurrence-picker__label andes-recurrence-picker__label--inline"
+            [id]="idFor('day')"
+            >{{ text().day }}</span
+          >
+          <andes-input-number
+            class="andes-recurrence-picker__number"
+            [aria-labelledby]="idFor('day')"
+            [min]="1"
+            [max]="31"
+            [precision]="0"
+            [size]="resolvedSize()"
+            [disabled]="!interactive()"
+            [value]="yearlyDay()"
+            (valueChange)="setYearlyDay($event)"
+          />
+        </div>
+      </div>
+      }
+    </div>
+    } @if (shown().time) {
+    <div class="andes-recurrence-picker__section" data-section="time">
+      @if (sectioned()) {
+      <h3 class="andes-recurrence-picker__heading">{{ text().timeSection }}</h3>
+      }
+      <andes-recurrence-time-fields
+        [(time)]="time"
+        [labels]="text()"
+        [idPrefix]="idFor('time')"
+        [timeOptions]="timeOptions()"
+        [locale]="locale()"
+        [size]="resolvedSize()"
+        [disabled]="!interactive()"
+      />
+    </div>
+    } @if (shown().validity) {
+    <div class="andes-recurrence-picker__section" data-section="validity">
+      @if (sectioned()) {
+      <h3 class="andes-recurrence-picker__heading">
+        {{ text().validitySection }}
+      </h3>
+      } @if (startEditable()) {
+      <div class="andes-recurrence-picker__row">
+        <span class="andes-recurrence-picker__label" [id]="idFor('start')"
+          >{{ text().startsOn }}</span
+        >
+        <andes-date-picker
+          class="andes-recurrence-picker__control"
+          [aria-labelledby]="idFor('start')"
+          [value]="startDate()"
+          [locale]="locale()"
+          [weekStartsOn]="firstDay()"
+          [size]="resolvedSize()"
+          [allowClear]="false"
+          [disabled]="!interactive()"
+          (valueChange)="setStart($event)"
+        />
+      </div>
+      } @if (showEnd()) {
+      <div
+        class="andes-recurrence-picker__row andes-recurrence-picker__row--wrap"
+      >
+        <span class="andes-recurrence-picker__label" [id]="idFor('ends')"
+          >{{ text().ends }}</span
+        >
+        <andes-radio-group
+          orientation="horizontal"
+          [aria-labelledby]="idFor('ends')"
+          [size]="resolvedSize()"
+          [disabled]="!interactive()"
+          [value]="endKind()"
+          (valueChange)="setEnd($event)"
+        >
+          <andes-radio value="never">{{ text().endsNever }}</andes-radio>
+          @if (canEndOn()) {
+          <andes-radio value="until">{{ text().endsOnDate }}</andes-radio>
+          } @if (canEndAfter()) {
+          <andes-radio value="count">{{ text().endsAfter }}</andes-radio>
+          }
+        </andes-radio-group>
+      </div>
+      @if (endKind() === 'until') {
+      <div class="andes-recurrence-picker__row">
+        <span class="andes-recurrence-picker__label" [id]="idFor('until')"
+          >{{ text().endDate }}</span
+        >
+        <andes-date-picker
+          class="andes-recurrence-picker__control"
+          [aria-labelledby]="idFor('until')"
+          [value]="untilDate()"
+          [min]="startDate()"
+          [locale]="locale()"
+          [weekStartsOn]="firstDay()"
+          [size]="resolvedSize()"
+          [allowClear]="false"
+          [status]="untilBeforeStart() ? 'error' : null"
+          [disabled]="!interactive()"
+          (valueChange)="setUntil($event)"
+        />
+      </div>
+      @if (untilBeforeStart()) {
+      <p class="andes-recurrence-picker__error" role="alert">
+        {{ text().untilBeforeStart }}
+      </p>
+      } } @else if (endKind() === 'count') {
+      <div class="andes-recurrence-picker__row">
+        <span class="andes-recurrence-picker__label" [id]="idFor('count')"
+          >{{ text().endCount }}</span
+        >
+        <andes-input-number
+          class="andes-recurrence-picker__number"
+          [aria-labelledby]="idFor('count')"
+          [min]="1"
+          [max]="9999"
+          [precision]="0"
+          [size]="resolvedSize()"
+          [disabled]="!interactive()"
+          [value]="count()"
+          (valueChange)="setCount($event)"
+        />
+        <span class="andes-recurrence-picker__unit"
+          >{{ text().occurrences(count()) }}</span
+        >
+      </div>
+      } }
+    </div>
+    } @if (shown().exceptions) {
+    <div class="andes-recurrence-picker__section" data-section="exceptions">
+      @if (sectioned()) {
+      <h3 class="andes-recurrence-picker__heading">
+        {{ text().exceptionsSection }}
+      </h3>
+      }
+
+      <div
+        class="andes-recurrence-picker__row andes-recurrence-picker__row--wrap"
+        data-slot="recurrence-exceptions"
+      >
+        <span class="andes-recurrence-picker__label" [id]="idFor('exceptions')"
+          >{{ text().exceptions }}</span
+        >
+        <div class="andes-recurrence-picker__stack">
+          <andes-date-picker
+            class="andes-recurrence-picker__control"
+            [aria-labelledby]="idFor('exceptions')"
+            [placeholder]="text().addException"
+            [value]="draft()"
+            [locale]="locale()"
+            [weekStartsOn]="firstDay()"
+            [size]="resolvedSize()"
+            [allowClear]="false"
+            [disabled]="!interactive()"
+            (valueChange)="addException($event)"
+          />
+          @if (exceptionDays().length) {
+          <ul
+            class="andes-recurrence-picker__tags"
+            data-slot="recurrence-skipped"
+          >
+            @for (day of exceptionDays(); track day.key) {
+            <li>
+              <andes-tag
+                [closable]="interactive()"
+                [closeAriaLabel]="text().removeException(day.label)"
+                (closed)="removeException(day.key)"
+                >{{ day.label }}</andes-tag
+              >
+            </li>
+            }
+          </ul>
+          }
+        </div>
+      </div>
+    </div>
+    } @if (shown().fields) { @for (group of fieldGroups(); track group.title) {
+    <div class="andes-recurrence-picker__section" data-section="fields">
+      @if (sectioned()) {
+      <h3 class="andes-recurrence-picker__heading">{{ group.title }}</h3>
+      }
+      <andes-recurrence-custom-fields
+        [fields]="group.fields"
+        [(values)]="fieldValues"
+        [idPrefix]="idFor('field' + group.index)"
+        [size]="resolvedSize()"
+        [disabled]="!interactive()"
+      />
+    </div>
+    } }
+  </div>
+  @if (shown().summary || noDates() || showPreview()) {
+  <div
+    class="andes-recurrence-picker__section andes-recurrence-picker__section--result"
+    data-section="summary"
+  >
+    @if (sectioned()) {
+    <h3 class="andes-recurrence-picker__heading">
+      {{ text().summarySection }}
+    </h3>
+    }
+    <div
+      class="andes-recurrence-picker__card"
+      [attr.data-empty]="noDates() ? '' : null"
+      [attr.data-reserve]="choice() !== 'none' ? '' : null"
+    >
+      <ng-icon
+        class="andes-recurrence-picker__card-icon"
+        [name]="noDates() ? 'lucideCalendarX' : 'lucideRepeat'"
+        aria-hidden="true"
+      />
+      <div class="andes-recurrence-picker__card-body">
+        @if (shown().summary) {
+        <p
+          class="andes-recurrence-picker__summary"
+          data-slot="recurrence-summary"
+          role="status"
+          aria-live="polite"
+        >
+          {{ summary() }}
+        </p>
+        } @if (noDates()) {
+        <p class="andes-recurrence-picker__warning" role="status">
+          <strong>{{ text().noOccurrences }}</strong>
+          {{ text().noOccurrencesWhy }}
+        </p>
+        } @else if (showPreview()) {
+        <andes-recurrence-preview
+          [rule]="rule()"
+          [start]="startDate()"
+          [dates]="nextDates()"
+          [hours]="hours()"
+          [views]="previewViews()"
+          [labels]="text()"
+          [nextLabel]="text().next"
+          [idPrefix]="idFor('preview')"
+          [locale]="locale()"
+          [weekStartsOn]="firstDay()"
+        />
+        }
+      </div>
+    </div>
+  </div>
+  }
+</div>

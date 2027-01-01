@@ -1,8 +1,6 @@
 ## Use it for
 
-Repeating a faint text or image over content, or stamping it once (`layout="single"`), to mark it as a draft or confidential, or to show who is viewing it. It deters copying and does not protect the data.
-
-`content` may hold `{name}` placeholders filled from `vars`; pass dates already formatted. The mark is printed and exported to PDF; `[print]="false"` prints the content without it. Under a dark theme set `font.color`, or the default mark is too pale for paper. `tampered` fires after the mark was removed, hidden or restyled and has been put back.
+A faint text or image repeated over content, or stamped once (`layout="single"`), to mark a draft or confidential page or show who is viewing it. It deters copying and does not protect the data. It prints unless `[print]="false"`.
 
 ## Not for
 

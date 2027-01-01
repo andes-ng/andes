@@ -157,6 +157,8 @@ const TEMPLATES: Record<string, string> = {
   skeleton: `<andes-skeleton /><andes-skeleton-avatar /><andes-skeleton-button /><andes-skeleton-image />
     <andes-skeleton-input /><andes-skeleton-node /><andes-skeleton-text />`,
   slider: `<andes-slider aria-label="s" />`,
+  spinner: `<andes-spinner percent="auto" /><andes-spin [minDuration]="500">C</andes-spin>
+    <andes-spin fullscreen [delay]="100" />`,
   splitter: `<andes-splitter><andes-splitter-panel>A</andes-splitter-panel>
     <andes-splitter-panel>B</andes-splitter-panel></andes-splitter>`,
   steps: `<andes-steps><andes-step title="A" /><andes-step title="B" />

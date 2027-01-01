@@ -29,6 +29,8 @@ const ILLUSTRATIONS: readonly string[] = [
   'org-chart/org-chart-export.ts',
   // The connector template's contract: the doc comments show the `<svg:path>` a consumer draws.
   'org-chart/org-chart-templates.ts',
+  // The determinate gauge of Spinner: an arc computed from the percentage, not an icon.
+  'spinner/spinner.html',
   // The ring and dashboard gauge of Progress: arcs computed from the value, not an icon.
   'progress/progress.html',
 ];

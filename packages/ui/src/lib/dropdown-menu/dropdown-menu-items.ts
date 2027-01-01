@@ -111,6 +111,8 @@ type Kind = 'divider' | 'group' | 'submenu' | 'item';
             [target]="item.target"
             [rel]="item.rel"
             [closeOnSelect]="item.closeOnSelect"
+            [shortcut]="item.shortcut"
+            [confirmLabel]="item.confirmLabel"
           >
             @if (item.icon) {
               <span slot="icon-start" class="andes-dropdown-menu__item-icon">

@@ -31,6 +31,8 @@ const ILLUSTRATIONS: readonly string[] = [
   'org-chart/org-chart-templates.ts',
   // The determinate gauge of Spinner: an arc computed from the percentage, not an icon.
   'spinner/spinner.html',
+  // The ring and dashboard gauge of Progress: arcs computed from the value, not an icon.
+  'progress/progress.html',
 ];
 
 /** What drawing an SVG by hand looks like: in a template, through `Renderer2`, or as a mask. */

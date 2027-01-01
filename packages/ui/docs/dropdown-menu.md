@@ -58,6 +58,19 @@ Read the page of each part you write.
 
 ## Also exported
 
+- `AndesDropdownMenuLevel`: The one thing every level of the menu tree - the root panel, and each submenu's panel - has in common: it can have at most one open child submenu, and it contributes its key to its descendants' `keyPath`.
+  - `childOpened(child: AndesDropdownMenuSubmenuRef): void`: Records `child` as this level's open submenu, closing any other one first.
+  - `childClosed(child: AndesDropdownMenuSubmenuRef): void`: Clears `child` as this level's open submenu, if it still is.
+  - `keyPath(): readonly string[]`: Keys from this level up to the root, innermost first.
+- `AndesDropdownMenuRoot`: The contract every sub-part (trigger, items, submenus, panels) relies on, provided by `AndesDropdownMenu` (and `AndesDropdownButton`, which is one).
+  - `isKeySelected(key: string): boolean`: Whether `key` is currently selected.
+  - `activateItem(activation: AndesDropdownMenuActivation): void`: Called by every activatable item. Emits the click/select events and closes if asked.
+  - `submenuTriggerClicked(click: AndesDropdownMenuSubmenuClickEvent): void`: Called by a submenu trigger row on click.
+  - `hide(source: AndesDropdownMenuOpenChangeSource): void`: Closes the menu (and every open submenu).
+  - `pointerEntered(): void`: The pointer entered the trigger or any of the menu's panels.
+  - `pointerLeft(): void`: The pointer left the trigger or one of the menu's panels.
+  - `radioGroupValue(name: string): Signal<unknown>`: Current value of the named radio group.
+  - `setRadioGroupValue(name: string, value: unknown): void`: Selects `value` within the named radio group.
 - `isAndesDropdownMenuSubmenu(def: AndesDropdownMenuItemDef): def is AndesDropdownMenuSubmenuOption`: Narrows an `items` entry to a submenu: explicit `type: 'submenu'`, or implied by `children`.
 
 ## Tokens it reads

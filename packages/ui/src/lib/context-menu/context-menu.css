@@ -1,0 +1,59 @@
+/*
+ * The panel is the dropdown menu's; this sheet holds only what a menu opened at a point
+ * does differently. The class is on an element of this component's own template, so
+ * emulated encapsulation scopes every rule to context menus.
+ */
+
+/* A status row is disabled so it cannot be run, but it is there to be read. */
+.andes-context-menu__status[data-disabled] {
+  cursor: default;
+  opacity: 1;
+  color: var(--andes-color-muted-foreground);
+}
+
+@keyframes andes-context-menu-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/*
+ * The menu grows out of the corner that sits on the pointer (the component writes it as
+ * `transform-origin`, which follows a flip), instead of drifting as a dropdown does from
+ * its button.
+ */
+@keyframes andes-context-menu-enter {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+@keyframes andes-context-menu-exit {
+  to {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .andes-context-menu__spinner {
+    animation: andes-context-menu-spin var(--andes-motion-duration-cycle, 1s)
+      linear infinite;
+  }
+
+  .andes-context-menu__content[data-state='open'] {
+    animation: andes-context-menu-enter var(--andes-motion-duration-mid, 150ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .andes-context-menu__content[data-andes-closing] {
+    animation: andes-context-menu-exit var(--andes-motion-duration-fast, 120ms)
+      var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1)) forwards;
+  }
+
+  /* Opened from the keyboard: nothing to grow from, and no wait between key and menu. */
+  .andes-context-menu__content[data-instant][data-state] {
+    animation: none;
+  }
+}

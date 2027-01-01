@@ -1526,6 +1526,19 @@ describe('AndesCard collapsible', () => {
   });
 });
 
+describe('AndesCard sizing', () => {
+  it('counts its border inside the width it is given, so it never overflows', () => {
+    const css = readFileSync(
+      join(process.cwd(), 'packages/ui/src/lib/card/card.css'),
+      'utf8',
+    );
+
+    expect(declaredValue(css, ':host(.andes-card)', 'box-sizing')).toBe(
+      'border-box',
+    );
+  });
+});
+
 describe('AndesCard loading to content', () => {
   @Component({
     imports: [AndesCard, AndesCardContent],

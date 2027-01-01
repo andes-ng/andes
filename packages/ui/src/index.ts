@@ -11,7 +11,7 @@ export * from './lib/accordion';
 
 export * from './lib/alert';
 
-// @slot anchor
+export * from './lib/anchor';
 
 // @slot aspect-ratio
 
@@ -25,7 +25,7 @@ export * from './lib/button';
 
 export * from './lib/calendar';
 
-// @slot card
+export * from './lib/card';
 
 export * from './lib/carousel';
 
@@ -33,15 +33,15 @@ export * from './lib/cascader';
 
 export * from './lib/checkbox';
 
-// @slot collapsible
+export * from './lib/collapsible';
 
 export * from './lib/color-picker';
 
 export * from './lib/combobox';
 
-// @slot command
+export * from './lib/command';
 
-// @slot context-menu
+export * from './lib/context-menu';
 
 export * from './lib/date-picker';
 
@@ -51,7 +51,7 @@ export * from './lib/dialog';
 
 export * from './lib/divider';
 
-// @slot drawer
+export * from './lib/drawer';
 
 export * from './lib/dropdown-menu';
 
@@ -65,7 +65,7 @@ export * from './lib/form-field';
 
 // @slot grid
 
-// @slot hover-card
+export * from './lib/hover-card';
 
 export * from './lib/image';
 
@@ -73,7 +73,7 @@ export * from './lib/input';
 
 export * from './lib/input-number';
 
-// @slot kbd
+export * from './lib/kbd';
 
 // @slot layout
 
@@ -99,7 +99,7 @@ export * from './lib/popconfirm';
 
 export * from './lib/popover';
 
-// @slot progress
+export * from './lib/progress';
 
 export * from './lib/qr-code';
 
@@ -109,13 +109,13 @@ export * from './lib/rate';
 
 // @slot result
 
-// @slot scroll-area
+export * from './lib/scroll-area';
 
 export * from './lib/segmented';
 
 export * from './lib/select';
 
-// @slot sheet
+export * from './lib/sheet';
 
 export * from './lib/skeleton';
 
@@ -123,9 +123,9 @@ export * from './lib/slider';
 
 // @slot space
 
-// @slot spinner
+export * from './lib/spinner';
 
-// @slot splitter
+export * from './lib/splitter';
 
 // @slot statistic
 
@@ -157,8 +157,8 @@ export * from './lib/tree';
 
 export * from './lib/tree-select';
 
-// @slot typography
+export * from './lib/typography';
 
 export * from './lib/upload';
 
-// @slot watermark
+export * from './lib/watermark';

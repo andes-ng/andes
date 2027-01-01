@@ -1,0 +1,50 @@
+:host {
+  display: inline;
+}
+
+:host ::ng-deep .andes-link {
+  color: var(--andes-color-primary-text, var(--andes-color-primary));
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: var(--andes-radius-sm);
+  transition: color var(--andes-motion-duration-mid, 150ms) ease;
+}
+
+@media (hover: hover) {
+  :host ::ng-deep .andes-link:hover {
+    color: var(--andes-color-primary-hover, var(--andes-color-primary));
+    text-decoration: underline;
+    text-underline-offset: var(--_andes-typography-underline-offset);
+  }
+}
+
+:host ::ng-deep .andes-link:focus-visible {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-2, 2px);
+}
+
+/* A semantic type replaces the link colour with the type's colour. */
+:host([data-type]) ::ng-deep .andes-link {
+  color: inherit;
+}
+
+:host([data-disabled]) ::ng-deep .andes-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.andes-link__external {
+  display: inline-flex;
+  inline-size: var(--andes-em-0-875, 0.875em);
+  block-size: var(--andes-em-0-875, 0.875em);
+  margin-inline-start: var(--andes-size-0-75, 0.1875rem);
+  vertical-align: calc(-1 * var(--andes-em-0-125, 0.125em));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host ::ng-deep .andes-link {
+    transition: none;
+  }
+}

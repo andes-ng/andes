@@ -120,6 +120,7 @@ type AndesKeyPlatformInput = AndesKeyPlatform | 'auto';
 ## Also exported
 
 - `andesDetectKeyPlatform(navigator?: { readonly platform?: string | undefined; readonly userAgent?: string | undefined; readonly userAgentData?: { readonly platform?: string | undefined; } | undefined; } | undefined): AndesKeyPlatform`: Best-effort platform guess from a `navigator`; `windows` without one (server rendering). The caller hands it over from its own document: `element.ownerDocument.defaultView?.navigator`.
+- `andesIsTextEntry(event: KeyboardEvent): boolean`: Whether the key was pressed where it writes or picks text, shadow roots included.
 - `andesKbdSeparatorText(separator: AndesKbdSeparator): string`
 - `andesKeyInfo(key: string, platform?: AndesKeyPlatformInput | undefined): AndesKeyInfo`: Resolves a key name to the glyph or label a user of `platform` expects on the key cap.
 - `andesKeySymbol(key: string, platform?: AndesKeyPlatformInput | undefined): string`: The text for one key on `platform`, e.g. `andesKeySymbol('Mod', 'mac')` is `'⌘'` and `andesKeySymbol('Mod', 'windows')` is `'Ctrl'`. See {@link andesKeyInfo}.

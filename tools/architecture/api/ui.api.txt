@@ -3976,6 +3976,7 @@ function andesIsSafeCssValue
 function andesIsSafeImageUrl
 function andesIsSafeUrl
 function andesIsTemplateTruthy
+function andesIsTextEntry
 function andesIsTreeDescendantOrSelf
 class AndesKbd
   .key
@@ -7164,6 +7165,7 @@ class AndesSidebarMenuButton
   .active
   .ariaLabel
   .disabled
+  .expanded
   .href
   .size
   .target
@@ -7172,7 +7174,10 @@ class AndesSidebarMenuButton
 type AndesSidebarMenuButtonSize
 type AndesSidebarMenuButtonVariant
 class AndesSidebarMenuItem
+  .expanded
+  .subId
 class AndesSidebarMenuSub
+  .id
 type AndesSidebarMode
 class AndesSidebarProvider
   .collapsible

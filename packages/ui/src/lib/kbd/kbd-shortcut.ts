@@ -13,20 +13,10 @@ import {
   canonicalKey,
   type AndesKeyPlatformInput,
 } from './kbd-key';
+import { andesIsTextEntry } from './kbd-text-entry';
 
 /** How long the next key of a sequence may take. */
 const SEQUENCE_TIMEOUT_MS = 1000;
-
-/** Where a key is text, or typeahead, and therefore not a command. */
-const TEXT_ENTRY = [
-  'textarea',
-  'select',
-  'input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"])',
-  '[contenteditable]:not([contenteditable="false"])',
-  '[role="textbox"]',
-  '[role="searchbox"]',
-  '[role="combobox"]',
-].join(', ');
 
 const DISABLED =
   ':disabled, [disabled], [data-disabled], [aria-disabled="true"]';
@@ -68,7 +58,7 @@ export class AndesShortcut {
     if (
       event.defaultPrevented ||
       this.isDisabled() ||
-      (isTextEntry(event) && !this.runsInFields())
+      (andesIsTextEntry(event) && !this.runsInFields())
     ) {
       this.recent = [];
       return;
@@ -117,13 +107,4 @@ export class AndesShortcut {
       element.querySelector(`:scope > :is(button, a):is(${DISABLED})`) !== null
     );
   }
-}
-
-function isTextEntry(event: KeyboardEvent): boolean {
-  const [target] = event.composedPath();
-  return (
-    !!target &&
-    'closest' in target &&
-    (target as Element).closest(TEXT_ENTRY) !== null
-  );
 }

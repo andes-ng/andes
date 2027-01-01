@@ -1,14 +1,18 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   contentChild,
+  forwardRef,
   inject,
+  signal,
   ViewEncapsulation,
 } from '@angular/core';
 
 import { AndesSidebarProvider } from './sidebar-provider';
 
 let nextLabelId = 0;
+let nextSubId = 0;
 
 /** Top region of a sidebar: a logo, a workspace switcher. Stays visible while the content scrolls. */
 @Component({
@@ -113,9 +117,18 @@ export class AndesSidebarMenu {}
     'data-slot': 'sidebar-menu-item',
   },
 })
-export class AndesSidebarMenuItem {}
+export class AndesSidebarMenuItem {
+  /** @internal Whether the submenu is open; `undefined` when the menu button does not fold it. */
+  readonly expanded = signal<boolean | undefined>(undefined);
+  private readonly sub = contentChild(forwardRef(() => AndesSidebarMenuSub));
+  /** @internal */
+  readonly subId = computed(() => this.sub()?.id ?? null);
+}
 
-/** A nested menu under an item; hidden while the sidebar is collapsed to icons. */
+/**
+ * A nested menu under an item; hidden while the sidebar is collapsed to icons, and while the
+ * item's menu button says it is not `expanded`.
+ */
 @Component({
   selector: 'andes-sidebar-menu-sub',
   template: '<ng-content />',
@@ -125,9 +138,14 @@ export class AndesSidebarMenuItem {}
     class: 'andes-sidebar-menu-sub',
     role: 'list',
     'data-slot': 'sidebar-menu-sub',
+    '[attr.id]': 'id',
+    '[attr.hidden]': 'item?.expanded() === false ? "" : null',
   },
 })
-export class AndesSidebarMenuSub {}
+export class AndesSidebarMenuSub {
+  protected readonly item = inject(AndesSidebarMenuItem, { optional: true });
+  readonly id = `andes-sidebar-menu-sub-${nextSubId++}`;
+}
 
 /** A count or tag at the end of a menu button; hidden while the sidebar is collapsed to icons. */
 @Component({

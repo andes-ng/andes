@@ -176,6 +176,22 @@ describe('classic layout', () => {
     });
   });
 
+  describe('dark sider', () => {
+    it('gives the dark theme to what it holds, so library pieces stay readable', () => {
+      const fixture = TestBed.createComponent(Host);
+      fixture.componentInstance.theme.set('dark');
+      fixture.detectChanges();
+      const sider = fixture.nativeElement.querySelector(
+        'andes-layout-sider',
+      ) as HTMLElement;
+      expect(sider.getAttribute('data-andes-theme')).toBe('dark');
+
+      fixture.componentInstance.theme.set('light');
+      fixture.detectChanges();
+      expect(sider.hasAttribute('data-andes-theme')).toBe(false);
+    });
+  });
+
   describe('header and footer', () => {
     it('are static unless told otherwise', () => {
       const { q } = create();
@@ -360,6 +376,31 @@ describe('classic layout', () => {
         expect(host.breaks).toEqual([true, false]);
       });
 
+      it('keeps a sider that starts collapsed on a wide viewport collapsed', () => {
+        stubWidth(1400);
+        const fixture = TestBed.createComponent(Host);
+        fixture.componentInstance.breakpoint.set('md');
+        fixture.componentInstance.collapsed.set(true);
+        fixture.detectChanges();
+
+        expect(fixture.componentInstance.collapsed()).toBe(true);
+        expect(fixture.componentInstance.breaks).toEqual([]);
+      });
+
+      it('is no longer broken once the breakpoint is removed', () => {
+        stubWidth(500);
+        const fixture = TestBed.createComponent(Host);
+        fixture.componentInstance.breakpoint.set('md');
+        fixture.detectChanges();
+        fixture.componentInstance.breakpoint.set(undefined);
+        fixture.detectChanges();
+        const sider = fixture.nativeElement.querySelector(
+          'andes-layout-sider',
+        ) as HTMLElement;
+
+        expect(sider.hasAttribute('data-broken')).toBe(false);
+      });
+
       it('does nothing while the viewport is wide, and still lets the user toggle', () => {
         stubWidth(1400);
         const fixture = TestBed.createComponent(Host);
@@ -397,6 +438,19 @@ describe('classic layout', () => {
         fixture.detectChanges();
         expect(list.listenerCount).toBe(0);
       });
+    });
+  });
+
+  describe('fixed header stylesheet', () => {
+    it('keeps the pinned bar as tall as the header, not as the viewport', () => {
+      const header = readFileSync(
+        join(process.cwd(), 'packages/ui/src/lib/layout/layout-header.css'),
+        'utf8',
+      );
+
+      expect(header.replace(/\s+/g, '')).toMatch(
+        /:host\(\[data-position='fixed'\]\)\.bar\{[^}]*height:inherit;/,
+      );
     });
   });
 

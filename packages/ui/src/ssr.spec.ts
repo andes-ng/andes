@@ -146,7 +146,7 @@ const TEMPLATES: Record<string, string> = {
     <andes-layout-footer>F</andes-layout-footer></andes-layout>
     <andes-sidebar-provider><andes-sidebar><andes-sidebar-header>H</andes-sidebar-header>
     <andes-sidebar-content><andes-sidebar-group><andes-sidebar-group-label>G</andes-sidebar-group-label>
-    <andes-sidebar-menu><andes-sidebar-menu-item><andes-sidebar-menu-button>B</andes-sidebar-menu-button>
+    <andes-sidebar-menu><andes-sidebar-menu-item><andes-sidebar-menu-button [expanded]="false" tooltip="t">B</andes-sidebar-menu-button>
     <andes-sidebar-menu-badge>1</andes-sidebar-menu-badge><andes-sidebar-menu-sub>S</andes-sidebar-menu-sub>
     </andes-sidebar-menu-item></andes-sidebar-menu></andes-sidebar-group></andes-sidebar-content>
     <andes-sidebar-separator /><andes-sidebar-footer>F</andes-sidebar-footer></andes-sidebar>

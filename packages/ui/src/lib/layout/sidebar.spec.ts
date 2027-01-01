@@ -205,6 +205,17 @@ function press(
   return event;
 }
 
+/** A click whose navigation the test cancels: this DOM cannot follow links. */
+function click(element: HTMLElement, init: MouseEventInit) {
+  const event = new MouseEvent('click', {
+    bubbles: true,
+    cancelable: true,
+    ...init,
+  });
+  element.addEventListener('click', (e) => e.preventDefault(), { once: true });
+  element.dispatchEvent(event);
+}
+
 describe('sidebar provider', () => {
   it('starts open and mirrors its state in attributes', () => {
     const { provider, sidebar } = create();
@@ -273,6 +284,21 @@ describe('sidebar provider', () => {
       press('b', { ctrlKey: true, altKey: true });
       await settle(fixture);
       expect(host.open()).toBe(true);
+    });
+
+    it('leaves the keys to a text field, where they edit the text', async () => {
+      const { fixture, host, q } = create();
+      const rich = document.createElement('div');
+      rich.setAttribute('contenteditable', 'true');
+      q('main').append(rich);
+
+      const inField = press('b', { ctrlKey: true }, q('#search'));
+      const inRich = press('b', { metaKey: true }, rich);
+      await settle(fixture);
+
+      expect(host.open()).toBe(true);
+      expect(inField.defaultPrevented).toBe(false);
+      expect(inRich.defaultPrevented).toBe(false);
     });
 
     it('can be changed or turned off', async () => {
@@ -477,6 +503,30 @@ describe('mobile overlay', () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it('closes when a link of the menu is followed', async () => {
+    const { fixture, host, q } = create({ mobile: true });
+    host.openMobile.set(true);
+    await settle(fixture);
+
+    click(q('#home a'), {});
+    await settle(fixture);
+
+    expect(host.openMobile()).toBe(false);
+  });
+
+  it('stays open for a button, and for a link opened in a new tab', async () => {
+    const { fixture, host, q } = create({ mobile: true });
+    host.openMobile.set(true);
+    await settle(fixture);
+
+    click(q('#orders button'), {});
+    click(q('#home a'), { ctrlKey: true });
+    click(q('#home a'), { metaKey: true });
+    await settle(fixture);
+
+    expect(host.openMobile()).toBe(true);
+  });
+
   it('closes when the scrim is clicked', async () => {
     const { fixture, host, q } = create({ mobile: true });
     host.openMobile.set(true);
@@ -582,59 +632,47 @@ describe('menu button', () => {
   });
 
   describe('tooltip', () => {
-    const hover = (el: HTMLElement) =>
-      el.dispatchEvent(new Event('pointerenter', { bubbles: false }));
+    const pointer = (el: Element, type: string) =>
+      el.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse' }));
+    const tip = () => document.querySelector('[role="tooltip"]');
 
-    it('shows next to the icon while collapsed to icons, and hides on leave', async () => {
-      const { fixture, host, q } = create();
-      host.open.set(false);
+    async function collapsed() {
+      const view = create();
+      view.host.open.set(false);
+      await settle(view.fixture);
+      return view;
+    }
+
+    async function hover(fixture: ComponentFixture<unknown>, el: Element) {
+      pointer(el, 'pointerenter');
+      await new Promise((resolve) => setTimeout(resolve));
       await settle(fixture);
+    }
+
+    it('names the icon while collapsed to icons', async () => {
+      const { fixture, q } = await collapsed();
       const control = q('#orders .andes-sidebar-menu-button__control');
-      hover(control);
-      await settle(fixture);
-      const tip = q('#orders .andes-sidebar-menu-button__tip');
-      expect(tip.getAttribute('role')).toBe('tooltip');
-      expect(tip.textContent).toBe('Orders');
-      expect(control.getAttribute('aria-describedby')).toBe(tip.id);
 
-      control.dispatchEvent(new Event('pointerleave'));
-      await settle(fixture);
-      expect(q('#orders .andes-sidebar-menu-button__tip')).toBeNull();
-      expect(control.hasAttribute('aria-describedby')).toBe(false);
-    });
+      await hover(fixture, control);
 
-    it('hides on Escape and on press', async () => {
-      const { fixture, host, q } = create();
-      host.open.set(false);
-      await settle(fixture);
-      const control = q('#orders .andes-sidebar-menu-button__control');
-      hover(control);
-      await settle(fixture);
-      press('Escape', {}, control);
-      await settle(fixture);
-      expect(q('#orders .andes-sidebar-menu-button__tip')).toBeNull();
-
-      hover(control);
-      await settle(fixture);
-      control.dispatchEvent(new Event('pointerdown'));
-      await settle(fixture);
-      expect(q('#orders .andes-sidebar-menu-button__tip')).toBeNull();
+      expect(tip()?.textContent?.trim()).toBe('Orders');
+      expect(control.getAttribute('aria-describedby')).toBe(tip()?.id);
     });
 
     it('does not show while the labels are visible', async () => {
       const { fixture, q } = create();
-      hover(q('#orders .andes-sidebar-menu-button__control'));
-      await settle(fixture);
-      expect(q('.andes-sidebar-menu-button__tip')).toBeNull();
+
+      await hover(fixture, q('#orders .andes-sidebar-menu-button__control'));
+
+      expect(tip()).toBeNull();
     });
 
     it('does not show for a button without tooltip text', async () => {
-      const { fixture, host, q } = create();
-      host.open.set(false);
-      await settle(fixture);
-      hover(q('#plain .andes-sidebar-menu-button__control'));
-      await settle(fixture);
-      expect(q('#plain .andes-sidebar-menu-button__tip')).toBeNull();
+      const { fixture, q } = await collapsed();
+
+      await hover(fixture, q('#plain .andes-sidebar-menu-button__control'));
+
+      expect(tip()).toBeNull();
     });
   });
 });
@@ -714,6 +752,18 @@ describe('sidebar stylesheet contract', () => {
     );
     expect(flat).toContain(
       "[data-mode='offcanvas'] .andes-sidebar__gap { width: 0;",
+    );
+  });
+
+  it('holds the page still behind an open overlay, unless it is contained', () => {
+    expect(css.replace(/\s+/g, '')).toContain(
+      ':root:has(.andes-sidebar-provider:not([data-contained]).andes-sidebar__overlay[data-open]){overflow:hidden;}',
+    );
+  });
+
+  it('puts an end-side sidebar at the end wherever it is written', () => {
+    expect(css.replace(/\s+/g, '')).toContain(
+      ".andes-sidebar[data-side='end']{order:1;}",
     );
   });
 

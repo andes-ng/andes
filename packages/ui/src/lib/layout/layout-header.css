@@ -28,6 +28,8 @@
 :host([data-position='fixed']) .bar {
   position: fixed;
   top: 0;
+  /* A pinned box measures 100% against the viewport, so the bar takes the header's own height. */
+  height: inherit;
   inset-inline: var(--andes-layout-fixed-offset-start, 0) 0;
   z-index: var(--andes-layout-z-index, var(--andes-z-index-stack-front, 100));
 }

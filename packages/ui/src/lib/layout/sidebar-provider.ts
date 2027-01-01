@@ -16,6 +16,7 @@ import {
   DOCUMENT,
 } from '@angular/core';
 
+import { andesIsTextEntry } from '../kbd';
 import { toCssLength } from './layout-sizes';
 
 /** Whether the sidebar is open (`expanded`) or closed (`collapsed`). */
@@ -35,7 +36,7 @@ let nextProviderId = 0;
  *
  * - `open` is the two-way desktop state; `storageKey` persists it in `localStorage`.
  * - `Mod+B` (Ctrl or Cmd) toggles the sidebar; change the key with `shortcut`, or set it to an
- *   empty string to turn it off.
+ *   empty string to turn it off. It is left alone while typing in a text field.
  * - Below `mobileBreakpoint` the sidebar becomes an overlay controlled by `openMobile`.
  * - `contained` keeps everything inside the provider's own box instead of the viewport - for a
  *   demo or an embedded preview. Give it a height.
@@ -193,6 +194,7 @@ export class AndesSidebarProvider implements OnInit {
     if (
       !key ||
       event.defaultPrevented ||
+      andesIsTextEntry(event) ||
       event.altKey ||
       event.shiftKey ||
       !(event.metaKey || event.ctrlKey) ||

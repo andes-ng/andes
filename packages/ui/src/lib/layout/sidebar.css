@@ -27,21 +27,7 @@
   --andes-sidebar-page-foreground: var(--andes-color-foreground, #0f172a);
   --andes-sidebar-focus-ring: var(--andes-color-focus-ring, #2563eb);
   --andes-sidebar-scrim: var(--andes-color-overlay, rgb(15 23 42 / 45%));
-  --andes-sidebar-popover: var(--andes-color-popover, #ffffff);
-  --andes-sidebar-popover-foreground: var(
-    --andes-color-popover-foreground,
-    #0f172a
-  );
   --andes-sidebar-trigger-hover: var(--andes-color-accent, #f3f4f6);
-  --andes-sidebar-shadow-sm: var(
-    --andes-shadow-sm,
-    0 var(--andes-px-1, 1px) var(--andes-px-2, 2px) rgb(15 23 42 / 8%)
-  );
-  --andes-sidebar-shadow-md: var(
-    --andes-shadow-md,
-    0 var(--andes-px-4, 4px) var(--andes-px-12, 12px)
-      color-mix(in srgb, var(--andes-swatch-0f172a, #0f172a) 12%, transparent)
-  );
   --_dur: var(--andes-motion-duration-slow, 200ms);
   --_ease: var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
 
@@ -66,6 +52,11 @@
 .andes-sidebar {
   display: block;
   flex: none;
+}
+
+/* The placeholder has to sit on the side the panel is pinned to, whatever the markup order. */
+.andes-sidebar[data-side='end'] {
+  order: 1;
 }
 
 /* --- Desktop: an in-flow placeholder plus a pinned panel that move in step ------------------ */
@@ -167,7 +158,7 @@
 .andes-sidebar[data-variant='floating'] .andes-sidebar__inner {
   border: var(--andes-px-1, 1px) solid var(--_border);
   border-radius: var(--andes-radius-lg, 0.5rem);
-  box-shadow: var(--andes-sidebar-shadow-sm);
+  box-shadow: var(--andes-shadow-sm);
 }
 
 .andes-sidebar[data-variant='inset'] .andes-sidebar__inner {
@@ -224,6 +215,14 @@
   transition-duration: var(--_dur), var(--_dur), 0s;
   transition-delay: 0s, 0s, var(--_dur);
   transition-timing-function: var(--_ease), var(--_ease), linear;
+}
+
+/* The overlay is modal: the page behind it does not scroll. */
+:root:has(
+  .andes-sidebar-provider:not([data-contained])
+    .andes-sidebar__overlay[data-open]
+) {
+  overflow: hidden;
 }
 
 .andes-sidebar-provider[data-contained] .andes-sidebar__scrim,
@@ -328,6 +327,7 @@
   border-inline-start: var(--andes-px-1, 1px) solid var(--_border);
 }
 
+.andes-sidebar-menu-sub[hidden],
 .andes-sidebar-provider[data-mode='icon'] .andes-sidebar-menu-sub {
   display: none;
 }
@@ -341,6 +341,11 @@
 .andes-sidebar-menu-button {
   display: block;
   min-width: 0;
+}
+
+/* The tooltip wraps the control, which stays the full width of the item even when disabled. */
+.andes-sidebar-menu-button .andes-sidebar-menu-button__tooltip {
+  display: block;
 }
 
 .andes-sidebar-menu-button__control {
@@ -422,6 +427,29 @@
   text-overflow: ellipsis;
 }
 
+/* The arrow of a button that folds a submenu: at the end, turned down while it is open. */
+.andes-sidebar-menu-button__chevron {
+  display: flex;
+  margin-inline-start: auto;
+  transition: transform var(--andes-motion-duration-mid, 150ms) ease;
+}
+
+.andes-sidebar-menu-badge + .andes-sidebar-menu-button__chevron {
+  margin-inline-start: 0;
+}
+
+.andes-sidebar-menu-button__chevron:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+[aria-expanded='true'] > .andes-sidebar-menu-button__chevron {
+  transform: rotate(90deg);
+}
+
+.andes-sidebar-provider[data-mode='icon'] .andes-sidebar-menu-button__chevron {
+  display: none;
+}
+
 /* Collapsed to icons the control is a 32px square: the icon stays, the label is clipped. */
 .andes-sidebar-provider[data-mode='icon'] .andes-sidebar-menu-button__control {
   width: var(--andes-size-8, 2rem);
@@ -447,35 +475,6 @@
 
 .andes-sidebar-provider[data-mode='icon'] .andes-sidebar-menu-badge {
   display: none;
-}
-
-.andes-sidebar-menu-button__tip {
-  position: fixed;
-  z-index: var(--andes-z-index-tooltip, 1070);
-  padding: 0 var(--andes-size-2, 0.5rem);
-  border: var(--andes-px-1, 1px) solid var(--_border);
-  border-radius: var(--andes-radius-md, 0.375rem);
-  background: var(--andes-sidebar-popover);
-  color: var(--andes-sidebar-popover-foreground);
-  box-shadow: var(--andes-sidebar-shadow-md);
-  font-family: var(--andes-font-family), sans-serif;
-  font-size: var(--andes-size-3, 0.75rem);
-  line-height: var(--andes-size-5, 1.25rem);
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translateY(-50%);
-  animation: andes-sidebar-tip-in var(--andes-motion-duration-fast, 120ms)
-    ease-out;
-}
-
-.andes-sidebar-menu-button__tip[data-end] {
-  transform: translate(-100%, -50%);
-}
-
-@keyframes andes-sidebar-tip-in {
-  from {
-    opacity: 0;
-  }
 }
 
 .andes-sidebar-trigger {
@@ -536,7 +535,7 @@
 .andes-sidebar-inset[data-variant='inset'] {
   margin: var(--andes-size-2, 0.5rem);
   border-radius: var(--andes-radius-xl, 0.75rem);
-  box-shadow: var(--andes-sidebar-shadow-sm);
+  box-shadow: var(--andes-shadow-sm);
 }
 
 /* The sidebar's own padding already leaves the gap on its side, unless it is out of view. */
@@ -558,11 +557,8 @@
   .andes-sidebar__overlay,
   .andes-sidebar__scrim,
   .andes-sidebar-group-label,
-  .andes-sidebar-menu-button__control {
+  .andes-sidebar-menu-button__control,
+  .andes-sidebar-menu-button__chevron {
     transition: none;
-  }
-
-  .andes-sidebar-menu-button__tip {
-    animation: none;
   }
 }

@@ -60,6 +60,8 @@ let nextSiderId = 0;
     '[attr.data-zero]': 'collapsed() && zeroCollapsed() ? "" : null',
     '[attr.data-side]': 'side()',
     '[attr.data-theme]': 'theme()',
+    // The tokens theme whatever sits under this attribute, so pieces inside a dark sider follow it.
+    '[attr.data-andes-theme]': 'theme() === "dark" ? "dark" : null',
     '[attr.data-position]': 'position()',
     '[style.--andes-layout-sider-current-width]': 'currentWidth()',
   },
@@ -135,22 +137,23 @@ export class AndesLayoutSider {
     effect((onCleanup) => {
       const breakpoint = this.breakpoint();
       const view = this.document.defaultView;
-      if (
-        !breakpoint ||
-        !this.isBrowser ||
-        typeof view?.matchMedia !== 'function'
-      ) {
+      if (!breakpoint) {
+        this.broken.set(false);
+        return;
+      }
+      if (!this.isBrowser || typeof view?.matchMedia !== 'function') {
         return;
       }
       const list = view.matchMedia(belowBreakpointQuery(breakpoint));
       const apply = (matches: boolean) =>
         untracked(() => {
-          const changed = this.broken() !== matches;
+          // Only a crossing decides: a sider that starts collapsed on a wide viewport stays so.
+          if (this.broken() === matches) {
+            return;
+          }
           this.broken.set(matches);
           this.collapsed.set(matches);
-          if (changed) {
-            this.breakpointChange.emit(matches);
-          }
+          this.breakpointChange.emit(matches);
         });
       apply(list.matches);
       const listener = (event: MediaQueryListEvent) => apply(event.matches);

@@ -21,3 +21,4 @@ export type {
 export { andesMatchShortcut } from './kbd-match';
 export type { AndesShortcutMatch } from './kbd-match';
 export { AndesShortcut } from './kbd-shortcut';
+export { andesIsTextEntry } from './kbd-text-entry';

@@ -270,7 +270,9 @@ describe('AndesSpin', () => {
 
     it('names the status with the hidden label, or with the visible tip', () => {
       const { fixture, status } = createIndicator();
-      expect(status().textContent?.replace('*', '').trim()).toBe('Loading');
+      expect(
+        status().querySelector('.andes-spin__sr')?.textContent?.trim(),
+      ).toBe('Loading');
 
       fixture.componentInstance.tip.set('Saving');
       fixture.detectChanges();

@@ -98,6 +98,8 @@ const TEMPLATES: Record<string, string> = {
     <andes-collapsible-content collapsedHeight="2rem">C</andes-collapsible-content></andes-collapsible>`,
   colorPicker: `<andes-color-picker /><andes-color-picker-panel />`,
   combobox: `<andes-combobox [items]="['a']" />`,
+  contextMenu: `<andes-context-menu><div andesContextMenuTrigger>area</div>
+    <andes-dropdown-menu-items [items]="[]" /></andes-context-menu>`,
   datePicker: `<andes-date-picker /><andes-date-picker mode="range" />`,
   dialog: `<andes-dialog><andes-dialog-content></andes-dialog-content></andes-dialog>`,
   divider: `<andes-divider>T</andes-divider><andes-separator />`,
@@ -153,6 +155,8 @@ const TEMPLATES: Record<string, string> = {
   skeleton: `<andes-skeleton /><andes-skeleton-avatar /><andes-skeleton-button /><andes-skeleton-image />
     <andes-skeleton-input /><andes-skeleton-node /><andes-skeleton-text />`,
   slider: `<andes-slider aria-label="s" />`,
+  splitter: `<andes-splitter><andes-splitter-panel>A</andes-splitter-panel>
+    <andes-splitter-panel>B</andes-splitter-panel></andes-splitter>`,
   steps: `<andes-steps><andes-step title="A" /><andes-step title="B" />
     <andes-step-panel /></andes-steps>`,
   switchToggle: `<andes-switch aria-label="s" /><andes-toggle aria-label="t">t</andes-toggle>

@@ -132,6 +132,22 @@ describe('AndesDropdownMenu keyboard and focus', () => {
     expect(menus()).toHaveLength(1);
   });
 
+  it('mirrors the submenu arrows when the menu reads right to left', async () => {
+    const { press } = await setup();
+    await press('ArrowDown');
+    // On the parent panel only, as a menu mounted in <body> carries its own direction.
+    // The submenu's panel inherits nothing from it.
+    must(menus()[0] as HTMLElement | undefined, 'menu').dir = 'rtl';
+    await press('End');
+
+    await press('ArrowLeft');
+    expect(focused()).toBe(byId('mail'));
+
+    await press('ArrowRight');
+    expect(focused()).toBe(byId('share'));
+    expect(menus()).toHaveLength(1);
+  });
+
   it('closes on Escape and returns focus to the trigger', async () => {
     const { press } = await setup();
     await press('ArrowDown');

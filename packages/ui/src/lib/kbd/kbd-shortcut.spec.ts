@@ -170,6 +170,18 @@ describe('AndesShortcut', () => {
     expect(count()).toBe(0);
   });
 
+  it('does nothing once its host is out of the document', () => {
+    const host = must(
+      (fixture.nativeElement as HTMLElement).querySelector('andes-button'),
+      'andes-button',
+    );
+    host.remove();
+    const event = press('s', save);
+
+    expect(count()).toBe(0);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it('starts over after each match', () => {
     fixture.componentInstance.shortcut.set('G then G');
     fixture.detectChanges();

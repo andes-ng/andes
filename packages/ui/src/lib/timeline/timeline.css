@@ -1,8 +1,8 @@
 :host {
   display: block;
   font-family: var(--andes-font-family), sans-serif;
-  font-size: var(--andes-text-font-size, 0.875rem);
-  line-height: var(--andes-text-line-height, 1.375rem);
+  font-size: var(--andes-text-font-size);
+  line-height: var(--andes-text-line-height);
   color: var(--andes-color-foreground);
 }
 
@@ -19,29 +19,45 @@
   flex-direction: column-reverse;
 }
 
+/* A row: the entries share three rows (before the axis, the axis, after it) and scroll sideways
+   when they do not fit. */
+:host([data-orientation='horizontal']) .andes-timeline {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(var(--andes-size-36), 1fr);
+  grid-template-rows: auto auto auto;
+  overflow-x: auto;
+}
+
+.andes-timeline:focus-visible {
+  outline: var(--andes-px-2) solid var(--andes-color-ring);
+  outline-offset: var(--andes-px-2);
+}
+
 /* Pending content */
 
 .andes-timeline__ellipsis {
   display: inline-flex;
-  gap: 0.25rem;
+  gap: var(--andes-size-1);
   align-items: center;
-  block-size: 1.375rem;
+  block-size: var(--andes-size-5-5);
 }
 
 .andes-timeline__ellipsis i {
-  inline-size: 0.25rem;
-  block-size: 0.25rem;
-  border-radius: var(--andes-radius-full, 9999px);
-  background-color: var(--andes-color-muted-foreground, #64748b);
-  animation: andes-timeline-ellipsis 1.4s ease-in-out infinite;
+  inline-size: var(--andes-size-1);
+  block-size: var(--andes-size-1);
+  border-radius: var(--andes-radius-full);
+  background-color: var(--andes-color-muted-foreground);
+  animation: andes-timeline-ellipsis var(--andes-motion-duration-1400ms)
+    ease-in-out infinite;
 }
 
 .andes-timeline__ellipsis i:nth-child(2) {
-  animation-delay: 0.2s;
+  animation-delay: var(--andes-motion-duration-slow);
 }
 
 .andes-timeline__ellipsis i:nth-child(3) {
-  animation-delay: 0.4s;
+  animation-delay: var(--andes-motion-duration-400ms);
 }
 
 @keyframes andes-timeline-ellipsis {
@@ -57,9 +73,9 @@
 
 .andes-timeline__sr {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inline-size: var(--andes-px-1);
+  block-size: var(--andes-px-1);
+  margin: calc(-1 * var(--andes-px-1));
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);

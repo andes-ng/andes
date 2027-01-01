@@ -182,6 +182,9 @@ const TEMPLATES: Record<string, string> = {
   tabs: `<andes-tabs value="a"><andes-tabs-list><andes-tabs-trigger value="a">A</andes-tabs-trigger></andes-tabs-list>
     <andes-tabs-content value="a">C</andes-tabs-content></andes-tabs>`,
   tag: `<andes-tag [closable]="true">t</andes-tag>`,
+  timeline: `<andes-timeline orientation="horizontal" pending="P" reverse>
+    <andes-timeline-item label="L" heading="H" icon="x" time="2026-01-01">A</andes-timeline-item>
+    </andes-timeline>`,
   toast: `<andes-toast-viewport />`,
   tree: `<andes-tree [nodes]="[{ key: 'a', title: 'A' }]" /><andes-tree-select [nodes]="[{ key: 'a', title: 'A' }]" />`,
   typography: `<andes-title copyable editable [ellipsis]="true">T</andes-title>

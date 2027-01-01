@@ -8,12 +8,14 @@ import {
   input,
   TemplateRef,
 } from '@angular/core';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLoaderCircle } from '@ng-icons/lucide';
+import { NgIcon } from '@ng-icons/core';
+
+import { AndesSpinner } from '../spinner';
 
 import {
   ANDES_TIMELINE,
   AndesTimelineColor,
+  AndesTimelineConnector,
   AndesTimelineContent,
   AndesTimelineSeverity,
   AndesTimelineSide,
@@ -34,8 +36,7 @@ const SEVERITIES: readonly AndesTimelineSeverity[] = [
  */
 @Component({
   selector: 'andes-timeline-item',
-  viewProviders: [provideIcons({ lucideLoaderCircle })],
-  imports: [NgIcon, NgTemplateOutlet],
+  imports: [AndesSpinner, NgIcon, NgTemplateOutlet],
   templateUrl: './timeline-item.html',
   styleUrl: './timeline-item.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +51,11 @@ const SEVERITIES: readonly AndesTimelineSeverity[] = [
     '[attr.data-last]': 'isLast() ? "" : null',
     '[attr.data-pending]': 'pending() ? "" : null',
     '[attr.data-custom-dot]': 'dot() ? "" : null',
+    '[attr.data-marker]': 'marker()',
+    '[attr.data-connector]': 'resolvedConnector()',
+    '[attr.data-orientation]': 'timeline.orientation()',
+    '[attr.data-sized]': 'timeline.sizedLabels() ? "" : null',
+    '[style.order]': 'order()',
     '[style.--_andes-timeline-color]': 'customColor()',
   },
 })
@@ -60,6 +66,15 @@ export class AndesTimelineItem {
   readonly color = input<AndesTimelineColor | undefined>(undefined);
   /** Replaces the dot (an icon, an avatar, a status glyph). */
   readonly dot = input<TemplateRef<unknown> | undefined>(undefined);
+  /**
+   * A lucide icon name (registered with `provideIcons`), drawn in a round marker tinted with
+   * the entry's colour. `dot` wins over it.
+   */
+  readonly icon = input<string | undefined>(undefined);
+  /** A short bold line above the body. */
+  readonly heading = input<string | undefined>(undefined);
+  /** Overrides the timeline's `connector` for the line that follows this entry. */
+  readonly connector = input<AndesTimelineConnector | undefined>(undefined);
   /** Text or template on the opposite side of the axis, usually a date or an author. */
   readonly label = input<AndesTimelineContent | undefined>(undefined);
   /**
@@ -109,6 +124,30 @@ export class AndesTimelineItem {
       : this.index();
     return visual % 2 === 0 ? 'end' : 'start';
   });
+
+  protected readonly marker = computed(() => {
+    if (this.dot()) {
+      return 'custom';
+    }
+    if (this.pending()) {
+      return 'pending';
+    }
+    return this.icon() ? 'icon' : 'dot';
+  });
+
+  protected readonly resolvedConnector = computed(
+    () => this.connector() ?? this.timeline.connector(),
+  );
+
+  /**
+   * A reversed column is painted by `column-reverse`; a reversed row is placed by grid order, so
+   * the document order, and with it the reading order, stays the same in both.
+   */
+  protected readonly order = computed(() =>
+    this.timeline.reverse() && this.timeline.orientation() === 'horizontal'
+      ? this.timeline.total() - 1 - this.index()
+      : null,
+  );
 
   /** Whether the entry needs the opposite column. */
   readonly hasOpposite = computed(

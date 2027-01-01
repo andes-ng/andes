@@ -13,6 +13,12 @@ export type AndesTimelineVariant = 'outlined' | 'filled';
 
 export type AndesTimelineDensity = 'default' | 'compact';
 
+/** `vertical` stacks the entries down the page; `horizontal` lays them out in one row. */
+export type AndesTimelineOrientation = 'vertical' | 'horizontal';
+
+/** The style of the line that joins one entry to the next. */
+export type AndesTimelineConnector = 'solid' | 'dashed' | 'dotted';
+
 /** Which side of the axis a single entry's content sits on. */
 export type AndesTimelineSide = 'start' | 'end';
 
@@ -43,6 +49,10 @@ export type AndesTimelineLayout = 'start' | 'end' | 'split';
 /** Read-only view of the parent `andes-timeline`, injected by every entry. */
 export interface AndesTimelineContext {
   readonly mode: Signal<AndesTimelineMode>;
+  readonly orientation: Signal<AndesTimelineOrientation>;
+  readonly connector: Signal<AndesTimelineConnector>;
+  /** Whether the entries size their label column from `labelWidth`. */
+  readonly sizedLabels: Signal<boolean>;
   readonly layout: Signal<AndesTimelineLayout>;
   readonly reverse: Signal<boolean>;
   readonly variant: Signal<AndesTimelineVariant>;

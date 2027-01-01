@@ -5,9 +5,8 @@ import { AndesTimeline } from './timeline';
 import { AndesTimelineItem } from './timeline-item';
 
 /*
-  The timeline draws lucide's loader circle through `<ng-icon>` and registers it itself: this
-  test bed never calls `provideIcons`, so an icon whose svg is drawn proves the registration is
-  automatic.
+  The pending marker is the library's spinner: this test bed never calls `provideIcons`, so an
+  icon whose svg is drawn proves the spinner registers its own.
 */
 
 @Component({
@@ -21,15 +20,14 @@ import { AndesTimelineItem } from './timeline-item';
 class Host {}
 
 describe('timeline icons', () => {
-  it("spins lucide's loader circle on the pending marker", () => {
+  it('draws the library spinner on the pending marker', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
 
-    const icons = fixture.nativeElement.querySelectorAll('ng-icon');
+    const spinner = fixture.nativeElement.querySelector(
+      'andes-spinner.andes-timeline-item__spinner',
+    );
 
-    expect(icons).toHaveLength(1);
-    expect(icons[0].getAttribute('name')).toBe('lucideLoaderCircle');
-    expect(icons[0].querySelector('svg')).not.toBeNull();
-    expect(icons[0].classList).toContain('andes-timeline-item__spinner');
+    expect(spinner?.querySelector('ng-icon svg')).not.toBeNull();
   });
 });

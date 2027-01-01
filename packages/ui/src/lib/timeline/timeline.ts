@@ -10,16 +10,19 @@ import {
   TemplateRef,
 } from '@angular/core';
 
+import { AndesScrollTabStop } from '../scroll-tab-stop';
 import { AndesTimelineItem } from './timeline-item';
 import {
   ANDES_TIMELINE,
   ANDES_TIMELINE_DEFAULT_LABELS,
+  AndesTimelineConnector,
   AndesTimelineContent,
   AndesTimelineContext,
   AndesTimelineDensity,
   AndesTimelineLabels,
   AndesTimelineLayout,
   AndesTimelineMode,
+  AndesTimelineOrientation,
   AndesTimelineVariant,
 } from './timeline-types';
 
@@ -29,12 +32,13 @@ const DEFAULT_TIME_FORMAT: Intl.DateTimeFormatOptions = {
 };
 
 /**
- * A vertical record of events along an axis: activity feeds, order history, audit trails.
+ * A record of events along an axis: activity feeds, order history, audit trails.
  *
  * Compose it with `andes-timeline-item` children. `mode` picks the side the entries sit on
  * (`alternate` swaps sides, and logical layout means it mirrors itself under right-to-left).
  * Entries with a `label` or `time` put it opposite their content. `pending` appends a trailing
- * entry with a spinner for work that is still going on.
+ * entry with a spinner for work that is still going on. `orientation="horizontal"` lays the same
+ * entries out in a row that scrolls when it does not fit.
  *
  * @example
  * <andes-timeline mode="alternate" pending="Awaiting carrier">
@@ -44,7 +48,7 @@ const DEFAULT_TIME_FORMAT: Intl.DateTimeFormatOptions = {
  */
 @Component({
   selector: 'andes-timeline',
-  imports: [NgTemplateOutlet, AndesTimelineItem],
+  imports: [NgTemplateOutlet, AndesScrollTabStop, AndesTimelineItem],
   templateUrl: './timeline.html',
   styleUrl: './timeline.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +61,8 @@ const DEFAULT_TIME_FORMAT: Intl.DateTimeFormatOptions = {
     '[attr.data-layout]': 'layout()',
     '[attr.data-variant]': 'variant()',
     '[attr.data-density]': 'density()',
+    '[attr.data-orientation]': 'orientation()',
+    '[style.--_andes-timeline-label-width]': 'labelWidth() ?? null',
     '[attr.data-reverse]': 'reverse() ? "" : null',
     '[attr.aria-label]': 'null',
     '[attr.aria-labelledby]': 'null',
@@ -64,6 +70,15 @@ const DEFAULT_TIME_FORMAT: Intl.DateTimeFormatOptions = {
 })
 export class AndesTimeline implements AndesTimelineContext {
   readonly mode = input<AndesTimelineMode>('start');
+  readonly orientation = input<AndesTimelineOrientation>('vertical');
+  /** Line style between entries; an entry can override it. */
+  readonly connector = input<AndesTimelineConnector>('solid');
+  /**
+   * A CSS length for the column that holds the labels (`6rem`), so short dates do not take half
+   * of the width. Applies to the vertical layout when `mode` is `start` or `end` and no entry sets
+   * its own `position`.
+   */
+  readonly labelWidth = input<string | undefined>(undefined);
   /** Newest-first display. Document order, and so reading order, is unchanged. */
   readonly reverse = input(false, { transform: booleanAttribute });
   readonly variant = input<AndesTimelineVariant>('outlined');
@@ -126,6 +141,18 @@ export class AndesTimeline implements AndesTimelineContext {
     }
     return this.items().some((item) => item.hasOpposite()) ? 'split' : mode;
   });
+
+  /**
+   * Every entry is its own grid, so one that moves to the other side would put the axis
+   * elsewhere: then the columns stay even.
+   */
+  readonly sizedLabels = computed(
+    () =>
+      this.labelWidth() !== undefined &&
+      this.mode() !== 'alternate' &&
+      this.orientation() === 'vertical' &&
+      this.items().every((item) => item.position() === undefined),
+  );
 
   indexOf(item: unknown): number {
     return this.items().indexOf(item as AndesTimelineItem);

@@ -10,6 +10,7 @@ import {
   AndesTimelineMode,
   AndesTimelineVariant,
 } from './timeline-types';
+import { must } from '../../testing/must';
 
 @Component({
   imports: [AndesTimeline, AndesTimelineItem],
@@ -111,14 +112,14 @@ describe('AndesTimeline', () => {
       expect(
         items().every((el) => el.getAttribute('role') === 'listitem'),
       ).toBe(true);
-      expect(items()[0].parentElement).toBe(list);
+      expect(must(items()[0], 'items()[0]').parentElement).toBe(list);
     });
 
     it('hides the axis from assistive tech', () => {
       const { items } = create();
 
       expect(
-        items()[0]
+        must(items()[0], 'items()[0]')
           .querySelector('.andes-timeline-item__axis')
           ?.getAttribute('aria-hidden'),
       ).toBe('true');
@@ -128,9 +129,14 @@ describe('AndesTimeline', () => {
       const { items } = create();
 
       expect(
-        items()[1].querySelector('.andes-timeline-item__sr')?.textContent,
+        must(items()[1], 'items()[1]').querySelector('.andes-timeline-item__sr')
+          ?.textContent,
       ).toBe('Paid: ');
-      expect(items()[0].querySelector('.andes-timeline-item__sr')).toBeNull();
+      expect(
+        must(items()[0], 'items()[0]').querySelector(
+          '.andes-timeline-item__sr',
+        ),
+      ).toBeNull();
     });
 
     it('keeps document order when reversed', () => {
@@ -163,15 +169,21 @@ describe('AndesTimeline', () => {
       flush(fixture);
 
       // The last entry has a label, which forces the two-sided layout; others follow the mode.
-      expect(items()[0].getAttribute('data-side')).toBe('start');
-      expect(items()[1].getAttribute('data-side')).toBe('start');
+      expect(must(items()[0], 'items()[0]').getAttribute('data-side')).toBe(
+        'start',
+      );
+      expect(must(items()[1], 'items()[1]').getAttribute('data-side')).toBe(
+        'start',
+      );
     });
 
     it('uses the two-sided layout when any entry has a label', () => {
       const { root, items } = create();
 
       expect(root.getAttribute('data-layout')).toBe('split');
-      expect(items()[0].getAttribute('data-layout')).toBe('split');
+      expect(must(items()[0], 'items()[0]').getAttribute('data-layout')).toBe(
+        'split',
+      );
     });
 
     it('alternates sides in alternate mode', () => {
@@ -207,8 +219,12 @@ describe('AndesTimeline', () => {
       flush(fixture);
 
       expect(root.getAttribute('data-variant')).toBe('filled');
-      expect(items()[0].getAttribute('data-variant')).toBe('filled');
-      expect(items()[0].getAttribute('data-density')).toBe('compact');
+      expect(must(items()[0], 'items()[0]').getAttribute('data-variant')).toBe(
+        'filled',
+      );
+      expect(must(items()[0], 'items()[0]').getAttribute('data-density')).toBe(
+        'compact',
+      );
     });
   });
 
@@ -216,23 +232,33 @@ describe('AndesTimeline', () => {
     it('defaults to primary', () => {
       const { items } = create();
 
-      expect(items()[0].getAttribute('data-color')).toBe('primary');
+      expect(must(items()[0], 'items()[0]').getAttribute('data-color')).toBe(
+        'primary',
+      );
     });
 
     it('maps names to a data attribute', () => {
       const { items } = create();
 
-      expect(items()[1].getAttribute('data-color')).toBe('success');
-      expect(items()[3].getAttribute('data-color')).toBe('danger');
+      expect(must(items()[1], 'items()[1]').getAttribute('data-color')).toBe(
+        'success',
+      );
+      expect(must(items()[3], 'items()[3]').getAttribute('data-color')).toBe(
+        'danger',
+      );
     });
 
     it('passes any other CSS colour through a custom property', () => {
       const { items } = create();
 
-      expect(items()[2].hasAttribute('data-color')).toBe(false);
-      expect(items()[2].style.getPropertyValue('--_andes-timeline-color')).toBe(
-        '#7c3aed',
+      expect(must(items()[2], 'items()[2]').hasAttribute('data-color')).toBe(
+        false,
       );
+      expect(
+        must(items()[2], 'items()[2]').style.getPropertyValue(
+          '--_andes-timeline-color',
+        ),
+      ).toBe('#7c3aed');
     });
   });
 
@@ -241,16 +267,26 @@ describe('AndesTimeline', () => {
       const { items } = create();
 
       expect(
-        items()[0].querySelector('.andes-timeline-item__dot'),
+        must(items()[0], 'items()[0]').querySelector(
+          '.andes-timeline-item__dot',
+        ),
       ).toBeTruthy();
     });
 
     it('renders a custom dot template instead', () => {
       const { items } = create();
 
-      expect(items()[3].querySelector('.custom-dot')).toBeTruthy();
-      expect(items()[3].querySelector('.andes-timeline-item__dot')).toBeNull();
-      expect(items()[3].hasAttribute('data-custom-dot')).toBe(true);
+      expect(
+        must(items()[3], 'items()[3]').querySelector('.custom-dot'),
+      ).toBeTruthy();
+      expect(
+        must(items()[3], 'items()[3]').querySelector(
+          '.andes-timeline-item__dot',
+        ),
+      ).toBeNull();
+      expect(
+        must(items()[3], 'items()[3]').hasAttribute('data-custom-dot'),
+      ).toBe(true);
     });
   });
 
@@ -301,12 +337,7 @@ describe('AndesTimeline', () => {
       expect(last.querySelector('.andes-timeline__sr')?.textContent).toBe(
         'Loading',
       );
-      expect(
-        last
-          .querySelector('ng-icon.andes-timeline-item__spinner')
-          ?.getAttribute('name'),
-      ).toBe('lucideLoaderCircle');
-      expect(last.querySelector('ng-icon svg')).toBeTruthy();
+      expect(last.querySelector('andes-spinner ng-icon svg')).toBeTruthy();
       expect(
         fixture.nativeElement.querySelector('ol').getAttribute('aria-busy'),
       ).toBe('true');
@@ -335,11 +366,7 @@ describe('AndesTimeline', () => {
       flush(fixture);
 
       expect(pendingItem(fixture).querySelector('.pending-dot')).toBeTruthy();
-      expect(
-        pendingItem(fixture).querySelector(
-          'ng-icon.andes-timeline-item__spinner',
-        ),
-      ).toBeNull();
+      expect(pendingItem(fixture).querySelector('andes-spinner')).toBeNull();
     });
 
     it('extends the line down to the pending entry', () => {
@@ -390,7 +417,7 @@ describe('AndesTimeline', () => {
       const { items } = create();
 
       expect(
-        items()[3]
+        must(items()[3], 'items()[3]')
           .querySelector('.andes-timeline-item__label')
           ?.textContent?.trim(),
       ).toBe('Mon');
@@ -398,7 +425,9 @@ describe('AndesTimeline', () => {
 
     it('wraps time in a time element with a machine-readable value', () => {
       const { items } = createTimes();
-      const time = items[0].querySelector('time') as HTMLTimeElement;
+      const time = must(items[0], 'items[0]').querySelector(
+        'time',
+      ) as HTMLTimeElement;
 
       expect(time.getAttribute('datetime')).toBe('2026-03-04T10:30:00.000Z');
     });
@@ -406,37 +435,43 @@ describe('AndesTimeline', () => {
     it('formats the time with the timeline locale and options', () => {
       const { items } = createTimes();
 
-      expect(items[0].querySelector('time')?.textContent?.trim()).toBe(
-        'March 4, 2026',
-      );
-      expect(items[1].querySelector('time')?.getAttribute('datetime')).toBe(
-        '2026-03-05T08:00:00.000Z',
-      );
+      expect(
+        must(items[0], 'items[0]').querySelector('time')?.textContent?.trim(),
+      ).toBe('March 4, 2026');
+      expect(
+        must(items[1], 'items[1]')
+          .querySelector('time')
+          ?.getAttribute('datetime'),
+      ).toBe('2026-03-05T08:00:00.000Z');
     });
 
     it('prefers the label text over the formatted time', () => {
       const { items } = createTimes();
 
-      expect(items[1].querySelector('time')?.textContent?.trim()).toBe(
-        'Approved by Lucia',
-      );
+      expect(
+        must(items[1], 'items[1]').querySelector('time')?.textContent?.trim(),
+      ).toBe('Approved by Lucia');
     });
 
     it('shows an unparseable time as given', () => {
       const { items } = createTimes();
 
-      expect(items[2].querySelector('time')?.textContent?.trim()).toBe(
-        'not a date',
-      );
-      expect(items[2].querySelector('time')?.getAttribute('datetime')).toBe(
-        'not a date',
-      );
+      expect(
+        must(items[2], 'items[2]').querySelector('time')?.textContent?.trim(),
+      ).toBe('not a date');
+      expect(
+        must(items[2], 'items[2]')
+          .querySelector('time')
+          ?.getAttribute('datetime'),
+      ).toBe('not a date');
     });
 
     it('renders a label template', () => {
       const { items } = createTimes();
 
-      expect(items[3].querySelector('.label-rich')).toBeTruthy();
+      expect(
+        must(items[3], 'items[3]').querySelector('.label-rich'),
+      ).toBeTruthy();
     });
   });
 
@@ -458,8 +493,7 @@ describe('AndesTimeline', () => {
       }
     });
 
-    it('honours reduced motion for every loop', () => {
-      expect(item).toContain('@media (prefers-reduced-motion: reduce)');
+    it('honours reduced motion for the loop it draws itself', () => {
       expect(timeline).toContain('@media (prefers-reduced-motion: reduce)');
     });
 

@@ -1,23 +1,27 @@
 :host {
-  --_andes-timeline-color: var(--andes-color-primary, #2563eb);
-  --_axis: 1.5rem;
-  --_dot: 0.625rem;
-  --_line: var(--andes-text-line-height, 1.375rem);
-  --_gap: 1.25rem;
-  --_tail: var(--andes-color-border, #d1d5db);
+  --_andes-timeline-color: var(--andes-color-primary);
+  --_axis: var(--andes-size-7);
+  --_dot: var(--andes-size-2-5);
+  --_line: var(--andes-text-line-height);
+  --_gap: var(--andes-size-5);
+  --_tail: var(--andes-color-border);
+  --_badge: var(--andes-size-7);
+  --_marker: var(--_line);
+  --_reach: var(--_dot);
+  --_connector: solid;
 
   position: relative;
   display: grid;
   grid-template-columns: 0 var(--_axis) minmax(0, 1fr);
   font-family: var(--andes-font-family), sans-serif;
-  font-size: var(--andes-text-font-size, 0.875rem);
-  line-height: var(--andes-text-line-height, 1.375rem);
+  font-size: var(--andes-text-font-size);
+  line-height: var(--andes-text-line-height);
   color: var(--andes-color-foreground);
 }
 
 :host([data-density='compact']) {
-  --_dot: 0.5rem;
-  --_gap: 0.75rem;
+  --_dot: var(--andes-size-2);
+  --_gap: var(--andes-size-3);
 }
 
 :host([data-layout='end']) {
@@ -28,31 +32,50 @@
   grid-template-columns: minmax(0, 1fr) var(--_axis) minmax(0, 1fr);
 }
 
+:host([data-marker='icon']) {
+  --_marker: var(--_badge);
+  --_reach: var(--_badge);
+}
+
+/* A spinner or a template is about as wide as a line of text. */
+:host([data-marker='custom']),
+:host([data-marker='pending']) {
+  --_reach: var(--andes-size-6);
+}
+
+:host([data-connector='dashed']) {
+  --_connector: dashed;
+}
+
+:host([data-connector='dotted']) {
+  --_connector: dotted;
+}
+
 /* ---------------------------------------------------------------- Named colours */
 
 /* Dots are graphics, so they need 3:1 against the page: amber and sky use their darker shades. */
 :host([data-color='primary']) {
-  --_andes-timeline-color: var(--andes-color-primary, #2563eb);
+  --_andes-timeline-color: var(--andes-color-primary);
 }
 
 :host([data-color='success']) {
-  --_andes-timeline-color: var(--andes-color-success, #16a34a);
+  --_andes-timeline-color: var(--andes-color-success);
 }
 
 :host([data-color='warning']) {
-  --_andes-timeline-color: var(--andes-color-warning-hover, #d97706);
+  --_andes-timeline-color: var(--andes-color-warning-hover);
 }
 
 :host([data-color='danger']) {
-  --_andes-timeline-color: var(--andes-color-danger, #dc2626);
+  --_andes-timeline-color: var(--andes-color-danger);
 }
 
 :host([data-color='info']) {
-  --_andes-timeline-color: var(--andes-color-info, #0284c7);
+  --_andes-timeline-color: var(--andes-color-info);
 }
 
 :host([data-color='neutral']) {
-  --_andes-timeline-color: var(--andes-color-muted-foreground, #64748b);
+  --_andes-timeline-color: var(--andes-color-muted-foreground);
 }
 
 /* ---------------------------------------------------------------- Axis */
@@ -71,7 +94,7 @@
   align-items: center;
   justify-content: center;
   inline-size: 100%;
-  min-block-size: var(--_line);
+  min-block-size: var(--_marker);
   color: var(--_andes-timeline-color);
 }
 
@@ -79,42 +102,53 @@
   box-sizing: border-box;
   inline-size: var(--_dot);
   block-size: var(--_dot);
-  border: 2px solid var(--_andes-timeline-color);
-  border-radius: var(--andes-radius-full, 9999px);
-  background-color: var(--andes-color-background, #ffffff);
+  border: var(--andes-px-2) solid var(--_andes-timeline-color);
+  border-radius: var(--andes-radius-full);
+  background-color: var(--andes-color-background);
 }
 
 :host([data-variant='filled']) .andes-timeline-item__dot {
   background-color: var(--_andes-timeline-color);
 }
 
+.andes-timeline-item__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--_badge);
+  block-size: var(--_badge);
+  border: var(--andes-px-1) solid var(--_andes-timeline-color);
+  border-radius: var(--andes-radius-full);
+  --_andes-timeline-tint: color-mix(
+    in srgb,
+    var(--_andes-timeline-color) 14%,
+    var(--andes-color-background)
+  );
+
+  background-color: var(--_andes-timeline-tint);
+}
+
+:host([data-variant='filled']) .andes-timeline-item__badge {
+  background-color: var(--_andes-timeline-color);
+  color: var(--andes-color-background);
+}
+
+.andes-timeline-item__icon {
+  --ng-icon__size: var(--andes-size-4);
+}
+
+/* A border rather than a fill, so the line can be dashed or dotted. */
 .andes-timeline-item__tail {
   flex: 1 1 auto;
-  inline-size: 2px;
-  min-block-size: 0.5rem;
-  margin-block: 0.25rem;
-  border-radius: var(--andes-radius-full, 9999px);
-  background-color: var(--_tail);
+  min-block-size: var(--andes-size-2);
+  margin-block: var(--andes-size-1);
+  border-inline-start: var(--andes-px-2) var(--_connector) var(--_tail);
 }
 
-/* Spinner (pending) */
-
-/* The pending marker is lucide's loader circle in an `ng-icon` 1rem square, spinning. Its
-   strokes keep the 2px weight the ring was drawn with at 16px (3 units of the 24-unit grid). */
+/* Spinner (pending): the library's spinner, in the entry's colour. */
 .andes-timeline-item__spinner {
-  --ng-icon__size: 1rem;
-  --ng-icon__stroke-width: 3;
-
-  display: inline-flex;
-  flex: none;
-  color: var(--_andes-timeline-color);
-  animation: andes-timeline-spin 1.2s linear infinite;
-}
-
-@keyframes andes-timeline-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  --andes-spinner-color: var(--_andes-timeline-color);
 }
 
 /* ---------------------------------------------------------------- Content and label */
@@ -132,52 +166,62 @@
 }
 
 .andes-timeline-item__label {
-  color: var(--andes-color-muted-foreground, #64748b);
+  color: var(--andes-color-muted-foreground);
+}
+
+.andes-timeline-item__heading {
+  font-weight: var(--andes-font-weight-semibold);
+}
+
+/* A marker taller than a line of text: the first line is centred on it. */
+:host([data-marker='icon']) .andes-timeline-item__content,
+:host([data-marker='icon']) .andes-timeline-item__label {
+  padding-block-start: calc((var(--_marker) - var(--_line)) / 2);
 }
 
 /* Content after the axis (inline end) with the label before it, or the other way round. */
 :host([data-side='end']) .andes-timeline-item__content {
   grid-column: 3;
   grid-row: 1;
-  padding-inline-start: 0.5rem;
+  padding-inline-start: var(--andes-size-2);
   text-align: start;
 }
 
 :host([data-side='end']) .andes-timeline-item__label {
   grid-column: 1;
   grid-row: 1;
-  padding-inline-end: 0.5rem;
+  padding-inline-end: var(--andes-size-2);
   text-align: end;
 }
 
 :host([data-side='start']) .andes-timeline-item__content {
   grid-column: 1;
   grid-row: 1;
-  padding-inline-end: 0.5rem;
+  padding-inline-end: var(--andes-size-2);
   text-align: end;
 }
 
 :host([data-side='start']) .andes-timeline-item__label {
   grid-column: 3;
   grid-row: 1;
-  padding-inline-start: 0.5rem;
+  padding-inline-start: var(--andes-size-2);
   text-align: start;
 }
 
 /* Single-column layouts have a zero-width column on the empty side. */
 :host([data-layout='start']) .andes-timeline-item__content {
-  padding-inline-start: 0.5rem;
+  padding-inline-start: var(--andes-size-2);
 }
 
 :host([data-layout='end']) .andes-timeline-item__content {
-  padding-inline-end: 0.5rem;
+  padding-inline-end: var(--andes-size-2);
 }
 
 .andes-timeline-item__sr {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inline-size: var(--andes-px-1);
+  block-size: var(--andes-px-1);
+  margin: calc(-1 * var(--andes-px-1));
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
@@ -185,8 +229,75 @@
   border: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .andes-timeline-item__spinner {
-    animation: none;
-  }
+/* ---------------------------------------------------------------- Sized label column */
+
+:host([data-layout='split'][data-sized]) {
+  grid-template-columns:
+    var(--_andes-timeline-label-width) var(--_axis)
+    minmax(0, 1fr);
+}
+
+:host([data-layout='split'][data-sized][data-side='start']) {
+  grid-template-columns:
+    minmax(0, 1fr) var(--_axis)
+    var(--_andes-timeline-label-width);
+}
+
+/* ---------------------------------------------------------------- Horizontal */
+
+/* Rows are shared with the list, so the axis of every entry sits on one line:
+   1 is the side before the axis, 2 the axis, 3 the side after it. */
+:host([data-orientation='horizontal']) {
+  grid-row: 1 / span 3;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+}
+
+:host([data-orientation='horizontal']) .andes-timeline-item__axis {
+  grid-column: 1;
+  grid-row: 2;
+  position: relative;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+
+:host([data-orientation='horizontal']) .andes-timeline-item__marker {
+  inline-size: var(--_axis);
+  block-size: var(--_badge);
+}
+
+:host([data-orientation='horizontal']) .andes-timeline-item__tail {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(50% + var(--_reach) / 2 + var(--andes-size-1));
+  inline-size: calc(100% - var(--_reach) - var(--andes-size-2));
+  min-block-size: 0;
+  margin: 0;
+  border-inline-start: 0;
+  border-block-start: var(--andes-px-2) var(--_connector) var(--_tail);
+  translate: 0 -50%;
+}
+
+:host([data-orientation='horizontal']) .andes-timeline-item__content,
+:host([data-orientation='horizontal']) .andes-timeline-item__label {
+  grid-column: 1;
+  padding: var(--andes-size-1) var(--andes-size-2);
+  text-align: center;
+}
+
+:host([data-orientation='horizontal'][data-side='end'])
+  .andes-timeline-item__content,
+:host([data-orientation='horizontal'][data-side='start'])
+  .andes-timeline-item__label {
+  grid-row: 3;
+  align-self: start;
+}
+
+:host([data-orientation='horizontal'][data-side='start'])
+  .andes-timeline-item__content,
+:host([data-orientation='horizontal'][data-side='end'])
+  .andes-timeline-item__label {
+  grid-row: 1;
+  align-self: end;
 }

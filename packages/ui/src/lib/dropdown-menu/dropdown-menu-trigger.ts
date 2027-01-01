@@ -1,5 +1,15 @@
-import { AndesOverlayTriggerPrimitive } from '@andes-ng/primitives';
-import { afterNextRender, Directive, ElementRef, inject } from '@angular/core';
+import {
+  andesSupportsAriaExpanded,
+  AndesOverlayTriggerPrimitive,
+} from '@andes-ng/primitives';
+import {
+  afterNextRender,
+  Directive,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+} from '@angular/core';
 
 import { AndesDropdownMenu } from './dropdown-menu';
 
@@ -15,7 +25,8 @@ const FOCUSABLE_SELECTOR =
  *
  * `aria-haspopup`/`aria-expanded`/`aria-controls` and `data-state` come for free
  * from the composed `AndesOverlayTriggerPrimitive`; `aria-disabled`/`data-disabled`
- * reflect the root's `disabled`.
+ * reflect the root's `disabled`. On a wrapper such as `<andes-button>` the first three
+ * are repeated on the control inside it, the one that takes focus and is announced.
  *
  * ```html
  * <button type="button" andesDropdownMenuTrigger>Options</button>
@@ -50,6 +61,8 @@ export class AndesDropdownMenuTrigger {
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const { overlay } = inject(AndesOverlayTriggerPrimitive);
+    const innerTarget = signal<HTMLElement | null>(null);
     this.menu.registerTrigger(host, host);
 
     // `AndesOverlayTriggerPrimitive` registers *this* host as both the positioning
@@ -68,6 +81,25 @@ export class AndesDropdownMenuTrigger {
       const focusable = host.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
       if (focusable) {
         this.menu.registerTrigger(host, focusable);
+        innerTarget.set(focusable);
+      }
+    });
+
+    // What the primitive writes on a wrapper host never reaches assistive tech.
+    effect(() => {
+      const target = innerTarget();
+      if (!target) {
+        return;
+      }
+      const open = overlay.isOpen();
+      target.setAttribute('aria-haspopup', 'menu');
+      if (andesSupportsAriaExpanded(target)) {
+        target.setAttribute('aria-expanded', String(open));
+      }
+      if (open) {
+        target.setAttribute('aria-controls', overlay.contentId);
+      } else {
+        target.removeAttribute('aria-controls');
       }
     });
   }

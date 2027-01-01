@@ -264,6 +264,50 @@ interface AndesAlertTemplateContext
   .$implicit
   .severity
 type AndesAlertVariant
+class AndesAnchor
+  .activeLink
+  .affix
+  .bounds
+  .changed
+  .clicked
+  .collapseNested
+  .compactBelow
+  .container
+  .direction
+  .focusTarget
+  .handleClick
+  .hashHistory
+  .headingSelector
+  .headingsFrom
+  .isActive
+  .items
+  .label
+  .offsetTop
+  .scrollTo
+  .showProgress
+  .smooth
+  .targetOffset
+  .updateHash
+interface AndesAnchorClickEvent
+  .event
+  .link
+type AndesAnchorContainer
+type AndesAnchorDirection
+type AndesAnchorHashHistory
+interface AndesAnchorItem
+  .children
+  .href
+  .key
+  .target
+  .title
+class AndesAnchorLink
+  .href
+  .target
+  .title
+interface AndesAnchorLinkRef
+  .href
+  .target
+  .title
 class AndesAvatar
   .accessibleName
   .face

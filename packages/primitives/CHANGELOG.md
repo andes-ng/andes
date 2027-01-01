@@ -1,3 +1,7 @@
+## 0.6.0 (2027-01-01)
+
+This was a version bump only for primitives to align it with other projects, there were no code changes.
+
 ## 0.5.0 (2027-01-01)
 
 ### 🚀 Features

@@ -129,7 +129,7 @@ export * from './lib/skeleton';
 
 export * from './lib/slider';
 
-// @slot space
+export * from './lib/space';
 
 export * from './lib/spinner';
 

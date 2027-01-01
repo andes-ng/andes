@@ -109,6 +109,8 @@ export * from './lib/radio-group';
 
 export * from './lib/rate';
 
+export * from './lib/recurrence-picker';
+
 export * from './lib/result';
 
 export * from './lib/rich-text-editor';

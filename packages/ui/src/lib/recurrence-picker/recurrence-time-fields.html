@@ -1,0 +1,63 @@
+<div class="andes-recurrence-part__grid">
+  <div class="andes-recurrence-part__field">
+    <span class="andes-recurrence-part__label" [id]="idPrefix() + '-start'"
+      >{{ labels().startTime }}</span
+    >
+    <andes-date-picker
+      picker="time"
+      [aria-labelledby]="idPrefix() + '-start'"
+      [value]="startDate()"
+      [showTime]="timeOptions()"
+      [needConfirm]="false"
+      [locale]="locale()"
+      [size]="size()"
+      [disabled]="disabled()"
+      (valueChange)="setClock('start', $event)"
+    />
+  </div>
+  <div class="andes-recurrence-part__field">
+    <span class="andes-recurrence-part__label" [id]="idPrefix() + '-end'"
+      >{{ labels().endTime }}</span
+    >
+    <andes-date-picker
+      picker="time"
+      [aria-labelledby]="idPrefix() + '-end'"
+      [value]="endDate()"
+      [showTime]="timeOptions()"
+      [needConfirm]="false"
+      [locale]="locale()"
+      [size]="size()"
+      [disabled]="disabled()"
+      (valueChange)="setClock('end', $event)"
+    />
+  </div>
+  <div class="andes-recurrence-part__field">
+    <span class="andes-recurrence-part__label" [id]="idPrefix() + '-break'"
+      >{{ labels().breakMinutes }}</span
+    >
+    <div class="andes-recurrence-part__inline">
+      <andes-input-number
+        class="andes-recurrence-part__number"
+        [aria-labelledby]="idPrefix() + '-break'"
+        [min]="0"
+        [max]="1440"
+        [step]="15"
+        [precision]="0"
+        [size]="size()"
+        [disabled]="disabled()"
+        [value]="time()?.breakMinutes ?? 0"
+        (valueChange)="setBreak($event)"
+      />
+      <span class="andes-recurrence-part__unit">{{ labels().minutes }}</span>
+    </div>
+  </div>
+</div>
+<div class="andes-recurrence-part__facts" role="status">
+  @if (duration(); as span) { @if (breakTooLong()) {
+  <andes-tag color="warning">{{ labels().breakTooLong }}</andes-tag>
+  } @else {
+  <andes-tag>{{ worked() }}</andes-tag>
+  } @if (span.overnight) {
+  <andes-tag color="info">{{ labels().overnight }}</andes-tag>
+  } }
+</div>

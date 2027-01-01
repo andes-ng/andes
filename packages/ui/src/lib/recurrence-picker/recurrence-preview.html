@@ -1,0 +1,68 @@
+@if (viewOptions().length > 1) {
+<andes-segmented
+  class="andes-recurrence-preview__switch"
+  data-slot="recurrence-views"
+  size="sm"
+  [aria-label]="labels().views"
+  [options]="viewOptions()"
+  [value]="view()"
+  (valueChange)="choose($event)"
+/>
+} @switch (view()) { @case ('list') { @if (dates().length) {
+<div class="andes-recurrence-preview__next" data-slot="recurrence-next">
+  <span class="andes-recurrence-preview__next-label" [id]="idPrefix() + '-next'"
+    >{{ nextLabel() }}</span
+  >
+  <ul
+    class="andes-recurrence-preview__dates andes-recurrence-picker__dates"
+    [attr.data-hours]="hours() ? '' : null"
+    [attr.aria-labelledby]="idPrefix() + '-next'"
+  >
+    @for (date of dates(); track date.key) {
+    <li>
+      <span>{{ date.label }}</span>
+      @if (hours()) {&ngsp;
+      <span class="andes-recurrence-preview__hours">{{ hours() }}</span>
+      }
+    </li>
+    }
+  </ul>
+</div>
+} } @case ('calendar') {
+<andes-calendar
+  class="andes-recurrence-preview__calendar"
+  data-slot="recurrence-calendar"
+  [aria-label]="labels().viewCalendar"
+  [month]="month()"
+  [locale]="locale()"
+  [weekStartsOn]="weekStartsOn()"
+  [cellTemplate]="day"
+  (monthChange)="month.set($event)"
+/>
+<ng-template #day let-date let-cell="cell">
+  @if (!cell.outside && isOccurrence(date)) {
+  <span class="andes-recurrence-preview__day" data-occurrence
+    >{{ cell.text }}</span
+  >
+  <span class="andes-recurrence-preview__hidden">{{ labels().onDay }}</span>
+  } @else {
+  <span class="andes-recurrence-preview__plain">{{ cell.text }}</span>
+  }
+</ng-template>
+} @case ('cycle') {
+<ul
+  class="andes-recurrence-preview__strip"
+  data-slot="recurrence-cycle"
+  [attr.aria-label]="labels().viewCycle"
+>
+  @for (day of strip(); track day.key) {
+  <li [attr.data-on]="day.on ? '' : null" [attr.title]="day.name">
+    <span class="andes-recurrence-preview__weekday" aria-hidden="true"
+      >{{ day.weekday }}</span
+    >
+    <span aria-hidden="true">{{ day.number }}</span>
+    <span class="andes-recurrence-preview__hidden">{{ day.name }}</span>
+  </li>
+  }
+</ul>
+} }

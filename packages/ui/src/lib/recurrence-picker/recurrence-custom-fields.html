@@ -1,0 +1,86 @@
+<div class="andes-recurrence-part__grid">
+  @for (field of fields(); track field.key) {
+  <div class="andes-recurrence-part__field" [attr.data-type]="field.type">
+    <span
+      class="andes-recurrence-part__label"
+      [id]="idPrefix() + '-' + field.key"
+      >{{ field.label }}</span
+    >
+    @switch (field.type) { @case ('text') {
+    <andes-input
+      [aria-labelledby]="idPrefix() + '-' + field.key"
+      [placeholder]="field.placeholder"
+      [size]="size()"
+      [disabled]="disabled()"
+      [value]="textOf(field.key)"
+      (valueChange)="set(field.key, $event)"
+    />
+    } @case ('number') {
+    <div class="andes-recurrence-part__inline">
+      <andes-input-number
+        class="andes-recurrence-part__number"
+        [aria-labelledby]="idPrefix() + '-' + field.key"
+        [min]="field.min"
+        [max]="field.max"
+        [step]="field.step ?? 1"
+        [size]="size()"
+        [disabled]="disabled()"
+        [value]="numberOf(field.key)"
+        (valueChange)="set(field.key, $event)"
+      />
+      @if (field.unit) {
+      <span class="andes-recurrence-part__unit">{{ field.unit }}</span>
+      }
+    </div>
+    } @case ('select') {
+    <andes-select
+      [aria-labelledby]="idPrefix() + '-' + field.key"
+      [options]="field.options"
+      [placeholder]="field.placeholder ?? ''"
+      [value]="values()[field.key] ?? null"
+      [size]="size()"
+      [disabled]="disabled()"
+      (valueChange)="set(field.key, $event)"
+    />
+    } @case ('switch') {
+    <andes-switch
+      [aria-labelledby]="idPrefix() + '-' + field.key"
+      [checked]="values()[field.key] === true"
+      [size]="size() === 'sm' ? 'sm' : undefined"
+      [disabled]="disabled()"
+      (checkedChange)="set(field.key, $event)"
+    />
+    } @case ('color') { @if (field.colors) {
+    <andes-toggle-group
+      class="andes-recurrence-part__swatches"
+      type="single"
+      [spacing]="8"
+      [aria-labelledby]="idPrefix() + '-' + field.key"
+      [size]="size()"
+      [disabled]="disabled()"
+      [value]="values()[field.key] ?? null"
+      (valueChange)="set(field.key, $event)"
+    >
+      @for (color of field.colors; track color.value) {
+      <andes-toggle [value]="color.value" [aria-label]="color.label"
+        ><span
+          class="andes-recurrence-part__swatch"
+          [style.background-color]="color.value"
+        ></span
+      ></andes-toggle>
+      }
+    </andes-toggle-group>
+    } @else {
+    <andes-color-picker
+      [aria-labelledby]="idPrefix() + '-' + field.key"
+      [value]="textOf(field.key) || null"
+      [size]="size()"
+      [disabled]="disabled()"
+      (valueChange)="set(field.key, $event)"
+    />
+    } } } @if (field.hint) {
+    <span class="andes-recurrence-part__hint">{{ field.hint }}</span>
+    }
+  </div>
+  }
+</div>

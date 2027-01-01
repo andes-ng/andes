@@ -1,0 +1,84 @@
+/* The blocks of the recurrence picker that are their own components: a grid of labelled
+   controls that reflows with the width it is given, not with the window. */
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-space-3, 0.75rem);
+  min-inline-size: 0;
+}
+
+.andes-recurrence-part__grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(var(--andes-size-44, 11rem), 100%), 1fr)
+  );
+  gap: var(--andes-space-4, 1rem) var(--andes-space-3, 0.75rem);
+}
+
+.andes-recurrence-part__field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--andes-size-1-5, 0.375rem);
+  min-inline-size: 0;
+}
+
+.andes-recurrence-part__field[data-type='switch'],
+.andes-recurrence-part__field[data-type='color'] {
+  align-items: flex-start;
+}
+
+.andes-recurrence-part__label {
+  color: var(
+    --andes-recurrence-picker-label-color,
+    var(--andes-color-muted-foreground)
+  );
+  font-weight: var(--andes-recurrence-picker-label-weight, inherit);
+}
+
+.andes-recurrence-part__hint {
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-size-4-5, 1.125rem);
+}
+
+.andes-recurrence-part__inline {
+  display: flex;
+  align-items: center;
+  gap: var(--andes-space-2, 0.5rem);
+}
+
+.andes-recurrence-part__number {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.andes-recurrence-part__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--andes-space-2, 0.5rem);
+}
+
+.andes-recurrence-part__facts:empty {
+  display: none;
+}
+
+.andes-recurrence-part__swatches {
+  flex-wrap: wrap;
+}
+
+.andes-recurrence-part__swatch {
+  display: block;
+  inline-size: var(--andes-size-4, 1rem);
+  block-size: var(--andes-size-4, 1rem);
+  border-radius: var(--andes-radius-full, 9999px);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
+}
+
+@media (forced-colors: active) {
+  .andes-recurrence-part__swatch {
+    forced-color-adjust: none;
+  }
+}

@@ -1,3 +1,13 @@
+## 0.5.0 (2027-01-01)
+
+### 🚀 Features
+
+- The drawer closes when dragged down and can rest at snap points, the drawer and the sheet take a `beforeClose` guard, and `AndesSwipeDismissPrimitive` is available on its own. ([#216](https://github.com/andes-ng/andes/pull/216))
+
+### ❤️ Thank You
+
+- Gutierrez Soto Jhosepmyr Orlando @jhosepmyr
+
 ## 0.4.0 (2026-12-30)
 
 ### 🚀 Features

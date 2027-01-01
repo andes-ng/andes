@@ -1,3 +1,18 @@
+## 0.5.0 (2027-01-01)
+
+### 🚀 Features
+
+- Added the scale tokens the calendar components read: the `--andes-z-index-pinned-tab`, `-side`, `-mark` and `-head` layers of a scrolling surface, and new size, pixel, em, duration and easing steps (`--andes-size-52` and `-88`, `--andes-px-7`, `--andes-em-0-04`, `--andes-motion-duration-160ms` and `-1100ms`, `--andes-motion-ease-out-quint`). ([#234](https://github.com/andes-ng/andes/pull/234))
+- Added `--andes-size-22` and `--andes-size-26`, two steps of the size scale the calendar reads. ([#232](https://github.com/andes-ng/andes/pull/232))
+
+### 🩹 Fixes
+
+- Add the `--andes-size-144` size token, used by the result text measure and the editor gallery. ([#230](https://github.com/andes-ng/andes/pull/230))
+
+### ❤️ Thank You
+
+- Gutierrez Soto Jhosepmyr Orlando @jhosepmyr
+
 ## 0.4.0 (2026-12-30)
 
 ### 🚀 Features

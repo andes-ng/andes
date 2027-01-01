@@ -193,7 +193,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--andes-px-2, 2px);
-  padding: var(--andes-px-2, 2px);
+  padding: var(--andes-px-4, 4px) var(--andes-px-2, 2px);
   border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--andes-radius-sm);
   background: var(--andes-color-background);
@@ -206,6 +206,7 @@
 
 :host([data-orientation='vertical']) .andes-splitter__grip {
   flex-direction: row;
+  padding: var(--andes-px-2, 2px) var(--andes-px-4, 4px);
 }
 
 /* The grip lets the pointer through to the separator under it; only its buttons take it. */
@@ -240,24 +241,24 @@
 .andes-splitter__dots {
   flex: none;
   width: var(--andes-px-4, 4px);
-  height: var(--andes-px-14, 14px);
+  height: var(--andes-px-20, 20px);
   background: radial-gradient(
       circle,
       currentcolor var(--andes-px-1, 1px),
       transparent var(--andes-px-1-5, 1.5px)
     )
-    center / var(--andes-px-4, 4px) var(--andes-px-5, 5px) repeat-y;
+    center / var(--andes-px-4, 4px) var(--andes-px-6, 6px) repeat-y;
 }
 
 :host([data-orientation='vertical']) .andes-splitter__dots {
-  width: var(--andes-px-14, 14px);
+  width: var(--andes-px-20, 20px);
   height: var(--andes-px-4, 4px);
   background: radial-gradient(
       circle,
       currentcolor var(--andes-px-1, 1px),
       transparent var(--andes-px-1-5, 1.5px)
     )
-    center / var(--andes-px-5, 5px) var(--andes-px-4, 4px) repeat-x;
+    center / var(--andes-px-6, 6px) var(--andes-px-4, 4px) repeat-x;
 }
 
 .andes-splitter__collapse {

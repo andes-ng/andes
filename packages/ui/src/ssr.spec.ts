@@ -83,6 +83,11 @@ const TEMPLATES: Record<string, string> = {
   breadcrumb: `<andes-breadcrumb><andes-breadcrumb-ellipsis /></andes-breadcrumb>`,
   button: `<andes-button-group><andes-button [loading]="true">A</andes-button></andes-button-group>`,
   calendar: `<andes-calendar />`,
+  card: `<andes-card [loading]="true" /><andes-card [tabList]="[{ key: 'a', label: 'A' }]">
+    <andes-card-header><andes-card-title>T</andes-card-title><andes-card-description>D</andes-card-description>
+    <andes-card-action>x</andes-card-action></andes-card-header>
+    <andes-card-content><andes-card-meta title="M" /><andes-card-grid>G</andes-card-grid></andes-card-content>
+    <andes-card-actions><span>a</span></andes-card-actions><andes-card-footer>F</andes-card-footer></andes-card>`,
   carousel: `<andes-carousel aria-label="c" [autoplay]="true" #c>
     <andes-carousel-slide>1</andes-carousel-slide><andes-carousel-slide>2</andes-carousel-slide></andes-carousel>
     <andes-carousel-thumbs [carousel]="c" />
@@ -91,6 +96,8 @@ const TEMPLATES: Record<string, string> = {
   cascader: `<andes-cascader [options]="[{ value: 'a', label: 'A' }]" />`,
   checkbox: `<andes-checkbox-group><andes-checkbox value="a">A</andes-checkbox></andes-checkbox-group>
     <andes-checkable-tag-group [options]="['a']" />`,
+  collapsible: `<andes-collapsible group="g" [open]="true"><andes-button andesCollapsibleTrigger>T</andes-button>
+    <andes-collapsible-content collapsedHeight="2rem">C</andes-collapsible-content></andes-collapsible>`,
   colorPicker: `<andes-color-picker /><andes-color-picker-panel />`,
   combobox: `<andes-combobox [items]="['a']" />`,
   datePicker: `<andes-date-picker /><andes-date-picker mode="range" />`,
@@ -106,6 +113,10 @@ const TEMPLATES: Record<string, string> = {
     <andes-dropdown-menu-sub><andes-dropdown-menu-sub-trigger>S</andes-dropdown-menu-sub-trigger>
     <andes-dropdown-menu-sub-content></andes-dropdown-menu-sub-content></andes-dropdown-menu-sub>
     </andes-dropdown-menu-content></andes-dropdown-menu>`,
+  drawer: `<andes-drawer><andes-button andesDrawerTrigger>open</andes-button>
+    <andes-drawer-header><andes-drawer-title>T</andes-drawer-title><andes-drawer-description>D</andes-drawer-description>
+    </andes-drawer-header><andes-drawer-footer><andes-button andesDrawerClose>close</andes-button></andes-drawer-footer>
+    </andes-drawer>`,
   empty: `<andes-empty />`,
   formField: `<form andesForm [formGroup]="form"><andes-form-fieldset legend="L"><andes-form-field>
     <andes-form-label>L</andes-form-label><andes-input formControlName="name" />
@@ -116,21 +127,31 @@ const TEMPLATES: Record<string, string> = {
   input: `<andes-input-group><andes-input [clearable]="true" /></andes-input-group><andes-input-number />
     <andes-input-otp /><andes-input-password /><andes-input-search />
     <andes-textarea [autoSize]="true" /><andes-mentions [options]="[]" />`,
+  kbd: `<andes-kbd shortcut="Mod+K" listen /><button type="button" andesShortcut="Mod+K">S</button><andes-kbd-group listen [keys]="['K']" /><andes-kbd-group><andes-kbd>K</andes-kbd></andes-kbd-group>`,
   orgChart: `<andes-org-chart [data]="[{ key: '1', label: 'A' }]" />`,
   pagination: `<andes-pagination [total]="100" />`,
   popover: `<andes-popover content="c"><button type="button">x</button></andes-popover>
     <andes-popover><andes-popover-content></andes-popover-content></andes-popover>
     <andes-popconfirm title="t"><button type="button">x</button></andes-popconfirm>
     <andes-tooltip content="c"><button type="button">x</button></andes-tooltip>`,
+  progress: `<andes-progress [percent]="60" aria-label="bar" />
+    <andes-progress type="circle" [percent]="50" aria-label="circle" />
+    <andes-progress type="dashboard" [percent]="50" aria-label="dashboard" />`,
   qrCode: `<andes-qr-code value="andes" />`,
   radio: `<andes-radio-group><andes-radio value="a">A</andes-radio></andes-radio-group>`,
   rate: `<andes-rate />`,
+  scrollArea: `<andes-scroll-area>x</andes-scroll-area>
+    <andes-scroll-area restoreKey="sections" stickToBottom showScrollButton="bottom">x</andes-scroll-area>`,
   segmented: `<andes-segmented [options]="['a', 'b']" />
     <andes-segmented><andes-segmented-option value="a">A</andes-segmented-option></andes-segmented>`,
   select: `<andes-select><andes-select-trigger><andes-select-value /></andes-select-trigger>
     <andes-select-content><andes-select-group><andes-select-label>L</andes-select-label>
     <andes-select-item value="a">A</andes-select-item></andes-select-group><andes-select-separator />
     </andes-select-content></andes-select>`,
+  sheet: `<andes-sheet><andes-button andesSheetTrigger>open</andes-button>
+    <andes-sheet-header><andes-sheet-title>T</andes-sheet-title><andes-sheet-description>D</andes-sheet-description>
+    </andes-sheet-header><andes-sheet-footer><andes-button andesSheetClose>close</andes-button></andes-sheet-footer>
+    </andes-sheet>`,
   skeleton: `<andes-skeleton /><andes-skeleton-avatar /><andes-skeleton-button /><andes-skeleton-image />
     <andes-skeleton-input /><andes-skeleton-node /><andes-skeleton-text />`,
   slider: `<andes-slider aria-label="s" />`,

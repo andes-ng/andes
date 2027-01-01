@@ -100,6 +100,8 @@ const TEMPLATES: Record<string, string> = {
     <andes-collapsible-content collapsedHeight="2rem">C</andes-collapsible-content></andes-collapsible>`,
   colorPicker: `<andes-color-picker /><andes-color-picker-panel />`,
   combobox: `<andes-combobox [items]="['a']" />`,
+  command: `<andes-command [items]="[{ heading: 'G', items: [{ value: 'a' }] }, { separator: true }, { value: 'b' }]" />
+    <andes-command-dialog />`,
   contextMenu: `<andes-context-menu><div andesContextMenuTrigger>area</div>
     <andes-dropdown-menu-items [items]="[]" /></andes-context-menu>`,
   datePicker: `<andes-date-picker /><andes-date-picker mode="range" />`,

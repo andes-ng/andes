@@ -1,0 +1,188 @@
+<div class="andes-command" data-slot="command">
+  @if (pages().length > 0) {
+  <div class="andes-command__pages" data-slot="command-pages">
+    <andes-button
+      class="andes-command__back"
+      variant="ghost"
+      size="icon-sm"
+      [aria-label]="backLabel()"
+      (mousedown)="$event.preventDefault()"
+      (click)="goBack()"
+    >
+      <ng-icon name="lucideChevronLeft" aria-hidden="true" />
+    </andes-button>
+    <ol class="andes-command__crumbs">
+      @for (page of pages(); track $index) {
+      <li
+        class="andes-command__crumb"
+        [attr.aria-current]="$last ? 'page' : null"
+      >
+        {{ page.label ?? page.value }}
+      </li>
+      }
+    </ol>
+  </div>
+  }
+
+  <div class="andes-command__field" data-slot="command-input">
+    <ng-icon
+      class="andes-command__search-icon"
+      name="lucideSearch"
+      aria-hidden="true"
+    />
+    <input
+      #input
+      class="andes-command__input"
+      cdkFocusInitial
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-autocomplete="list"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      [attr.aria-controls]="listId"
+      [attr.aria-activedescendant]="activeDescendantId()"
+      [attr.aria-label]="label()"
+      [attr.placeholder]="placeholderText()"
+      [value]="search()"
+      (input)="onInput($event)"
+      (keydown)="onKeydown($event)"
+    />
+  </div>
+
+  <div
+    #list
+    class="andes-command__list"
+    role="listbox"
+    data-slot="command-list"
+    [id]="listId"
+    [attr.aria-label]="label()"
+    [attr.aria-busy]="loading() ? 'true' : null"
+    [hidden]="!hasItems()"
+  >
+    @for (row of rows(); track row.key) { @if (row.kind === 'group') {
+    <div
+      class="andes-command__group"
+      role="group"
+      [attr.aria-labelledby]="row.headingId"
+    >
+      <div
+        class="andes-command__heading"
+        role="presentation"
+        [id]="row.headingId"
+      >
+        {{ row.heading }}
+      </div>
+      @for (child of row.items; track child.key) {
+      <ng-container
+        *ngTemplateOutlet="itemRow; context: { $implicit: child }"
+      />
+      }
+    </div>
+    } @else if (row.kind === 'separator') {
+    <div
+      class="andes-command__separator"
+      role="presentation"
+      aria-hidden="true"
+    ></div>
+    } @else {
+    <ng-container *ngTemplateOutlet="itemRow; context: { $implicit: row }" />
+    } }
+  </div>
+
+  @if (loading()) {
+  <div class="andes-command__status" aria-hidden="true">
+    <andes-spinner size="1em" />
+    {{ loadingText() }}
+  </div>
+  } @else if (failed()) {
+  <div
+    class="andes-command__status andes-command__error"
+    data-slot="command-error"
+    aria-hidden="true"
+  >
+    <ng-icon name="lucideCircleAlert" />
+    {{ errorText() }}
+  </div>
+  } @else if (!hasItems()) {
+  <div class="andes-command__status" aria-hidden="true">{{ emptyText() }}</div>
+  } @if (showHints()) {
+  <div class="andes-command__hints" data-slot="command-hints">
+    <span class="andes-command__hint">
+      <andes-kbd size="sm" key="ArrowUp" />
+      <andes-kbd size="sm" key="ArrowDown" />
+      {{ hintLabels().navigate ?? 'Navigate' }}
+    </span>
+    <span class="andes-command__hint">
+      <andes-kbd size="sm" key="Enter" />
+      {{ hintLabels().select ?? 'Select' }}
+    </span>
+    @if (pages().length > 0) {
+    <span class="andes-command__hint">
+      <andes-kbd size="sm" key="Esc" />
+      {{ hintLabels().back ?? backLabel() }}
+    </span>
+    } @else if (inDialog) {
+    <span class="andes-command__hint">
+      <andes-kbd size="sm" key="Esc" />
+      {{ hintLabels().close ?? 'Close' }}
+    </span>
+    }
+  </div>
+  }
+
+  <span class="andes-command__live" role="status" aria-live="polite"
+    >{{ announcement() }}</span
+  >
+</div>
+
+<ng-template #itemRow let-row>
+  <div [andesCommandOption]="row.item">
+    @if (itemTemplate(); as template) {
+    <ng-container
+      *ngTemplateOutlet="
+        template;
+        context: {
+          $implicit: row.item,
+          search: search(),
+          segments: row.segments,
+          active: row.item.value === value(),
+        }
+      "
+    />
+    } @else { @if (row.item.icon; as icon) {
+    <span class="andes-command__icon" aria-hidden="true">
+      @if (isTemplate(icon)) {
+      <ng-container *ngTemplateOutlet="icon" />
+      } @else { {{ icon }} }
+    </span>
+    }
+    <span class="andes-command__text">
+      <!-- Each slice sits in its own element: a bare text block would add spaces inside words. -->
+      <span class="andes-command__label">
+        @for (segment of row.segments; track $index) { @if (segment.match) {
+        <mark class="andes-command__match">{{ segment.text }}</mark>
+        } @else {
+        <ng-container>{{ segment.text }}</ng-container>
+        } }
+      </span>
+      @if (row.item.description) {
+      <span class="andes-command__description">{{ row.item.description }}</span>
+      }
+    </span>
+    @if (row.item.children) {
+    <ng-icon
+      class="andes-command__chevron"
+      name="lucideChevronRight"
+      aria-hidden="true"
+    />
+    } @else if (row.keys.length) {
+    <span class="andes-command__shortcut" aria-hidden="true">
+      @for (key of row.keys; track $index) {
+      <andes-kbd size="sm">{{ key }}</andes-kbd>
+      }
+    </span>
+    } }
+  </div>
+</ng-template>

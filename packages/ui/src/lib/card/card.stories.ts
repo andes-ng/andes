@@ -154,7 +154,7 @@ export const Parts: Story = {
     props: args,
     template: `
       <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start;">
-        <andes-card [variant]="variant" [size]="size" style="width: 360px; max-width: 100%;">
+        <andes-card [variant]="variant" [size]="size" style="width: 360px; max-width: calc(100vw - 2rem);">
           <andes-card-header>
             <andes-card-title>Team members</andes-card-title>
             <andes-card-description>Manage who has access to this project.</andes-card-description>

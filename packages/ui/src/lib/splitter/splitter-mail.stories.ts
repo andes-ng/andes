@@ -93,7 +93,7 @@ export const Mail: Story = {
               <p style="${muted}">{{ open().from }}</p>
               <p>{{ open().body }}</p>
               <andes-textarea aria-label="Reply" placeholder="Write a reply" [rows]="3" />
-              <andes-button size="sm" style="margin-top: 8px;"><ng-icon name="lucideSend" />Send</andes-button>
+              <div style="margin-top: 8px;"><andes-button size="sm"><ng-icon name="lucideSend" />Send</andes-button></div>
             </div>
           </andes-splitter-panel>
         </andes-splitter>

@@ -545,7 +545,32 @@
     </div>
     } }
   </div>
-  } @for (field of channelFieldViews(); track field.key) {
+  } @if (downloadState(); as download) { @if (download.failed) {
+  <andes-alert
+    class="andes-rte__download-error"
+    severity="danger"
+    size="sm"
+    closable
+    [closeLabel]="resolvedLabels().imageDismiss"
+    [description]="resolvedLabels().downloadError"
+    [action]="downloadRetry"
+    (afterClose)="cancelDownload()"
+  />
+  } @else {
+  <div class="andes-rte__download">
+    <andes-spinner size="sm" [label]="resolvedLabels().downloadBusy" />
+    <span class="andes-rte__download-text" aria-hidden="true"
+      >{{ resolvedLabels().downloadBusy }}</span
+    >
+    <andes-button
+      variant="ghost"
+      size="sm"
+      [ripple]="false"
+      (click)="cancelDownload()"
+      >{{ resolvedLabels().downloadCancel }}</andes-button
+    >
+  </div>
+  } } @for (field of channelFieldViews(); track field.key) {
   <div class="andes-rte__field">
     <andes-form-field
       [label]="field.label"
@@ -708,6 +733,24 @@
   </andes-popover>
   }
 </div>
+
+@if (savingFile(); as file) {
+<andes-link
+  #saveLink
+  class="andes-rte__save"
+  [href]="file.href"
+  [download]="file.name"
+  [target]="file.target"
+  rel="noopener noreferrer"
+  >{{ file.name }}</andes-link
+>
+}
+
+<ng-template #downloadRetry>
+  <andes-button variant="outline" size="sm" (click)="retryDownload()"
+    >{{ resolvedLabels().downloadRetry }}</andes-button
+  >
+</ng-template>
 
 @if (versions() !== null) {
 <andes-rich-text-versions [preview]="versionPreview" />

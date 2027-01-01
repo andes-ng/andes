@@ -2,6 +2,7 @@ import type { AndesRichTextFindSession } from './rich-text-find';
 import { InjectionToken, Signal, WritableSignal } from '@angular/core';
 
 import type { AndesRichTextBlockKey } from './rich-text-commands';
+import type { AndesRichTextDownloadFormat } from './rich-text-download';
 import type { AndesRichTextBrand } from './rich-text-export';
 import type {
   AndesRichTextAlign,
@@ -164,6 +165,10 @@ export type AndesRichTextToolbarItem =
   | 'find'
   /** Opens the saved versions; only offered when the application gives `versions`. */
   | 'versions'
+  /** Downloads the document as a Word file; only offered when `converters` has `docx`. */
+  | 'downloadWord'
+  /** Downloads the document as a PDF; only offered when `converters` has `pdf`. */
+  | 'downloadPdf'
   | 'separator';
 
 export const ANDES_RICH_TEXT_DEFAULT_TOOLBAR: readonly AndesRichTextToolbarItem[] =
@@ -239,6 +244,15 @@ export interface AndesRichTextLabels {
   findNoResults: string;
   /** "{count} replaced", announced after "Replace all". */
   findReplaced: string;
+  downloadWord: string;
+  downloadPdf: string;
+  /** Said while a converter works. */
+  downloadBusy: string;
+  downloadCancel: string;
+  downloadError: string;
+  downloadRetry: string;
+  /** The title of a document with no subject, heading or name of its own. */
+  downloadTitle: string;
   versions: string;
   versionsName: string;
   versionsSave: string;
@@ -549,6 +563,13 @@ export const ANDES_RICH_TEXT_LABELS: AndesRichTextLabels = {
   findCount: '{current} of {total}',
   findNoResults: 'No results',
   findReplaced: '{count} replaced',
+  downloadWord: 'Download Word',
+  downloadPdf: 'Download PDF',
+  downloadBusy: 'Preparing the file…',
+  downloadCancel: 'Cancel download',
+  downloadError: 'The file could not be prepared.',
+  downloadRetry: 'Try again',
+  downloadTitle: 'Document',
   versions: 'Version history',
   versionsName: 'Version name (optional)',
   versionsSave: 'Save version',
@@ -839,7 +860,11 @@ export type AndesRichTextAction =
   | { readonly type: 'align'; readonly align: AndesRichTextAlign }
   | { readonly type: 'pageBreak' }
   | { readonly type: 'find' }
-  | { readonly type: 'versions' };
+  | { readonly type: 'versions' }
+  | {
+      readonly type: 'download';
+      readonly format: AndesRichTextDownloadFormat;
+    };
 
 /** What the toolbar reads from, and asks of, the editor it sits in. */
 export interface AndesRichTextToolbarHost {
@@ -864,6 +889,8 @@ export interface AndesRichTextToolbarHost {
   readonly isDisabled: Signal<boolean>;
   /** The application gives a list of versions, even an empty one. */
   readonly versionsOffered: Signal<boolean>;
+  /** The formats the application can convert to. */
+  readonly downloadFormats: Signal<readonly AndesRichTextDownloadFormat[]>;
   readonly linkOpen: WritableSignal<boolean>;
   /** The shortcut of a command for its key caps ("Mod+B"), or ''. */
   shortcutHint(name: string): string;

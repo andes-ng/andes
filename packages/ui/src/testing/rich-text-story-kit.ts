@@ -21,7 +21,11 @@ import { AndesFormError } from '../lib/form-field';
 import { AndesFormField } from '../lib/form-field';
 import { AndesInput } from '../lib/input';
 import { AndesInputNumber } from '../lib/input-number';
-import { AndesRichTextEditor } from '../lib/rich-text-editor';
+import {
+  AndesRichTextEditor,
+  type AndesRichTextConverter,
+  type AndesRichTextConverters,
+} from '../lib/rich-text-editor';
 import { AndesSwitch } from '../lib/switch';
 import { AndesTag } from '../lib/tag';
 
@@ -103,6 +107,41 @@ export function link(href: string, label: string): string {
 export const UNSAFE_HTML =
   '<h2 onclick="alert(1)">Unsafe markup</h2><p>Text <b>kept</b> <script>alert("script")</script><im' +
   'g src=x onerror=alert(2)> <a href="javascript:alert(3)">a javascript link</a> and <a href="https://example.com" onclick="alert(4)">a good link</a>.</p><iframe src="https://example.com"></iframe><style>p{display:none}</style>';
+
+/** How long the pretend converter takes, in milliseconds, for each outcome. */
+const PRETEND_DELAY = { done: 800, failed: 800, slow: 60_000 } as const;
+
+/**
+ * Converters that stand in for an application's server: they wait, then answer with a text file
+ * (or fail), and hand `sent` a summary of the request.
+ */
+export function pretendConverters(
+  outcome: keyof typeof PRETEND_DELAY,
+  sent: (summary: string) => void = () => undefined,
+): AndesRichTextConverters {
+  const convert: AndesRichTextConverter = (request, { signal }) =>
+    new Promise((resolve, reject) => {
+      const { html, header, footer, ...rest } = request;
+      sent(
+        JSON.stringify(
+          {
+            ...rest,
+            html: `${html.length} characters`,
+            header,
+            footer,
+          },
+          null,
+          2,
+        ),
+      );
+      const timer = setTimeout(() => {
+        if (outcome === 'failed') reject(new Error('The service is busy'));
+        else resolve(new Blob([html], { type: 'text/html' }));
+      }, PRETEND_DELAY[outcome]);
+      signal.addEventListener('abort', () => clearTimeout(timer));
+    });
+  return { docx: convert, pdf: convert };
+}
 
 /** The story's one-sentence description, for `parameters`. */
 export function about(story: string) {

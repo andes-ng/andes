@@ -1087,6 +1087,34 @@ tr[data-each] .andes-rte__cell {
   font-size: var(--andes-size-3-25, 0.8125rem);
 }
 
+.andes-rte__download-error,
+.andes-rte__download {
+  padding: var(--andes-size-1-5, 0.375rem) var(--_pad-x);
+  border-block-end: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  font-size: var(--andes-size-3-25, 0.8125rem);
+}
+
+/* The link a file is saved with is followed the moment it is drawn, and never seen. */
+.andes-rte__save {
+  position: absolute;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.andes-rte__download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--andes-size-2, 0.5rem);
+}
+
+.andes-rte__download-text {
+  flex: 1;
+  min-width: 0;
+}
+
 .andes-rte__upload {
   display: flex;
   align-items: center;

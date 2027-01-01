@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   afterRenderEffect,
@@ -39,6 +39,7 @@ import { AndesAlert } from '../alert';
 import { AndesAvatar, AndesAvatarFallback } from '../avatar';
 import { AndesAnchor, type AndesAnchorItem } from '../anchor';
 import { AndesButton } from '../button';
+import { AndesLink } from '../typography';
 import {
   AndesContextMenu,
   type AndesContextMenuClickEvent,
@@ -62,6 +63,7 @@ import {
 } from '../drawer';
 import { AndesEmpty } from '../empty';
 import { AndesProgress } from '../progress';
+import { AndesSpinner } from '../spinner';
 import { AndesPopconfirm } from '../popconfirm';
 import { AndesPopconfirmTrigger } from '../popover';
 import {
@@ -333,6 +335,14 @@ import { AndesRichTextTemplateForm } from './rich-text-template-form';
 import { AndesRichTextFloatingLayer } from './rich-text-floating-layer';
 import { AndesRichTextToolbar } from './rich-text-toolbar';
 import { AndesRichTextVersions } from './rich-text-versions';
+import {
+  AndesRichTextConverters,
+  AndesRichTextDownloadFormat,
+  AndesRichTextDownloadRequest,
+  RichTextDownloads,
+  RichTextDownloadSource,
+  richTextDownloadRequest,
+} from './rich-text-download';
 import { AndesRichTextVariableList } from './rich-text-variable-list';
 import type { AndesCommandItem } from '../command';
 import {
@@ -347,6 +357,7 @@ import {
   type AndesRichTextSlashDismissal,
 } from './rich-text-slash-menu';
 import {
+  andesRichTextEscapeHtml,
   andesRichTextNormalizeLinkInput,
   andesRichTextSanitizeColor,
   andesRichTextSanitizeImageSrc,
@@ -684,6 +695,7 @@ function shown<T extends string>(
   selector: 'andes-rich-text-editor',
   imports: [
     AndesAlert,
+    AndesLink,
     AndesAvatar,
     AndesAvatarFallback,
     AndesEmpty,
@@ -719,6 +731,7 @@ function shown<T extends string>(
     AndesSplitterPanel,
     AndesWatermark,
     AndesProgress,
+    AndesSpinner,
     AndesPopover,
     AndesPopoverContent,
     AndesPopoverTrigger,
@@ -1052,6 +1065,12 @@ export class AndesRichTextEditor
     alias: 'aria-invalid',
     transform: booleanAttribute,
   });
+
+  /**
+   * What writes the Word and PDF files, usually a call to the application's server. A download
+   * is offered for each format given; the editor requests nothing itself.
+   */
+  readonly converters = input<AndesRichTextConverters | null>(null);
 
   /**
    * The saved versions of the text, which the application keeps. `null` (the default) leaves the
@@ -1497,7 +1516,16 @@ export class AndesRichTextEditor
     const items = this.barItems();
     // A list the application spelled out is left as it is.
     const own = Array.isArray(this.toolbar()) || items.length === 0;
-    return own || this.versions() === null ? items : [...items, 'versions'];
+    if (own) return items;
+    const offered = this.downloadFormats();
+    const downloads: AndesRichTextToolbarItem[] = [];
+    if (offered.includes('docx')) downloads.push('downloadWord');
+    if (offered.includes('pdf')) downloads.push('downloadPdf');
+    const extra: AndesRichTextToolbarItem[] = [
+      ...(this.versions() === null ? [] : (['versions'] as const)),
+      ...downloads,
+    ];
+    return extra.length === 0 ? items : [...items, ...extra];
   });
   private readonly barItems = computed<readonly AndesRichTextToolbarItem[]>(
     () => {
@@ -2042,7 +2070,15 @@ export class AndesRichTextEditor
     viewChild<ElementRef<HTMLIFrameElement>>('emailFrame');
 
   constructor() {
+    // A converted file is saved by following a link that exists only for that.
+    afterRenderEffect(() => {
+      const anchor = this.saveLink()?.nativeElement.querySelector('a');
+      if (!anchor) return;
+      anchor.click();
+      untracked(() => this.savingFile.set(null));
+    });
     this.destroyRef.onDestroy(() => {
+      this.downloads.destroy();
       for (const timer of this.pending) {
         clearTimeout(timer);
       }
@@ -2398,6 +2434,125 @@ export class AndesRichTextEditor
     return key ? `Mod+${key}` : '';
   }
 
+  // ---------------------------------------------------------------- downloads
+
+  readonly downloadFormats = computed<readonly AndesRichTextDownloadFormat[]>(
+    () => {
+      const converters = this.converters();
+      return (['docx', 'pdf'] as const).filter((key) => converters?.[key]);
+    },
+  );
+  private readonly downloads = new RichTextDownloads(inject(DOCUMENT));
+  protected readonly downloadState = this.downloads.state;
+  protected readonly savingFile = this.downloads.saving;
+  private readonly saveLink = viewChild<unknown, ElementRef<HTMLElement>>(
+    'saveLink',
+    { read: ElementRef },
+  );
+
+  /**
+   * Converts the document with the application's converter for `format` and saves the file.
+   * Variables are merged with `data`; without it, as the preview shows them when there is
+   * `previewData` or the preview is on, and kept as tokens otherwise.
+   */
+  download(format: AndesRichTextDownloadFormat, data?: unknown): void {
+    const convert = this.converters()?.[format];
+    if (!convert || this.isDisabled()) return;
+    let request: AndesRichTextDownloadRequest;
+    try {
+      request = richTextDownloadRequest(format, this.downloadSource(data));
+    } catch {
+      // A template the engine cannot merge.
+      this.downloads.fail(format, data);
+      return;
+    }
+    void this.downloads.start(request, convert, data);
+  }
+
+  protected cancelDownload(): void {
+    this.downloads.cancel();
+    this.focusEditor();
+  }
+
+  protected retryDownload(): void {
+    const state = this.downloads.state();
+    if (state) this.download(state.format, state.data);
+  }
+
+  private downloadSource(data: unknown): RichTextDownloadSource {
+    const shown =
+      this.variablesEnabled() &&
+      (this.previewOn() || this.previewData() !== undefined)
+        ? this.sampleData()
+        : undefined;
+    const merge = data ?? shown;
+    const blocks =
+      merge === undefined ? this.state().blocks : this.mergeBlocks(merge);
+    const region = (html: string) =>
+      this.regionBlocks(
+        merge === undefined ? html : this.mergeHtml(html, merge),
+      );
+    // A page set up with plain header and footer texts keeps them when it has no rich ones.
+    const plain = (text: string | undefined) =>
+      text
+        ? region(
+            `<p>${andesRichTextEscapeHtml(text)
+              .replaceAll('{page}', '{{ system.page }}')
+              .replaceAll('{pages}', '{{ system.pages }}')}</p>`,
+          )
+        : [];
+    const first = this.differentFirstPage();
+    const watermark = this.watermark() ?? [];
+    const owner = this.host.nativeElement.ownerDocument;
+    return {
+      blocks,
+      header: this.headerOn()
+        ? region(this.header())
+        : plain(this.page()?.header),
+      footer: this.footerOn()
+        ? region(this.footer())
+        : plain(this.page()?.footer),
+      firstPage: first
+        ? {
+            header: region(this.firstPageHeader()),
+            footer: region(this.firstPageFooter()),
+          }
+        : null,
+      title: this.downloadTitle(blocks, merge),
+      page: this.page(),
+      brand: this.brand(),
+      watermark: (typeof watermark === 'string'
+        ? [watermark]
+        : watermark
+      ).filter((line) => line.trim() !== ''),
+      lang: this.dateLocale(),
+      dir: this.isRightToLeft() ? 'rtl' : 'ltr',
+      base: owner.baseURI,
+    };
+  }
+
+  /** The subject, the channel's title, the first heading or the editor's name, in that order. */
+  private downloadTitle(
+    blocks: readonly AndesRichTextBlock[],
+    data: unknown,
+  ): string {
+    const fields = this.channelFields();
+    let named = this.emailSubject() || fields['subject'] || fields['title'];
+    if (named && data !== undefined) {
+      named = this.engine().render(named, data, {
+        escape: 'text',
+        locale: this.locale(),
+      });
+    }
+    const heading = blocks.find((block) => block.type === 'heading');
+    return (
+      named?.trim() ||
+      (heading && blockText(heading).trim()) ||
+      this.ariaLabel() ||
+      this.resolvedLabels().downloadTitle
+    );
+  }
+
   // ---------------------------------------------------------------- versions
 
   readonly versionsOpen = signal(false);
@@ -2559,6 +2714,10 @@ export class AndesRichTextEditor
   }
 
   run(action: AndesRichTextAction): void {
+    if (action.type === 'download') {
+      this.download(action.format);
+      return;
+    }
     // Searching changes nothing, so a read-only editor searches too.
     if (action.type === 'versions') {
       this.openVersions();

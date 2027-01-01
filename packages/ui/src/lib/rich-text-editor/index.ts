@@ -93,6 +93,12 @@ export type {
   AndesRichTextExportOptions,
   AndesRichTextPage,
 } from './rich-text-export';
+export type {
+  AndesRichTextConverter,
+  AndesRichTextConverters,
+  AndesRichTextDownloadFormat,
+  AndesRichTextDownloadRequest,
+} from './rich-text-download';
 export {
   ANDES_TEMPLATE_CHECK_LABELS,
   ANDES_TEMPLATE_FORMATTERS,

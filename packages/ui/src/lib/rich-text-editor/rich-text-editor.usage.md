@@ -17,8 +17,8 @@ templates, images and tables.
 ## Documents
 
 `mode="document"` edits a page. `showOutline` lists its headings beside it and takes the reader to one; it is off by
-default. `watermark` stamps the application's own text over the preview. It shows on screen only: `print()` writes the
-document without it.
+default. `watermark` stamps the application's own text over the preview. `print()` writes the document without it; a
+download hands it to the converter.
 
 ```html
 <andes-rich-text-editor
@@ -83,6 +83,56 @@ email and print; Markdown and plain text write the covered places as empty cells
 The control shows only when `fontSizes` lists sizes, in pixels. Its first entry takes the size off. Sizes are kept from
 8 to 96 pixels in the value, paste, email and print; a paste into an editor with no list, and channels that cannot carry
 them, drop them.
+
+## Downloading as Word or PDF
+
+The library converts nothing and requests nothing. The application gives a converter per format, usually a call to its
+own server, and the toolbar offers "Download Word" and "Download PDF" for the formats given. A toolbar you spell out
+shows them only when it lists `'downloadWord'` and `'downloadPdf'`; `download('pdf', data)` starts one from your own
+button.
+
+```ts
+readonly converters: AndesRichTextConverters = {
+  pdf: async (request, { signal }) => {
+    const response = await fetch('/api/documents/convert', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(request),
+      signal,
+    });
+    if (!response.ok) throw new Error(`Conversion failed (${response.status})`);
+    return response.blob();
+  },
+};
+```
+
+```html
+<andes-rich-text-editor
+  aria-label="Contract"
+  mode="document"
+  [converters]="converters"
+  [(value)]="contract"
+/>
+```
+
+The request holds the format, a self-contained HTML page with the content, the title and a safe file name, the page
+size and margins in millimetres, the header and footer as separate HTML (with `{{ system.page }}` and
+`{{ system.pages }}` left for page numbers), those of a different first page, the watermark lines and the language.
+Variables are merged as the preview shows them when there is `previewData` or the preview is on, and stay as tokens
+otherwise. A converter returns a `Blob`, or an address to download from: `https:`, `blob:` or the application's own
+origin. Another origin has to answer with `Content-Disposition: attachment`, and opens in a new tab otherwise. While it
+works the editor shows progress and a cancel button, which aborts `signal`; a failure shows an error and "Try again".
+
+The request comes from a browser, so the server treats it as untrusted, whatever the editor already removed:
+
+- Require the application's authentication, and limit the body size, the number of pages and the time of one
+  conversion.
+- Render with scripting off and no network access. Where images must be fetched, allow only a list of hosts, and never
+  private, loopback or link-local addresses, redirects included.
+- Give the renderer no access to local files, run it without privileges and apart from other data, and delete its
+  temporary files.
+- Escape the title and the watermark wherever they are written as markup, and set the file name from your own rules.
+- Answer an error with a status code; the editor shows its own message, not the server's.
 
 ## Version history
 

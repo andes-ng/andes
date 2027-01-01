@@ -88,6 +88,7 @@ Selector: `andes-rich-text-editor`
 | `aria-labelledby` | input | `string \| undefined` | `undefined` | — |
 | `aria-describedby` | input | `string \| undefined` | `undefined` | — |
 | `aria-invalid` | input | `boolean` | `false` | — |
+| `converters` | input | `Readonly<Partial<Record<AndesRichTextDownloadFormat, AndesRichTextConverter>>> \| null` | `null` | What writes the Word and PDF files, usually a call to the application's server. A download is offered for each format given; the editor requests nothing itself. |
 | `versions` | input | `readonly AndesRichTextVersion[] \| null` | `null` | The saved versions of the text, which the application keeps. `null` (the default) leaves the whole feature out; `[]` offers it with nothing saved yet. |
 | `versionsLoading` | input | `boolean` | `false` | The application is still fetching `versions`. |
 | `versionSave` | output | `AndesRichTextVersionSave` | — | The user asks to keep the text as a version; the application stores it. |
@@ -258,6 +259,11 @@ interface AndesRichTextBrand {
     | undefined;
 }
 
+type AndesRichTextConverter = (
+  request: AndesRichTextDownloadRequest,
+  context: { readonly signal: AbortSignal },
+) => Promise<Blob | string>;
+
 type AndesRichTextCountFormatter = (
   info: AndesRichTextCountInfo,
 ) => string;
@@ -269,6 +275,48 @@ interface AndesRichTextCountInfo {
 }
 
 type AndesRichTextCountStrategy = (text: string) => number;
+
+type AndesRichTextDownloadFormat = 'docx' | 'pdf';
+
+interface AndesRichTextDownloadRequest {
+  readonly format: AndesRichTextDownloadFormat;
+  /**
+   * A complete HTML page with its styles inline and in `<style>`: the content only, without the
+   * header and footer. It holds no script, and its images are `data:` or `https:` addresses (or
+   * addresses of the application itself).
+   */
+  readonly html: string;
+  readonly title: string;
+  /** The title as a safe file name, with the extension. */
+  readonly fileName: string;
+  /** Millimetres; `width` and `height` already turned for the orientation. */
+  readonly page: {
+    readonly width: number;
+    readonly height: number;
+    readonly orientation: 'portrait' | 'landscape';
+    readonly margins: {
+      readonly top: number;
+      readonly right: number;
+      readonly bottom: number;
+      readonly left: number;
+    };
+  };
+  /**
+   * The HTML to repeat at the top and bottom of every page, `''` when there is none. The tokens
+   * `{{ system.page }}` and `{{ system.pages }}` stay, for the converter's page numbers.
+   */
+  readonly header: string;
+  readonly footer: string;
+  /** A different header and footer for the first page, or `null`. */
+  readonly firstPage: {
+    readonly header: string;
+    readonly footer: string;
+  } | null;
+  /** The lines of the watermark, none when there is no watermark. */
+  readonly watermark: readonly string[];
+  /** A BCP 47 language tag. */
+  readonly lang: string;
+}
 
 type AndesRichTextEditorSize = 'sm' | 'md' | 'lg';
 
@@ -312,6 +360,15 @@ interface AndesRichTextLabels {
   findNoResults: string;
   /** "{count} replaced", announced after "Replace all". */
   findReplaced: string;
+  downloadWord: string;
+  downloadPdf: string;
+  /** Said while a converter works. */
+  downloadBusy: string;
+  downloadCancel: string;
+  downloadError: string;
+  downloadRetry: string;
+  /** The title of a document with no subject, heading or name of its own. */
+  downloadTitle: string;
   versions: string;
   versionsName: string;
   versionsSave: string;
@@ -712,6 +769,10 @@ type AndesRichTextToolbarItem =
   | 'find'
   /** Opens the saved versions; only offered when the application gives `versions`. */
   | 'versions'
+  /** Downloads the document as a Word file; only offered when `converters` has `docx`. */
+  | 'downloadWord'
+  /** Downloads the document as a PDF; only offered when `converters` has `pdf`. */
+  | 'downloadPdf'
   | 'separator';
 
 type AndesRichTextToolbarLayout = 'collapse' | 'wrap' | 'scroll';

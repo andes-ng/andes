@@ -13,6 +13,8 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBold,
+  lucideFileDown,
+  lucideFileText,
   lucideHistory,
   lucideIndentDecrease,
   lucideIndentIncrease,
@@ -230,6 +232,20 @@ const TOOLS: Readonly<
     label: 'find',
     action: { type: 'find' },
   },
+  downloadWord: {
+    kind: 'button',
+    key: 'downloadWord',
+    icon: 'lucideFileText',
+    label: 'downloadWord',
+    action: { type: 'download', format: 'docx' },
+  },
+  downloadPdf: {
+    kind: 'button',
+    key: 'downloadPdf',
+    icon: 'lucideFileDown',
+    label: 'downloadPdf',
+    action: { type: 'download', format: 'pdf' },
+  },
   versions: {
     kind: 'button',
     key: 'versions',
@@ -294,6 +310,8 @@ const SHORTCUT_NAMES: Partial<Record<AndesRichTextToolbarItem, string>> = {
     provideIcons({
       lucideBold,
       lucideCode,
+      lucideFileDown,
+      lucideFileText,
       lucideHistory,
       lucideIndentDecrease,
       lucideIndentIncrease,
@@ -392,6 +410,10 @@ export class AndesRichTextToolbar {
           return policy.align !== false;
         case 'versions':
           return this.editor.versionsOffered();
+        case 'downloadWord':
+          return this.editor.downloadFormats().includes('docx');
+        case 'downloadPdf':
+          return this.editor.downloadFormats().includes('pdf');
         case 'fontSize':
           return (
             policy.fontSize !== false && this.editor.fontSizes().length > 0
@@ -521,15 +543,18 @@ export class AndesRichTextToolbar {
   }
 
   protected press(entry: ButtonEntry): void {
-    // The search bar opens in the editor, and the versions over it: neither behind "More".
-    if (entry.action.type === 'find' || entry.action.type === 'versions')
+    // The search bar, the versions and the progress of a download show in the editor: none
+    // of them behind "More".
+    if (['find', 'versions', 'download'].includes(entry.action.type))
       this.toolbar().moreOpen.set(false);
     this.editor.run(entry.action);
   }
 
   protected isDisabled(entry: ToggleEntry | ButtonEntry): boolean {
-    // Searching changes nothing, so it stays on in a read-only editor.
-    if (entry.key === 'find' || entry.key === 'versions') {
+    // Searching and downloading change nothing, so they stay on in a read-only editor.
+    if (
+      ['find', 'versions', 'downloadWord', 'downloadPdf'].includes(entry.key)
+    ) {
       return this.editor.isDisabled();
     }
     if (!this.editor.editable()) {

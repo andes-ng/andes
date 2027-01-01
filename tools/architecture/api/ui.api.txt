@@ -5130,12 +5130,26 @@ interface AndesRichTextCell
 class AndesRichTextChannelFrame
   .frame
   .template
+type AndesRichTextConverter
+type AndesRichTextConverters
 type AndesRichTextCountFormatter
 interface AndesRichTextCountInfo
   .count
   .maxLength
   .value
 type AndesRichTextCountStrategy
+type AndesRichTextDownloadFormat
+interface AndesRichTextDownloadRequest
+  .fileName
+  .firstPage
+  .footer
+  .format
+  .header
+  .html
+  .lang
+  .page
+  .title
+  .watermark
 class AndesRichTextEditor
   .activeMarks
   .alignment
@@ -5177,6 +5191,7 @@ class AndesRichTextEditor
   .closeForms
   .columnsAction
   .compact
+  .converters
   .countFormatter
   .countMax
   .countStrategy
@@ -5186,6 +5201,8 @@ class AndesRichTextEditor
   .dateLocale
   .differentFirstPage
   .disabled
+  .download
+  .downloadFormats
   .editable
   .editingAtom
   .editingMarker
@@ -5479,6 +5496,13 @@ interface AndesRichTextLabels
   .count
   .divider
   .done
+  .downloadBusy
+  .downloadCancel
+  .downloadError
+  .downloadPdf
+  .downloadRetry
+  .downloadTitle
+  .downloadWord
   .find
   .findClose
   .findCount

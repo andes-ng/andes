@@ -13,7 +13,7 @@
 
 .andes-result {
   /* The line length of the sub title and of the body block. */
-  --_andes-result-measure: 36rem;
+  --_andes-result-measure: var(--andes-size-144, 36rem);
   --andes-result-accent: var(--andes-color-info);
   --andes-result-line: color-mix(
     in srgb,
@@ -261,6 +261,14 @@
   max-width: var(--_andes-result-measure);
   color: var(--andes-color-muted-foreground);
   overflow-wrap: anywhere;
+}
+
+/* A code or key chip is a small box with its own smaller text: on the title's baseline it hangs
+   below the capitals and figures around it, and `middle` would only centre it on the lower case.
+   The lift is relative to the chip's text, so it follows both title sizes. */
+.andes-result__title ::ng-deep :where(code, kbd) {
+  --_andes-result-chip-lift: 0.375em;
+  vertical-align: var(--_andes-result-chip-lift);
 }
 
 .andes-result__title:empty,

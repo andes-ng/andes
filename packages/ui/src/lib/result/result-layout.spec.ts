@@ -66,6 +66,17 @@ describe('AndesResult layout', () => {
     }
   });
 
+  it('lifts an inline code chip to the middle of the title capitals', () => {
+    const chip = '.andes-result__title ::ng-deep :where(code, kbd)';
+
+    expect(declaredValue(css, chip, 'vertical-align')).toBe(
+      'var(--_andes-result-chip-lift)',
+    );
+    expect(declaredValue(css, chip, '--_andes-result-chip-lift')).toBe(
+      '0.375em',
+    );
+  });
+
   it('centers the body block and its text', () => {
     const { style } = render('error');
 

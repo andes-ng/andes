@@ -27,6 +27,9 @@ describe('the public API of @andes-ng/ui changes only on purpose (P1)', () => {
     const snapshot = publicApiSurface(REPO);
 
     expect(snapshot).toContain('class AndesButton\n');
+    expect(snapshot).toContain(
+      'entry @andes-ng/ui/mermaid\nfunction provideAndesMarkdownMermaid\n',
+    );
     expect(snapshot).not.toMatch(/^ {2}\.(_|#|ɵ)/m);
   });
 });

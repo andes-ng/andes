@@ -133,6 +133,7 @@ const TEMPLATES: Record<string, string> = {
     <andes-input-otp /><andes-input-password /><andes-input-search />
     <andes-textarea [autoSize]="true" /><andes-mentions [options]="[]" />`,
   kbd: `<andes-kbd shortcut="Mod+K" listen /><button type="button" andesShortcut="Mod+K">S</button><andes-kbd-group listen [keys]="['K']" /><andes-kbd-group><andes-kbd>K</andes-kbd></andes-kbd-group>`,
+  markdown: `<andes-markdown source="**Bold** text" />`,
   orgChart: `<andes-org-chart [data]="[{ key: '1', label: 'A' }]" />`,
   pagination: `<andes-pagination [total]="100" />`,
   popover: `<andes-popover content="c"><button type="button">x</button></andes-popover>

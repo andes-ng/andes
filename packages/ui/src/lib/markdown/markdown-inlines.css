@@ -1,0 +1,147 @@
+:host {
+  display: contents;
+}
+
+/* The typography components size and color themselves for a page; inside a document they
+   take the document's. */
+andes-text.andes-markdown__em,
+andes-text.andes-markdown__strong,
+andes-text.andes-markdown__del,
+.andes-markdown__link-box ::ng-deep andes-text {
+  color: inherit;
+  font: inherit;
+}
+
+.andes-markdown__strong {
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+andes-text.andes-markdown__del {
+  color: var(
+    --andes-color-muted-foreground,
+    var(--andes-markdown-muted-foreground-fallback)
+  );
+  text-decoration-thickness: var(--andes-px-1, 1px);
+}
+
+.andes-markdown__inline-code ::ng-deep .andes-typography__code {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+}
+
+.andes-markdown__link.andes-link {
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  color: var(
+    --andes-markdown-link-color,
+    var(--andes-color-primary-text, var(--andes-markdown-primary-fallback))
+  );
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: calc(var(--andes-em-1, 1em) * 0.2);
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .andes-markdown__link.andes-link:hover {
+    color: var(
+      --andes-markdown-link-hover-color,
+      var(
+        --andes-color-primary-hover,
+        var(--andes-markdown-primary-hover-fallback)
+      )
+    );
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: calc(var(--andes-em-1, 1em) * 0.2);
+  }
+}
+
+.andes-markdown__link:focus-visible,
+.andes-markdown__citation:focus-visible {
+  outline: var(--andes-px-2, 2px) solid
+    var(--andes-color-focus-ring, var(--andes-markdown-primary-fallback));
+  outline-offset: var(--andes-px-2, 2px);
+}
+
+.andes-markdown__external {
+  --ng-icon__size: calc(var(--andes-em-1, 1em) * 0.85);
+
+  /* A box, not an inline run: on a text baseline the drawing drops below it and is clipped. */
+  display: inline-flex;
+
+  margin-inline-start: calc(var(--andes-em-1, 1em) * 0.2);
+  vertical-align: calc(var(--andes-em-1, 1em) * -0.05);
+}
+
+andes-text.andes-markdown__inline-code {
+  padding: calc(var(--andes-em-1, 1em) * 0.1)
+    calc(var(--andes-em-1, 1em) * 0.35);
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  background: var(
+    --andes-markdown-code-background,
+    var(--andes-color-muted, var(--andes-markdown-muted-fallback))
+  );
+  color: var(
+    --andes-markdown-code-color,
+    var(--andes-color-foreground, var(--andes-markdown-foreground-fallback))
+  );
+  font-family: var(
+    --andes-font-family-mono,
+    ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace
+  );
+  font-size: calc(var(--andes-em-1, 1em) * 0.875);
+  overflow-wrap: anywhere;
+}
+
+.andes-markdown__image {
+  max-inline-size: 100%;
+  vertical-align: middle;
+}
+
+.andes-markdown__citation {
+  display: inline-flex;
+  margin-inline: calc(var(--andes-em-1, 1em) * 0.15);
+  border-radius: var(--andes-radius-full, 9999px);
+  text-decoration: none;
+  vertical-align: calc(var(--andes-em-1, 1em) * 0.1);
+}
+
+.andes-markdown__citation-card {
+  display: inline;
+}
+
+.andes-markdown__footnote-ref a {
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  color: var(
+    --andes-color-primary-text,
+    var(--andes-markdown-primary-fallback)
+  );
+  text-decoration: none;
+}
+
+.andes-markdown__footnote-ref a:focus-visible {
+  outline: var(--andes-px-2, 2px) solid
+    var(--andes-color-focus-ring, var(--andes-markdown-primary-fallback));
+  outline-offset: var(--andes-px-2, 2px);
+}
+
+.andes-markdown__chip {
+  max-inline-size: var(--andes-size-64, 16rem);
+  font-size: var(--andes-size-3, 0.75rem);
+}
+
+.andes-markdown__sr {
+  position: absolute;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -4165,6 +4165,35 @@ interface AndesMarkupSyntax
   .codeBlock
   .marks
   .quote
+class AndesMasonry
+  .columns
+  .fresh
+  .gutter
+  .itemTemplate
+  .items
+  .layoutChanged
+  .layoutMode
+  .relayout
+  .requestLayout
+type AndesMasonryBreakpoint
+type AndesMasonryGutter
+class AndesMasonryItem
+  .column
+  .element
+  .height
+  .itemKey
+interface AndesMasonryItemConfig
+  .column
+  .data
+  .height
+  .key
+interface AndesMasonryItemContext
+  .$implicit
+  .index
+interface AndesMasonryLayoutItem
+  .column
+  .key
+type AndesMasonryResponsive
 function andesMatchShortcut
 interface AndesMentionContext
   .end

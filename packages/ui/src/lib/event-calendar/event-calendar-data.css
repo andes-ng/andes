@@ -1,0 +1,260 @@
+/* The data and rules of the event calendar: the loading and error states of a feed, days outside
+   the valid range, the not-allowed drag, background bands, the external drop target and print.
+   Kept apart from event-calendar.css, which draws the views. Same hooks, same logical properties,
+   so right-to-left and dark mode need no rule of their own. */
+
+/* Loading: a slim bar under the toolbar, moved by transform only. */
+.andes-event-calendar__progress {
+  position: relative;
+  overflow: hidden;
+  block-size: var(--andes-px-2, 2px);
+  margin-block: var(--andes-size-1, 0.25rem);
+  border-radius: var(--andes-radius-full, 9999px);
+  background: color-mix(in srgb, var(--_today) 16%, transparent);
+}
+
+.andes-event-calendar__progress::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 40%;
+  border-radius: inherit;
+  background: var(--_today);
+  animation: andes-event-calendar-load
+    var(--andes-motion-duration-1100ms, 1100ms)
+    var(--andes-motion-ease-standard, cubic-bezier(0.4, 0, 0.2, 1)) infinite;
+}
+
+:host-context([dir='rtl']) .andes-event-calendar__progress::after {
+  animation-name: andes-event-calendar-load-rtl;
+}
+
+@keyframes andes-event-calendar-load {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes andes-event-calendar-load-rtl {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-250%);
+  }
+}
+
+:host([data-loading]) .andes-event-calendar__view {
+  /* The colors fade, not the lightness: the events already shown stay as readable as before. */
+  filter: saturate(0.4);
+  transition: filter var(--andes-motion-duration-160ms, 160ms) var(--_ease);
+}
+
+.andes-event-calendar__load-error {
+  display: block;
+  margin-block: var(--andes-size-2, 0.5rem);
+}
+
+/* Days outside minDate and maxDate: dimmed, and nothing can be made on them. */
+.andes-event-calendar__day[data-blocked],
+.andes-event-calendar__slot[data-blocked],
+.andes-event-calendar__allday-cell[data-blocked],
+.andes-event-calendar__mini-day[data-blocked] {
+  cursor: not-allowed;
+  background: color-mix(in srgb, var(--andes-color-muted) 70%, transparent);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 var(--andes-px-6, 6px),
+    color-mix(in srgb, var(--andes-color-muted-foreground) 10%, transparent)
+      var(--andes-px-6, 6px) var(--andes-px-7, 7px)
+  );
+}
+
+.andes-event-calendar__day[data-blocked] .andes-event-calendar__day-number,
+.andes-event-calendar__mini-day[data-blocked] {
+  color: var(--andes-color-muted-foreground);
+  opacity: 0.55;
+}
+
+.andes-event-calendar__day[data-blocked] .andes-event-calendar__event {
+  opacity: 0.7;
+}
+
+/* A drag over a place the rules refuse: the cursor says so, and the ghost turns to the danger color. */
+:host([data-forbidden]):not(#_),
+:host([data-forbidden]) *:not(#_) {
+  cursor: not-allowed;
+}
+
+:host([data-forbidden]) .andes-event-calendar__event[data-dragged] {
+  background: color-mix(
+    in srgb,
+    var(--andes-color-danger) 14%,
+    var(--andes-color-background)
+  );
+  outline: var(--andes-px-2, 2px) dashed var(--andes-color-danger);
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
+  box-shadow: none;
+}
+
+:host([data-forbidden]) .andes-event-calendar__slot[data-range],
+:host([data-forbidden]) .andes-event-calendar__day[data-range],
+:host([data-forbidden]) .andes-event-calendar__allday-cell[data-range] {
+  background: color-mix(in srgb, var(--andes-color-danger) 16%, transparent);
+  outline: var(--andes-px-1, 1px) dashed var(--andes-color-danger);
+  outline-offset: calc(-1 * var(--andes-px-1, 1px));
+}
+
+/* What an event's own settings keep a user from doing: no handle to resize, no grab cursor to move. */
+/* prettier-ignore */
+.andes-event-calendar__event[data-lock~='resize'] .andes-event-calendar__handle {
+  display: none;
+}
+
+:host([data-editable]) .andes-event-calendar__event[data-lock~='move'] {
+  cursor: default;
+}
+
+/* Background events: a tinted band under the events, with an optional label. */
+.andes-event-calendar__bands {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.andes-event-calendar__band {
+  --_band: var(--event-color, var(--andes-color-muted-foreground));
+  position: absolute;
+  inset-inline: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--_band) 15%, transparent);
+  pointer-events: none;
+}
+
+.andes-event-calendar__band[data-inverse] {
+  background: color-mix(in srgb, var(--_band) 15%, transparent);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 var(--andes-px-7, 7px),
+    color-mix(in srgb, var(--_band) 14%, transparent) var(--andes-px-7, 7px)
+      var(--andes-px-8, 8px)
+  );
+}
+
+.andes-event-calendar__band--day {
+  inset: 0;
+  z-index: 0;
+}
+
+.andes-event-calendar__band-label {
+  display: block;
+  padding: var(--andes-size-0-5, 0.125rem) var(--andes-size-2, 0.5rem);
+  overflow: hidden;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-xs, 1rem);
+  color: color-mix(in srgb, var(--_band) 70%, var(--andes-color-foreground));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.andes-event-calendar__mini-day[data-closed] {
+  background: color-mix(in srgb, var(--andes-color-muted) 60%, transparent);
+}
+
+/* The cells an external event would cover when dropped. */
+[data-drop='ok']:not(#_) {
+  background: var(--_selection);
+  outline: var(--andes-px-1, 1px) solid var(--andes-color-primary);
+  outline-offset: calc(-1 * var(--andes-px-1, 1px));
+}
+
+[data-drop='forbidden']:not(#_) {
+  background: color-mix(in srgb, var(--andes-color-danger) 16%, transparent);
+  outline: var(--andes-px-1, 1px) dashed var(--andes-color-danger);
+  outline-offset: calc(-1 * var(--andes-px-1, 1px));
+}
+
+:host([data-drop-armed]) .andes-event-calendar__view {
+  outline: var(--andes-px-2, 2px) dashed
+    color-mix(in srgb, var(--_today) 55%, transparent);
+  outline-offset: var(--andes-px-2, 2px);
+  border-radius: var(--andes-radius-md, 0.375rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .andes-event-calendar__progress::after {
+    animation: none;
+    inline-size: 100%;
+    opacity: 0.6;
+  }
+}
+
+@media (forced-colors: active) {
+  .andes-event-calendar__band {
+    border-block: var(--andes-px-1, 1px) dashed CanvasText;
+    background: transparent;
+  }
+
+  [data-drop='ok'],
+  [data-drop='forbidden'] {
+    outline: var(--andes-px-2, 2px) solid Highlight;
+  }
+}
+
+/* Print: no controls, every event of a day, colors kept, a view that does not split. */
+@media print {
+  :host,
+  :host * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .andes-event-calendar__nav:not(#_),
+  .andes-event-calendar__views:not(#_),
+  .andes-event-calendar__progress:not(#_),
+  .andes-event-calendar__load-error:not(#_),
+  .andes-event-calendar__handle:not(#_),
+  .andes-event-calendar__more-tab:not(#_) {
+    display: none;
+  }
+
+  :host([data-loading]) .andes-event-calendar__view {
+    filter: none;
+  }
+
+  .andes-event-calendar__scroll:not(#_),
+  .andes-event-calendar__continuous:not(#_),
+  .andes-event-calendar__agenda:not(#_) {
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .andes-event-calendar__timegrid,
+  .andes-event-calendar__month,
+  .andes-event-calendar__year,
+  .andes-event-calendar__stack-month {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .andes-event-calendar__event,
+  .andes-event-calendar__agenda-day {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .andes-event-calendar__header {
+    position: static;
+  }
+
+  .andes-event-calendar__now {
+    display: none;
+  }
+}

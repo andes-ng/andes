@@ -25,6 +25,9 @@ const ANDES_EDGE_PANEL
 const ANDES_EMPTY_CONFIG
 const ANDES_EMPTY_TEXTS_EN
 const ANDES_EMPTY_TEXTS_ES
+const ANDES_EVENT_CALENDAR_DATA_LABELS
+const ANDES_EVENT_CALENDAR_LABELS
+const ANDES_EVENT_CALENDAR_VIEWS
 const ANDES_FORM
 const ANDES_FORM_ERROR_MESSAGES
 const ANDES_FORM_FIELD
@@ -456,6 +459,11 @@ type AndesBadgeRibbonPlacement
 type AndesBadgeSize
 type AndesBadgeStatus
 type AndesBadgeVariant
+function andesBandsOnDay
+function andesBlockBox
+interface AndesBlockBox
+  .height
+  .top
 interface AndesBrand
   .address
   .colors
@@ -708,6 +716,14 @@ class AndesCalendar
   .weekNumberLabel
   .weekStartsOn
   .yearSelectLabel
+interface AndesCalendarBlock
+  .column
+  .columns
+  .continuesAfter
+  .continuesBefore
+  .endMinutes
+  .occurrence
+  .startMinutes
 type AndesCalendarCaptionLayout
 interface AndesCalendarCell
   .active
@@ -734,23 +750,77 @@ interface AndesCalendarCellContext
   .$implicit
   .cell
   .view
+type AndesCalendarConstraint
 interface AndesCalendarDay
   .date
   .dayOfMonth
   .key
   .outside
+interface AndesCalendarEvent
+  .allDay
+  .color
+  .constraint
+  .data
+  .disabled
+  .display
+  .durationEditable
+  .editable
+  .end
+  .id
+  .overlap
+  .recurrence
+  .resourceId
+  .start
+  .startEditable
+  .title
 interface AndesCalendarHeaderContext
   .$implicit
   .goTo
   .setView
   .view
 type AndesCalendarHighlight
+interface AndesCalendarHours
+  .days
+  .from
+  .to
 type AndesCalendarMark
 type AndesCalendarMode
+interface AndesCalendarOccurrence
+  .allDay
+  .color
+  .disabled
+  .end
+  .event
+  .key
+  .recurring
+  .resourceId
+  .start
 interface AndesCalendarPanelChange
   .date
   .view
+interface AndesCalendarRange
+  .from
+  .to
 type AndesCalendarRangeSide
+interface AndesCalendarResource
+  .color
+  .data
+  .disabled
+  .id
+  .label
+interface AndesCalendarRowLayout
+  .hidden
+  .hiddenOccurrences
+  .lanesUsed
+  .segments
+  .visible
+interface AndesCalendarSegment
+  .continuesAfter
+  .continuesBefore
+  .from
+  .lane
+  .occurrence
+  .to
 interface AndesCalendarSelectInfo
   .date
   .source
@@ -1312,6 +1382,7 @@ type AndesCheckboxStatus
 type AndesCheckboxValue
 type AndesCheckboxVariant
 function andesCheckedKeysByStrategy
+function andesCleanHiddenDays
 function andesCleanPlainText
 class AndesCollapsible
   .collapse
@@ -1854,6 +1925,7 @@ function andesConductCheck
 interface AndesConfirmPhraseOptions
   .ignoreCase
   .trim
+function andesConstraintOk
 class AndesContextMenu
   .activateItem
   .autoFocus
@@ -2092,6 +2164,7 @@ interface AndesDateRange
   .end
   .start
 function andesDateRangeFilter
+function andesDaysBetween
 type AndesDecimalInput
 function andesDecodeHtmlEntities
 function andesDescribeRecurrence
@@ -2764,7 +2837,344 @@ function andesEscapeAttribute
 function andesEscapeHtml
 function andesEscapeMarkdown
 function andesEscapeTemplateText
+class AndesEventCalendar
+  .addEvent
+  .ariaLabel
+  .ariaLabelledby
+  .businessHours
+  .clearDraft
+  .columnMinWidth
+  .contextMenu
+  .contextMenuItems
+  .contextMenus
+  .createMode
+  .date
+  .dateClick
+  .datesSet
+  .dayCount
+  .dayTemplate
+  .detail
+  .detailTemplate
+  .draftChange
+  .draftDiscard
+  .droppable
+  .editable
+  .editor
+  .eventAllow
+  .eventChange
+  .eventClick
+  .eventConstraint
+  .eventCreate
+  .eventDelete
+  .eventHover
+  .eventLeave
+  .eventMaxStack
+  .eventOrder
+  .eventOverlap
+  .eventReceive
+  .eventSource
+  .eventTemplate
+  .events
+  .externalDrop
+  .goToday
+  .hiddenDays
+  .holidays
+  .hourRange
+  .labels
+  .loadError
+  .loading
+  .locale
+  .maxDate
+  .maxEventsPerDay
+  .minDate
+  .moreClick
+  .moreLink
+  .navLinkClick
+  .navLinks
+  .next
+  .previous
+  .recurrenceExpander
+  .refetch
+  .resources
+  .scrollTime
+  .selectAllow
+  .selectConstraint
+  .selectOverlap
+  .setView
+  .showAddEvent
+  .showToolbar
+  .showWeekNumbers
+  .slotMinutes
+  .slotSelect
+  .snapMinutes
+  .timeZone
+  .today
+  .toolbarTemplate
+  .view
+  .views
+  .visibleRangeChange
+  .weekStart
+  .weekend
+  .workingHours
+  .yearLayout
+type AndesEventCalendarAllow
+interface AndesEventCalendarAllowInfo
+  .allDay
+  .end
+  .event
+  .kind
+  .resourceId
+  .start
+interface AndesEventCalendarBand
+  .endMinutes
+  .event
+  .inverse
+  .key
+  .startMinutes
+interface AndesEventCalendarChange
+  .end
+  .event
+  .recurring
+  .resourceId
+  .source
+  .start
+interface AndesEventCalendarClick
+  .end
+  .event
+  .resource
+  .source
+  .start
+type AndesEventCalendarContextItems
+type AndesEventCalendarContextKind
+interface AndesEventCalendarContextTarget
+  .allDay
+  .defaultPrevented
+  .draft
+  .end
+  .event
+  .kind
+  .occurrence
+  .originalEvent
+  .preventDefault
+  .resourceId
+  .source
+  .start
+  .view
+  .x
+  .y
+interface AndesEventCalendarCreate
+  .event
+interface AndesEventCalendarDataLabels
+  .background
+  .cancelledDrop
+  .dropped
+  .loadError
+  .loading
+  .notAllowed
+  .pickedUp
+  .retry
+interface AndesEventCalendarDateClick
+  .allDay
+  .date
+  .resourceId
+  .source
+  .view
+interface AndesEventCalendarDatesSet
+  .end
+  .start
+  .timeZone
+  .title
+  .view
+interface AndesEventCalendarDayContext
+  .$implicit
+  .events
+  .outside
+  .selected
+  .today
+interface AndesEventCalendarDelete
+  .event
+interface AndesEventCalendarDetailContext
+  .$implicit
+  .allDay
+  .close
+  .end
+  .resource
+  .start
+interface AndesEventCalendarDraft
+  .allDay
+  .color
+  .end
+  .id
+  .recurrence
+  .resourceId
+  .start
+  .title
+interface AndesEventCalendarDrop
+  .allDay
+  .end
+  .external
+  .resourceId
+  .source
+  .start
+class AndesEventCalendarEditor
+  .cancelled
+  .deletable
+  .deleted
+  .draft
+  .labels
+  .locale
+  .resources
+  .saved
+  .weekStart
+interface AndesEventCalendarEventContext
+  .$implicit
+  .allDay
+  .compact
+  .end
+  .height
+  .narrow
+  .resource
+  .start
+  .time
+  .view
+type AndesEventCalendarFeed
+interface AndesEventCalendarHoursRange
+  .days
+  .from
+  .to
+interface AndesEventCalendarHover
+  .end
+  .event
+  .resource
+  .source
+  .start
+interface AndesEventCalendarLabels
+  .addEvent
+  .allDay
+  .cancel
+  .changeColor
+  .close
+  .colorNames
+  .contextMenuLabel
+  .copy
+  .dayCount
+  .dayLabel
+  .delete
+  .detail
+  .discardDraft
+  .draftLabel
+  .duplicate
+  .edit
+  .editEvent
+  .endBeforeStart
+  .eventLabel
+  .fieldAllDay
+  .fieldColor
+  .fieldEnd
+  .fieldRepeat
+  .fieldResource
+  .fieldStart
+  .fieldTitle
+  .goToDay
+  .gridLabel
+  .moreEvents
+  .moreOptions
+  .moveHint
+  .moved
+  .newEvent
+  .newEventHere
+  .newEventThisDay
+  .next
+  .noColor
+  .noEvents
+  .noResource
+  .openDay
+  .openDetails
+  .paste
+  .previous
+  .recurrence
+  .repeats
+  .resized
+  .resourceColumn
+  .save
+  .saveDraft
+  .selected
+  .slotLabel
+  .titleRequired
+  .today
+  .toolbar
+  .until
+  .untitled
+  .viewDay
+  .viewSwitch
+  .viewWeek
+  .views
+  .weekLabel
+  .weekNumber
+interface AndesEventCalendarMore
+  .date
+  .events
+interface AndesEventCalendarNavLink
+  .date
+  .view
+type AndesEventCalendarOverlap
+interface AndesEventCalendarRange
+  .end
+  .start
+  .view
+interface AndesEventCalendarReceive
+  .allDay
+  .end
+  .event
+  .external
+  .resourceId
+  .source
+  .start
+interface AndesEventCalendarSlotSelect
+  .allDay
+  .end
+  .resourceId
+  .start
+type AndesEventCalendarSource
+interface AndesEventCalendarToolbarContext
+  .$implicit
+  .addEvent
+  .date
+  .next
+  .previous
+  .setView
+  .title
+  .today
+  .view
+type AndesEventCalendarView
+interface AndesEventCalendarWorkingHours
+  .days
+  .from
+  .to
+type AndesEventCalendarYearLayout
+function andesEventComparator
+type AndesEventCompare
+class AndesEventDraggable
+  .andesEventDraggable
+type AndesEventOrder
+function andesExpandOccurrences
 function andesExpandRecurrence
+interface AndesExternalEvent
+  .allDay
+  .color
+  .constraint
+  .data
+  .duration
+  .id
+  .overlap
+  .resourceId
+  .title
+class AndesExternalEventDrag
+  .armed
+  .begin
+  .dragging
+  .end
+  .payload
 function andesExtractVariables
 function andesExtractVariableUsages
 interface AndesFieldBinding
@@ -3047,6 +3457,7 @@ type AndesFormSize
 type AndesFormStyles
 type AndesFormValidateStatus
 type AndesFormVariant
+function andesFromZonedWall
 function andesGetExpandableKeys
 function andesGetTreeAncestors
 function andesGetTreeDescendants
@@ -3076,6 +3487,7 @@ interface AndesGradientStop
 interface AndesGradientValue
   .angle
   .stops
+function andesGroupByDay
 function andesHighlightSegments
 class AndesHoverCard
   .align
@@ -3556,6 +3968,7 @@ type AndesInputType
 type AndesInputVariant
 interface AndesInputVisibilityIconContext
   .$implicit
+function andesInsideHours
 function andesIsEqualRecurrence
 function andesIsoDate
 function andesIsRecurrenceOccurrence
@@ -3591,6 +4004,7 @@ type AndesKbdSeparator
 function andesKbdSeparatorText
 type AndesKbdSize
 type AndesKbdVariant
+function andesKeepColumns
 function andesKeyInfo
 interface AndesKeyInfo
   .isGlyph
@@ -3599,6 +4013,8 @@ interface AndesKeyInfo
 type AndesKeyPlatform
 type AndesKeyPlatformInput
 function andesKeySymbol
+function andesLayoutColumn
+function andesLayoutRow
 class AndesLink
   .copied
   .copyable
@@ -3932,7 +4348,9 @@ function andesMoveColumn
 function andesMoveTreeNode
 function andesNextSortDirection
 function andesNextTemplateVersion
+function andesNormalizeHours
 function andesNormalizeRecurrence
+function andesNormalizeTimeZone
 interface AndesNotificationOptions
   .allowRaw
   .baseUrl
@@ -3975,6 +4393,7 @@ interface AndesOpenDateRange
   .start
 function andesOptionFilter
 function andesOrderColumns
+function andesOrderOccurrences
 class AndesOrgChart
   .animated
   .animationDuration
@@ -4310,6 +4729,7 @@ interface AndesOrgChartViewport
   .x
   .y
 type AndesOrgChartWheel
+function andesOverlapOk
 function andesPageContent
 function andesPageCount
 type AndesPageSize
@@ -5013,6 +5433,7 @@ function andesRangeFilter
 interface AndesRangeFilterState
   .max
   .min
+function andesRangeOfView
 class AndesRate
   .allowClear
   .allowHalf
@@ -6979,6 +7400,23 @@ interface AndesSplitterResizeEvent
   .handleIndex
   .sizes
 type AndesSplitterSize
+function andesStackBlocks
+interface AndesStackItem
+  .endMinutes
+  .startMinutes
+interface AndesStackLayout
+  .placements
+  .tabs
+interface AndesStackPlacement
+  .column
+  .columns
+  .forward
+  .item
+  .span
+interface AndesStackTab
+  .endMinutes
+  .items
+  .startMinutes
 class AndesStep
   .description
   .descriptionText
@@ -7100,6 +7538,7 @@ type AndesStepStatus
 type AndesStepsTitlePlacement
 type AndesStepsType
 type AndesStepsVariant
+function andesStepView
 type AndesStyleMap
 class AndesSwitch
   .ariaDescribedby
@@ -8274,6 +8713,7 @@ class AndesTitle
   .type
   .underline
 type AndesTitleLevel
+function andesTitleOfView
 interface AndesToast
   .action
   .actions
@@ -8605,6 +9045,7 @@ class AndesTooltipTrigger
 type AndesTooltipTriggerAction
 type AndesTooltipVariant
 function andesToTemplateDate
+function andesToZonedWall
 class AndesTree
   .allowDrop
   .ariaLabel

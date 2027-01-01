@@ -176,11 +176,13 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-size-45` | `11.25rem` |
 | `--andes-size-48` | `12rem` |
 | `--andes-size-50` | `12.5rem` |
+| `--andes-size-52` | `13rem` |
 | `--andes-size-56` | `14rem` |
 | `--andes-size-60` | `15rem` |
 | `--andes-size-64` | `16rem` |
 | `--andes-size-72` | `18rem` |
 | `--andes-size-80` | `20rem` |
+| `--andes-size-88` | `22rem` |
 | `--andes-size-90` | `22.5rem` |
 | `--andes-size-96` | `24rem` |
 | `--andes-size-112` | `28rem` |
@@ -198,6 +200,7 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-px-4-5` | `4.5px` |
 | `--andes-px-5` | `5px` |
 | `--andes-px-6` | `6px` |
+| `--andes-px-7` | `7px` |
 | `--andes-px-8` | `8px` |
 | `--andes-px-9` | `9px` |
 | `--andes-px-10` | `10px` |
@@ -231,6 +234,7 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-motion-duration-80ms` | `80ms` |
 | `--andes-motion-duration-100ms` | `100ms` |
 | `--andes-motion-duration-140ms` | `140ms` |
+| `--andes-motion-duration-160ms` | `160ms` |
 | `--andes-motion-duration-240ms` | `240ms` |
 | `--andes-motion-duration-250ms` | `250ms` |
 | `--andes-motion-duration-280ms` | `280ms` |
@@ -240,6 +244,7 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-motion-duration-550ms` | `550ms` |
 | `--andes-motion-duration-800ms` | `800ms` |
 | `--andes-motion-duration-900ms` | `900ms` |
+| `--andes-motion-duration-1100ms` | `1100ms` |
 | `--andes-motion-duration-1400ms` | `1400ms` |
 | `--andes-motion-duration-1500ms` | `1500ms` |
 | `--andes-motion-duration-1800ms` | `1800ms` |
@@ -250,8 +255,13 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-motion-ease-in-out-circ` | `cubic-bezier(0.78, 0.14, 0.15, 0.86)` |
 | `--andes-motion-ease-out-expo` | `cubic-bezier(0.16, 1, 0.3, 1)` |
 | `--andes-motion-ease-standard` | `cubic-bezier(0.4, 0, 0.2, 1)` |
+| `--andes-motion-ease-out-quint` | `cubic-bezier(0.23, 1, 0.32, 1)` |
 | `--andes-z-index-behind` | `-1` |
 | `--andes-z-index-lifted` | `1` |
+| `--andes-z-index-pinned-tab` | `30` |
+| `--andes-z-index-pinned-side` | `40` |
+| `--andes-z-index-pinned-mark` | `45` |
+| `--andes-z-index-pinned-head` | `50` |
 | `--andes-swatch-0f172a` | `#0f172a` |
 | `--andes-swatch-15-23-42-12` | `rgb(15 23 42 / 12%)` |
 | `--andes-swatch-15-23-42-18` | `rgb(15 23 42 / 18%)` |

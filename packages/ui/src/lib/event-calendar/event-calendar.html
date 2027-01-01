@@ -1,0 +1,1064 @@
+<!-- The inside of an event, by the kind of place it is drawn in. -->
+<ng-template #inner let-occ let-kind="kind" let-time="time" let-block="block">
+  @if (eventTemplate(); as template) {
+  <div class="andes-event-calendar__custom">
+    <ng-container
+      *ngTemplateOutlet="template; context: eventContext(occ, time, block)"
+    />
+  </div>
+  } @else { @switch (kind) { @case ('line') {
+  <span class="andes-event-calendar__dot" aria-hidden="true"></span>
+  <span class="andes-event-calendar__time">{{ shortTime(occ) }}</span>
+  <span class="andes-event-calendar__title-text"
+    >{{ occ.event.title || t().untitled }}</span
+  >
+  } @case ('block') {
+  <span
+    class="andes-event-calendar__dot andes-event-calendar__block-dot"
+    aria-hidden="true"
+  ></span>
+  <span class="andes-event-calendar__title-text"
+    >{{ occ.event.title || t().untitled }}</span
+  >
+  <span class="andes-event-calendar__time">{{ eventTime(occ) }}</span>
+  } @case ('item') {
+  <span class="andes-event-calendar__dot" aria-hidden="true"></span>
+  <span class="andes-event-calendar__time" [attr.title]="time ?? eventTime(occ)"
+    >{{ time ?? eventTime(occ) }}</span
+  >
+  <span
+    class="andes-event-calendar__title-text"
+    [attr.title]="occ.event.title || t().untitled"
+    >{{ occ.event.title || t().untitled }}</span
+  >
+  @if (occ.resourceId && resourceById(occ.resourceId); as resource) {
+  <span class="andes-event-calendar__resource">{{ resource.label }}</span>
+  } } @default {
+  <span class="andes-event-calendar__title-text"
+    >{{ occ.event.title || t().untitled }}</span
+  >
+  } } @if (occ.recurring) {
+  <ng-icon
+    class="andes-event-calendar__repeat"
+    name="lucideRepeat"
+    aria-hidden="true"
+  />
+  } }
+  <!-- The name of the event is what it draws, then what it does not: a chip has no aria-label, so the
+       words on screen are always part of the name. -->
+  <span class="andes-event-calendar__sr">{{ nameRest(occ) }}</span>
+</ng-template>
+
+<!-- A bar over days: an all-day or multi-day event of the month grid, or of the all-day row. -->
+<ng-template #bar let-segment="segment" let-layer="layer">
+  <div
+    class="andes-event-calendar__event andes-event-calendar__bar"
+    role="button"
+    tabindex="0"
+    [attr.data-event]="segment.occurrence.key"
+    [attr.data-kind]="spansMultiple(segment.occurrence) || segment.occurrence.allDay ? 'bar' : 'line'"
+    [attr.data-layer]="layer"
+    [attr.data-disabled]="segment.occurrence.disabled ? '' : null"
+    [attr.data-lock]="lockOf(segment.occurrence)"
+    [attr.data-dragged]="isDragged(segment.occurrence) ? '' : null"
+    [attr.data-draft]="isDraft(segment.occurrence) ? '' : null"
+    [attr.data-preview]="isPreview(segment.occurrence) ? '' : null"
+    [attr.data-refused]="isRefused(segment.occurrence) ? '' : null"
+    [attr.data-continues-before]="segment.continuesBefore ? '' : null"
+    [attr.data-continues-after]="segment.continuesAfter ? '' : null"
+    [attr.aria-describedby]="canEdit(segment.occurrence) ? idFor('hint') : null"
+    [style.--event-color]="colorOf(segment.occurrence)"
+    [style.--lane]="segment.lane"
+    [style.--from]="segment.from"
+    [style.--span]="segment.to - segment.from + 1"
+  >
+    @if (canEdit(segment.occurrence) && !segment.continuesBefore &&
+    segment.occurrence.allDay) {
+    <span
+      class="andes-event-calendar__handle"
+      data-handle="start"
+      aria-hidden="true"
+    ></span>
+    }
+    <ng-container
+      *ngTemplateOutlet="inner; context: { $implicit: segment.occurrence, kind: spansMultiple(segment.occurrence) || segment.occurrence.allDay ? 'bar' : 'line' }"
+    />
+    @if (canEdit(segment.occurrence) && !segment.continuesAfter) {
+    <span
+      class="andes-event-calendar__handle"
+      data-handle="end"
+      aria-hidden="true"
+    ></span>
+    }
+  </div>
+</ng-template>
+
+<!-- A month grid: the month view, one month of the stacked year, or all the weeks of the continuous year. -->
+<ng-template #monthGrid let-weeks="weeks" let-layout="layout" let-name="name">
+  <div
+    class="andes-event-calendar__month"
+    role="grid"
+    [class.andes-event-calendar__month--stacked]="layout === 'stacked'"
+    [class.andes-event-calendar__month--continuous]="layout === 'continuous'"
+    [attr.aria-label]="name"
+    [attr.aria-labelledby]="layout === 'month' ? (ariaLabelledby() ?? null) : null"
+    [attr.aria-rowcount]="weeks.length + 1"
+    aria-colcount="7"
+  >
+    <div
+      class="andes-event-calendar__weekdays"
+      role="row"
+      [style.--cols]="weekdayNames().length"
+    >
+      @for (weekday of weekdayNames(); track $index) {
+      <div class="andes-event-calendar__weekday" role="columnheader">
+        <span aria-hidden="true">{{ weekday.short }}</span>
+        <span class="andes-event-calendar__sr">{{ weekday.long }}</span>
+      </div>
+      }
+    </div>
+    @for (week of weeks; track week.key) {
+    <div
+      class="andes-event-calendar__week"
+      role="row"
+      [style.--lanes]="week.lanes"
+      [style.--cols]="week.days.length"
+    >
+      @for (day of week.days; track day.key; let column = $index) {
+      <div
+        class="andes-event-calendar__day"
+        role="gridcell"
+        [attr.data-cell]="layout !== 'month' && day.outside ? null : ''"
+        [attr.data-start]="day.key"
+        [attr.data-col]="column"
+        [attr.data-blank]="layout !== 'month' && day.outside ? '' : null"
+        [attr.tabindex]="cursorKey() === day.key && !(layout !== 'month' && day.outside) ? 0 : -1"
+        [attr.aria-selected]="isSelectedDate(day.date) || isSelectedDay(day.date) ? 'true' : 'false'"
+        [attr.aria-current]="day.today ? 'date' : null"
+        [attr.data-today]="day.today ? '' : null"
+        [attr.data-outside]="day.outside ? '' : null"
+        [attr.data-odd]="layout === 'continuous' && day.oddMonth ? '' : null"
+        [attr.data-weekend]="day.weekend ? '' : null"
+        [attr.data-holiday]="day.holiday ? '' : null"
+        [attr.data-blocked]="day.blocked ? '' : null"
+        [attr.aria-disabled]="day.blocked ? 'true' : null"
+        [attr.data-selected]="isSelectedDate(day.date) ? '' : null"
+        [attr.data-range]="isSelectedDay(day.date) ? '' : null"
+      >
+        <span class="andes-event-calendar__sr">{{ day.label }}</span>
+        <div class="andes-event-calendar__day-head">
+          @if (column === 0 && layout !== 'month' && showWeekNumbers()) {
+          <button
+            type="button"
+            class="andes-event-calendar__week-chip"
+            tabindex="-1"
+            [attr.data-goto]="navLinks() ? week.days[0]?.key : null"
+            data-goto-view="week"
+            [attr.aria-label]="weekChipName(week.week)"
+          >
+            {{ t().weekNumber(week.week) }}
+          </button>
+          } @if (!(layout !== 'month' && day.outside)) {
+          <button
+            type="button"
+            class="andes-event-calendar__day-number"
+            tabindex="-1"
+            aria-hidden="true"
+            [attr.data-goto]="navLinks() ? day.key : null"
+            (mousedown)="$event.preventDefault()"
+            [attr.data-month-start]="layout === 'continuous' && day.monthLabel ? '' : null"
+            data-goto-view="day"
+          >
+            @if (layout === 'continuous' && day.monthLabel) {{{ day.monthLabel
+            }} }{{ day.number }}
+          </button>
+          }
+        </div>
+        @for (band of day.bands; track band.key) {
+        <span
+          class="andes-event-calendar__band andes-event-calendar__band--day"
+          aria-hidden="true"
+          [attr.data-inverse]="band.inverse ? '' : null"
+          [style.--event-color]="band.color"
+          [attr.title]="band.label"
+        ></span>
+        } @if (dayTemplate(); as template) {
+        <ng-container *ngTemplateOutlet="template; context: dayContext(day)" />
+        } @for (segment of week.starting[column]; track segment.occurrence.key)
+        {
+        <ng-container
+          *ngTemplateOutlet="bar; context: { segment: segment, layer: 'cell' }"
+        />
+        } @if (week.hidden[column] > 0) {
+        <button
+          type="button"
+          class="andes-event-calendar__more"
+          tabindex="-1"
+          [attr.data-more]="day.key"
+          [style.--lane]="week.lanes - 1"
+        >
+          {{ t().moreEvents(week.hidden[column]) }}
+        </button>
+        }
+      </div>
+      }
+    </div>
+    }
+  </div>
+</ng-template>
+
+<div class="andes-event-calendar">
+  @if (toolbarTemplate(); as template) {
+  <ng-container *ngTemplateOutlet="template; context: toolbarContext()" />
+  } @else if (showToolbar()) {
+  <div
+    class="andes-event-calendar__toolbar"
+    role="toolbar"
+    [attr.aria-label]="t().toolbar"
+  >
+    <div class="andes-event-calendar__nav">
+      @if (editable() && showAddEvent()) {
+      <andes-button
+        class="andes-event-calendar__add"
+        data-add-event
+        (click)="addEvent()"
+      >
+        <ng-icon name="lucidePlus" aria-hidden="true" />{{ t().addEvent }}
+      </andes-button>
+      }
+      <andes-button
+        variant="outline"
+        [disabled]="!canToday()"
+        (click)="goToday()"
+        >{{ t().today }}</andes-button
+      >
+      <andes-button
+        variant="ghost"
+        size="icon"
+        [aria-label]="previousLabel()"
+        [disabled]="!canPrevious()"
+        (click)="previous()"
+      >
+        <ng-icon class="andes-event-calendar__flip" name="lucideChevronLeft" />
+      </andes-button>
+      <andes-button
+        variant="ghost"
+        size="icon"
+        [aria-label]="nextLabel()"
+        [disabled]="!canNext()"
+        (click)="next()"
+      >
+        <ng-icon class="andes-event-calendar__flip" name="lucideChevronRight" />
+      </andes-button>
+    </div>
+    <h2
+      class="andes-event-calendar__heading"
+      [id]="idFor('title')"
+      aria-live="polite"
+    >
+      {{ title() }}
+    </h2>
+    @if (views().length > 1) {
+    <andes-segmented
+      class="andes-event-calendar__views"
+      [aria-label]="t().viewSwitch"
+      [options]="viewOptions()"
+      [value]="view()"
+      (valueChange)="$event && setView($event)"
+    />
+    }
+  </div>
+  } @if (loadState() === 'loading') {
+  <div class="andes-event-calendar__progress" aria-hidden="true"></div>
+  <span class="andes-event-calendar__sr" role="status">{{ t().loading }}</span>
+  } @else if (loadState() === 'error') {
+  <andes-alert
+    class="andes-event-calendar__load-error"
+    severity="danger"
+    actionPlacement="end"
+  >
+    {{ t().loadError }}
+    <andes-button slot="action" variant="outline" danger (click)="retry()"
+      >{{ t().retry }}</andes-button
+    >
+  </andes-alert>
+  }
+
+  <div
+    #viewRoot
+    class="andes-event-calendar__view"
+    role="presentation"
+    (pointerdown)="onPointerDown($event)"
+    (pointerover)="onPointerOver($event)"
+    (pointerleave)="onPointerLeave($event)"
+    (pointermove)="onPointerMove($event)"
+    (contextmenu)="onContextMenu($event)"
+    (click)="onClick($event)"
+    (dblclick)="onDoubleClick($event)"
+    (keydown)="onKeydown($event)"
+    (focusin)="onFocusIn($event)"
+  >
+    @switch (view()) { @case ('month') {
+    <ng-container
+      *ngTemplateOutlet="monthGrid; context: { weeks: monthRows(), layout: 'month', name: gridName() }"
+    />
+    } @case ('week') { <ng-container *ngTemplateOutlet="timeGrid" /> } @case
+    ('days') { <ng-container *ngTemplateOutlet="timeGrid" /> } @case ('day') {
+    <ng-container *ngTemplateOutlet="timeGrid" />
+    } @case ('agenda') {
+    <div
+      class="andes-event-calendar__agenda"
+      [attr.aria-label]="gridName()"
+      role="region"
+    >
+      @for (group of agenda(); track group.key) {
+      <section
+        class="andes-event-calendar__agenda-day"
+        [attr.data-today]="group.today ? '' : null"
+      >
+        <div class="andes-event-calendar__agenda-date" aria-hidden="true">
+          <span class="andes-event-calendar__agenda-number"
+            >{{ group.number }}</span
+          >
+          <span class="andes-event-calendar__agenda-short"
+            >{{ group.short }}</span
+          >
+        </div>
+        <h3
+          class="andes-event-calendar__agenda-heading andes-event-calendar__sr"
+        >
+          {{ group.label }}
+        </h3>
+        <ul class="andes-event-calendar__agenda-list">
+          @for (row of group.items; track row.occurrence.key) {
+          <li>
+            <div
+              class="andes-event-calendar__event andes-event-calendar__item"
+              role="button"
+              tabindex="0"
+              [attr.data-event]="row.occurrence.key"
+              [attr.data-kind]="'item'"
+              [attr.data-disabled]="row.occurrence.disabled ? '' : null"
+              [style.--event-color]="colorOf(row.occurrence)"
+            >
+              <ng-container
+                *ngTemplateOutlet="inner; context: { $implicit: row.occurrence, kind: 'item', time: row.time }"
+              />
+            </div>
+          </li>
+          }
+        </ul>
+      </section>
+      } @empty {
+      <p class="andes-event-calendar__empty">{{ t().noEvents }}</p>
+      }
+    </div>
+    } @case ('year') { @switch (yearLayout()) { @case ('stacked') {
+    <div
+      class="andes-event-calendar__stacked"
+      role="group"
+      [attr.aria-label]="gridName()"
+    >
+      @for (month of stackedMonths(); track month.key) {
+      <section class="andes-event-calendar__stack-month">
+        <h3 class="andes-event-calendar__stack-title">{{ month.name }}</h3>
+        <ng-container
+          *ngTemplateOutlet="monthGrid; context: { weeks: month.weeks, layout: 'stacked', name: month.name }"
+        />
+      </section>
+      }
+    </div>
+    } @case ('continuous') {
+    <div class="andes-event-calendar__continuous" data-scroll>
+      <ng-container
+        *ngTemplateOutlet="monthGrid; context: { weeks: continuousWeeks(), layout: 'continuous', name: gridName() }"
+      />
+    </div>
+    } @default {
+    <div
+      class="andes-event-calendar__year"
+      [attr.aria-label]="gridName()"
+      role="group"
+    >
+      @for (month of yearMonths(); track month.key) {
+      <section class="andes-event-calendar__mini">
+        <h3 class="andes-event-calendar__mini-title">
+          <button
+            type="button"
+            [attr.data-goto]="month.key"
+            data-goto-view="month"
+            tabindex="-1"
+          >
+            {{ month.name }}
+          </button>
+        </h3>
+        <div role="grid" [attr.aria-label]="month.name">
+          <div class="andes-event-calendar__mini-weekdays" role="row">
+            @for (name of weekdayNames(); track $index) {
+            <span role="columnheader"
+              ><span aria-hidden="true">{{ name.narrow }}</span
+              ><span class="andes-event-calendar__sr"
+                >{{ name.long }}</span
+              ></span
+            >
+            }
+          </div>
+          @for (week of month.weeks; track $index; let weekIndex = $index) {
+          <div class="andes-event-calendar__mini-week" role="row">
+            @for (day of week; track day.key; let column = $index) { @if
+            (day.outside) {
+            <span
+              class="andes-event-calendar__mini-day"
+              role="gridcell"
+              aria-hidden="true"
+              data-outside
+            ></span>
+            } @else {
+            <div
+              class="andes-event-calendar__mini-day"
+              role="gridcell"
+              data-cell
+              [attr.data-start]="day.key"
+              [attr.data-col]="column"
+              [attr.tabindex]="cursorKey() === day.key ? 0 : -1"
+              [attr.aria-label]="day.label"
+              [attr.aria-current]="day.today ? 'date' : null"
+              [attr.aria-selected]="isSelectedDate(day.date) ? 'true' : 'false'"
+              [attr.data-today]="day.today ? '' : null"
+              [attr.data-weekend]="day.weekend ? '' : null"
+              [attr.data-holiday]="day.holiday ? '' : null"
+              [attr.data-blocked]="day.blocked ? '' : null"
+              [attr.aria-disabled]="day.blocked ? 'true' : null"
+              [attr.data-closed]="day.bands.length ? '' : null"
+              [attr.data-band-ts]="cornerRounded(month.weeks, weekIndex, column, 'ts') ? '' : null"
+              [attr.data-band-te]="cornerRounded(month.weeks, weekIndex, column, 'te') ? '' : null"
+              [attr.data-band-bs]="cornerRounded(month.weeks, weekIndex, column, 'bs') ? '' : null"
+              [attr.data-band-be]="cornerRounded(month.weeks, weekIndex, column, 'be') ? '' : null"
+              [attr.data-selected]="isSelectedDate(day.date) ? '' : null"
+              [attr.data-range]="isSelectedDay(day.date) ? '' : null"
+              [attr.data-events]="day.count > 0 ? (day.count > 2 ? '3' : day.count) : null"
+            >
+              @if (dayTemplate(); as template) {
+              <ng-container
+                *ngTemplateOutlet="template; context: dayContext(day)"
+              />
+              } @else { {{ day.number }} }
+            </div>
+            } }
+          </div>
+          }
+        </div>
+      </section>
+      }
+    </div>
+    } } } }
+  </div>
+
+  <ng-template #timeGrid>
+    <div
+      class="andes-event-calendar__timegrid"
+      role="grid"
+      [attr.aria-label]="gridName()"
+      [attr.aria-labelledby]="ariaLabelledby() ?? null"
+      [attr.aria-colcount]="columns().length + 1"
+      [style.--columns]="columns().length"
+      [style.--rows]="rows().length"
+      [style.--groups]="resources().length"
+      [style.--step]="step()"
+      [style.--now]="nowFraction()"
+      [attr.data-groups]="resources().length > 1 ? resources().length : null"
+    >
+      <div class="andes-event-calendar__scroll" data-scroll>
+        <div class="andes-event-calendar__header">
+          @if (hasResources()) {
+          <div class="andes-event-calendar__head-row" role="row">
+            <div
+              class="andes-event-calendar__gutter"
+              role="columnheader"
+              aria-hidden="true"
+            ></div>
+            @for (group of resourceGroups(); track group.resource.id) {
+            <div
+              class="andes-event-calendar__resource-head"
+              role="columnheader"
+              [style.--span]="group.span"
+              [style.--event-color]="resourceColor(group.resource)"
+              [attr.title]="group.resource.label"
+            >
+              <span class="andes-event-calendar__resource-label">
+                <span
+                  class="andes-event-calendar__dot"
+                  aria-hidden="true"
+                ></span>
+                <span class="andes-event-calendar__resource-name"
+                  >{{ group.resource.label }}</span
+                >
+              </span>
+            </div>
+            }
+          </div>
+          }
+          <div class="andes-event-calendar__head-row" role="row">
+            <div
+              class="andes-event-calendar__gutter andes-event-calendar__gutter--corner"
+              role="columnheader"
+              aria-hidden="true"
+            >
+              @if (showWeekNumbers()) {
+              <button
+                type="button"
+                class="andes-event-calendar__week-chip"
+                tabindex="-1"
+                [attr.data-goto]="navLinks() ? columns()[0]?.dayKey : null"
+                (mousedown)="$event.preventDefault()"
+                data-goto-view="week"
+                [attr.aria-label]="weekChipName(weekChip())"
+              >
+                {{ t().weekNumber(weekChip()) }}
+              </button>
+              }
+            </div>
+            @for (column of columns(); track column.key) {
+            <div
+              class="andes-event-calendar__column-head"
+              role="columnheader"
+              [attr.data-today]="column.today ? '' : null"
+              [attr.data-weekend]="column.weekend ? '' : null"
+              [attr.data-holiday]="column.holiday ? '' : null"
+              [attr.data-group-start]="column.groupStart ? '' : null"
+              [attr.data-head]="column.dayKey"
+              [attr.data-col]="$index"
+              [attr.aria-label]="column.label + (column.resource ? ', ' + column.resource.label : '')"
+            >
+              @if (view() !== 'day') {
+              <button
+                type="button"
+                class="andes-event-calendar__head-link"
+                tabindex="-1"
+                [attr.data-goto]="navLinks() ? column.dayKey : null"
+                data-goto-view="day"
+              >
+                <span class="andes-event-calendar__weekday-name"
+                  >{{ column.weekday }}</span
+                >
+                <span class="andes-event-calendar__date-number"
+                  >{{ column.number }}</span
+                >
+              </button>
+              } @else {
+              <span class="andes-event-calendar__head-link">
+                <span class="andes-event-calendar__weekday-name"
+                  >{{ column.weekday }}</span
+                >
+                <span class="andes-event-calendar__date-number"
+                  >{{ column.number }}</span
+                >
+              </span>
+              }
+            </div>
+            }
+          </div>
+          <div
+            class="andes-event-calendar__allday"
+            role="row"
+            [style.--lanes]="allDayRow().lanes || 1"
+          >
+            <div class="andes-event-calendar__gutter" role="rowheader">
+              {{ t().allDay }}
+            </div>
+            <div class="andes-event-calendar__allday-cells">
+              @for (column of columns(); track column.key) {
+              <div
+                class="andes-event-calendar__allday-cell"
+                role="gridcell"
+                data-cell
+                data-allday
+                [attr.data-start]="column.dayKey"
+                [attr.data-col]="column.index"
+                [attr.tabindex]="cursorAllDay() && cursorColumn() === column.index ? 0 : -1"
+                [attr.data-today]="column.today ? '' : null"
+                [attr.data-weekend]="column.weekend ? '' : null"
+                [attr.data-holiday]="column.holiday ? '' : null"
+                [attr.data-blocked]="column.blocked ? '' : null"
+                [attr.data-group-start]="column.groupStart ? '' : null"
+                [attr.data-range]="isSelectedDay(column.day, column.index) ? '' : null"
+              >
+                <span class="andes-event-calendar__sr"
+                  >{{ t().allDay }}, {{ column.label }}{{ column.resource ? ', '
+                  + column.resource.label : '' }}</span
+                >
+                @if (allDayRow().stacks; as stacks) { @for (occurrence of
+                stacks[column.index]; track occurrence.key) {
+                <ng-container
+                  *ngTemplateOutlet="bar; context: { segment: { occurrence: occurrence, from: 0, to: 0, lane: $index, continuesBefore: false, continuesAfter: false }, layer: 'stack' }"
+                />
+                } }
+              </div>
+              } @if (allDayRow().bars; as bars) {
+              <div
+                class="andes-event-calendar__bar-layer"
+                role="gridcell"
+                aria-colindex="2"
+                [attr.aria-colspan]="columns().length"
+                [style.--columns]="columns().length"
+              >
+                @for (segment of bars; track segment.occurrence.key) {
+                <ng-container
+                  *ngTemplateOutlet="bar; context: { segment: segment, layer: 'row' }"
+                />
+                }
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="andes-event-calendar__body">
+          @for (row of rows(); track row.minutes) {
+          <div
+            class="andes-event-calendar__slot-row"
+            role="row"
+            [attr.data-hour]="row.minutes % 60 === 0 ? '' : null"
+          >
+            <div class="andes-event-calendar__hour" role="rowheader">
+              @if (row.label) {<span>{{ row.label }}</span>} @else {
+              <span class="andes-event-calendar__sr">{{ row.name }}</span>
+              }
+            </div>
+            @for (cell of row.cells; track cell.column) {
+            <div
+              class="andes-event-calendar__slot"
+              role="gridcell"
+              data-cell
+              [attr.data-start]="cell.key"
+              [attr.data-col]="cell.column"
+              [attr.tabindex]="isCursorSlot(cell) ? 0 : -1"
+              [attr.aria-label]="cell.label"
+              [attr.data-off]="cell.off ? '' : null"
+              [attr.data-today]="cell.today ? '' : null"
+              [attr.data-weekend]="cell.weekend ? '' : null"
+              [attr.data-holiday]="cell.holiday ? '' : null"
+              [attr.data-blocked]="cell.blocked ? '' : null"
+              [attr.aria-disabled]="cell.blocked ? 'true' : null"
+              [attr.data-group-start]="cell.groupStart ? '' : null"
+              [attr.data-range]="isSelectedSlot(cell, row.minutes) ? '' : null"
+            ></div>
+            }
+          </div>
+          }
+          <div class="andes-event-calendar__layer" role="row">
+            @for (column of columns(); track column.key) {
+            <div
+              class="andes-event-calendar__column-events"
+              role="gridcell"
+              [attr.aria-colindex]="column.index + 2"
+              [style.grid-column]="column.index + 2"
+            >
+              @if (columnBands()[column.index]?.length) {
+              <div class="andes-event-calendar__bands" aria-hidden="true">
+                @for (band of columnBands()[column.index]; track band.key) {
+                <div
+                  class="andes-event-calendar__band"
+                  [attr.data-inverse]="band.inverse ? '' : null"
+                  [style.--event-color]="band.color"
+                  [style.inset-block-start.%]="band.top"
+                  [style.block-size.%]="band.height"
+                >
+                  @if (band.label) {<span
+                    class="andes-event-calendar__band-label"
+                    >{{ band.label }}</span
+                  >}
+                </div>
+                }
+              </div>
+              }
+              <div
+                class="andes-event-calendar__blocks"
+                [attr.data-tabs]="layouts()[column.index]?.tabs.length ? '' : null"
+              >
+                @for (block of layouts()[column.index]?.visible; track
+                block.occurrence.key) {
+                <div
+                  class="andes-event-calendar__event andes-event-calendar__block"
+                  role="button"
+                  tabindex="0"
+                  [attr.data-event]="block.occurrence.key"
+                  data-kind="block"
+                  [attr.data-short]="block.endMinutes - block.startMinutes <= 30 ? '' : null"
+                  [attr.data-stacked]="block.columns > 1 ? '' : null"
+                  [attr.data-recurring]="block.occurrence.recurring ? '' : null"
+                  [attr.data-overlapped]="block.forward ? '' : null"
+                  [attr.data-disabled]="block.occurrence.disabled ? '' : null"
+                  [attr.data-lock]="lockOf(block.occurrence)"
+                  [attr.data-dragged]="isDragged(block.occurrence) ? '' : null"
+                  [attr.data-draft]="isDraft(block.occurrence) ? '' : null"
+                  [attr.data-preview]="isPreview(block.occurrence) ? '' : null"
+                  [attr.data-refused]="isRefused(block.occurrence) ? '' : null"
+                  [attr.data-continues-before]="block.continuesBefore ? '' : null"
+                  [attr.data-continues-after]="block.continuesAfter ? '' : null"
+                  [attr.title]="eventLabel(block.occurrence)"
+                  [attr.aria-describedby]="canEdit(block.occurrence) ? idFor('hint') : null"
+                  [style.--event-color]="colorOf(block.occurrence)"
+                  [style]="blockStyle(block)"
+                >
+                  @if (canEdit(block.occurrence) && !block.continuesBefore) {
+                  <span
+                    class="andes-event-calendar__handle"
+                    data-handle="start"
+                    aria-hidden="true"
+                  ></span>
+                  }
+                  <div class="andes-event-calendar__block-body">
+                    <div class="andes-event-calendar__block-inner">
+                      <ng-container
+                        *ngTemplateOutlet="inner; context: { $implicit: block.occurrence, kind: 'block', block: block }"
+                      />
+                    </div>
+                  </div>
+                  @if (canEdit(block.occurrence) && !block.continuesAfter) {
+                  <span
+                    class="andes-event-calendar__handle"
+                    data-handle="end"
+                    aria-hidden="true"
+                  ></span>
+                  }
+                </div>
+                } @for (tab of layouts()[column.index]?.tabs; track tab.key) {
+                <button
+                  type="button"
+                  class="andes-event-calendar__more-tab"
+                  [attr.data-more-tab]="column.index"
+                  [attr.data-tab]="tab.key"
+                  [attr.aria-label]="t().moreEvents(tab.items.length)"
+                  [style]="tabStyle(tab)"
+                  (click)="openTab(tab, column, $event)"
+                >
+                  +{{ tab.items.length }}
+                </button>
+                }
+              </div>
+              @if (ghost(); as ghost) { @if (ghost.column === column.index) {
+              <div
+                class="andes-event-calendar__ghost"
+                aria-hidden="true"
+                [style]="ghost.style"
+              ></div>
+              } } @if (column.today && nowTop() !== null) {
+              <div class="andes-event-calendar__now" aria-hidden="true"></div>
+              }
+            </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <span class="andes-event-calendar__sr" [id]="idFor('hint')"
+    >{{ t().moveHint }}</span
+  >
+  <div class="andes-event-calendar__sr" role="status" aria-live="polite">
+    {{ announcement() }}
+  </div>
+
+  @for (shown of detailList(); track shown.occurrence.key) {
+  <andes-popover
+    [trigger]="[]"
+    [open]="true"
+    (openChange)="onDetailOpenChange($event, shown.occurrence.key)"
+    side="bottom"
+    align="start"
+    [sideOffset]="4"
+  >
+    <span
+      andesPopoverTrigger
+      class="andes-event-calendar__anchor"
+      aria-hidden="true"
+      [style.inset-inline-start.px]="shown.left"
+      [style.inset-block-start.px]="shown.top"
+      [style.inline-size.px]="shown.width"
+      [style.block-size.px]="shown.height"
+    ></span>
+    <andes-popover-content>
+      @if (detailState(); as state) {
+      <div
+        class="andes-event-calendar__detail"
+        [style.--event-color]="plainColorOf(state.occurrence)"
+      >
+        <div class="andes-event-calendar__detail-head">
+          <span class="andes-event-calendar__dot" aria-hidden="true"></span>
+          <h3 andesPopoverTitle class="andes-event-calendar__detail-title">
+            {{ state.occurrence.event.title || t().untitled }}
+          </h3>
+        </div>
+        <p class="andes-event-calendar__detail-line">{{ detailWhen() }}</p>
+        @if (resourceById(state.occurrence.resourceId); as resource) {
+        <p class="andes-event-calendar__detail-line">{{ resource.label }}</p>
+        } @if (detailRepeat(); as repeat) {
+        <p class="andes-event-calendar__detail-line">
+          <ng-icon name="lucideRepeat" aria-hidden="true" /> {{ t().repeats }}:
+          {{ repeat }}
+        </p>
+        } @if (detailTemplate(); as template) {
+        <ng-container *ngTemplateOutlet="template; context: detailContext()" />
+        } @if (canEdit(state.occurrence)) {
+        <div class="andes-event-calendar__detail-actions">
+          @if (editor() === 'dialog') {
+          <andes-button variant="outline" (click)="editFromDetail()">
+            <ng-icon name="lucidePencil" aria-hidden="true" />{{ t().edit }}
+          </andes-button>
+          }
+          <andes-button variant="ghost" (click)="deleteFromDetail()">
+            <ng-icon name="lucideTrash2" aria-hidden="true" />{{ t().delete }}
+          </andes-button>
+        </div>
+        }
+      </div>
+      }
+    </andes-popover-content>
+  </andes-popover>
+  } @for (shownMore of moreList(); track shownMore.date.getTime()) {
+  <andes-popover
+    [trigger]="[]"
+    [open]="true"
+    (openChange)="onMoreOpenChange($event, shownMore.date.getTime())"
+    side="bottom"
+    align="start"
+    [sideOffset]="4"
+  >
+    <span
+      andesPopoverTrigger
+      class="andes-event-calendar__anchor"
+      aria-hidden="true"
+      [style.inset-inline-start.px]="shownMore.left"
+      [style.inset-block-start.px]="shownMore.top"
+      [style.inline-size.px]="shownMore.width"
+      [style.block-size.px]="shownMore.height"
+    ></span>
+    <andes-popover-content>
+      @if (moreState(); as state) {
+      <div class="andes-event-calendar__more-list">
+        <h3 andesPopoverTitle class="andes-event-calendar__more-title">
+          {{ state.label }}
+        </h3>
+        <ul class="andes-event-calendar__more-items">
+          @for (occurrence of state.items; track occurrence.key) {
+          <li>
+            <button
+              type="button"
+              class="andes-event-calendar__event andes-event-calendar__more-item"
+              data-more-item
+              [attr.data-disabled]="occurrence.disabled ? '' : null"
+              [attr.aria-label]="eventLabel(occurrence)"
+              [style.--event-color]="plainColorOf(occurrence)"
+              (click)="pickMore(occurrence, $event)"
+            >
+              <ng-container
+                *ngTemplateOutlet="inner; context: { $implicit: occurrence, kind: 'item' }"
+              />
+            </button>
+          </li>
+          }
+        </ul>
+        <div class="andes-event-calendar__detail-actions">
+          <andes-button variant="outline" (click)="openMoreDay()"
+            >{{ t().openDay }}</andes-button
+          >
+        </div>
+      </div>
+      }
+    </andes-popover-content>
+  </andes-popover>
+  } @for (anchor of draftPopoverList(); track $index) {
+  <andes-popover
+    [trigger]="[]"
+    [open]="true"
+    (openChange)="onDraftPopoverChange($event)"
+    width="min(27rem, calc(100vw - 2rem))"
+    maxWidth="min(27rem, calc(100vw - 2rem))"
+    side="bottom"
+    align="start"
+    [sideOffset]="6"
+  >
+    <span
+      andesPopoverTrigger
+      class="andes-event-calendar__anchor"
+      aria-hidden="true"
+      [style.inset-inline-start.px]="anchor.left"
+      [style.inset-block-start.px]="anchor.top"
+      [style.inline-size.px]="anchor.width"
+      [style.block-size.px]="anchor.height"
+    ></span>
+    <andes-popover-content>
+      @if (draft(); as draft) {
+      <form
+        class="andes-event-calendar__quick"
+        novalidate
+        (submit)="$event.preventDefault(); saveDraft()"
+      >
+        <h3 andesPopoverTitle class="andes-event-calendar__sr">
+          {{ t().draftLabel('', null) }}
+        </h3>
+        <andes-form-field
+          [label]="t().fieldTitle"
+          [required]="true"
+          [validateStatus]="draftError() === 'title' ? 'error' : undefined"
+          [help]="draftError() === 'title' ? t().titleRequired : undefined"
+        >
+          <andes-input
+            data-field="title"
+            [value]="draft.title"
+            (valueChange)="setDraftTitle($event)"
+            (keydown.enter)="$event.preventDefault(); saveDraft()"
+          />
+        </andes-form-field>
+        <div class="andes-event-calendar__quick-row">
+          <andes-date-picker
+            data-field="start"
+            [aria-label]="t().fieldStart"
+            [value]="draft.start"
+            [showTime]="!draft.allDay"
+            [needConfirm]="false"
+            [allowClear]="false"
+            [locale]="locale()"
+            [weekStartsOn]="weekStart() ?? 0"
+            (valueChange)="setDraftStart($event)"
+          />
+          <andes-date-picker
+            data-field="end"
+            [aria-label]="t().fieldEnd"
+            [value]="draftEndShown()"
+            [showTime]="!draft.allDay"
+            [needConfirm]="false"
+            [allowClear]="false"
+            [min]="draft.allDay ? draft.start : null"
+            [locale]="locale()"
+            [weekStartsOn]="weekStart() ?? 0"
+            (valueChange)="setDraftEnd($event)"
+          />
+        </div>
+        <andes-switch
+          [checked]="draft.allDay"
+          (checkedChange)="setDraftAllDay($event)"
+          >{{ t().fieldAllDay }}</andes-switch
+        >
+        <div class="andes-event-calendar__quick-row">
+          <andes-color-picker
+            data-field="color"
+            [aria-label]="t().fieldColor"
+            format="hex"
+            [value]="draftColorHex()"
+            [presets]="draftSwatches()"
+            [showText]="false"
+            [showAlpha]="false"
+            [eyeDropper]="false"
+            [showCopy]="false"
+            [allowClear]="false"
+            (valueChange)="setDraftColor($event)"
+          />
+          @if (resources().length) {
+          <andes-select
+            [aria-label]="t().fieldResource"
+            [options]="draftResources()"
+            [value]="draft.resourceId ?? ''"
+            (valueChange)="setDraftResource($event)"
+          />
+          }
+        </div>
+        @if (draftError() === 'end') {
+        <p class="andes-event-calendar__quick-error" role="alert">
+          {{ t().endBeforeStart }}
+        </p>
+        }
+        <div class="andes-event-calendar__quick-actions">
+          <andes-button variant="ghost" (click)="moreOptions()"
+            >{{ t().moreOptions }}</andes-button
+          >
+          <span class="andes-event-calendar__quick-spacer"></span>
+          <andes-button variant="secondary" (click)="discardDraft()"
+            >{{ t().cancel }}</andes-button
+          >
+          <andes-button (click)="saveDraft()">{{ t().save }}</andes-button>
+        </div>
+      </form>
+      }
+    </andes-popover-content>
+  </andes-popover>
+  }
+
+  <!-- Icons of the default context menu. -->
+  <ng-template #icDetails
+    ><ng-icon name="lucideEye" aria-hidden="true"
+  /></ng-template>
+  <ng-template #icEdit
+    ><ng-icon name="lucidePencil" aria-hidden="true"
+  /></ng-template>
+  <ng-template #icDuplicate
+    ><ng-icon name="lucideCopyPlus" aria-hidden="true"
+  /></ng-template>
+  <ng-template #icCopy
+    ><ng-icon name="lucideCopy" aria-hidden="true"
+  /></ng-template>
+  <ng-template #icColor
+    ><ng-icon name="lucidePalette" aria-hidden="true"
+  /></ng-template>
+  <ng-template #icDelete
+    ><ng-icon name="lucideTrash2" aria-hidden="true"
+  /></ng-template>
+  <ng-template #icViewDay
+    ><ng-icon name="lucideCalendarDays" aria-hidden="true"
+  /></ng-template>
+  <ng-template #icViewWeek
+    ><ng-icon name="lucideCalendarRange" aria-hidden="true"
+  /></ng-template>
+  <ng-template #icNewEvent
+    ><ng-icon name="lucideCalendarPlus" aria-hidden="true"
+  /></ng-template>
+  <ng-template #icPaste
+    ><ng-icon name="lucideClipboardPaste" aria-hidden="true"
+  /></ng-template>
+  <ng-template #icList
+    ><ng-icon name="lucideList" aria-hidden="true"
+  /></ng-template>
+  <ng-template #icSave
+    ><ng-icon name="lucideCheck" aria-hidden="true"
+  /></ng-template>
+  <ng-template #icMore
+    ><ng-icon name="lucideEllipsis" aria-hidden="true"
+  /></ng-template>
+  <ng-template #icDiscard
+    ><ng-icon name="lucideX" aria-hidden="true"
+  /></ng-template>
+  <ng-content select="[slot=context-menu]" />
+  <andes-dropdown-menu
+    #ctxMenu
+    [items]="ctxItems()"
+    [autoFocus]="true"
+    (itemClick)="onCtxItem($event)"
+  />
+
+  <andes-dialog
+    [open]="editorState() !== null"
+    (openChange)="onEditorOpenChange($event)"
+    size="md"
+  >
+    <andes-dialog-content *andesDialogContent>
+      <div andesDialogHeader>
+        <h2 andesDialogTitle>{{ editorTitle() }}</h2>
+      </div>
+      @if (editorState(); as state) {
+      <andes-event-calendar-editor
+        [draft]="state.draft"
+        [resources]="resources()"
+        [deletable]="state.original !== null"
+        [locale]="locale()"
+        [weekStart]="firstDay()"
+        [labels]="t()"
+        (saved)="saveEditor($event)"
+        (cancelled)="closeEditor()"
+        (deleted)="deleteFromEditor()"
+      />
+      }
+    </andes-dialog-content>
+  </andes-dialog>
+</div>

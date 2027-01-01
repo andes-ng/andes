@@ -87,6 +87,8 @@ const TEMPLATES: Record<string, string> = {
   breadcrumb: `<andes-breadcrumb><andes-breadcrumb-ellipsis /></andes-breadcrumb>`,
   button: `<andes-button-group><andes-button [loading]="true">A</andes-button></andes-button-group>`,
   calendar: `<andes-calendar />`,
+  'event-calendar': `<andes-event-calendar aria-label="E" /><andes-event-calendar-editor [draft]="draft" />`,
+  'recurrence-picker': `<andes-recurrence-picker aria-label="R" />`,
   card: `<andes-card [loading]="true" /><andes-card [tabList]="[{ key: 'a', label: 'A' }]">
     <andes-card-header><andes-card-title>T</andes-card-title><andes-card-description>D</andes-card-description>
     <andes-card-action>x</andes-card-action></andes-card-header>
@@ -229,6 +231,16 @@ async function renderOnServer(
   })(
     class {
       readonly form = new FormGroup({ name: new FormControl('') });
+      readonly draft = {
+        id: null,
+        title: '',
+        start: new Date(2026, 2, 11, 9),
+        end: new Date(2026, 2, 11, 10),
+        allDay: false,
+        color: null,
+        resourceId: null,
+        recurrence: null,
+      };
     },
   );
   const html = await withoutBrowserGlobals(() =>

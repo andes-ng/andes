@@ -25,7 +25,9 @@
   --andes-color-picker-border-fallback: var(--andes-swatch-e2e8f0, #e2e8f0);
 
   display: inline-block;
+  max-inline-size: 100%;
   vertical-align: middle;
+  inline-size: var(--andes-color-picker-width, auto);
 }
 
 :host([data-disabled]) {
@@ -68,6 +70,8 @@
   display: inline-flex;
   box-sizing: border-box;
   min-width: var(--_height);
+  inline-size: var(--andes-color-picker-width, auto);
+  max-inline-size: 100%;
   height: var(--_height);
   align-items: center;
   gap: var(--andes-space-2, 0.5rem);

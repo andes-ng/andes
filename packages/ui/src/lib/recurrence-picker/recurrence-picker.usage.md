@@ -5,6 +5,7 @@ Choosing how often something repeats and when it ends. It works with `formContro
 ## Not for
 
 - Picking a single date: `andes-date-picker`.
+- A calendar of events that repeat: `andes-event-calendar`.
 - Showing the repeated events on a calendar: `andes-calendar` marks dates.
 
 ## Example

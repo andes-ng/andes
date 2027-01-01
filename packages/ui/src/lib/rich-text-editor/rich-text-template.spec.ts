@@ -111,6 +111,17 @@ describe('template tokens', () => {
     expect(andesTemplateResolve({ a: [1, 2] }, 'a.length')).toBe(2);
   });
 
+  it('leaves the base objects alone when a catalogue path names them', () => {
+    const data = andesTemplateSampleData([
+      { path: '__proto__.polluted', label: 'A', type: 'text', sample: 'x' },
+      { path: 'constructor.prototype.polluted', label: 'B', sample: 'x' },
+      { path: 'customer.name', label: 'C', sample: 'Ana' },
+    ]);
+
+    expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
+    expect(data).toEqual({ customer: { name: 'Ana' } });
+  });
+
   it('shortens long paths from the middle', () => {
     expect(andesTemplateShortPath('a.b')).toBe('a.b');
     expect(

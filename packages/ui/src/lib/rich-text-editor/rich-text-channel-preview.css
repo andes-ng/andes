@@ -162,6 +162,10 @@
 
 .andes-rte-channel__note {
   margin: 0;
-  color: var(--_quiet, var(--_base-quiet));
+  color: color-mix(
+    in srgb,
+    var(--_quiet, var(--_base-quiet)) 70%,
+    currentColor
+  );
   font-size: var(--andes-font-size-xs);
 }

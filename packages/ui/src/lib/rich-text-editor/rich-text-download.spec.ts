@@ -535,7 +535,7 @@ describe('download file names and addresses', () => {
     expect(andesRichTextDownloadFileName('..\\..\\etc', 'docx')).toBe(
       'etc.docx',
     );
-    expect(andesRichTextDownloadFileName('a‮fdp.exe', 'pdf')).toBe(
+    expect(andesRichTextDownloadFileName('a\u202efdp.exe', 'pdf')).toBe(
       'afdp.exe.pdf',
     );
     expect(andesRichTextDownloadFileName('CON', 'pdf')).toBe('_CON.pdf');

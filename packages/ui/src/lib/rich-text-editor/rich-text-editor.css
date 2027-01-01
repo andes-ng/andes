@@ -621,6 +621,8 @@
 }
 
 .andes-rte__var-text {
+  /* A step towards the text colour: a quiet colour of the content stays readable on the chip. */
+  color: color-mix(in srgb, currentColor 80%, var(--andes-color-foreground));
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -629,7 +631,7 @@
 .andes-rte__var-filter {
   --_brace-size: var(--andes-em-0-85);
 
-  color: var(--_muted);
+  color: color-mix(in srgb, var(--_muted) 70%, currentColor);
   font-family: var(--andes-font-family-mono, ui-monospace, monospace);
   font-size: var(--_brace-size);
 }
@@ -1140,7 +1142,11 @@ tr[data-each] .andes-rte__cell {
   flex: 0 0 var(--andes-size-24, 6rem);
 }
 
-.andes-rte__picker,
+/* Only its file dialog is used: kept out of the page, the tab order and the accessibility tree. */
+.andes-rte__picker {
+  display: none;
+}
+
 .andes-rte__print {
   position: absolute;
   width: var(--andes-px-1, 1px);

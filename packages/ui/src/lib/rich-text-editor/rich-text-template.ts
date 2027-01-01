@@ -468,32 +468,43 @@ export function andesTemplateResolve(data: unknown, path: string): unknown {
   return current;
 }
 
+/** A catalogue path with one of these would reach the objects every other object inherits from. */
+const UNSAFE_KEYS: readonly string[] = [
+  '__proto__',
+  'prototype',
+  'constructor',
+];
+
+/** Writes a value at a path of own properties, making the objects on the way. */
+function assignSample(
+  node: Record<string, unknown>,
+  [key = '', ...rest]: readonly string[],
+  value: unknown,
+): void {
+  if (UNSAFE_KEYS.includes(key)) return;
+  const own = Object.hasOwn(node, key) ? node[key] : undefined;
+  if (rest.length === 0) {
+    if (!Object.hasOwn(node, key) || value !== undefined) node[key] = value;
+    return;
+  }
+  const next =
+    typeof own === 'object' && own !== null
+      ? (own as Record<string, unknown>)
+      : {};
+  node[key] = next;
+  assignSample(next, rest, value);
+}
+
 /** Sample data built from the catalogue's `sample` values (a list sample is its items). */
 export function andesTemplateSampleData(
   tree: readonly AndesTemplateVariable[],
 ): Record<string, unknown> {
   const root: Record<string, unknown> = {};
-  const assign = (
-    target: Record<string, unknown>,
-    path: string,
-    value: unknown,
-  ) => {
-    const keys = path.split('.');
-    let node = target;
-    keys.forEach((key, i) => {
-      if (i === keys.length - 1) {
-        if (!(key in node) || value !== undefined) node[key] = value;
-      } else {
-        if (typeof node[key] !== 'object' || node[key] === null) node[key] = {};
-        node = node[key] as Record<string, unknown>;
-      }
-    });
-  };
   for (const entry of andesTemplateFlatten(tree)) {
     if (entry.sample !== undefined) {
-      assign(root, entry.path, entry.sample);
+      assignSample(root, entry.path.split('.'), entry.sample);
     } else if (entry.type === 'list') {
-      assign(root, entry.path, []);
+      assignSample(root, entry.path.split('.'), []);
     }
   }
   return root;

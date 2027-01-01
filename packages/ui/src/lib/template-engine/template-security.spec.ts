@@ -240,7 +240,7 @@ describe('other escape modes', () => {
     expect(
       andesRenderTemplate(
         '{{ v }}',
-        { v: 'a\u0000b‮c\nd' },
+        { v: 'a\u0000b\u202ec\nd' },
         { escape: 'text' },
       ),
     ).toBe('abc\nd');

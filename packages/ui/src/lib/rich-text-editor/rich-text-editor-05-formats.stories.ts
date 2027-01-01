@@ -37,7 +37,7 @@ export const Html: Story = {
     template: `
       <div [style]="split">
         <andes-rich-text-editor aria-label="HTML" [(value)]="doc" minHeight="12rem" />
-        <pre [style]="mono">{{ doc() }}</pre>
+        <pre [style]="mono" tabindex="0" role="group" aria-label="Value">{{ doc() }}</pre>
       </div>`,
   }),
 };
@@ -53,7 +53,7 @@ export const Markdown: Story = {
     template: `
       <div [style]="split">
         <andes-rich-text-editor aria-label="Markdown" format="markdown" [(value)]="doc" minHeight="12rem" />
-        <pre [style]="mono">{{ doc() }}</pre>
+        <pre [style]="mono" tabindex="0" role="group" aria-label="Value">{{ doc() }}</pre>
       </div>`,
   }),
 };
@@ -69,7 +69,7 @@ export const Json: Story = {
     template: `
       <div [style]="split">
         <andes-rich-text-editor aria-label="JSON" format="json" [(value)]="doc" placeholder="Type to see the JSON" minHeight="12rem" />
-        <pre [style]="mono">{{ doc() || '(empty string)' }}</pre>
+        <pre [style]="mono" tabindex="0" role="group" aria-label="Value">{{ doc() || '(empty string)' }}</pre>
       </div>`,
   }),
 };
@@ -91,7 +91,7 @@ export const Getters: Story = {
           <andes-button size="sm" variant="outline" (click)="shown.set(editor.getJson())">getJson()</andes-button>
           <andes-button size="sm" variant="outline" (click)="shown.set(editor.getText())">getText()</andes-button>
         </div>
-        <pre [style]="mono">{{ shown() }}</pre>
+        <pre [style]="mono" tabindex="0" role="group" aria-label="Value">{{ shown() }}</pre>
       </div>`,
   }),
 };

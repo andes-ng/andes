@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -62,7 +61,7 @@ const modules: [string, StoryModule, string][] = [
   ],
 ];
 
-const here = dirname(fileURLToPath(import.meta.url));
+const DIR = 'packages/ui/src/lib/template-engine';
 
 describe('Template stories: the sidebar', () => {
   it('has one group per topic, in order', () => {
@@ -82,7 +81,7 @@ describe('Template stories: the sidebar', () => {
   it.each(modules)(
     '%s uses library components for every control',
     (_title, _module, file) => {
-      const source = readFileSync(join(here, `${file}.stories.ts`), 'utf8');
+      const source = readFileSync(join(DIR, `${file}.stories.ts`), 'utf8');
       for (const element of [...NATIVE_CONTROLS, '<svg', '<iframe']) {
         expect(source.includes(element), element).toBe(false);
       }

@@ -331,7 +331,7 @@ describe('sanitising HTML', () => {
   });
 
   it('refuses the control and bidirectional override characters', () => {
-    const clean = andesRichTextSanitizeHtml('<p>a\u0000b‮c\u0007d</p>');
+    const clean = andesRichTextSanitizeHtml('<p>a\u0000b\u202ec\u0007d</p>');
 
     expect(clean).toBe('<p>abcd</p>');
   });

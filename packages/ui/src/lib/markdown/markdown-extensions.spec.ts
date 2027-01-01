@@ -215,11 +215,11 @@ describe('AndesMarkdown: typing indicator and citation preview', () => {
     expect(caret()).toBeNull();
   });
 
-  it('puts a numbered citation behind a tooltip with the source title', () => {
+  it('puts a numbered citation behind a hover card', () => {
     const { root } = setup('As written [spec].');
 
     expect(
-      root.querySelector('andes-tooltip a.andes-markdown__citation'),
+      root.querySelector('andes-hover-card a.andes-markdown__citation'),
     ).not.toBeNull();
   });
 });

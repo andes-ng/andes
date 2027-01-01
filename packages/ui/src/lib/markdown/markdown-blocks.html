@@ -4,49 +4,18 @@
   [ngTemplateOutlet]="custom"
   [ngTemplateOutletContext]="headingContext(block)"
 />
-} @else { @switch (level(block)) { @case (1) {
-<h1 class="andes-markdown__heading" [id]="id(block)">
-  <ng-container
+} @else {
+<andes-title
+  class="andes-markdown__heading"
+  [level]="titleLevel(block)"
+  [as]="headingTag(block)"
+  [attr.data-heading]="level(block)"
+  [id]="id(block)"
+  ><ng-container
     [ngTemplateOutlet]="headingBody"
     [ngTemplateOutletContext]="{ $implicit: block }"
-  />
-</h1>
-} @case (2) {
-<h2 class="andes-markdown__heading" [id]="id(block)">
-  <ng-container
-    [ngTemplateOutlet]="headingBody"
-    [ngTemplateOutletContext]="{ $implicit: block }"
-  />
-</h2>
-} @case (3) {
-<h3 class="andes-markdown__heading" [id]="id(block)">
-  <ng-container
-    [ngTemplateOutlet]="headingBody"
-    [ngTemplateOutletContext]="{ $implicit: block }"
-  />
-</h3>
-} @case (4) {
-<h4 class="andes-markdown__heading" [id]="id(block)">
-  <ng-container
-    [ngTemplateOutlet]="headingBody"
-    [ngTemplateOutletContext]="{ $implicit: block }"
-  />
-</h4>
-} @case (5) {
-<h5 class="andes-markdown__heading" [id]="id(block)">
-  <ng-container
-    [ngTemplateOutlet]="headingBody"
-    [ngTemplateOutletContext]="{ $implicit: block }"
-  />
-</h5>
-} @default {
-<h6 class="andes-markdown__heading" [id]="id(block)">
-  <ng-container
-    [ngTemplateOutlet]="headingBody"
-    [ngTemplateOutletContext]="{ $implicit: block }"
-  />
-</h6>
-} } } } @case ('paragraph') { @if (renderer('paragraph'); as custom) {
+/></andes-title>
+} } @case ('paragraph') { @if (renderer('paragraph'); as custom) {
 <ng-container
   [ngTemplateOutlet]="custom"
   [ngTemplateOutletContext]="{ $implicit: block }"
@@ -54,9 +23,9 @@
 } @else if (tight()) {
 <andes-markdown-inlines [nodes]="block.children" />
 } @else {
-<p class="andes-markdown__paragraph">
+<andes-paragraph class="andes-markdown__paragraph">
   <andes-markdown-inlines [nodes]="block.children" />
-</p>
+</andes-paragraph>
 } } @case ('blockquote') { @if (renderer('blockquote'); as custom) {
 <ng-container
   [ngTemplateOutlet]="custom"

@@ -2,11 +2,21 @@
   display: contents;
 }
 
+/* The typography components size and color themselves for a page; inside a document they
+   take the document's. */
+andes-text.andes-markdown__em,
+andes-text.andes-markdown__strong,
+andes-text.andes-markdown__del,
+.andes-markdown__link-box ::ng-deep andes-text {
+  color: inherit;
+  font: inherit;
+}
+
 .andes-markdown__strong {
   font-weight: var(--andes-font-weight-semibold, 600);
 }
 
-.andes-markdown__del {
+andes-text.andes-markdown__del {
   color: var(
     --andes-color-muted-foreground,
     var(--andes-markdown-muted-foreground-fallback)
@@ -14,7 +24,15 @@
   text-decoration-thickness: var(--andes-px-1, 1px);
 }
 
-.andes-markdown__link {
+.andes-markdown__inline-code ::ng-deep .andes-typography__code {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+}
+
+.andes-markdown__link.andes-link {
   border-radius: var(--andes-radius-sm, 0.25rem);
   color: var(
     --andes-markdown-link-color,
@@ -27,7 +45,7 @@
 }
 
 @media (hover: hover) {
-  .andes-markdown__link:hover {
+  .andes-markdown__link.andes-link:hover {
     color: var(
       --andes-markdown-link-hover-color,
       var(
@@ -35,6 +53,9 @@
         var(--andes-markdown-primary-hover-fallback)
       )
     );
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: calc(var(--andes-em-1, 1em) * 0.2);
   }
 }
 
@@ -55,7 +76,7 @@
   vertical-align: calc(var(--andes-em-1, 1em) * -0.05);
 }
 
-.andes-markdown__inline-code {
+andes-text.andes-markdown__inline-code {
   padding: calc(var(--andes-em-1, 1em) * 0.1)
     calc(var(--andes-em-1, 1em) * 0.35);
   border-radius: var(--andes-radius-sm, 0.25rem);
@@ -92,7 +113,7 @@
   vertical-align: calc(var(--andes-em-1, 1em) * 0.1);
 }
 
-.andes-markdown__citation-tip {
+.andes-markdown__citation-card {
   display: inline;
 }
 

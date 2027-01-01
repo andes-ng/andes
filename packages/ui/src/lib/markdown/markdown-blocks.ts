@@ -21,6 +21,11 @@ import {
   AndesTableHeader,
   AndesTableRow,
 } from '../table';
+import {
+  AndesParagraph,
+  AndesTitle,
+  type AndesTitleLevel,
+} from '../typography';
 import { AndesMarkdownCode } from './markdown-code';
 import { ANDES_MARKDOWN } from './markdown-context';
 import {
@@ -68,12 +73,14 @@ type Block<T extends AndesMarkdownBlock['type']> = Extract<
     AndesMarkdownDrawingBlock,
     AndesMarkdownFormulaView,
     AndesMarkdownInlines,
+    AndesParagraph,
     AndesTable,
     AndesTableBody,
     AndesTableCell,
     AndesTableHead,
     AndesTableHeader,
     AndesTableRow,
+    AndesTitle,
     NgIcon,
     NgTemplateOutlet,
   ],
@@ -124,6 +131,15 @@ export class AndesMarkdownBlocks {
   }
 
   /** The element level (1 to 6) of a heading: the level written plus `headingLevelStart - 1`. */
+  /** The type scale has five steps, so the two smallest headings share one. */
+  protected titleLevel(block: Block<'heading'>): AndesTitleLevel {
+    return Math.min(5, this.level(block)) as AndesTitleLevel;
+  }
+
+  protected headingTag(block: Block<'heading'>): `h${1 | 2 | 3 | 4 | 5 | 6}` {
+    return `h${this.level(block)}` as `h${1 | 2 | 3 | 4 | 5 | 6}`;
+  }
+
   protected level(block: Block<'heading'>): number {
     return Math.min(6, block.level + this.context.headingLevelStart() - 1);
   }

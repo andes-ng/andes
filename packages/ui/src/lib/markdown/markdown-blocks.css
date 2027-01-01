@@ -49,6 +49,16 @@
   margin-inline: var(--andes-markdown-content-align, 0);
 }
 
+andes-paragraph.andes-markdown__paragraph {
+  color: inherit;
+  font: inherit;
+}
+
+andes-title.andes-markdown__heading[data-heading] {
+  font-family: inherit;
+  line-height: 1.3;
+}
+
 /* Headings are styled by the element's own level, so a shifted `headingLevelStart` looks right. */
 .andes-markdown__heading {
   position: relative;
@@ -83,27 +93,27 @@
   margin-block-start: 0;
 }
 
-h1.andes-markdown__heading {
+andes-title.andes-markdown__heading[data-heading='1'] {
   font-size: calc(var(--andes-em-1, 1em) * 1.75);
 }
 
-h2.andes-markdown__heading {
+andes-title.andes-markdown__heading[data-heading='2'] {
   font-size: calc(var(--andes-em-1, 1em) * 1.45);
 }
 
-h3.andes-markdown__heading {
+andes-title.andes-markdown__heading[data-heading='3'] {
   font-size: calc(var(--andes-em-1, 1em) * 1.2);
 }
 
-h4.andes-markdown__heading {
+andes-title.andes-markdown__heading[data-heading='4'] {
   font-size: calc(var(--andes-em-1, 1em) * 1.05);
 }
 
-h5.andes-markdown__heading {
+andes-title.andes-markdown__heading[data-heading='5'] {
   font-size: var(--andes-em-1, 1em);
 }
 
-h6.andes-markdown__heading {
+andes-title.andes-markdown__heading[data-heading='6'] {
   color: var(
     --andes-color-muted-foreground,
     var(--andes-markdown-muted-foreground-fallback)

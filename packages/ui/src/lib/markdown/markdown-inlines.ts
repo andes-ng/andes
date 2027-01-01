@@ -10,9 +10,19 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideExternalLink } from '@ng-icons/lucide';
 
+import {
+  AndesHoverCard,
+  AndesHoverCardContent,
+  AndesHoverCardTrigger,
+} from '../hover-card';
 import { AndesImage } from '../image';
 import { AndesTag } from '../tag';
-import { AndesTooltip, AndesTooltipTrigger } from '../tooltip';
+import {
+  AndesLink,
+  AndesLinkAnchor,
+  AndesParagraph,
+  AndesText,
+} from '../typography';
 import { ANDES_MARKDOWN } from './markdown-context';
 import { ANDES_MARKDOWN_FORMULAS } from './markdown-drawing';
 import { AndesMarkdownFormulaView } from './markdown-formula';
@@ -33,11 +43,16 @@ import { isExternalUrl, andesSanitizeMarkdownUrl } from './markdown-url';
 @Component({
   selector: 'andes-markdown-inlines',
   imports: [
+    AndesHoverCard,
+    AndesHoverCardContent,
+    AndesHoverCardTrigger,
     AndesImage,
+    AndesLink,
+    AndesLinkAnchor,
     AndesMarkdownFormulaView,
     AndesTag,
-    AndesTooltip,
-    AndesTooltipTrigger,
+    AndesParagraph,
+    AndesText,
     NgIcon,
     NgTemplateOutlet,
   ],
@@ -104,5 +119,12 @@ export class AndesMarkdownInlines {
 
   protected click(href: string, external: boolean, event: MouseEvent): void {
     this.context.linkClicked({ href, external, event });
+  }
+
+  /** The first tap on a touch screen only opens the card, so no link was followed yet. */
+  protected clickCitation(href: string, event: MouseEvent): void {
+    if (!event.defaultPrevented) {
+      this.click(href, true, event);
+    }
   }
 }

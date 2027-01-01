@@ -170,7 +170,7 @@ describe('AndesMarkdown: structure and accessibility', () => {
       '# Same\n\n## Same\n\n### Other thing',
     );
 
-    expect([...root.querySelectorAll('h1,h2,h3')].map((h) => h.id)).toEqual([
+    expect([...root.querySelectorAll('andes-title')].map((h) => h.id)).toEqual([
       'same',
       'same-1',
       'other-thing',
@@ -178,7 +178,7 @@ describe('AndesMarkdown: structure and accessibility', () => {
     host.prefix.set('doc-');
     fixture.detectChanges();
 
-    expect([...root.querySelectorAll('h1,h2,h3')].map((h) => h.id)).toEqual([
+    expect([...root.querySelectorAll('andes-title')].map((h) => h.id)).toEqual([
       'doc-same',
       'doc-same-1',
       'doc-other-thing',

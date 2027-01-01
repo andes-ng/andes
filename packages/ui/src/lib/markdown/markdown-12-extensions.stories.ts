@@ -122,9 +122,7 @@ export const TypingIndicator: Story = {
 
 export const CitationPreview: Story = {
   name: 'Citation preview',
-  parameters: about(
-    'A numbered citation shows the title of its source in a tooltip.',
-  ),
+  parameters: about('A numbered citation shows its source in a hover card.'),
   render: () => ({
     props: {
       card,

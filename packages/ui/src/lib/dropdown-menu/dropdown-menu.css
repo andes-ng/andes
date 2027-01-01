@@ -103,7 +103,7 @@
  * rather than popping in hard, drifting 4px away from the trigger as it does. No
  * scale, so item text never resamples mid-animation. `data-state` comes from
  * `AndesOverlayContentPrimitive`; `data-side` is the side the menu is placed on
- * (a submenu always opens to the right). A collision-flipped menu drifts 4px the
+ * (a submenu always opens to the inline end). A collision-flipped menu drifts 4px the
  * wrong way, which is imperceptible at this distance. The timing and curve are the
  * ones every overlay shares (popover, tooltip, dialog): a quick start that settles
  * without overshoot. Reduced motion gets no animation at all - the panel simply
@@ -292,6 +292,26 @@
  * icon simply follows the item's own color.
  */
 .andes-dropdown-menu__item[data-variant='destructive'] ng-icon {
+  color: inherit;
+}
+
+/* The row's own content lays out as if unwrapped, until a confirmation label replaces it. */
+.andes-dropdown-menu__body {
+  display: contents;
+}
+
+.andes-dropdown-menu__body--replaced {
+  display: none;
+}
+
+/* A row waiting for its second press stays filled, so it is found again after a glance away. */
+.andes-dropdown-menu__item[data-confirming]:not([data-disabled]) {
+  background-color: var(--andes-color-danger);
+  color: var(--andes-color-danger-foreground);
+}
+
+/* prettier-ignore */
+.andes-dropdown-menu__item[data-confirming] :is(ng-icon, .andes-dropdown-menu__item-icon, .andes-dropdown-menu__shortcut) {
   color: inherit;
 }
 

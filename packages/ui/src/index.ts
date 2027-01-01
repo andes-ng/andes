@@ -41,7 +41,7 @@ export * from './lib/combobox';
 
 // @slot command
 
-// @slot context-menu
+export * from './lib/context-menu';
 
 export * from './lib/date-picker';
 
@@ -125,7 +125,7 @@ export * from './lib/slider';
 
 // @slot spinner
 
-// @slot splitter
+export * from './lib/splitter';
 
 // @slot statistic
 
@@ -161,4 +161,4 @@ export * from './lib/tree-select';
 
 export * from './lib/upload';
 
-// @slot watermark
+export * from './lib/watermark';

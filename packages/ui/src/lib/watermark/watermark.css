@@ -1,0 +1,12 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+/* The overlay is created outside any template, and may sit in the body or a dialog, so its rule
+   cannot be bound to the host. */
+@media print {
+  ::ng-deep .andes-watermark-overlay {
+    --_andes-watermark-on-paper: none;
+  }
+}

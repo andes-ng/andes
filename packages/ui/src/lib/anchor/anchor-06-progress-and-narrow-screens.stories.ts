@@ -5,9 +5,9 @@ import {
 } from '@storybook/angular-vite';
 
 import {
-  anchorFrame,
   anchorPanel,
   anchorRow,
+  anchorStack,
   anchorSections,
 } from '../../testing/anchor-story-kit';
 import { AndesAnchor, type AndesAnchorItem } from './anchor';
@@ -54,7 +54,7 @@ export const NarrowScreens: Story = {
   render: () => ({
     props: { items: items('narrow') },
     template: `
-      <div style="${anchorFrame}">
+      <div style="${anchorStack}">
         <andes-anchor [items]="items" [container]="scroller" [compactBelow]="768" showProgress />
         ${anchorPanel(anchorSections(sections('narrow')), 'Order')}
       </div>`,
@@ -67,7 +67,7 @@ export const CompactSelector: Story = {
   render: () => ({
     props: { items: items('compact') },
     template: `
-      <div style="${anchorFrame} max-width: 360px;">
+      <div style="${anchorStack} max-width: 360px;">
         <andes-anchor [items]="items" [container]="scroller" [compactBelow]="100000" showProgress />
         ${anchorPanel(anchorSections(sections('compact')), 'Order')}
       </div>`,

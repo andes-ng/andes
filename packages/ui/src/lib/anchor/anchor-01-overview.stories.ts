@@ -6,9 +6,9 @@ import {
 } from '@storybook/angular-vite';
 
 import {
-  anchorFrame,
   anchorPanel,
   anchorRow,
+  anchorStack,
   anchorSections,
 } from '../../testing/anchor-story-kit';
 import { AndesButton } from '../button';
@@ -70,8 +70,8 @@ export const Horizontal: Story = {
   render: () => ({
     props: { items: items('horizontal') },
     template: `
-      <div style="${anchorFrame}">
-        <andes-anchor direction="horizontal" [items]="items" [container]="scroller" style="padding-bottom: 12px;" />
+      <div style="${anchorStack}">
+        <andes-anchor direction="horizontal" [items]="items" [container]="scroller" />
         ${anchorPanel(anchorSections(sections('horizontal')), 'Settings guide')}
       </div>`,
   }),

@@ -11,6 +11,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   alternativeProblems,
   componentCatalog,
+  indexOf,
   exampleProblems,
   missingUsage,
   tableCell,
@@ -66,9 +67,13 @@ describe('the component catalog shipped with @andes-ng/ui', () => {
   });
 
   it('keeps every component page short enough to read at once', () => {
+    // The index and the token list are lookup tables, not component pages.
     const long = [...catalog].filter(
       ([file, content]) =>
-        !file.includes('/') && file !== 'tokens.md' && content.length > 24_000,
+        !file.includes('/') &&
+        file !== 'tokens.md' &&
+        file !== 'index.md' &&
+        content.length > 24_000,
     );
 
     expect(long.map(([file]) => file)).toEqual([]);
@@ -110,6 +115,27 @@ describe('the component catalog shipped with @andes-ng/ui', () => {
     expect(index).toContain('| Component | Use it for | Not for |');
     for (const name of ['button', 'select', 'table'])
       expect(index).toContain(`[${name}](${name}.md)`);
+  });
+
+  const rows = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      component: `part-${i}`,
+      useFor: 'u'.repeat(200),
+      notFor: 'n'.repeat(200),
+    }));
+
+  it('keeps "Not for" in an index longer than a component page', () => {
+    const index = indexOf(rows(60));
+
+    expect(index.length).toBeGreaterThan(20_000);
+    expect(index).toContain('| Component | Use it for | Not for |');
+  });
+
+  it('drops "Not for" from an index too long to read whole', () => {
+    const index = indexOf(rows(120));
+
+    expect(index).not.toContain('| Component | Use it for | Not for |');
+    expect(index).toContain('starting with its "Not for"');
   });
 
   it('lists the design tokens with their values', () => {

@@ -20,7 +20,7 @@ import {
   moduleMetadata,
   type Meta,
   type StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { filter, map } from 'rxjs';
 
 import {

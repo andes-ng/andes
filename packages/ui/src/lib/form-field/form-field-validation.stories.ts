@@ -7,7 +7,7 @@ import {
   type ValidatorFn,
   Validators,
 } from '@angular/forms';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { AndesCheckboxGroup } from '../checkbox';
 import { AndesColorPicker } from '../color-picker';

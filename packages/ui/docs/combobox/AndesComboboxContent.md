@@ -1,0 +1,29 @@
+# combobox: AndesComboboxContent
+
+### `AndesComboboxContent`
+
+Selector: `[andesComboboxContent]`
+
+The suggestion popup's root element. Composes `AndesOverlayContentPrimitive` via
+`hostDirectives`, which reads `role: 'listbox'` and `aria-modal: false` off the
+`AndesOverlayPrimitive` configuration `AndesCombobox` sets up, and reports this element
+back so the overlay can measure and portal it correctly. Carries `aria-busy` while the
+root's `loading` is set, so assistive tech knows the suggestions are still arriving.
+
+It also carries the root's `panelClass`, `aria-multiselectable` in the `multiple` mode
+and the field's text direction, and drops a hover highlight when the pointer leaves.
+
+Pressing anywhere in the popup - padding, a group heading, a button in a header or
+footer - leaves focus on the input, so the popup does not close underneath the pointer
+and a button's `click` still lands. (So the popup cannot host a text field of its own:
+the input is the only place typing goes.)
+
+```html
+<div andesComboboxContent>
+  @for (item of combobox.filteredItems(); track item) {
+    <div andesComboboxItem [value]="item">{{ item }}</div>
+  } @empty {
+    <div andesComboboxEmpty>No results found.</div>
+  }
+</div>
+```

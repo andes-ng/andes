@@ -1,0 +1,326 @@
+:host {
+  display: block;
+}
+
+/*
+ * The command surface: a popover-coloured box holding the search field and the list. Its edge
+ * and elevation are custom properties so the dialog, which already draws its own, can switch
+ * them off.
+ */
+.andes-command {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  border: var(
+    --andes-command-border,
+    var(--andes-px-1, 1px) solid var(--andes-color-border)
+  );
+  border-radius: var(--andes-command-radius, var(--andes-radius-lg, 0.5rem));
+  background-color: var(--andes-color-popover);
+  color: var(--andes-color-popover-foreground);
+  box-shadow: var(--andes-command-shadow, none);
+  font-family: var(--andes-font-family), sans-serif;
+  font-size: var(--andes-text-font-size, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
+}
+
+/* Outweighs the `display` of the classes below. */
+.andes-command [hidden] {
+  display: none;
+}
+
+/* Nested pages: a back button and the trail of pages opened so far. */
+.andes-command__pages {
+  display: flex;
+  align-items: center;
+  gap: var(--andes-space-2, 0.5rem);
+  padding: var(--andes-space-2, 0.5rem) var(--andes-space-2, 0.5rem) 0;
+}
+
+.andes-command__back {
+  flex: none;
+}
+
+/* Every icon is a lucide glyph in an `ng-icon`; as a flex box its svg never sits on a text
+   baseline, so it fills its 1rem box exactly. */
+.andes-command__back ng-icon {
+  display: flex;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+}
+
+.andes-command__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--andes-space-1, 0.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+  color: var(--andes-color-muted-foreground);
+}
+
+.andes-command__crumb:not(:last-child)::after {
+  content: '/';
+  margin-inline-start: var(--andes-space-1, 0.25rem);
+}
+
+.andes-command__crumb[aria-current='page'] {
+  color: var(--andes-color-foreground);
+  font-weight: var(--andes-font-weight-medium, 500);
+}
+
+/*
+ * The search box follows the field spec: a 1px bordered, 32px box that carries the one focus
+ * indicator itself (border plus a 2px soft ring, no outline), with the native input bare
+ * inside it.
+ */
+.andes-command__field {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--andes-space-2, 0.5rem);
+  height: var(--andes-control-height-md, 2rem);
+  margin: var(--andes-space-2, 0.5rem);
+  padding-inline: var(--andes-control-padding-x-md, 0.6875rem);
+  border: var(--andes-px-1, 1px) solid var(--andes-color-input);
+  border-radius: var(--andes-control-radius-md, 0.375rem);
+  background-color: var(--andes-color-background);
+  transition:
+    border-color var(--andes-motion-duration-mid, 150ms) ease,
+    box-shadow var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
+}
+
+@media (hover: hover) {
+  .andes-command__field:hover {
+    border-color: color-mix(
+      in srgb,
+      var(--andes-color-primary) 65%,
+      var(--andes-color-input)
+    );
+  }
+}
+
+.andes-command__field:focus-within {
+  border-color: var(--andes-color-primary);
+  box-shadow: 0 0 0 var(--andes-px-2, 2px)
+    color-mix(in srgb, var(--andes-color-primary) 20%, transparent);
+  outline: none;
+}
+
+@media (forced-colors: active) {
+  .andes-command__field:focus-within {
+    outline: var(--andes-px-2, 2px) solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .andes-command__field {
+    transition: none;
+  }
+}
+
+.andes-command__search-icon {
+  display: flex;
+  flex: none;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+  color: var(--andes-color-muted-foreground);
+}
+
+.andes-command__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.andes-command__input::placeholder {
+  color: var(--andes-color-muted-foreground);
+}
+
+/* The list scrolls; the field above it stays put. */
+.andes-command__list {
+  box-sizing: border-box;
+  max-height: var(
+    --andes-command-list-max-height,
+    calc(var(--andes-size-24, 6rem) * 3)
+  );
+  padding: var(--andes-space-1, 0.25rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--andes-space-1, 0.25rem);
+}
+
+.andes-command__group {
+  display: flex;
+  flex-direction: column;
+}
+
+.andes-command__heading {
+  padding: var(--andes-size-1-5, 0.375rem) var(--andes-size-3, 0.75rem)
+    var(--andes-size-0-5, 0.125rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  font-weight: var(--andes-font-weight-medium, 500);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+  color: var(--andes-color-muted-foreground);
+  user-select: none;
+}
+
+.andes-command__separator {
+  height: var(--andes-px-1, 1px);
+  margin: var(--andes-space-1, 0.25rem) calc(var(--andes-space-1, 0.25rem) * -1);
+  background-color: var(--andes-color-border);
+}
+
+.andes-command__item {
+  display: flex;
+  align-items: center;
+  gap: var(--andes-space-2, 0.5rem);
+  box-sizing: border-box;
+  min-height: var(--andes-control-height-md, 2rem);
+  padding: var(--andes-size-1-25, 0.3125rem) var(--andes-size-3, 0.75rem);
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  cursor: pointer;
+  user-select: none;
+  scroll-margin-block: var(--andes-space-1, 0.25rem);
+}
+
+/* Highlighted through aria-activedescendant, not :hover or :focus - real focus never leaves the
+   search box - so a pointer over a row moves the same active item: one highlight, one source. */
+.andes-command__item[data-active] {
+  background-color: var(--andes-color-accent-hover);
+  color: var(--andes-color-accent-foreground);
+  --andes-color-muted-foreground: color-mix(
+    in srgb,
+    var(--andes-color-accent-foreground) 70%,
+    transparent
+  );
+}
+
+.andes-command__item[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.andes-command__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+  color: var(--andes-color-muted-foreground);
+}
+
+.andes-command__text {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: var(--andes-space-2, 0.5rem);
+  min-width: 0;
+}
+
+.andes-command__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.andes-command__description {
+  min-width: 0;
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+  color: var(--andes-color-muted-foreground);
+}
+
+/* What the search matched: a soft tint and a heavier weight, readable on the active row too. */
+.andes-command__match {
+  padding: 0;
+  border-radius: var(--andes-px-2, 2px);
+  background-color: color-mix(
+    in srgb,
+    var(--andes-color-primary) 18%,
+    transparent
+  );
+  color: inherit;
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+.andes-command__chevron {
+  display: flex;
+  flex: none;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+  color: var(--andes-color-muted-foreground);
+}
+
+/* Shortcut keys at the end of the row, one small key cap each. */
+.andes-command__shortcut {
+  display: inline-flex;
+  flex: none;
+  gap: var(--andes-space-1, 0.25rem);
+  margin-inline-start: auto;
+}
+
+.andes-command__status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--andes-space-2, 0.5rem);
+  padding: var(--andes-space-5, 1.25rem) var(--andes-space-3, 0.75rem);
+  color: var(--andes-color-muted-foreground);
+  text-align: center;
+}
+
+.andes-command__error {
+  color: var(--andes-color-danger-text);
+}
+
+.andes-command__error ng-icon {
+  display: flex;
+  flex: none;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+}
+
+/* What the keys do, pinned under the list. */
+.andes-command__hints {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--andes-space-1, 0.25rem) var(--andes-space-3, 0.75rem);
+  padding: var(--andes-space-2, 0.5rem) var(--andes-space-3, 0.75rem);
+  border-block-start: var(--andes-px-1, 1px) solid var(--andes-color-border);
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+}
+
+.andes-command__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--andes-space-1, 0.25rem);
+}
+
+/* Announced to assistive tech, never seen. */
+.andes-command__live {
+  position: absolute;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  margin: calc(var(--andes-px-1, 1px) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,5 +1,5 @@
 import { BidiModule } from '@angular/cdk/bidi';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { AndesSegmented } from './segmented';
 

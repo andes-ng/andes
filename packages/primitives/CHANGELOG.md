@@ -1,3 +1,19 @@
+## 0.4.0 (2026-12-30)
+
+### 🚀 Features
+
+- Fix the accessibility violations the story audit found. Visible changes: descriptions on colored popovers and popconfirms and in segmented options are no longer dimmed, the passing contrast badge of the color picker and the pill of segmented steps have a lighter fill. Changes in what assistive technology hears: a `<textarea>` field of the mentions and combobox is a textbox rather than a combobox (ARIA allows it no role); `aria-expanded` is written only on triggers whose role takes it; a popover without a title is named by its trigger; a control whose visible text differs from its label now says the visible text first (month cells, custom `+N` tags, custom pagination content, color picker text); calendar cells with a cell template are named by their content; range slider handles without a name take the slider's, numbered; tables and step trails that scroll with nothing to focus are a tab stop. ([#196](https://github.com/andes-ng/andes/pull/196))
+
+### 🩹 Fixes
+
+- Fix an overlay whose content is projected from the consumer's view (a composed Popover, a Dropdown Menu, a Dropdown Button) losing track of that content after its first close: `contentElement()` stayed unset on every later opening, because the content directive registers only when the consumer's view is created. A composed Popover therefore stopped measuring its arrow and motion origin, following its content's size and flipping on those openings, and a sub menu read its text direction from nothing. The overlay now publishes the registered content again each time a pane takes it. ([db75168](https://github.com/andes-ng/andes/commit/db75168))
+- Fix what an overlay leaves behind and loses around its exit animation. The overlay no longer keeps the `data-placed-side` mark on content projected from the consumer's view once the pane detaches, so the next opening does not start with the previous side. A Popover and a Popconfirm now come back when their trigger is pressed (or hovered again) while they are still fading out after Escape or a click outside, instead of swallowing that press and needing a second one, and the Tooltip comes back at once, rather than after its open delay, when the pointer returns during its exit. ([aa01a78](https://github.com/andes-ng/andes/commit/aa01a78))
+- Fix what broke or outlived a component outside the ordinary browser flow. A popover no longer fails to render on a server: the components read the window through their own document, not through browser globals, and the primitives' media queries, breakpoints and resize observer do the same. Work that was still pending when a component was destroyed is now cancelled: the deferred cleanup of an `AndesDialogService` dialog (its `afterClose` no longer runs after the application is torn down), the focus of the last item of a dropdown menu, the re-framing of an organization chart after entering full screen, a form's submit verdict while an async validator is pending, and the fallback timer of the chart's print. ([#196](https://github.com/andes-ng/andes/pull/196))
+
+### ❤️ Thank You
+
+- Gutierrez Soto Jhosepmyr Orlando @jhosepmyr
+
 ## 0.3.0 (2026-11-15)
 
 ### 🚀 Features

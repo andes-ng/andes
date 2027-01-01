@@ -1,0 +1,87 @@
+<ng-content select="[andesDrawerTrigger]" />
+
+<ng-template #panel>
+  <div
+    andesOverlayContent
+    andesSwipeDismiss
+    swipeDragFrom=".andes-drawer__handle, andes-drawer-header"
+    [swipeEnabled]="swipeable()"
+    [swipeCanDismiss]="canSwipeAway()"
+    [swipeSnapPoints]="snapPoints()"
+    [(swipeSnapPoint)]="activeSnapPoint"
+    (swipeDismissed)="requestClose('swipe')"
+    (swipeProgress)="onSwipeProgress($event)"
+    [attr.data-swipeable]="swipeable() ? '' : null"
+    class="andes-drawer__panel"
+    [class]="panelClass()"
+    [attr.data-pushed]="pushed() ? '' : null"
+    [attr.data-resizing]="resizeActive() ? '' : null"
+    [style.--andes-drawer-size]="drawerSize()"
+    [style.--andes-drawer-push-distance]="pushDistance()"
+    [attr.aria-labelledby]="ariaLabelledBy()"
+    [attr.aria-describedby]="ariaDescribedBy()"
+  >
+    @if (snapPoints().length > 1) {
+    <button
+      type="button"
+      class="andes-drawer__handle"
+      [attr.aria-label]="handleLabel()"
+      (keydown.enter)="nextSnapPoint(); $event.preventDefault()"
+      (keydown.space)="nextSnapPoint(); $event.preventDefault()"
+    ></button>
+    } @else if (swipeable() && !resizable()) {
+    <div class="andes-drawer__handle" aria-hidden="true"></div>
+    } @if (closable()) {
+    <button
+      type="button"
+      class="andes-drawer__close"
+      [attr.data-placement]="closePlacement()"
+      [disabled]="closeDisabled()"
+      [attr.aria-label]="closeLabel()"
+      (click)="requestClose('close-button')"
+    >
+      @if (closeIcon(); as icon) {
+      <ng-container [ngTemplateOutlet]="icon" />
+      } @else {
+      <ng-icon class="andes-drawer__close-icon" name="lucideX" />
+      }
+    </button>
+    }
+
+    <ng-content select="andes-drawer-header" />
+
+    <div
+      class="andes-drawer__body"
+      [attr.aria-busy]="loading() ? 'true' : null"
+    >
+      @if (loading()) {
+      <div class="andes-drawer__skeleton" aria-hidden="true">
+        <span class="andes-drawer__skeleton-line"></span>
+        <span class="andes-drawer__skeleton-line"></span>
+        <span class="andes-drawer__skeleton-line"></span>
+        <span class="andes-drawer__skeleton-line"></span>
+      </div>
+      }
+      <div [hidden]="loading()">
+        <ng-content />
+        <div andesEdgePanelLazyOutlet class="andes-drawer__lazy"></div>
+      </div>
+    </div>
+
+    <ng-content select="andes-drawer-footer" />
+
+    @if (resizable()) {
+    <div
+      class="andes-drawer__resize-handle"
+      role="separator"
+      tabindex="0"
+      [attr.aria-orientation]="resizeOrientation()"
+      [attr.aria-label]="resizeLabel()"
+      [attr.aria-valuenow]="resizeValue()"
+      [attr.aria-valuemax]="maxSize()"
+      (pointerdown)="onResizePointerDown($event)"
+      (keydown)="onResizeKeydown($event)"
+    ></div>
+    }
+  </div>
+</ng-template>

@@ -104,6 +104,10 @@ const TEMPLATES: Record<string, string> = {
     <andes-dropdown-menu-sub><andes-dropdown-menu-sub-trigger>S</andes-dropdown-menu-sub-trigger>
     <andes-dropdown-menu-sub-content></andes-dropdown-menu-sub-content></andes-dropdown-menu-sub>
     </andes-dropdown-menu-content></andes-dropdown-menu>`,
+  drawer: `<andes-drawer><andes-button andesDrawerTrigger>open</andes-button>
+    <andes-drawer-header><andes-drawer-title>T</andes-drawer-title><andes-drawer-description>D</andes-drawer-description>
+    </andes-drawer-header><andes-drawer-footer><andes-button andesDrawerClose>close</andes-button></andes-drawer-footer>
+    </andes-drawer>`,
   empty: `<andes-empty />`,
   formField: `<form andesForm [formGroup]="form"><andes-form-fieldset legend="L"><andes-form-field>
     <andes-form-label>L</andes-form-label><andes-input formControlName="name" />
@@ -131,6 +135,10 @@ const TEMPLATES: Record<string, string> = {
     <andes-select-content><andes-select-group><andes-select-label>L</andes-select-label>
     <andes-select-item value="a">A</andes-select-item></andes-select-group><andes-select-separator />
     </andes-select-content></andes-select>`,
+  sheet: `<andes-sheet><andes-button andesSheetTrigger>open</andes-button>
+    <andes-sheet-header><andes-sheet-title>T</andes-sheet-title><andes-sheet-description>D</andes-sheet-description>
+    </andes-sheet-header><andes-sheet-footer><andes-button andesSheetClose>close</andes-button></andes-sheet-footer>
+    </andes-sheet>`,
   skeleton: `<andes-skeleton /><andes-skeleton-avatar /><andes-skeleton-button /><andes-skeleton-image />
     <andes-skeleton-input /><andes-skeleton-node /><andes-skeleton-text />`,
   slider: `<andes-slider aria-label="s" />`,

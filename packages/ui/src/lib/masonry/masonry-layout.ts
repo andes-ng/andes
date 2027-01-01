@@ -1,3 +1,5 @@
+import { numberAttribute } from '@angular/core';
+
 /** Pure placement maths for the masonry; no DOM, so every rule can be tested directly. */
 
 export type AndesMasonryBreakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
@@ -75,12 +77,50 @@ export function andesMasonryGutterPair(
   return [value, value];
 }
 
+/** How many columns at least `minColumnWidth` wide fit in the container; never fewer than one. */
+export function andesMasonryFit(
+  width: number,
+  minColumnWidth: number,
+  gutterX: number,
+): number {
+  return Math.max(
+    1,
+    Math.floor((width + gutterX) / (minColumnWidth + gutterX)),
+  );
+}
+
+/** An input that is a number or nothing: an unset or empty attribute stays unset. */
+export function andesMasonryOptionalNumber(value: unknown): number | undefined {
+  return value === undefined || value === null || value === ''
+    ? undefined
+    : numberAttribute(value);
+}
+
 export interface AndesMasonryEntry {
   /** Identity used to remember which column an item was given. */
   id: unknown;
   height: number;
   /** Pins the item to this column (0-based). */
   column?: number | undefined;
+  /** Columns the item covers, one by default. */
+  span?: number | undefined;
+}
+
+/** A span the masonry can honour: a whole number from one to the column count. */
+export function andesMasonrySpan(
+  span: number | undefined,
+  columns: number,
+): number {
+  return Math.min(columns, Math.max(1, Math.floor(span || 1)));
+}
+
+/** Width of an item that covers `span` columns, gutters between them included. */
+export function andesMasonrySpanWidth(
+  columnWidth: number,
+  span: number,
+  gutterX: number,
+): number {
+  return columnWidth * span + gutterX * (span - 1);
 }
 
 export interface AndesMasonryPlacement {
@@ -109,12 +149,15 @@ export interface AndesMasonryLayoutOptions {
   previous?: ReadonlyMap<unknown, number>;
   /** Recompute every column from scratch instead of keeping earlier assignments. */
   fresh?: boolean;
+  /** Deal the columns left to right in source order, whatever their heights. */
+  sequential?: boolean;
 }
 
 /**
  * Shortest-column-first placement. Entries are visited in source order; each goes into the
  * column that is currently shortest (the leftmost on a tie), unless it is pinned or - in the
- * stable mode - already has a column from the previous pass.
+ * stable mode - already has a column from the previous pass. `sequential` deals the columns in
+ * turn instead, so what is read first is also seen first; a pinned entry does not take a turn.
  */
 export function andesMasonryLayout(
   options: AndesMasonryLayoutOptions,
@@ -128,28 +171,37 @@ export function andesMasonryLayout(
   const heights = new Array<number>(columns).fill(0);
   const assignments = new Map<unknown, number>();
   const placements: AndesMasonryPlacement[] = [];
+  let turn = 0;
 
   for (const entry of options.entries) {
+    const span = andesMasonrySpan(entry.span, columns);
+    // The last column an item of this width can start in.
+    const last = columns - span;
     let column: number | undefined;
     if (entry.column !== undefined && Number.isFinite(entry.column)) {
-      column = Math.min(columns - 1, Math.max(0, Math.floor(entry.column)));
+      column = Math.min(last, Math.max(0, Math.floor(entry.column)));
+    } else if (options.sequential) {
+      column = turn > last ? 0 : turn;
+      turn = (column + span) % columns;
     } else if (!options.fresh) {
       const remembered = options.previous?.get(entry.id);
-      if (remembered !== undefined && remembered < columns) {
+      if (remembered !== undefined && remembered <= last) {
         column = remembered;
       }
     }
-    if (column === undefined) {
-      column = shortest(heights);
-    }
-    const top = heights[column] ?? 0;
+    column ??= shortest(heights, span);
+    const top = Math.max(...heights.slice(column, column + span));
     placements.push({
       column,
       x: column * (columnWidth + options.gutterX),
       y: top,
-      width: columnWidth,
+      width: andesMasonrySpanWidth(columnWidth, span, options.gutterX),
     });
-    heights[column] = top + Math.max(0, entry.height) + options.gutterY;
+    heights.fill(
+      top + Math.max(0, entry.height) + options.gutterY,
+      column,
+      column + span,
+    );
     assignments.set(entry.id, column);
   }
 
@@ -159,17 +211,15 @@ export function andesMasonryLayout(
   return { placements, height: Math.max(0, tallest), assignments };
 }
 
-function shortest(heights: readonly number[]): number {
+/** Where a run of `span` columns sits highest on screen, the leftmost run on a tie. */
+function shortest(heights: readonly number[], span: number): number {
   let index = 0;
-  for (let i = 1; i < heights.length; i++) {
-    const candidate = heights[i];
-    const best = heights[index];
-    if (
-      candidate !== undefined &&
-      best !== undefined &&
-      candidate < best - 0.01
-    ) {
+  let best = Math.max(...heights.slice(0, span));
+  for (let i = 1; i + span <= heights.length; i++) {
+    const candidate = Math.max(...heights.slice(i, i + span));
+    if (candidate < best - 0.01) {
       index = i;
+      best = candidate;
     }
   }
   return index;

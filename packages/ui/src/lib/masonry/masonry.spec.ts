@@ -35,12 +35,16 @@ import {
         [items]="items()"
         [itemTemplate]="card()"
         [fresh]="fresh()"
+        [minColumnWidth]="minColumnWidth()"
+        [sequential]="sequential()"
         (layoutChanged)="reports.push($event)"
       >
         @if (projected()) {
           <andes-masonry-item id="p1" [height]="70">One</andes-masonry-item>
           <andes-masonry-item id="p2" [column]="2">Two</andes-masonry-item>
-          <andes-masonry-item id="p3" itemKey="third">Three</andes-masonry-item>
+          <andes-masonry-item id="p3" itemKey="third" [span]="thirdSpan()"
+            >Three</andes-masonry-item
+          >
         }
       </andes-masonry>
       <ng-template #cardTpl let-item let-index="index">
@@ -53,6 +57,9 @@ class HostComponent {
   readonly columns = signal<AndesMasonryResponsive<number>>(2);
   readonly gutter = signal<AndesMasonryResponsive<AndesMasonryGutter>>(10);
   readonly fresh = signal(false);
+  readonly minColumnWidth = signal<number | undefined>(undefined);
+  readonly sequential = signal(false);
+  readonly thirdSpan = signal<number | undefined>(undefined);
   readonly dir = signal<string | null>(null);
   readonly projected = signal(false);
   readonly items = signal<AndesMasonryItemConfig[]>([
@@ -351,6 +358,114 @@ describe('AndesMasonry', () => {
     });
   });
 
+  describe('columns that follow the container', () => {
+    it('fits as many columns of the minimum width as the container holds', () => {
+      // 1000px holds three 300px columns with 10px between them, not four.
+      const { host, item } = setup((h) => h.minColumnWidth.set(300));
+
+      expect(host.getAttribute('data-columns')).toBe('3');
+      expect(Number.parseFloat(item('a').style.width)).toBeCloseTo(326.67, 1);
+    });
+
+    it('follows the container when it narrows', () => {
+      const { host, item, refresh } = setup((h) => h.minColumnWidth.set(300));
+
+      hostWidth = 400;
+      refresh();
+
+      expect(host.getAttribute('data-columns')).toBe('1');
+      expect(item('b').style.width).toBe('400px');
+    });
+
+    it('tells the CSS fallback the minimum width', () => {
+      hostWidth = 0;
+      const { host } = setup((h) => h.minColumnWidth.set(240));
+
+      expect(host.hasAttribute('data-fit')).toBe(true);
+      expect(
+        host.style.getPropertyValue('--andes-masonry-min-column-width'),
+      ).toBe('240px');
+    });
+  });
+
+  describe('sequential placement', () => {
+    it('fills the columns left to right whatever their heights', () => {
+      const { item } = setup((h) => h.sequential.set(true));
+
+      // c goes under a (100px) and d under b (200px), though the left column is shorter.
+      expect(translation(item('c'))).toEqual([0, 110]);
+      expect(translation(item('d'))).toEqual([505, 210]);
+    });
+
+    it('keeps reading order after items are removed', () => {
+      const { item, component, fixture, masonry } = setup((h) =>
+        h.sequential.set(true),
+      );
+
+      component.items.update((items) => items.filter((i) => i.key !== 'a'));
+      fixture.detectChanges();
+      masonry.relayout();
+
+      expect(translation(item('b'))[0]).toBe(0);
+      expect(translation(item('c'))[0]).toBe(505);
+    });
+  });
+
+  describe('items wider than one column', () => {
+    it('puts a wide item where the columns under it are lowest', () => {
+      // Three columns of 326.67px: a (100), b (200), c (50), then d across two.
+      const { item, host } = setup((h) => {
+        h.columns.set(3);
+        h.items.set([
+          { key: 'a' },
+          { key: 'b' },
+          { key: 'c' },
+          { key: 'd', span: 2 },
+        ]);
+      });
+
+      // Under a+b it would start at 210, under b+c at 210 too: the leftmost wins.
+      expect(translation(item('d'))).toEqual([0, 210]);
+      expect(Number.parseFloat(item('d').style.width)).toBeCloseTo(663.33, 1);
+      expect(host.style.height).toBe('290px');
+    });
+
+    it('is never wider than the masonry', () => {
+      const { item } = setup((h) => h.items.set([{ key: 'a', span: 5 }]));
+
+      expect(item('a').style.width).toBe('1000px');
+    });
+
+    it('moves a pinned wide item left until it fits', () => {
+      const { item } = setup((h) => {
+        h.columns.set(3);
+        h.items.set([{ key: 'a', span: 2, column: 2 }]);
+      });
+
+      expect(translation(item('a'))[0]).toBeCloseTo(336.67, 1);
+    });
+
+    it('takes a span on a projected item', () => {
+      const { item } = setup((h) => {
+        h.projected.set(true);
+        h.items.set([]);
+        h.thirdSpan.set(2);
+      });
+
+      expect(item('p3').style.width).toBe('1000px');
+    });
+
+    it('starts a new row in sequential order when a wide item does not fit', () => {
+      const { item } = setup((h) => {
+        h.sequential.set(true);
+        h.items.set([{ key: 'a' }, { key: 'b', span: 2 }, { key: 'c' }]);
+      });
+
+      expect(translation(item('b'))).toEqual([0, 110]);
+      expect(translation(item('c'))).toEqual([0, 320]);
+    });
+  });
+
   describe('stable and fresh placement', () => {
     const taller = { a: 500, b: 200, c: 50, d: 80 };
 
@@ -420,6 +535,46 @@ describe('AndesMasonry', () => {
       });
 
       expect(translation(item('p2'))[1]).toBe(70);
+    });
+  });
+
+  describe('measuring', () => {
+    it('measures a projected item without the gap of the fallback layout', () => {
+      // The item's stylesheet pads it by the gutter until it says it is positioned.
+      defineStub(HTMLElement.prototype, 'offsetHeight', {
+        configurable: true,
+        get(this: HTMLElement) {
+          const padding =
+            this.localName === 'andes-masonry-item' &&
+            this.getAttribute('data-layout') === 'css'
+              ? 10
+              : 0;
+          return (heights[this.id] ?? 0) + padding;
+        },
+      });
+      heights = { p1: 100, p2: 100, p3: 40 };
+
+      const { host } = setup((h) => {
+        h.projected.set(true);
+        h.items.set([]);
+        h.columns.set(1);
+      });
+
+      // 100 + 100 + 40 and two gutters of 10.
+      expect(host.style.height).toBe('260px');
+    });
+  });
+
+  describe('right to left', () => {
+    it('does not mirror a left-to-right island inside a right-to-left page', () => {
+      const { item, fixture, masonry } = setup((h) => h.dir.set('rtl'));
+
+      fixture.nativeElement
+        .querySelector('andes-masonry')
+        .setAttribute('dir', 'ltr');
+      masonry.relayout();
+
+      expect(translation(item('b'))[0]).toBe(505);
     });
   });
 

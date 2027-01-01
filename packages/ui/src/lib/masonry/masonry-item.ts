@@ -5,9 +5,9 @@ import {
   ElementRef,
   inject,
   input,
-  numberAttribute,
 } from '@angular/core';
 
+import { andesMasonryOptionalNumber } from './masonry-layout';
 import { ANDES_MASONRY } from './masonry-token';
 
 /**
@@ -34,23 +34,22 @@ export class AndesMasonryItem {
   readonly itemKey = input<string | number | undefined>(undefined);
   /** Pins the item to a column (0-based). */
   readonly column = input<number | undefined, unknown>(undefined, {
-    transform: (value: unknown) =>
-      value === undefined || value === null || value === ''
-        ? undefined
-        : numberAttribute(value),
+    transform: andesMasonryOptionalNumber,
+  });
+  /** Columns the item covers, one by default; never more than the masonry has. */
+  readonly span = input<number | undefined, unknown>(undefined, {
+    transform: andesMasonryOptionalNumber,
   });
   /** Estimated height in pixels, used until the item can be measured. */
   readonly height = input<number | undefined, unknown>(undefined, {
-    transform: (value: unknown) =>
-      value === undefined || value === null || value === ''
-        ? undefined
-        : numberAttribute(value),
+    transform: andesMasonryOptionalNumber,
   });
 
   constructor() {
     effect(() => {
       this.itemKey();
       this.column();
+      this.span();
       this.height();
       this.masonry?.requestLayout();
     });

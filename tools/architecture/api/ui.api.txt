@@ -4173,8 +4173,10 @@ class AndesMasonry
   .items
   .layoutChanged
   .layoutMode
+  .minColumnWidth
   .relayout
   .requestLayout
+  .sequential
 type AndesMasonryBreakpoint
 type AndesMasonryGutter
 class AndesMasonryItem
@@ -4182,11 +4184,13 @@ class AndesMasonryItem
   .element
   .height
   .itemKey
+  .span
 interface AndesMasonryItemConfig
   .column
   .data
   .height
   .key
+  .span
 interface AndesMasonryItemContext
   .$implicit
   .index

@@ -22,9 +22,13 @@ import {
 import { AndesMasonryItem } from './masonry-item';
 import {
   andesMasonryBreakpoint,
+  andesMasonryFit,
   andesMasonryGutterPair,
   andesMasonryLayout,
+  andesMasonryOptionalNumber,
   andesMasonryResolve,
+  andesMasonrySpan,
+  andesMasonrySpanWidth,
   ANDES_MASONRY_BREAKPOINT_ORDER,
   type AndesMasonryGutter,
   type AndesMasonryResponsive,
@@ -45,6 +49,8 @@ export interface AndesMasonryItemConfig<T = unknown> {
   height?: number;
   /** Pins the item to a column (0-based). */
   column?: number;
+  /** Columns the item covers, one by default; never more than the masonry has. */
+  span?: number;
   /** Anything the `itemTemplate` needs to render the item. */
   data?: T;
 }
@@ -69,6 +75,8 @@ interface Collected {
   key: string | number | undefined;
   estimate: number | undefined;
   column: number | undefined;
+  span: number | undefined;
+  projected: boolean;
 }
 
 /**
@@ -91,6 +99,7 @@ interface Collected {
     'data-slot': 'masonry',
     '[attr.data-layout]': 'layoutMode()',
     '[attr.data-columns]': 'columnCount()',
+    '[attr.data-fit]': 'minColumnWidth() ? "" : null',
     '[style]': 'cssVariables()',
   },
 })
@@ -101,6 +110,13 @@ export class AndesMasonry implements AndesMasonryHost {
 
   /** Number of columns, or a map by breakpoint (`xs` 0, `sm` 576, `md` 768, `lg` 992, `xl` 1200, `xxl` 1600). */
   readonly columns = input<AndesMasonryResponsive<number>>(3);
+  /**
+   * Narrowest a column may get, in pixels. When set, the number of columns follows the width of
+   * the masonry itself instead of the viewport, and `columns` is ignored.
+   */
+  readonly minColumnWidth = input<number | undefined, unknown>(undefined, {
+    transform: andesMasonryOptionalNumber,
+  });
   /** Space between items in pixels: one number, `[horizontal, vertical]`, or a map by breakpoint. */
   readonly gutter = input<AndesMasonryResponsive<AndesMasonryGutter>>(16);
   /** Data-driven items, rendered with `itemTemplate`. */
@@ -114,6 +130,12 @@ export class AndesMasonry implements AndesMasonryHost {
    * scratch on every pass.
    */
   readonly fresh = input(false, { transform: booleanAttribute });
+
+  /**
+   * Deals the columns left to right in source order instead of filling the shortest one, so the
+   * order on screen is the order a keyboard or screen reader follows. Columns end up less even.
+   */
+  readonly sequential = input(false, { transform: booleanAttribute });
 
   /** Emits the column of every data-driven item whenever any of them moves to another one. */
   readonly layoutChanged = output<AndesMasonryLayoutItem[]>();
@@ -131,17 +153,23 @@ export class AndesMasonry implements AndesMasonryHost {
     andesMasonryBreakpoint(this.viewportWidth()),
   );
 
-  protected readonly columnCount = computed(() =>
-    Math.max(
-      1,
-      Math.floor(andesMasonryResolve(this.columns(), this.breakpoint()) || 1),
-    ),
-  );
+  private readonly containerWidth = signal(0);
   private readonly gutterPair = computed(() =>
     andesMasonryGutterPair(
       andesMasonryResolve(this.gutter(), this.breakpoint()),
     ),
   );
+
+  protected readonly columnCount = computed(() => {
+    const min = this.minColumnWidth();
+    if (min && min > 0 && this.containerWidth() > 0) {
+      return andesMasonryFit(this.containerWidth(), min, this.gutterPair()[0]);
+    }
+    return Math.max(
+      1,
+      Math.floor(andesMasonryResolve(this.columns(), this.breakpoint()) || 1),
+    );
+  });
 
   /** `css` until the first measurement succeeds, then `js` (absolute positioning). */
   readonly layoutMode = signal<'css' | 'js'>('css');
@@ -160,6 +188,10 @@ export class AndesMasonry implements AndesMasonryHost {
       vars[`--andes-masonry-columns-${name}`] = String(columns);
       vars[`--andes-masonry-gutter-x-${name}`] = `${x}px`;
       vars[`--andes-masonry-gutter-y-${name}`] = `${y}px`;
+    }
+    const min = this.minColumnWidth();
+    if (min && min > 0) {
+      vars['--andes-masonry-min-column-width'] = `${min}px`;
     }
     return vars;
   });
@@ -199,6 +231,7 @@ export class AndesMasonry implements AndesMasonryHost {
       this.gutterPair();
       this.items();
       this.fresh();
+      this.sequential();
       this.dataItems();
       this.projected();
       untracked(() => this.requestLayout());
@@ -242,6 +275,7 @@ export class AndesMasonry implements AndesMasonryHost {
     if (width <= 0) {
       return;
     }
+    this.containerWidth.set(width);
     const entries = this.collect();
     const columns = this.columnCount();
     const [gutterX, gutterY] = this.gutterPair();
@@ -257,7 +291,13 @@ export class AndesMasonry implements AndesMasonryHost {
       (width - gutterX * (columns - 1)) / columns,
     );
     for (const entry of entries) {
-      entry.element.style.width = `${columnWidth}px`;
+      const span = andesMasonrySpan(entry.span, columns);
+      entry.element.style.width = `${andesMasonrySpanWidth(columnWidth, span, gutterX)}px`;
+      // A projected item pads itself by the gutter while it flows in CSS columns: it has to say
+      // it is positioned before it is measured, or the first pass counts every gap twice.
+      if (entry.projected) {
+        entry.element.setAttribute('data-layout', 'js');
+      }
     }
     const heights = entries.map(
       (entry) => entry.element.offsetHeight || entry.estimate || 0,
@@ -268,6 +308,7 @@ export class AndesMasonry implements AndesMasonryHost {
         id: entry.id,
         height: heights[i] ?? 0,
         column: entry.column,
+        span: entry.span,
       })),
       columns,
       width,
@@ -275,6 +316,7 @@ export class AndesMasonry implements AndesMasonryHost {
       gutterY,
       previous: this.assignments,
       fresh: this.fresh(),
+      sequential: this.sequential(),
     });
     this.assignments = result.assignments;
 
@@ -322,6 +364,8 @@ export class AndesMasonry implements AndesMasonryHost {
           key: config.key,
           estimate: config.height,
           column: config.column,
+          span: config.span,
+          projected: false,
         });
       }
     });
@@ -333,6 +377,8 @@ export class AndesMasonry implements AndesMasonryHost {
         key: undefined,
         estimate: item.height(),
         column: item.column(),
+        span: item.span(),
+        projected: true,
       });
     }
     // Source order, whichever mix of data-driven and projected items there is.
@@ -384,9 +430,14 @@ export class AndesMasonry implements AndesMasonryHost {
 
   private isRtl(): boolean {
     const el = this.host.nativeElement;
-    const direction =
-      el.ownerDocument.defaultView?.getComputedStyle(el).direction;
-    return direction === 'rtl' || !!el.closest('[dir="rtl"]');
+    // The nearest declared direction wins: a left-to-right island in a right-to-left page is
+    // not mirrored. Without one, a direction set by a stylesheet still counts.
+    const declared = el.closest('[dir="rtl"], [dir="ltr"]');
+    if (declared) {
+      return declared.getAttribute('dir') === 'rtl';
+    }
+    const view = el.ownerDocument.defaultView;
+    return view?.getComputedStyle(el).direction === 'rtl';
   }
 
   private prefersReducedMotion(): boolean {

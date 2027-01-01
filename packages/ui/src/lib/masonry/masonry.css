@@ -69,9 +69,16 @@
   }
 }
 
+/* With a minimum column width the fallback fits as many columns as the masonry holds. */
+:host([data-fit]) {
+  column-count: auto;
+  column-width: var(--andes-masonry-min-column-width, auto);
+}
+
 /* Once measured, items are positioned absolutely and the columns are no longer needed. */
 :host([data-layout='js']) {
   column-count: auto;
+  column-width: auto;
   column-gap: normal;
 }
 

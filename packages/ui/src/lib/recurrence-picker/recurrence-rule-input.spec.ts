@@ -1,7 +1,10 @@
 import {
+  andesExpandRecurrence,
   andesNormalizeRecurrence,
   andesParseRecurrence,
+  andesRecurrenceDayKey,
   andesValidateRecurrence,
+  andesWeekdayCode,
   type AndesRecurrenceRule,
 } from './recurrence-rule';
 
@@ -55,5 +58,37 @@ describe('recurrence rules written by hand or by another system', () => {
     'FREQ=DAILY;X-CYCLE=2,-1',
   ])('refuses the text %s', (text) => {
     expect(andesParseRecurrence(text)).toBeNull();
+  });
+});
+
+describe('limits of a recurrence rule', () => {
+  const keys = (value: unknown, from: Date, to: Date) =>
+    andesExpandRecurrence(rule(value), from, from, to).map(
+      andesRecurrenceDayKey,
+    );
+
+  it('keeps only the months and month days a daily rule names', () => {
+    const days = keys(
+      { freq: 'DAILY', byMonth: [2], byMonthDay: [1, -1] },
+      new Date(2027, 0, 30),
+      new Date(2027, 3, 1),
+    );
+
+    expect(days).toEqual(['2027-02-01', '2027-02-28']);
+  });
+
+  it('keeps only the named weekdays of a daily rule', () => {
+    const days = keys(
+      { freq: 'DAILY', byDay: ['MO'] },
+      new Date(2027, 0, 4),
+      new Date(2027, 0, 19),
+    );
+
+    expect(days).toEqual(['2027-01-04', '2027-01-11', '2027-01-18']);
+  });
+
+  it('names a weekday outside the week by wrapping it', () => {
+    expect(andesWeekdayCode(8)).toBe('MO');
+    expect(andesWeekdayCode(-1)).toBe('SA');
   });
 });

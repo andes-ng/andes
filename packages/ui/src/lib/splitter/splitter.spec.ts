@@ -607,6 +607,32 @@ describe('AndesSplitter', () => {
     });
   });
 
+  describe('focus from the pointer', () => {
+    it('marks a handle focused by a press, until a key is used on it', () => {
+      const { handle, refresh } = createHost();
+
+      pointer(handle(), 'pointerdown', { x: 300 });
+      refresh();
+      expect(handle().hasAttribute('data-pointer-focus')).toBe(true);
+
+      pointer(handle(), 'pointerup', { x: 300 });
+      key(handle(), 'ArrowRight');
+      refresh();
+      expect(handle().hasAttribute('data-pointer-focus')).toBe(false);
+    });
+
+    it('forgets the press once the handle loses focus', () => {
+      const { handle, refresh } = createHost();
+
+      pointer(handle(), 'pointerdown', { x: 300 });
+      refresh();
+      handle().dispatchEvent(new FocusEvent('blur'));
+      refresh();
+
+      expect(handle().hasAttribute('data-pointer-focus')).toBe(false);
+    });
+  });
+
   describe('collapsing', () => {
     const collapsible = (h: HostComponent) => {
       h.firstCollapsible.set(true);
@@ -997,10 +1023,16 @@ describe('AndesSplitter', () => {
     });
 
     it('shows the focus ring on keyboard focus only', () => {
-      expect(css).toContain('.andes-splitter__handle:focus-visible');
-      expect(css).toContain(
-        'outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring)',
+      expect(css).not.toMatch(
+        /__handle:focus-visible(?!:not\(\[data-pointer-focus\]\))/,
       );
+    });
+
+    it('draws the keyboard ring against the line, as one bar and not three stripes', () => {
+      expect(css).toContain(
+        'outline: var(--andes-px-1, 1px) solid var(--andes-color-focus-ring)',
+      );
+      expect(css).toContain('outline-offset: 0;');
     });
 
     it('uses logical properties for the grab area', () => {

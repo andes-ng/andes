@@ -127,10 +127,11 @@
   }
 }
 
-.andes-splitter__handle:focus-visible {
+.andes-splitter__handle:focus-visible:not([data-pointer-focus]) {
   background: var(--andes-splitter-line-active, var(--andes-color-primary));
-  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
-  outline-offset: var(--andes-px-1, 1px);
+  /* Touching the line, so the two read as one bar rather than parallel stripes. */
+  outline: var(--andes-px-1, 1px) solid var(--andes-color-focus-ring);
+  outline-offset: 0;
 }
 
 .andes-splitter__handle[data-state='locked'] {
@@ -211,14 +212,14 @@
 
 /* The grip lets the pointer through to the separator under it; only its buttons take it. */
 /* prettier-ignore */
-.andes-splitter__handle:focus-visible + .andes-splitter__anchor .andes-splitter__grip,
+.andes-splitter__handle:focus-visible:not([data-pointer-focus]) + .andes-splitter__anchor .andes-splitter__grip,
 .andes-splitter__handle[data-state='dragging'] + .andes-splitter__anchor .andes-splitter__grip,
 .andes-splitter__handle[data-collapsed] + .andes-splitter__anchor .andes-splitter__grip {
   opacity: 1;
 }
 
 /* prettier-ignore */
-.andes-splitter__handle:focus-visible + .andes-splitter__anchor .andes-splitter__collapse,
+.andes-splitter__handle:focus-visible:not([data-pointer-focus]) + .andes-splitter__anchor .andes-splitter__collapse,
 .andes-splitter__handle[data-collapsed] + .andes-splitter__anchor .andes-splitter__collapse {
   pointer-events: auto;
 }

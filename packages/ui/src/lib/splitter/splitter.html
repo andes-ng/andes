@@ -32,6 +32,8 @@
   (pointerup)="onHandlePointerUp($event)"
   (pointercancel)="onHandlePointerCancel($event)"
   (lostpointercapture)="onHandlePointerCancel($event)"
+  [attr.data-pointer-focus]="pointerFocus() === i ? '' : null"
+  (blur)="pointerFocus.set(null)"
   (keydown)="onHandleKeydown($event, i)"
   (dblclick)="onHandleDoubleClick(i)"
 ></div>

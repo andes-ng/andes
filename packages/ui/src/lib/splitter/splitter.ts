@@ -170,6 +170,11 @@ export class AndesSplitter {
   });
   protected readonly activeHandle = signal<number | null>(null);
   protected readonly previewOffset = signal<number | null>(null);
+  /**
+   * The handle a press focused. A browser may treat that focus as the keyboard's, because it is
+   * given from code, and draw the ring around a handle nobody tabbed to.
+   */
+  protected readonly pointerFocus = signal<number | null>(null);
   /** True while a pane folds or unfolds, the only time the panes are animated. */
   protected readonly folding = signal(false);
   private drag: DragState | null = null;
@@ -774,6 +779,7 @@ export class AndesSplitter {
     event.preventDefault();
     const handle = event.currentTarget as HTMLElement;
     handle.focus({ preventScroll: true });
+    this.pointerFocus.set(index);
     try {
       // Keeps move/up events coming even when the pointer leaves the thin handle. A pointer
       // that is already gone (synthetic or cancelled events) is not worth failing the drag.
@@ -865,6 +871,7 @@ export class AndesSplitter {
   // --- Keyboard ---------------------------------------------------------------------------
 
   protected onHandleKeydown(event: KeyboardEvent, index: number): void {
+    this.pointerFocus.set(null);
     const model = this.handles()[index];
     if (!model?.interactive || event.altKey || event.ctrlKey || event.metaKey) {
       return;

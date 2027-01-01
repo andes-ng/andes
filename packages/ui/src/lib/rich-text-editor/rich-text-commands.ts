@@ -10,6 +10,7 @@ import {
   AndesRichTextMark,
   AndesRichTextPoint,
   AndesRichTextRun,
+  AndesRichTextRunStyle,
   AndesRichTextSelection,
   AndesRichTextState,
   andesRichTextBlockId,
@@ -51,6 +52,7 @@ import {
   stepWord,
   ANDES_RICH_TEXT_MAX_LIST_DEPTH,
 } from './rich-text-model';
+import { selectedCells, selectedSpans } from './rich-text-table';
 import { andesRichTextSanitizeUrl } from './rich-text-url';
 import { present } from './present';
 
@@ -129,7 +131,7 @@ export function currentBlockKey(
 export function activeMarks(
   state: AndesRichTextState,
 ): readonly AndesRichTextMark[] {
-  const { start, end } = orderedSelection(state.selection);
+  const { start } = orderedSelection(state.selection);
   if (isCollapsed(state.selection)) {
     const block = present(state.blocks[start.index]);
     return block.type === 'code'
@@ -137,16 +139,12 @@ export function activeMarks(
       : (state.pending ?? marksAt(block.runs, start.offset));
   }
   let common: readonly AndesRichTextMark[] | null = null;
-  for (let i = start.index; i <= end.index; i++) {
-    const block = present(state.blocks[i]);
+  for (const { index, from, to } of selectedSpans(state)) {
+    const block = present(state.blocks[index]);
     if (block.type === 'code' || !isTextBlock(block)) {
       continue;
     }
-    const runs = sliceRuns(
-      block.runs,
-      i === start.index ? start.offset : 0,
-      i === end.index ? end.offset : Number.POSITIVE_INFINITY,
-    );
+    const runs = sliceRuns(block.runs, from, to);
     for (const run of runs) {
       common =
         common === null
@@ -222,6 +220,10 @@ export function deleteSelection(state: AndesRichTextState): AndesRichTextState {
       state.pending,
     );
   }
+  const cells = selectedCells(state);
+  if (cells) {
+    return clearCells(state, cells.ids);
+  }
   if (
     state.blocks
       .slice(start.index, end.index + 1)
@@ -246,6 +248,18 @@ export function deleteSelection(state: AndesRichTextState): AndesRichTextState {
   const blocks = [...state.blocks];
   blocks.splice(start.index, end.index - start.index + 1, merged);
   return done(blocks, caret(start.index, runsLength(head)), state.pending);
+}
+
+/** Empties the selected cells and leaves the caret in the first. */
+function clearCells(
+  state: AndesRichTextState,
+  ids: readonly string[],
+): AndesRichTextState {
+  const blocks = state.blocks.map((block) =>
+    ids.includes(block.id) ? { ...block, runs: [] } : block,
+  );
+  const index = blocks.findIndex((block) => block.id === ids[0]);
+  return done(blocks, caret(index, 0), state.pending);
 }
 
 /**
@@ -482,7 +496,9 @@ function insertRaw(
   const marks = code ? [] : (cleared.pending ?? marksAt(block.runs, offset));
   const href = code ? undefined : insertionHref(block.runs, offset);
   const near = runNear(block.runs, offset);
-  const style = code || near?.atom ? {} : runStyle(near);
+  const style = code
+    ? {}
+    : withPendingSize(cleared, index, offset, near?.atom ? {} : runStyle(near));
   const clean = stripAtomCharacters(text);
   if (clean === '') {
     return cleared;
@@ -494,6 +510,19 @@ function insertRaw(
     replaceAt(cleared.blocks, index, { ...block, runs }),
     caret(index, offset + clean.length),
   );
+}
+
+/** The style typed text takes, with the size chosen at this caret over the text's own. */
+export function withPendingSize(
+  state: AndesRichTextState,
+  index: number,
+  offset: number,
+  style: AndesRichTextRunStyle,
+): AndesRichTextRunStyle {
+  const chosen = state.pendingSize;
+  return chosen?.index === index && chosen.offset === offset
+    ? { ...style, fontSize: chosen.value ?? undefined }
+    : style;
 }
 
 /** Types text at the caret (replacing the selection), with the marks the caret carries. */
@@ -769,16 +798,13 @@ export function setMark(
   mark: AndesRichTextMark,
   on: boolean,
 ): AndesRichTextState {
-  const { start, end } = orderedSelection(state.selection);
   const blocks = [...state.blocks];
-  for (let i = start.index; i <= end.index; i++) {
-    const block = present(blocks[i]);
+  for (const { index, from, to } of selectedSpans(state)) {
+    const block = present(blocks[index]);
     if (block.type === 'code' || !isTextBlock(block)) {
       continue;
     }
-    const from = i === start.index ? start.offset : 0;
-    const to = i === end.index ? end.offset : blockLength(block);
-    blocks[i] = {
+    blocks[index] = {
       ...block,
       runs: applyMarkToRuns(block.runs, from, to, mark, on),
     };
@@ -791,16 +817,13 @@ export function clearFormatting(state: AndesRichTextState): AndesRichTextState {
   if (isCollapsed(state.selection)) {
     return { ...state, pending: [] };
   }
-  const { start, end } = orderedSelection(state.selection);
   const blocks = [...state.blocks];
-  for (let i = start.index; i <= end.index; i++) {
-    const block = present(blocks[i]);
+  for (const { index, from, to } of selectedSpans(state)) {
+    const block = present(blocks[index]);
     if (!isTextBlock(block)) {
       continue;
     }
-    const from = i === start.index ? start.offset : 0;
-    const to = i === end.index ? end.offset : blockLength(block);
-    blocks[i] = {
+    blocks[index] = {
       ...block,
       runs: mapRuns(block.runs, from, to, (run) =>
         run.atom ? makeAtomRun(run.atom) : makeRun(run.text),

@@ -128,6 +128,8 @@ export type AndesRichTextToolbarItem =
   | 'align'
   | 'textColor'
   | 'highlight'
+  /** The text size, from the sizes the application gives in `fontSizes`. */
+  | 'fontSize'
   | 'image'
   | 'table'
   | 'variable'
@@ -316,6 +318,10 @@ export interface AndesRichTextLabels {
   tableDeleteColumn: string;
   tableDelete: string;
   tableHeaderRow: string;
+  tableMergeCells: string;
+  tableSplitCell: string;
+  fontSize: string;
+  fontSizeDefault: string;
   tableRepeatRow: string;
   tableRepeatRowFor: string;
   tableStopRepeat: string;
@@ -599,6 +605,10 @@ export const ANDES_RICH_TEXT_LABELS: AndesRichTextLabels = {
   tableDeleteColumn: 'Delete column',
   tableDelete: 'Delete table',
   tableHeaderRow: 'Header row',
+  tableMergeCells: 'Merge cells',
+  tableSplitCell: 'Split cell',
+  fontSize: 'Text size',
+  fontSizeDefault: 'Default',
   tableRepeatRow: 'Repeat row for each item',
   tableRepeatRowFor: 'Repeats for each {item} in {list}',
   tableStopRepeat: 'Stop repeating',
@@ -788,6 +798,11 @@ export interface AndesRichTextToolbarHost {
   readonly canUndo: Signal<boolean>;
   readonly canRedo: Signal<boolean>;
   readonly canIndent: Signal<boolean>;
+  /** The sizes offered; none when the application gives none. */
+  readonly fontSizes: Signal<readonly number[]>;
+  /** The selection's size: `null` for the default, `undefined` for a mix. */
+  readonly fontSize: Signal<number | null | undefined>;
+  applyFontSize(size: number | null): void;
   readonly link: Signal<{ href: string; text: string } | null>;
   readonly editable: Signal<boolean>;
   readonly isDisabled: Signal<boolean>;

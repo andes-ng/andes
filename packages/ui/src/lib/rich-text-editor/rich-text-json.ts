@@ -26,6 +26,8 @@ import {
   AndesRichTextTone,
   paragraph,
   stripAtomCharacters,
+  cellSpan,
+  clampFontSize,
 } from './rich-text-model';
 import { andesTemplateIsPath } from './rich-text-template';
 import {
@@ -45,6 +47,7 @@ export interface AndesRichTextJsonRun {
   href?: string | undefined;
   color?: string | undefined;
   highlight?: string | undefined;
+  fontSize?: number | undefined;
 }
 
 /** The serialisable shape of a block: plain data, safe to store. */
@@ -97,6 +100,28 @@ const TYPES: readonly AndesRichTextBlockType[] = [
   'toc',
 ];
 
+/** A stored cell's spans and widths, each held to numbers in range. */
+function readSpans(
+  cell: Record<string, unknown>,
+): Pick<AndesRichTextCell, 'colspan' | 'rowspan' | 'widths'> {
+  const span = (value: unknown) =>
+    typeof value === 'number' ? cellSpan(value) : undefined;
+  const colspan = span(cell['colspan']);
+  const rowspan = span(cell['rowspan']);
+  const stored = Array.isArray(cell['widths'])
+    ? (cell['widths'] as unknown[])
+    : [];
+  const widths = Array.from({ length: colspan ?? 0 }, (_, i) => {
+    const width = stored[i];
+    return typeof width === 'number' && width > 0 && width <= 100 ? width : 0;
+  });
+  return {
+    ...(colspan ? { colspan } : {}),
+    ...(rowspan ? { rowspan } : {}),
+    ...(widths.some((w) => w > 0) ? { widths } : {}),
+  };
+}
+
 /** The document as plain data (`JSON.stringify` it to store it). */
 export function andesRichTextToJson(
   blocks: readonly AndesRichTextBlock[],
@@ -123,6 +148,7 @@ export function andesRichTextToJson(
           }
           if (run.color) item.color = run.color;
           if (run.highlight) item.highlight = run.highlight;
+          if (run.fontSize) item.fontSize = run.fontSize;
           return item;
         }),
       };
@@ -212,6 +238,7 @@ export function andesRichTextFromJson(
             color: andesRichTextSanitizeColor(str(entry['color'])) ?? undefined,
             highlight:
               andesRichTextSanitizeColor(str(entry['highlight'])) ?? undefined,
+            fontSize: clampFontSize(entry['fontSize']),
           };
           if (entry['type'] === 'variable') {
             const path = str(entry['path']);
@@ -336,6 +363,7 @@ function readExtra(
       row: Math.trunc(row),
       col: Math.trunc(col),
       ...(cell['header'] === true ? { header: true } : {}),
+      ...readSpans(cell),
       ...(each ? { each: each.slice(0, 200) } : {}),
       ...(width ? { width } : {}),
     };

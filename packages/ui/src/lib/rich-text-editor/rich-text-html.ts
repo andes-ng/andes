@@ -12,7 +12,8 @@
  *   block's `code`, `data-task-list` on a task list's `ul` and `data-checked` on its items,
  *   `src` (see `andesRichTextSanitizeImageSrc`), `alt` and `width` on images, `data-align` on
  *   figures, `data-button`, `data-spacer`, `data-page-break`, `data-social`, and a `style`
- *   written by the editor itself: `text-align`, `color`, `background-color` (a `#rrggbb` value),
+ *   written by the editor itself: `text-align`, `font-size` (pixels), `color`,
+ *   `background-color` (a `#rrggbb` value),
  *   `width` and `height` in pixels or percent.
  *
  * Variables are written as their template tokens (`{{ user.name | upper }}`) in the text, and
@@ -50,6 +51,10 @@ import {
   normalizeRuns,
   normalizeRegions,
   normalizeTables,
+  cellSpan,
+  clampFontSize,
+  tableGrid,
+  tableWidths,
   paragraph,
   stripAtomCharacters,
   AndesRichTextBlockExtra,
@@ -107,8 +112,9 @@ function runToHtml(
   let html = run.atom
     ? andesRichTextEscapeToken(atomToken(run.atom))
     : andesRichTextEscapeHtml(run.text).replace(/\n/g, '<br>');
-  if (run.color || run.highlight) {
+  if (run.color || run.highlight || run.fontSize) {
     html = `<span${styleAttr([
+      !!run.fontSize && `font-size:${run.fontSize}px`,
       run.color && `color:${run.color}`,
       run.highlight && `background-color:${run.highlight}`,
     ])}>${html}</span>`;
@@ -417,33 +423,39 @@ function tableHtml(
   cells: readonly AndesRichTextBlock[],
   options: AndesRichTextHtmlOptions,
 ): string {
-  const rows: AndesRichTextBlock[][] = [];
-  for (const cell of cells) {
-    const row = cell.cell?.row ?? 0;
-    (rows[row] ??= []).push(cell);
-  }
+  const rows = tableGrid(cells).map((row) =>
+    row.filter((cell): cell is AndesRichTextBlock => !!cell),
+  );
   const first = rows[0] ?? [];
-  const widths = first.map((cell) => cell.cell?.width);
+  const widths = tableWidths(cells);
   const colgroup = widths.some((w) => w)
     ? `<colgroup>${widths.map((w) => (w ? `<col style="width:${Math.round(w)}%">` : '<col>')).join('')}</colgroup>`
     : '';
   const headerRow =
     first.length > 0 && first.every((cell) => cell.cell?.header);
+  // A header cell cannot reach out of `thead`, so the rows it covers belong to it.
+  const headRows = headerRow
+    ? Math.max(...first.map((cell) => cell.cell?.rowspan ?? 1))
+    : 0;
   const rowHtml = (row: readonly AndesRichTextBlock[]) =>
     `<tr>${row
       .map((cell) => {
         const tag = cell.cell?.header ? 'th' : 'td';
-        return `<${tag}${styleAttr([alignStyle(cell.align)])}>${inlineHtml(cell.runs, options)}</${tag}>`;
+        const { colspan, rowspan } = cell.cell ?? {};
+        const spans = `${colspan ? ` colspan="${cellSpan(colspan) ?? 1}"` : ''}${rowspan ? ` rowspan="${cellSpan(rowspan) ?? 1}"` : ''}`;
+        return `<${tag}${spans}${styleAttr([alignStyle(cell.align)])}>${inlineHtml(cell.runs, options)}</${tag}>`;
       })
       .join('')}</tr>`;
-  let body = '';
-  rows.slice(headerRow ? 1 : 0).forEach((row) => {
+  const eachRowHtml = (row: readonly AndesRichTextBlock[]) => {
     const each = row[0]?.cell?.each;
-    body += each
+    return each
       ? `${markerComment(`{{#each ${each}}}`)}${rowHtml(row)}${markerComment('{{/each}}')}`
       : rowHtml(row);
-  });
-  const head = headerRow ? `<thead>${rowHtml(first)}</thead>` : '';
+  };
+  const head = headerRow
+    ? `<thead>${rows.slice(0, headRows).map(rowHtml).join('')}</thead>`
+    : '';
+  const body = rows.slice(headRows).map(eachRowHtml).join('');
   return `<table>${colgroup}${head}<tbody>${body}</tbody></table>`;
 }
 
@@ -549,13 +561,30 @@ interface Format {
   readonly href?: string | undefined;
   readonly color?: string | undefined;
   readonly highlight?: string | undefined;
+  readonly fontSize?: number | undefined;
 }
 
 function styleOf(format: Format): AndesRichTextRunStyle {
-  return { color: format.color, highlight: format.highlight };
+  return {
+    color: format.color,
+    highlight: format.highlight,
+    fontSize: format.fontSize,
+  };
 }
 
-/** Text colour and highlight from an inline `style`, when they are plain colours. */
+/** A `font-size` written in pixels or points, as pixels within the range. */
+function readFontSize(value: string): number | undefined {
+  const text = value.trim().toLowerCase();
+  const unit = text.slice(-2);
+  const digits = text.slice(0, -2);
+  if ((unit !== 'px' && unit !== 'pt') || !/^[0-9.]{1,8}$/.test(digits)) {
+    return undefined;
+  }
+  const number = Number(digits);
+  return clampFontSize(unit === 'pt' ? (number * 4) / 3 : number);
+}
+
+/** Text colour, highlight and size from an inline `style`, when they are plain values. */
 function styleColors(style: string | null, format: Format): Format {
   if (!style) {
     return format;
@@ -565,6 +594,11 @@ function styleColors(style: string | null, format: Format): Format {
     const colon = declaration.indexOf(':');
     if (colon === -1) continue;
     const property = declaration.slice(0, colon).trim().toLowerCase();
+    if (property === 'font-size') {
+      const fontSize = readFontSize(declaration.slice(colon + 1));
+      if (fontSize) next = { ...next, fontSize };
+      continue;
+    }
     const value = andesRichTextSanitizeColor(declaration.slice(colon + 1));
     if (!value) continue;
     if (property === 'color') {
@@ -1345,6 +1379,7 @@ class HtmlReader {
     const cells: AndesRichTextBlock[] = [];
     rows.forEach((row, r) => {
       let c = 0;
+      let column = 0;
       for (const element of Array.from(row.element.children)) {
         const tag = element.tagName.toLowerCase();
         if (tag !== 'td' && tag !== 'th') continue;
@@ -1368,14 +1403,25 @@ class HtmlReader {
           }
         }
         const runs = this.out.takeRuns();
+        const colspan = readSpan(element, 'colspan');
+        const rowspan = cellSpan(
+          Math.min(readSpan(element, 'rowspan') ?? 1, rows.length - r),
+        );
+        const covered = widths.slice(column, column + (colspan ?? 1));
         const cell: AndesRichTextCell = {
           table: id,
           row: r,
           col: c,
           ...(tag === 'th' ? { header: true } : {}),
           ...(row.each ? { each: row.each } : {}),
-          ...(r === 0 && widths[c] ? { width: widths[c] } : {}),
+          ...(r === 0 && !colspan && covered[0] ? { width: covered[0] } : {}),
+          ...(colspan ? { colspan } : {}),
+          ...(rowspan ? { rowspan } : {}),
+          ...(r === 0 && colspan && covered.some((w) => w)
+            ? { widths: Array.from(covered, (w) => w ?? 0) }
+            : {}),
         };
+        column += colspan ?? 1;
         cells.push(
           makeBlock('table-cell', runs, { cell, align: readAlign(element) }),
         );
@@ -1493,6 +1539,15 @@ class HtmlReader {
     }
     this.out.flush(make, !started);
   }
+}
+
+/** `colspan` or `rowspan` written as a whole number, held to the limit. */
+function readSpan(
+  element: Element,
+  name: 'colspan' | 'rowspan',
+): number | undefined {
+  const value = element.getAttribute(name)?.trim() ?? '';
+  return /^\d{1,6}$/.test(value) ? cellSpan(Number(value)) : undefined;
 }
 
 /**

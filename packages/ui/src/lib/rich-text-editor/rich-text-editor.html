@@ -10,6 +10,7 @@
     [attr.aria-label]="chipLabel(block.id, run)"
     [style.color]="run.color ?? null"
     [style.background-color]="run.highlight ?? null"
+    [style.font-size.px]="run.fontSize ?? null"
     >@if (variableDisplay() !== 'value') {<span
       class="andes-rte__var-brace"
       aria-hidden="true"
@@ -35,6 +36,8 @@
     [attr.data-href]="run.href"
     [attr.data-color]="run.color ?? null"
     [attr.data-highlight]="run.highlight ?? null"
+    [attr.data-font-size]="run.fontSize ?? null"
+    [style.font-size.px]="run.fontSize ?? null"
     [style.color]="run.color ?? null"
     [style.background-color]="run.highlight ?? null"
     [attr.href]="run.href"
@@ -47,6 +50,8 @@
     [attr.data-marks]="marksOf(run)"
     [attr.data-color]="run.color ?? null"
     [attr.data-highlight]="run.highlight ?? null"
+    [attr.data-font-size]="run.fontSize ?? null"
+    [style.font-size.px]="run.fontSize ?? null"
     [style.color]="run.color ?? null"
     [style.background-color]="run.highlight ?? null"
     >{{ run.text }}</span
@@ -160,7 +165,11 @@
     }
   </div>
   } @case ('table') {
-  <table class="andes-rte__table" [style.--_logic]="group.logic">
+  <table
+    class="andes-rte__table"
+    [attr.data-cells-selected]="selectedCellIds().size > 0 ? '' : null"
+    [style.--_logic]="group.logic"
+  >
     @if (hasWidths(group)) {
     <colgroup>
       @for (width of group.widths; track $index) {
@@ -171,7 +180,7 @@
     <tbody>
       @for (row of group.rows; track row.key) { @if (row.each) {
       <tr class="andes-rte__each-row" contenteditable="false">
-        <td [attr.colspan]="row.cells.length">
+        <td [attr.colspan]="group.cols">
           <ng-icon name="lucideRepeat" aria-hidden="true" />
           {{ rowRepeatText(row.each) }}
         </td>
@@ -183,6 +192,13 @@
         <th
           class="andes-rte__cell"
           scope="col"
+          [attr.colspan]="item.block.cell.colspan ?? null"
+          [attr.rowspan]="item.block.cell.rowspan ?? null"
+          [attr.data-edge-top]="item.block.cell.row === 0 ? '' : null"
+          [attr.data-edge-start]="item.block.cell.col === 0 ? '' : null"
+          [attr.data-edge-end]="(item.block.cell.col + (item.block.cell.colspan ?? 1)) === group.cols ? '' : null"
+          [attr.data-edge-bottom]="(item.block.cell.row + (item.block.cell.rowspan ?? 1)) === group.rows.length ? '' : null"
+          [attr.data-rte-cell-selected]="selectedCellIds().has(item.block.id) ? '' : null"
           [attr.data-rte-block]="item.block.id"
           data-rte-text
           dir="auto"
@@ -195,6 +211,13 @@
         } @else {
         <td
           class="andes-rte__cell"
+          [attr.colspan]="item.block.cell?.colspan ?? null"
+          [attr.rowspan]="item.block.cell?.rowspan ?? null"
+          [attr.data-edge-top]="item.block.cell?.row === 0 ? '' : null"
+          [attr.data-edge-start]="item.block.cell?.col === 0 ? '' : null"
+          [attr.data-edge-end]="((item.block.cell?.col ?? 0) + (item.block.cell?.colspan ?? 1)) === group.cols ? '' : null"
+          [attr.data-edge-bottom]="((item.block.cell?.row ?? 0) + (item.block.cell?.rowspan ?? 1)) === group.rows.length ? '' : null"
+          [attr.data-rte-cell-selected]="selectedCellIds().has(item.block.id) ? '' : null"
           [attr.data-rte-block]="item.block.id"
           data-rte-text
           dir="auto"
@@ -879,6 +902,7 @@
           [variables]="variables()"
           [images]="true"
           [tables]="true"
+          [fontSizes]="fontSizes()"
           [brand]="brand()"
           [renderer]="renderer()"
           [locale]="locale()"
@@ -905,6 +929,7 @@
           [variables]="variables()"
           [images]="true"
           [tables]="true"
+          [fontSizes]="fontSizes()"
           [brand]="brand()"
           [renderer]="renderer()"
           [locale]="locale()"
@@ -956,6 +981,7 @@
         (dragover)="onDragOver($event)"
         (drop)="onDrop($event)"
         (dragstart)="onDragStart($event)"
+        (mousedown)="onSurfaceMouseDown($event)"
         (click)="onClick($event)"
         (contextmenu)="onContextMenu($event)"
         (compositionstart)="onCompositionStart()"
@@ -983,6 +1009,7 @@
           [variables]="variables()"
           [images]="true"
           [tables]="true"
+          [fontSizes]="fontSizes()"
           [brand]="brand()"
           [renderer]="renderer()"
           [locale]="locale()"
@@ -1009,6 +1036,7 @@
           [variables]="variables()"
           [images]="true"
           [tables]="true"
+          [fontSizes]="fontSizes()"
           [brand]="brand()"
           [renderer]="renderer()"
           [locale]="locale()"

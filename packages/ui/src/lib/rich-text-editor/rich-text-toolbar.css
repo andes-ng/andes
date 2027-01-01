@@ -36,6 +36,13 @@ andes-toolbar {
   );
 }
 
+.andes-rte-toolbar__size {
+  --_size-width: var(--andes-size-24, 6rem);
+
+  width: auto;
+  min-width: var(--_size-width);
+}
+
 .andes-rte-toolbar__block {
   --_block-width: 8.5rem;
 

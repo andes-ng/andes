@@ -67,6 +67,23 @@ they are not part of the value. Each header and footer region is searched on its
 or an initial capital. Its texts are the `find...`
 entries of `labels`.
 
+## Table cells
+
+Select a block of cells by dragging, with Shift and a click, or with Shift and the arrows; the table bar and the context
+menu then merge it, and a merged cell offers to split again. Merging keeps the text of every cell, and each action is
+one undo step. A repeated row cannot be merged with other rows. `colspan` and `rowspan` are kept in the value, paste,
+email and print; Markdown and plain text write the covered places as empty cells.
+
+## Text size
+
+```html
+<andes-rich-text-editor aria-label="Notes" [fontSizes]="[12, 14, 18, 24]" />
+```
+
+The control shows only when `fontSizes` lists sizes, in pixels. Its first entry takes the size off. Sizes are kept from
+8 to 96 pixels in the value, paste, email and print; a paste into an editor with no list, and channels that cannot carry
+them, drop them.
+
 ## Objects and shortcuts
 
 Images, tables, variables and other objects offer their actions in a floating bar and in a context menu (right click or

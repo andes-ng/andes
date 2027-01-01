@@ -155,3 +155,17 @@ export const Everything: Story = {
       'minHeight="16rem"',
     ),
 };
+
+/** Text size. */
+export const TextSize: Story = {
+  name: 'Text size',
+  parameters: about(
+    'The application lists the sizes in `fontSizes`, and the control sizes the selection or the text typed next, shows nothing for a mix and takes the size off with the default.',
+  ),
+  render: () =>
+    show(
+      '<p><span style="font-size:24px">A larger opening line.</span></p><p>Body text at the editor\'s own size, with <span style="font-size:12px">a smaller note</span>.</p>',
+      'Text size',
+      '[fontSizes]="[12, 14, 18, 24, 32]"',
+    ),
+};

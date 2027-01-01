@@ -871,33 +871,50 @@
   text-align: start;
 }
 
-.andes-rte__cell:last-child {
+/* Marked by the cell's place, not by its order in the row: a merged cell can leave the last row
+   or column to a neighbour. */
+.andes-rte__cell[data-edge-end] {
   border-inline-end-width: 0;
 }
 
-.andes-rte__table tr:last-child > .andes-rte__cell {
+.andes-rte__cell[data-edge-bottom] {
   border-block-end-width: 0;
 }
 
-.andes-rte__table tr:first-child > :first-child {
+.andes-rte__cell[data-edge-top][data-edge-start] {
   border-start-start-radius: var(--_corner);
 }
 
-.andes-rte__table tr:first-child > :last-child {
+.andes-rte__cell[data-edge-top][data-edge-end] {
   border-start-end-radius: var(--_corner);
 }
 
-.andes-rte__table tr:last-child > :first-child {
+.andes-rte__cell[data-edge-bottom][data-edge-start] {
   border-end-start-radius: var(--_corner);
 }
 
-.andes-rte__table tr:last-child > :last-child {
+.andes-rte__cell[data-edge-bottom][data-edge-end] {
   border-end-end-radius: var(--_corner);
 }
 
 th.andes-rte__cell {
   background-color: var(--andes-color-muted);
   font-weight: var(--andes-font-weight-semibold);
+}
+
+/* Cells selected as a block are tinted whole, so the text selection inside them is not drawn
+   a second time. */
+.andes-rte__cell[data-rte-cell-selected] {
+  background-color: color-mix(
+    in srgb,
+    var(--andes-color-primary) 18%,
+    transparent
+  );
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px) var(--andes-color-primary);
+}
+
+.andes-rte__table[data-cells-selected] ::selection {
+  background-color: transparent;
 }
 
 .andes-rte__each-row td {

@@ -20,6 +20,10 @@ import {
   blockText,
   isDocumentEmpty,
   runsTemplateText,
+  cellSpan,
+  tableGrid,
+  tableSize,
+  tableWidths,
 } from './rich-text-model';
 import { andesRichTextEscapeToken, spacerHeight } from './rich-text-html';
 import {
@@ -208,6 +212,7 @@ function runHtml(
         : run.marks.includes('strike') && 'text-decoration:line-through',
     run.marks.includes('code') &&
       "font-family:Menlo, Consolas, 'Courier New', monospace;font-size:90%;background-color:#f3f4f6;padding:1px 4px;border-radius:3px",
+    !!run.fontSize && `font-size:${run.fontSize}px`,
     run.color && `color:${run.color}`,
     run.highlight && `background-color:${run.highlight}`,
   ]);
@@ -643,20 +648,30 @@ function tableHtml(
   tokens: AndesRichTextBrandTokens,
   options: AndesRichTextExportOptions,
 ): string {
-  const rows: AndesRichTextBlock[][] = [];
-  for (const cell of cells) (rows[cell.cell?.row ?? 0] ??= []).push(cell);
-  const widths = (rows[0] ?? []).map((cell) => cell.cell?.width);
+  const rows = tableGrid(cells).map((row) =>
+    row.filter((cell): cell is AndesRichTextBlock => !!cell),
+  );
+  const widths = tableWidths(cells);
+  const cols = tableSize(cells).cols;
   let html = `<table role="table" width="100%" border="0" cellpadding="0" cellspacing="0" style="${css(['width:100%', 'border-collapse:separate', 'border-spacing:0', `border:1px solid ${tokens.border}`, 'border-radius:6px', 'margin:0 0 16px'])}">`;
   rows.forEach((row, r) => {
     const each = row[0]?.cell?.each;
     if (each) html += `<!-- {{#each ${each.split('--').join('- -')}}} -->`;
     html += '<tr>';
-    row.forEach((cell, c) => {
+    row.forEach((cell) => {
+      const c = cell.cell?.col ?? 0;
+      const colspan = cellSpan(cell.cell?.colspan) ?? 1;
+      const rowspan = cellSpan(cell.cell?.rowspan) ?? 1;
+      const covered = widths.slice(c, c + colspan);
+      const width = covered.every((w) => w)
+        ? covered.reduce<number>((sum, w) => sum + (w ?? 0), 0)
+        : 0;
       const header = !!cell.cell?.header;
       const tag = header ? 'th' : 'td';
-      const lastColumn = c === row.length - 1;
-      const lastRow = r === rows.length - 1;
-      html += `<${tag}${header ? ' scope="col" class="andes-email-th"' : ''}${widths[c] ? ` width="${Math.round(widths[c] ?? 0)}%"` : ''} style="${css(
+      const lastColumn = c + colspan === cols;
+      const lastRow = r + rowspan === rows.length;
+      const spans = `${colspan > 1 ? ` colspan="${colspan}"` : ''}${rowspan > 1 ? ` rowspan="${rowspan}"` : ''}`;
+      html += `<${tag}${header ? ' scope="col" class="andes-email-th"' : ''}${spans}${width ? ` width="${Math.round(width)}%"` : ''} style="${css(
         [
           'padding:8px 12px',
           !lastColumn && `border-right:1px solid ${tokens.border}`,
@@ -1084,13 +1099,13 @@ export function andesRichTextWriteText(
           present(blocks[end + 1]).cell?.table === block.cell?.table
         )
           end += 1;
-        const rows: string[][] = [];
         const eachRows = new Map<number, string>();
-        for (const cell of blocks.slice(i, end + 1)) {
-          const r = cell.cell?.row ?? 0;
-          (rows[r] ??= []).push(text(cell).replace(/\n/g, ' '));
-          if (cell.cell?.each) eachRows.set(r, cell.cell.each);
-        }
+        const rows = tableGrid(blocks.slice(i, end + 1)).map((row, r) =>
+          row.map((cell) => {
+            if (cell?.cell?.each) eachRows.set(r, cell.cell.each);
+            return cell ? text(cell).replace(/\n/g, ' ') : '';
+          }),
+        );
         rows.forEach((row, r) => {
           const each = eachRows.get(r);
           if (each) lines.push(`{{#each ${each}}}`);

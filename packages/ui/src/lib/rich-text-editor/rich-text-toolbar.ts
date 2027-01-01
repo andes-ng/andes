@@ -89,19 +89,29 @@ interface BlockEntry {
   readonly key: 'blockType';
 }
 
+interface SizeEntry {
+  readonly kind: 'size';
+  readonly key: 'fontSize';
+}
+
 interface DocumentEntry {
   readonly kind: 'doc';
   readonly key: AndesRichTextDocumentToolKey;
 }
 
 type Entry =
-  ToggleEntry | ButtonEntry | SeparatorEntry | BlockEntry | DocumentEntry;
+  | ToggleEntry
+  | ButtonEntry
+  | SeparatorEntry
+  | BlockEntry
+  | SizeEntry
+  | DocumentEntry;
 
 const TOOLS: Readonly<
   Record<
     Exclude<
       AndesRichTextToolbarItem,
-      'separator' | 'blockType' | AndesRichTextDocumentToolKey
+      'separator' | 'blockType' | 'fontSize' | AndesRichTextDocumentToolKey
     >,
     Entry
   >
@@ -371,6 +381,10 @@ export class AndesRichTextToolbar {
           return policy.colors !== false;
         case 'align':
           return policy.align !== false;
+        case 'fontSize':
+          return (
+            policy.fontSize !== false && this.editor.fontSizes().length > 0
+          );
         default:
           return true;
       }
@@ -389,6 +403,8 @@ export class AndesRichTextToolbar {
         out.push({ kind: 'block', key: 'blockType' });
       } else if (!allowed(item)) {
         continue;
+      } else if (item === 'fontSize') {
+        out.push({ kind: 'size', key: 'fontSize' });
       } else if (
         ANDES_RICH_TEXT_DOCUMENT_TOOLS.includes(
           item as AndesRichTextDocumentToolKey,
@@ -441,6 +457,19 @@ export class AndesRichTextToolbar {
     if (policy.task) options.push({ value: 'task', label: labels.taskList });
     if (policy.code) options.push({ value: 'code', label: labels.codeBlock });
     return options;
+  });
+
+  protected readonly sizeOptions = computed(() => [
+    { value: 'default', label: this.editor.labelStrings().fontSizeDefault },
+    ...this.editor
+      .fontSizes()
+      .map((size) => ({ value: String(size), label: String(size) })),
+  ]);
+
+  /** Nothing is chosen for a selection that mixes sizes. */
+  protected readonly sizeValue = computed(() => {
+    const size = this.editor.fontSize();
+    return size === undefined ? null : size === null ? 'default' : String(size);
   });
 
   constructor() {
@@ -519,8 +548,17 @@ export class AndesRichTextToolbar {
     toggle.pressed.set(this.isPressed(entry));
   }
 
+  protected onSizeChange(value: unknown): void {
+    this.editor.applyFontSize(value === 'default' ? null : Number(value));
+    this.refocusText();
+  }
+
   protected onBlockChange(key: unknown): void {
     this.editor.run({ type: 'block', key: key as AndesRichTextBlockKey });
+    this.refocusText();
+  }
+
+  private refocusText(): void {
     clearTimeout(this.refocus);
     this.refocus = setTimeout(() => this.editor.focusEditor());
   }

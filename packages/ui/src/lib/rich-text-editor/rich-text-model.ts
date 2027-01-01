@@ -73,6 +73,8 @@ export interface AndesRichTextRun {
   readonly color?: string | undefined;
   /** Highlight (background) colour, a `#rrggbb` value. */
   readonly highlight?: string | undefined;
+  /** Text size in pixels; the surrounding text's size when left out. */
+  readonly fontSize?: number | undefined;
   /** An inline object; the run's text is then exactly `ANDES_RICH_TEXT_ATOM`. */
   readonly atom?: AndesRichTextAtom | undefined;
 }
@@ -104,7 +106,16 @@ export interface AndesRichTextCell {
   readonly each?: string | undefined;
   /** The column's width in percent, held by the cells of the first row. */
   readonly width?: number | undefined;
+  /** The columns a merged cell covers; one when left out. */
+  readonly colspan?: number | undefined;
+  /** The rows a merged cell covers; one when left out. */
+  readonly rowspan?: number | undefined;
+  /** The widths of the columns a merged cell of the first row covers, in percent (0 for none). */
+  readonly widths?: readonly number[] | undefined;
 }
+
+/** The most rows or columns one cell may cover, whatever a stored or pasted document says. */
+export const ANDES_RICH_TEXT_MAX_CELL_SPAN = 50;
 
 export type AndesRichTextTemplateKind = 'if' | 'else' | 'end' | 'each';
 
@@ -223,6 +234,12 @@ export interface AndesRichTextState {
    * text typed and are forgotten when the caret moves. `null` means "follow the text".
    */
   readonly pending: readonly AndesRichTextMark[] | null;
+  /**
+   * A text size chosen at a caret, for the next text typed there (`null` for the default). It
+   * counts only while the caret is still at that place.
+   */
+  readonly pendingSize?:
+    (AndesRichTextPoint & { readonly value: number | null }) | undefined;
 }
 
 let blockCounter = 0;
@@ -250,6 +267,22 @@ export function sameMarks(
 export interface AndesRichTextRunStyle {
   readonly color?: string | undefined;
   readonly highlight?: string | undefined;
+  readonly fontSize?: number | undefined;
+}
+
+/** The smallest and largest text size, in pixels, a document may hold. */
+export const ANDES_RICH_TEXT_MIN_FONT_SIZE = 8;
+export const ANDES_RICH_TEXT_MAX_FONT_SIZE = 96;
+
+/** A size in pixels held to the range; `undefined` when it is not a number. */
+export function clampFontSize(value: unknown): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+    return undefined;
+  }
+  return Math.min(
+    ANDES_RICH_TEXT_MAX_FONT_SIZE,
+    Math.max(ANDES_RICH_TEXT_MIN_FONT_SIZE, Math.round(value)),
+  );
 }
 
 export function makeRun(
@@ -264,6 +297,8 @@ export function makeRun(
   if (href !== undefined) run.href = href;
   if (style.color) run.color = style.color;
   if (style.highlight) run.highlight = style.highlight;
+  const fontSize = clampFontSize(style.fontSize);
+  if (fontSize) run.fontSize = fontSize;
   return run;
 }
 
@@ -297,7 +332,8 @@ export function sameFormat(a: AndesRichTextRun, b: AndesRichTextRun): boolean {
     sameMarks(a.marks, b.marks) &&
     a.href === b.href &&
     a.color === b.color &&
-    a.highlight === b.highlight
+    a.highlight === b.highlight &&
+    a.fontSize === b.fontSize
   );
 }
 
@@ -305,7 +341,9 @@ export function sameFormat(a: AndesRichTextRun, b: AndesRichTextRun): boolean {
 export function runStyle(
   run: AndesRichTextRun | undefined,
 ): AndesRichTextRunStyle {
-  return run ? { color: run.color, highlight: run.highlight } : {};
+  return run
+    ? { color: run.color, highlight: run.highlight, fontSize: run.fontSize }
+    : {};
 }
 
 /** Drops empty runs and joins neighbours that share a format. */
@@ -1042,6 +1080,7 @@ export interface AndesRichTextPolicy {
   /** Buttons, spacers, social links and page breaks. */
   readonly layout?: boolean | undefined;
   readonly colors?: boolean | undefined;
+  readonly fontSize?: boolean | undefined;
   readonly align?: boolean | undefined;
 }
 
@@ -1060,6 +1099,7 @@ export const ANDES_RICH_TEXT_FULL_POLICY: AndesRichTextPolicy = {
   variables: true,
   layout: true,
   colors: true,
+  fontSize: true,
   align: true,
 };
 
@@ -1084,7 +1124,13 @@ export function applyPolicy(
       }
       const marks = run.marks.filter((mark) => policy.marks.includes(mark));
       const href = policy.links ? run.href : undefined;
-      const style = policy.colors === false ? {} : runStyle(run);
+      const own = runStyle(run);
+      const style = {
+        ...(policy.colors === false
+          ? {}
+          : { color: own.color, highlight: own.highlight }),
+        ...(policy.fontSize === false ? {} : { fontSize: own.fontSize }),
+      };
       cleaned.push(
         run.atom
           ? makeAtomRun(run.atom, marks, href, style)
@@ -1189,6 +1235,78 @@ export function normalizeTables(
   return out;
 }
 
+/** A whole number of rows or columns from 2 up to the limit; `undefined` for a single one. */
+export function cellSpan(value: number | undefined): number | undefined {
+  if (value === undefined || !Number.isFinite(value) || value < 2) {
+    return undefined;
+  }
+  return Math.min(Math.trunc(value), ANDES_RICH_TEXT_MAX_CELL_SPAN);
+}
+
+/** The rows and columns of a table, merged cells counted by what they cover. */
+export function tableSize(cells: readonly AndesRichTextBlock[]): {
+  rows: number;
+  cols: number;
+} {
+  let rows = 0;
+  let cols = 0;
+  for (const { cell } of cells) {
+    rows = Math.max(rows, (cell?.row ?? 0) + (cell?.rowspan ?? 1));
+    cols = Math.max(cols, (cell?.col ?? 0) + (cell?.colspan ?? 1));
+  }
+  return { rows, cols };
+}
+
+/**
+ * The table as rows of places: a cell sits at its first place and the places it covers are
+ * empty, so a writer prints what is there and a text format pads what is not.
+ */
+export function tableGrid(
+  cells: readonly AndesRichTextBlock[],
+): (AndesRichTextBlock | undefined)[][] {
+  const { rows, cols } = tableSize(cells);
+  const grid = Array.from({ length: rows }, () =>
+    new Array<AndesRichTextBlock | undefined>(cols).fill(undefined),
+  );
+  for (const block of cells) {
+    const row = grid[block.cell?.row ?? 0];
+    if (row) row[block.cell?.col ?? 0] = block;
+  }
+  return grid;
+}
+
+/** Each column's width, from the cells of the first row (`undefined` where none is set). */
+export function tableWidths(
+  cells: readonly AndesRichTextBlock[],
+): (number | undefined)[] {
+  const out = new Array<number | undefined>(tableSize(cells).cols).fill(
+    undefined,
+  );
+  for (const { cell } of cells) {
+    if (!cell || cell.row !== 0) continue;
+    if (cell.colspan) {
+      cell.widths?.forEach((width, i) => {
+        if (width > 0) out[cell.col + i] = width;
+      });
+    } else if (cell.width) {
+      out[cell.col] = cell.width;
+    }
+  }
+  return out;
+}
+
+interface PlacedCell {
+  readonly source: AndesRichTextBlock;
+  readonly row: number;
+  readonly col: number;
+  readonly colspan: number;
+  rowspan: number;
+}
+
+/**
+ * Lays the cells out the way a browser does: in each row they take the next free places, in
+ * their order. Places nothing covers get empty cells, and a repeated row is never crossed.
+ */
 function gridOf(cells: readonly AndesRichTextBlock[]): AndesRichTextBlock[] {
   const rows = new Map<number, AndesRichTextBlock[]>();
   for (const cell of cells) {
@@ -1198,35 +1316,87 @@ function gridOf(cells: readonly AndesRichTextBlock[]): AndesRichTextBlock[] {
     rows.set(row, list);
   }
   const ordered = [...rows.entries()].sort((a, b) => a[0] - b[0]);
-  const width = Math.max(...ordered.map(([, list]) => list.length));
   const table = present(cells[0]).cell?.table ?? andesRichTextBlockId();
-  const out: AndesRichTextBlock[] = [];
-  ordered.forEach(([, list], r) => {
+  const placed: PlacedCell[] = [];
+  const eachOf = new Map<number, string>();
+  const taken = new Set<string>();
+  let next = 0;
+  let covered = 0;
+  for (const [index, list] of ordered) {
+    // A gap in the row numbers stays only where a merged cell covers it.
+    const at = Math.min(Math.max(index, next), Math.max(next, covered));
+    next = at + 1;
     const sorted = [...list].sort(
       (a, b) => (a.cell?.col ?? 0) - (b.cell?.col ?? 0),
     );
     const each = sorted.find((cell) => cell.cell?.each)?.cell?.each;
+    if (each) {
+      eachOf.set(at, each);
+      for (const above of placed) {
+        if (above.row < at && above.row + above.rowspan > at) {
+          above.rowspan = at - above.row;
+          for (let c = above.col; c < above.col + above.colspan; c++) {
+            taken.delete(`${at},${c}`);
+          }
+        }
+      }
+    }
+    let col = 0;
+    for (const source of sorted) {
+      while (taken.has(`${at},${col}`)) col += 1;
+      const wanted = cellSpan(source.cell?.colspan) ?? 1;
+      let colspan = 1;
+      while (colspan < wanted && !taken.has(`${at},${col + colspan}`)) {
+        colspan += 1;
+      }
+      const rowspan = each ? 1 : (cellSpan(source.cell?.rowspan) ?? 1);
+      for (let r = at; r < at + rowspan; r++) {
+        for (let c = col; c < col + colspan; c++) taken.add(`${r},${c}`);
+      }
+      placed.push({ source, row: at, col, colspan, rowspan });
+      covered = Math.max(covered, at + rowspan);
+      col += colspan;
+    }
+  }
+  const height = Math.max(next, ...placed.map((p) => p.row + p.rowspan));
+  const width = Math.max(...placed.map((p) => p.col + p.colspan));
+  const byPlace = new Map(placed.map((p) => [`${p.row},${p.col}`, p]));
+  const out: AndesRichTextBlock[] = [];
+  for (let r = 0; r < height; r++) {
     for (let c = 0; c < width; c++) {
-      const source = sorted[c];
-      const first =
-        r === 0
-          ? present(ordered[0])[1].find((cell) => cell.cell?.col === c)
-          : undefined;
+      const found = byPlace.get(`${r},${c}`);
+      const covering = placed.some(
+        (p) =>
+          r >= p.row &&
+          r < p.row + p.rowspan &&
+          c >= p.col &&
+          c < p.col + p.colspan,
+      );
+      if (!found && covering) continue;
+      const source = found?.source;
+      const each = eachOf.get(r);
+      const colspan = found?.colspan ?? 1;
+      const rowspan = found?.rowspan ?? 1;
+      const widths = source?.cell?.widths?.slice(0, colspan);
+      const single = source?.cell?.width ?? source?.cell?.widths?.[0];
       const cell: AndesRichTextCell = {
         table,
         row: r,
         col: c,
         ...(source?.cell?.header ? { header: true } : {}),
         ...(each ? { each } : {}),
-        ...(r === 0 && (source ?? first)?.cell?.width
-          ? { width: (source ?? first)?.cell?.width }
+        ...(r === 0 && colspan === 1 && single ? { width: single } : {}),
+        ...(colspan > 1 ? { colspan } : {}),
+        ...(rowspan > 1 ? { rowspan } : {}),
+        ...(r === 0 && colspan > 1 && widths?.some((w) => w > 0)
+          ? { widths }
           : {}),
       };
       out.push(
         source ? { ...source, cell } : makeBlock('table-cell', [], { cell }),
       );
     }
-  });
+  }
   return out;
 }
 

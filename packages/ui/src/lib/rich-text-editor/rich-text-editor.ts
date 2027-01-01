@@ -120,6 +120,8 @@ import {
   insertElse,
   insertImage,
   insertTable as insertTableCommand,
+  fontSizeAt,
+  setFontSize,
   insertVariable as insertVariableCommand,
   logicDepths,
   moveCell,
@@ -227,6 +229,9 @@ import {
   andesRichTextToMarkdown,
 } from './rich-text-markdown';
 import {
+  runsLength,
+  normalizeRuns,
+  mapRuns,
   AndesRichTextAlign,
   AndesRichTextAtom,
   AndesRichTextBlock,
@@ -259,7 +264,20 @@ import {
   runsTemplateText,
   sliceBlocks,
   truncateBlocks,
+  blockText,
+  tableGrid,
+  tableSize,
+  tableWidths,
 } from './rich-text-model';
+import {
+  canMergeCells,
+  canSplitCell,
+  copyCells,
+  extendCellSelection,
+  mergeCells,
+  selectedCells,
+  splitCell,
+} from './rich-text-table';
 import {
   AndesRichTextFloatingPlace,
   andesRichTextPlaceFloating,
@@ -373,7 +391,8 @@ interface RenderGroup {
   readonly items: readonly RenderItem[];
   /** How deep the group sits in logic blocks. */
   readonly logic: number;
-  /** A table's rows (cells in order) and column widths. */
+  /** A table's rows (cells in order), column widths and number of columns. */
+  readonly cols?: number | undefined;
   readonly rows?:
     | readonly {
         readonly key: string;
@@ -434,6 +453,7 @@ export const ANDES_RICH_TEXT_DOCUMENT_TOOLBAR: readonly AndesRichTextToolbarItem
     'redo',
     'separator',
     'blockType',
+    'fontSize',
     'separator',
     'bold',
     'italic',
@@ -474,6 +494,7 @@ export const ANDES_RICH_TEXT_EMAIL_TOOLBAR: readonly AndesRichTextToolbarItem[] 
     'redo',
     'separator',
     'blockType',
+    'fontSize',
     'separator',
     'bold',
     'italic',
@@ -848,6 +869,11 @@ export class AndesRichTextEditor
     'code',
     'divider',
   ]);
+  /**
+   * The text sizes offered, in pixels, such as `[12, 14, 18, 24]`. None, the default, offers
+   * no size control.
+   */
+  readonly fontSizes = input<readonly number[]>([]);
   /** Whether links are allowed. */
   readonly links = input(true, { transform: booleanAttribute });
   /** Markdown shortcuts while typing (`# `, `- `, `**bold**`...). */
@@ -1128,6 +1154,7 @@ export class AndesRichTextEditor
         this.brand() !== null ||
         this.variables() !== null,
       colors: true,
+      fontSize: true,
       align: true,
     });
   });
@@ -1205,41 +1232,41 @@ export class AndesRichTextEditor
       }
       if (block.type === 'table-cell' && block.cell) {
         const table = block.cell.table;
-        const rows: {
-          key: string;
-          each: string | null;
-          cells: RenderItem[];
-        }[] = [];
-        const widths: (number | null)[] = [];
         let end = index;
         while (
           end < blocks.length &&
           present(blocks[end]).cell?.table === table
         ) {
-          const cell = present(blocks[end]);
-          const r = cell.cell?.row ?? 0;
-          rows[r] ??= {
-            key: `${table}:${r}`,
-            each: cell.cell?.each ?? null,
-            cells: [],
-          };
-          rows[r].cells.push({
-            block: cell,
-            marker: '',
-            key: `${cell.id}:${revisions[cell.id] ?? 0}`,
-          });
-          if (r === 0) widths.push(cell.cell?.width ?? null);
           end += 1;
         }
+        const cells = blocks.slice(index, end);
+        // A row that holds only covered places is still a row of the table.
+        const rows = tableGrid(cells).map((row, r) => ({
+          key: `${table}:${r}`,
+          each: row.find((cell) => cell?.cell?.each)?.cell?.each ?? null,
+          cells: row.flatMap((cell) =>
+            cell
+              ? [
+                  {
+                    block: cell,
+                    marker: '',
+                    key: `${cell.id}:${revisions[cell.id] ?? 0}`,
+                  },
+                ]
+              : [],
+          ),
+        }));
+        const widths = tableWidths(cells).map((width) => width ?? null);
         out.push({
           key: `table:${table}`,
           kind: 'table',
           ordered: false,
-          blocks: blocks.slice(index, end),
+          blocks: cells,
           items: [],
           logic,
           rows,
           widths,
+          cols: tableSize(cells).cols,
         });
         index = end - 1;
         counters.length = 0;
@@ -1313,6 +1340,7 @@ export class AndesRichTextEditor
     () => (this.historyVersion(), this.history.canRedo),
   );
   readonly canIndent = computed(() => canIndent(this.state()));
+  readonly fontSize = computed(() => fontSizeAt(this.state()));
   readonly link = computed(() => linkAtSelection(this.state()));
   protected readonly selectionCollapsed = computed(() =>
     isCollapsed(this.state().selection),
@@ -1474,7 +1502,11 @@ export class AndesRichTextEditor
     if (this.templates().length > 0) extra.push('templates');
     if (this.snippets().length > 0) extra.push('snippets');
     if (this.variablesEnabled()) extra.push('preview');
-    return extra.length > 0 ? [...base, 'separator', ...extra] : base;
+    const items = extra.length > 0 ? [...base, 'separator', ...extra] : base;
+    if (this.fontSizes().length === 0) return items;
+    // Beside the block style, so a narrow bar folds it away last among the text controls.
+    const after = items.indexOf('blockType') + 1;
+    return [...items.slice(0, after), 'fontSize', ...items.slice(after)];
   });
   protected readonly bubbleItems = computed<
     readonly AndesRichTextToolbarItem[]
@@ -1917,6 +1949,10 @@ export class AndesRichTextEditor
     () =>
       !this.previewLocked() &&
       isCell(this.state().blocks[this.state().selection.focus.index]),
+  );
+  /** The cells selected as a block, which the table marks. */
+  protected readonly selectedCellIds = computed<ReadonlySet<string>>(
+    () => new Set(this.previewLocked() ? [] : selectedCells(this.state())?.ids),
   );
   /** The editor has had the focus once: from then on the object and table bars show. */
   protected readonly touched = signal(false);
@@ -2648,7 +2684,12 @@ export class AndesRichTextEditor
       selection.focus.offset === state.selection.focus.offset;
     if (!same) {
       this.history.breakCoalescing();
-      this.state.set({ ...state, selection, pending: null });
+      this.state.set({
+        ...state,
+        selection,
+        pending: null,
+        pendingSize: undefined,
+      });
       if (this.suggest()) this.updateSuggest();
     }
     this.updateBubble(live);
@@ -3014,6 +3055,10 @@ export class AndesRichTextEditor
       event.preventDefault();
       return;
     }
+    if (this.extendCells(event)) {
+      event.preventDefault();
+      return;
+    }
     if (key === 'F10' && event.altKey) {
       event.preventDefault();
       this.focusToolbar();
@@ -3286,6 +3331,53 @@ export class AndesRichTextEditor
     // Anywhere else Tab leaves the editor, so the text is never a keyboard trap.
   }
 
+  /**
+   * Shift and an arrow select whole cells once the caret is at the edge of its cell, or when
+   * cells are already selected; anywhere else the arrows select text as usual.
+   */
+  private extendCells(event: KeyboardEvent): boolean {
+    if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) {
+      return false;
+    }
+    const state = this.state();
+    const { focus } = state.selection;
+    const block = state.blocks[focus.index];
+    if (!block || !isCell(block)) return false;
+    const rtl = this.isRightToLeft();
+    const direction = (
+      {
+        ArrowLeft: rtl ? 'right' : 'left',
+        ArrowRight: rtl ? 'left' : 'right',
+        ArrowUp: 'up',
+        ArrowDown: 'down',
+      } as const
+    )[event.key];
+    if (!direction) return false;
+    const selected = this.selectedCellIds().size > 0;
+    if (!selected) {
+      const text = blockText(block);
+      const leaving = {
+        left: focus.offset === 0,
+        right: focus.offset === text.length,
+        up: !text.slice(0, focus.offset).includes('\n'),
+        down: !text.slice(focus.offset).includes('\n'),
+      }[direction];
+      if (!leaving) return false;
+    }
+    const next = extendCellSelection(state, direction);
+    if (next === state) return selected;
+    this.commit(next, 'format');
+    return true;
+  }
+
+  /** A right press on a selected cell keeps the selection for its menu. */
+  protected onSurfaceMouseDown(event: MouseEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (event.button === 2 && target?.closest?.('[data-rte-cell-selected]')) {
+      event.preventDefault();
+    }
+  }
+
   protected onCompositionStart(): void {
     if (!this.editable()) {
       return;
@@ -3324,7 +3416,9 @@ export class AndesRichTextEditor
     blocks[index] = {
       ...block,
       runs:
-        block.type === 'code' ? runs.map((r) => ({ ...r, marks: [] })) : runs,
+        block.type === 'code'
+          ? runs.map((r) => ({ ...r, marks: [] }))
+          : this.sizeComposed(state, block, runs),
     };
     const next: AndesRichTextState = {
       blocks: applyPolicy(blocks, this.policy()),
@@ -3337,6 +3431,34 @@ export class AndesRichTextEditor
       [block.id]: (all[block.id] ?? 0) + 1,
     }));
     this.commit(this.limit(state, next), 'typing');
+  }
+
+  /**
+   * Composed text is read back from the run it was typed into, so a size chosen at the caret is
+   * put on it here: the composed text is what the block grew by.
+   */
+  private sizeComposed(
+    before: AndesRichTextState,
+    block: AndesRichTextBlock,
+    runs: readonly AndesRichTextRun[],
+  ): AndesRichTextRun[] {
+    const chosen = before.pendingSize;
+    const { index, offset } = before.selection.focus;
+    if (
+      !chosen ||
+      chosen.index !== index ||
+      chosen.offset !== offset ||
+      before.blocks[index] !== block
+    ) {
+      return [...runs];
+    }
+    const end = offset + runsLength(runs) - blockLength(block);
+    return normalizeRuns(
+      mapRuns(runs, offset, end, (run) => ({
+        ...run,
+        fontSize: chosen.value ?? undefined,
+      })),
+    );
   }
 
   // ---------------------------------------------------------------- clipboard and drop
@@ -3401,7 +3523,11 @@ export class AndesRichTextEditor
     if (!blocks) {
       blocks = plainTextToBlocks(plain);
     }
-    blocks = applyPolicy(blocks, policy);
+    // An editor that offers no sizes does not take the ones a pasted page carries.
+    blocks = applyPolicy(blocks, {
+      ...policy,
+      fontSize: policy.fontSize !== false && this.fontSizes().length > 0,
+    });
     const room = this.room(state);
     if (Number.isFinite(room)) {
       blocks = truncateBlocks(blocks, Math.max(room, 0));
@@ -3418,8 +3544,12 @@ export class AndesRichTextEditor
       return;
     }
     event.preventDefault();
-    const slice = sliceBlocks(state);
-    event.clipboardData.setData('text/plain', plainTextOfSelection(state));
+    const cells = copyCells(state);
+    const slice = cells?.blocks ?? sliceBlocks(state);
+    event.clipboardData.setData(
+      'text/plain',
+      cells?.text ?? plainTextOfSelection(state),
+    );
     event.clipboardData.setData(
       'text/html',
       andesRichTextToHtml(slice, { newTabLinks: this.newTabLinks() }),
@@ -3936,6 +4066,11 @@ export class AndesRichTextEditor
     if (!keepFocus) this.focusEditor();
   }
 
+  applyFontSize(size: number | null): void {
+    if (!this.editable() || this.policy().fontSize === false) return;
+    this.commitFormat(setFontSize(this.state(), size), 'format');
+  }
+
   insertTable(rows: number, cols: number): void {
     if (!this.editable() || !this.policy().tables) return;
     this.commit(
@@ -4149,13 +4284,20 @@ export class AndesRichTextEditor
     this.focusEditor();
   }
 
-  tableInfo(): { header: boolean; each: string | null } | null {
+  tableInfo(): {
+    header: boolean;
+    each: string | null;
+    canMerge: boolean;
+    canSplit: boolean;
+  } | null {
     const state = this.state();
     const info = tableAt(state);
     if (!info) return null;
     return {
       header: hasHeaderRow(state),
       each: state.blocks[state.selection.focus.index]?.cell?.each ?? null,
+      canMerge: canMergeCells(state),
+      canSplit: canSplitCell(state),
     };
   }
 
@@ -4174,6 +4316,8 @@ export class AndesRichTextEditor
       deleteColumn,
       deleteTable: (s) => removeTable(s),
       headerRow: toggleHeaderRow,
+      mergeCells,
+      splitCell,
     };
     this.commit(commands[action](state), 'structure');
     this.focusEditor();
@@ -4577,8 +4721,11 @@ export class AndesRichTextEditor
     const block = this.state().blocks.find((b) => b.id === id);
     if (!block) return false;
     if (isCell(block)) {
-      // A caret or a selection already in that cell stays as it is.
-      if (this.state().blocks[this.state().selection.focus.index] !== block) {
+      // A caret or a selection already in that cell, or cells selected with it, stay.
+      if (
+        this.state().blocks[this.state().selection.focus.index] !== block &&
+        !this.selectedCellIds().has(block.id)
+      ) {
         this.placeCaretIn(block.id);
       } else {
         this.touched.set(true);

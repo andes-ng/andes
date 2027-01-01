@@ -36,6 +36,7 @@ Selector: `andes-rich-text-editor`
 | `countStrategy` | input | `AndesRichTextCountStrategy \| undefined` | `undefined` | How the counter measures the text; defaults to its length in UTF-16 units. |
 | `marks` | input | `readonly AndesRichTextMark[]` | `ANDES_RICH_TEXT_MARKS` | The marks the editor allows. |
 | `blocks` | input | `readonly AndesRichTextBlockKey[]` | `[ 'h1', 'h2', 'h3', 'quote', 'bullet', 'ordered', 'task', 'code', 'divider', ]` | The block kinds the editor allows (paragraphs are always allowed). |
+| `fontSizes` | input | `readonly number[]` | `[]` | The text sizes offered, in pixels, such as `[12, 14, 18, 24]`. None, the default, offers no size control. |
 | `links` | input | `boolean` | `true` | Whether links are allowed. |
 | `markdownShortcuts` | input | `boolean` | `true` | Markdown shortcuts while typing (`# `, `- `, `**bold**`...). |
 | `autoLink` | input | `boolean` | `true` | Turns a typed address into a link when Space or Enter follows it. |
@@ -111,6 +112,8 @@ interface AndesChannelContent {
   /** Buttons, spacers, social links and page breaks. */
   readonly layout?: boolean | undefined;
   readonly colors?: boolean | undefined;
+  /** Text sizes. */
+  readonly fontSize?: boolean | undefined;
   readonly align?: boolean | undefined;
 }
 
@@ -403,6 +406,10 @@ interface AndesRichTextLabels {
   tableDeleteColumn: string;
   tableDelete: string;
   tableHeaderRow: string;
+  tableMergeCells: string;
+  tableSplitCell: string;
+  fontSize: string;
+  fontSizeDefault: string;
   tableRepeatRow: string;
   tableRepeatRowFor: string;
   tableStopRepeat: string;
@@ -664,6 +671,8 @@ type AndesRichTextToolbarItem =
   | 'align'
   | 'textColor'
   | 'highlight'
+  /** The text size, from the sizes the application gives in `fontSizes`. */
+  | 'fontSize'
   | 'image'
   | 'table'
   | 'variable'

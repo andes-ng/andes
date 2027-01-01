@@ -25,7 +25,7 @@ import {
 } from './rich-text-model';
 import { present } from './present';
 
-/** The colours a run element carries (`data-color`, `data-highlight`). */
+/** The colours and size a run element carries (`data-color`, `data-highlight`, `data-size`). */
 function runStyleOf(element: Node | null): AndesRichTextRunStyle {
   if (!element || element.nodeType !== 1) {
     return {};
@@ -34,6 +34,7 @@ function runStyleOf(element: Node | null): AndesRichTextRunStyle {
   return {
     color: el.getAttribute('data-color') ?? undefined,
     highlight: el.getAttribute('data-highlight') ?? undefined,
+    fontSize: Number(el.getAttribute('data-font-size')) || undefined,
   };
 }
 

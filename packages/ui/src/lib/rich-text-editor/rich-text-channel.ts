@@ -45,6 +45,8 @@ export interface AndesChannelContent {
   /** Buttons, spacers, social links and page breaks. */
   readonly layout?: boolean | undefined;
   readonly colors?: boolean | undefined;
+  /** Text sizes. */
+  readonly fontSize?: boolean | undefined;
   readonly align?: boolean | undefined;
 }
 
@@ -173,6 +175,7 @@ export function andesChannelPolicy(
     tables: content.tables ?? base.tables,
     layout: content.layout ?? base.layout,
     colors: content.colors ?? base.colors,
+    fontSize: content.fontSize ?? base.fontSize,
     align: content.align ?? base.align,
   };
 }
@@ -321,6 +324,7 @@ const NO_FORMATTING: AndesChannelContent = {
   tables: false,
   layout: false,
   colors: false,
+  fontSize: false,
   align: false,
 };
 

@@ -19,6 +19,8 @@ import {
   lucideAlignVerticalJustifyStart,
   lucideColumns3,
   lucideSquare,
+  lucideTableCellsMerge,
+  lucideTableCellsSplit,
   lucideUngroup,
   lucideAlignCenter,
   lucideAlignLeft,
@@ -93,13 +95,17 @@ export type AndesRichTextTableAction =
   | 'deleteRow'
   | 'deleteColumn'
   | 'deleteTable'
-  | 'headerRow';
+  | 'headerRow'
+  | 'mergeCells'
+  | 'splitCell';
 
 /** The editor members the bar uses on top of the document host. */
 export interface AndesRichTextObjectHost extends AndesRichTextDocumentHost {
   readonly tableInfo: () => {
     readonly header: boolean;
     readonly each: string | null;
+    readonly canMerge: boolean;
+    readonly canSplit: boolean;
   } | null;
   tableAction(action: AndesRichTextTableAction): void;
   setRowRepeat(expr: string | null): void;
@@ -151,6 +157,8 @@ export interface AndesRichTextObjectHost extends AndesRichTextDocumentHost {
       lucideAlignVerticalJustifyStart,
       lucideColumns3,
       lucideSquare,
+      lucideTableCellsMerge,
+      lucideTableCellsSplit,
       lucideUngroup,
       lucideAlignCenter,
       lucideAlignLeft,
@@ -556,6 +564,8 @@ export class AndesRichTextObjectBar {
       table('columnBefore', l.tableColumnBefore),
       table('columnAfter', l.tableColumnAfter),
       { type: 'divider' },
+      ...(info?.canMerge ? [table('mergeCells', l.tableMergeCells)] : []),
+      ...(info?.canSplit ? [table('splitCell', l.tableSplitCell)] : []),
       table('headerRow', l.tableHeaderRow),
       {
         type: 'group',

@@ -24,6 +24,7 @@ const EVERY_TOOL: readonly AndesRichTextToolbarItem[] = [
   'redo',
   'separator',
   'blockType',
+  'fontSize',
   'separator',
   'bold',
   'italic',
@@ -75,6 +76,7 @@ interface AllOptions {
   readonly useBubble: boolean;
   readonly useImages: boolean;
   readonly useTables: boolean;
+  readonly useSizes: boolean;
   readonly useLinks: boolean;
   readonly useVariables: boolean;
   readonly useTemplates: boolean;
@@ -98,6 +100,7 @@ const TOGGLES = {
   useBubble: 'bubbleToolbar',
   useImages: 'images',
   useTables: 'tables',
+  useSizes: 'fontSizes',
   useLinks: 'links',
   useVariables: 'variables',
   useTemplates: 'templates',
@@ -159,6 +162,7 @@ export const EveryOption: Story = {
     useBubble: true,
     useImages: true,
     useTables: true,
+    useSizes: true,
     useLinks: true,
     useVariables: true,
     useTemplates: true,
@@ -180,6 +184,7 @@ export const EveryOption: Story = {
       ...shared,
       doc: signal(WELCOME_HTML),
       items: args.useToolbar ? EVERY_TOOL : false,
+      sizes: args.useSizes ? [12, 14, 18, 24, 32] : [],
       catalogue: args.useVariables ? SAMPLE_VARIABLES : null,
       starters: args.useTemplates ? SAMPLE_TEMPLATES : [],
       pieces: args.useSnippets ? SAMPLE_SNIPPETS : [],
@@ -190,7 +195,7 @@ export const EveryOption: Story = {
         <andes-rich-text-editor aria-label="Everything" [(value)]="doc" [mode]="kind"
           [toolbar]="items" [toolbarPosition]="barPosition" [toolbarLayout]="barLayout"
           [toolbarSize]="barSize" [toolbarSticky]="barSticky" [bubbleToolbar]="useBubble"
-          [images]="useImages" [tables]="useTables" [links]="useLinks" [variables]="catalogue"
+          [images]="useImages" [tables]="useTables" [fontSizes]="sizes" [links]="useLinks" [variables]="catalogue"
           [templates]="starters" [snippets]="pieces" [brand]="look" [showHeader]="useHeader" [showFooter]="useFooter"
           [preview]="usePreview" [showCount]="useCount" [markdownShortcuts]="useShortcuts"
           [autoLink]="useAutoLink" [spellcheck]="useSpelling" [readonly]="lockReading" [disabled]="lockOff"

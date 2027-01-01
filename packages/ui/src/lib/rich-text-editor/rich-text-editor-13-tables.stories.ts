@@ -78,3 +78,21 @@ export const TablePaste: Story = {
       </div>`,
   }),
 };
+
+const SCHEDULE = `<${T}><colgroup><col style="width:30%"><col style="width:35%"><col style="width:35%"></colgroup><thead><tr><th rowspan="2">Route</th><th colspan="2" style="text-align:center">Departures</th></tr><tr><th>Morning</th><th>Evening</th></tr></thead><tbody><tr><td>Lima to Huaraz</td><td>08:00</td><td>22:00</td></tr><tr><td>Cusco to Puno</td><td colspan="2">Every two hours</td></tr></tbody></${T}><p>Select cells by dragging, then merge them.</p>`;
+
+/** Merged cells. */
+export const MergedCells: Story = {
+  name: 'Merging and splitting cells',
+  parameters: about(
+    'Drag across cells, Shift and click, or use Shift with the arrows to select a block of cells, then merge it from the table bar or the context menu; a merged cell offers to split back, and each is one undo step.',
+  ),
+  render: () => ({
+    props: { ...shared, doc: signal(SCHEDULE) },
+    template: `
+      <div [style]="wide">
+        <andes-rich-text-editor aria-label="Schedule" [tables]="true" [(value)]="doc" minHeight="16rem" />
+        <pre [style]="mono">{{ shortData(doc()) }}</pre>
+      </div>`,
+  }),
+};

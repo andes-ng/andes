@@ -142,6 +142,23 @@
         />
       </ng-template>
     </ng-container>
+    @if (info?.canMerge || info?.canSplit) {
+    <ng-container andesToolbarGroup>
+      @if (info?.canMerge) {
+      <ng-template andesToolbarItem [pinned]="true">
+        <ng-container
+          *ngTemplateOutlet="iconButton; context: { icon: 'lucideTableCellsMerge', label: labels().tableMergeCells, run: 'mergeCells' }"
+        />
+      </ng-template>
+      } @if (info?.canSplit) {
+      <ng-template andesToolbarItem [pinned]="true">
+        <ng-container
+          *ngTemplateOutlet="iconButton; context: { icon: 'lucideTableCellsSplit', label: labels().tableSplitCell, run: 'splitCell' }"
+        />
+      </ng-template>
+      }
+    </ng-container>
+    }
     <ng-container andesToolbarGroup>
       <ng-template andesToolbarItem>
         <andes-tooltip

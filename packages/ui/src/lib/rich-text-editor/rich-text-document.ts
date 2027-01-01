@@ -38,10 +38,23 @@ import {
   paragraph,
   runNear,
   runStyle,
+  clampFontSize,
   sliceRuns,
   spliceRuns,
+  tableSize,
 } from './rich-text-model';
-import { deleteSelection } from './rich-text-commands';
+import {
+  cellsWithColumn,
+  cellsWithoutColumn,
+  cellsWithoutRow,
+  cellsWithRow,
+  selectedSpans,
+  splitBlockOfCells,
+  tableAt,
+} from './rich-text-table';
+
+export { tableAt };
+import { deleteSelection, withPendingSize } from './rich-text-commands';
 import {
   andesTemplateParseBlock,
   andesTemplateParseVariable,
@@ -205,9 +218,9 @@ export function setAlign(
   state: AndesRichTextState,
   align: AndesRichTextAlign,
 ): AndesRichTextState {
-  const { start, end } = orderedSelection(state.selection);
+  const chosen = new Set(selectedSpans(state).map((span) => span.index));
   const blocks = state.blocks.map((block, i) => {
-    if (i < start.index || i > end.index) return block;
+    if (!chosen.has(i)) return block;
     if (
       block.type !== 'paragraph' &&
       block.type !== 'heading' &&
@@ -242,18 +255,13 @@ export function setColor(
   if (isCollapsed(state.selection)) {
     return state;
   }
-  const { start, end } = orderedSelection(state.selection);
+  const spans = new Map(selectedSpans(state).map((span) => [span.index, span]));
   const blocks = state.blocks.map((block, i) => {
-    if (
-      i < start.index ||
-      i > end.index ||
-      !isTextBlock(block) ||
-      block.type === 'code'
-    ) {
+    const span = spans.get(i);
+    if (!span || !isTextBlock(block) || block.type === 'code') {
       return block;
     }
-    const from = i === start.index ? start.offset : 0;
-    const to = i === end.index ? end.offset : blockLength(block);
+    const { from, to } = span;
     return {
       ...block,
       runs: mapRuns(block.runs, from, to, (run) => {
@@ -270,6 +278,63 @@ export function setColor(
     };
   });
   return { ...state, blocks };
+}
+
+// ---------------------------------------------------------------- text size
+
+/** Sizes the selected text, or what is typed next at a caret; `null` is the default size. */
+export function setFontSize(
+  state: AndesRichTextState,
+  size: number | null,
+): AndesRichTextState {
+  const value = size === null ? null : (clampFontSize(size) ?? null);
+  if (isCollapsed(state.selection)) {
+    const block = state.blocks[state.selection.focus.index];
+    if (!block || block.type === 'code' || !isTextBlock(block)) return state;
+    return { ...state, pendingSize: { ...state.selection.focus, value } };
+  }
+  const spans = new Map(selectedSpans(state).map((span) => [span.index, span]));
+  let changed = false;
+  const blocks = state.blocks.map((block, i) => {
+    const span = spans.get(i);
+    if (!span || !isTextBlock(block) || block.type === 'code') return block;
+    const runs = mapRuns(block.runs, span.from, span.to, (run) => {
+      if (run.fontSize === (value ?? undefined)) return run;
+      changed = true;
+      const next: {
+        -readonly [K in keyof AndesRichTextRun]: AndesRichTextRun[K];
+      } = { ...run };
+      if (value === null) delete next.fontSize;
+      else next.fontSize = value;
+      return next;
+    });
+    return { ...block, runs };
+  });
+  return changed ? { ...state, blocks } : state;
+}
+
+/**
+ * The size of the selected text or of what would be typed: `null` for the default, `undefined`
+ * when the selection mixes sizes.
+ */
+export function fontSizeAt(
+  state: AndesRichTextState,
+): number | null | undefined {
+  if (isCollapsed(state.selection)) {
+    const { index, offset } = state.selection.focus;
+    const block = state.blocks[index];
+    if (!block) return null;
+    const near = runStyle(runNear(block.runs, offset));
+    return withPendingSize(state, index, offset, near).fontSize ?? null;
+  }
+  const found = new Set<number | null>();
+  for (const { index, from, to } of selectedSpans(state)) {
+    for (const run of sliceRuns(present(state.blocks[index]).runs, from, to)) {
+      found.add(run.fontSize ?? null);
+    }
+  }
+  if (found.size > 1) return undefined;
+  return [...found][0] ?? null;
 }
 
 // ---------------------------------------------------------------- variables
@@ -293,7 +358,12 @@ export function insertVariable(
   const marks = cleared.pending ?? marksAt(block.runs, offset);
   const href = insertionHref(block.runs, offset);
   const near = runNear(block.runs, offset);
-  const run = makeAtomRun(atom, marks, href, runStyle(near));
+  const run = makeAtomRun(
+    atom,
+    marks,
+    href,
+    withPendingSize(cleared, index, offset, runStyle(near)),
+  );
   const runs = spliceRuns(block.runs, offset, offset, [run]);
   const blocks = [...cleared.blocks];
   blocks[index] = { ...block, runs };
@@ -595,91 +665,35 @@ export function insertTable(
   return insertBlocks(state, makeTable(rows, cols, header));
 }
 
-/** The table around the caret: its cells' indexes, size and the caret's cell. */
-export function tableAt(
-  state: AndesRichTextState,
-  index = state.selection.focus.index,
-): {
-  id: string;
-  first: number;
-  last: number;
-  rows: number;
-  cols: number;
-  row: number;
-  col: number;
-  cells: readonly AndesRichTextBlock[];
-} | null {
-  const block = state.blocks[index];
-  if (!block?.cell) return null;
-  const id = block.cell.table;
-  let first = index;
-  while (first > 0 && present(state.blocks[first - 1]).cell?.table === id)
-    first -= 1;
-  let last = index;
-  while (
-    last < state.blocks.length - 1 &&
-    present(state.blocks[last + 1]).cell?.table === id
-  )
-    last += 1;
-  const cells = state.blocks.slice(first, last + 1);
-  const cols = cells.filter((cell) => cell.cell?.row === 0).length;
-  return {
-    id,
-    first,
-    last,
-    cols,
-    rows: Math.ceil(cells.length / Math.max(cols, 1)),
-    row: block.cell.row,
-    col: block.cell.col,
-    cells,
-  };
-}
-
+/** Puts the table's cells back, laid out, with the caret in the cell covering `focus`. */
 function rebuildTable(
   state: AndesRichTextState,
   info: NonNullable<ReturnType<typeof tableAt>>,
-  grid: (AndesRichTextBlock | null)[][],
+  cells: readonly AndesRichTextBlock[],
   focus: { row: number; col: number },
 ): AndesRichTextState {
-  const cells: AndesRichTextBlock[] = [];
-  grid.forEach((row, r) => {
-    row.forEach((source, c) => {
-      const base =
-        source ??
-        makeBlock('table-cell', [], {
-          cell: { table: info.id, row: r, col: c },
-        });
-      const cell: AndesRichTextCell = {
-        ...(base.cell as AndesRichTextCell),
-        table: info.id,
-        row: r,
-        col: c,
-      };
-      cells.push({ ...base, cell });
-    });
-  });
   if (cells.length === 0) {
     return removeTable(state, info.first);
   }
+  const laid = normalizeTables(cells);
   const blocks = [
     ...state.blocks.slice(0, info.first),
-    ...cells,
+    ...laid,
     ...state.blocks.slice(info.last + 1),
   ];
-  const cols = grid[0]?.length ?? 1;
-  const row = Math.min(focus.row, grid.length - 1);
-  const col = Math.min(focus.col, cols - 1);
-  return done(blocks, caret(info.first + row * cols + col, 0));
-}
-
-function gridOf(
-  info: NonNullable<ReturnType<typeof tableAt>>,
-): (AndesRichTextBlock | null)[][] {
-  const grid: (AndesRichTextBlock | null)[][] = [];
-  for (const cell of info.cells) {
-    (grid[cell.cell?.row ?? 0] ??= [])[cell.cell?.col ?? 0] = cell;
-  }
-  return grid;
+  const size = tableSize(laid);
+  const row = Math.max(0, Math.min(focus.row, size.rows - 1));
+  const col = Math.max(0, Math.min(focus.col, size.cols - 1));
+  const found = laid.findIndex(({ cell }) => {
+    if (!cell) return false;
+    return (
+      cell.row <= row &&
+      row < cell.row + (cell.rowspan ?? 1) &&
+      cell.col <= col &&
+      col < cell.col + (cell.colspan ?? 1)
+    );
+  });
+  return done(blocks, caret(info.first + Math.max(found, 0), 0));
 }
 
 export function addRow(
@@ -688,21 +702,12 @@ export function addRow(
 ): AndesRichTextState {
   const info = tableAt(state);
   if (!info) return state;
-  const grid = gridOf(info);
-  const at = where === 'above' ? info.row : info.row + 1;
-  const template = present(grid[info.row]);
-  const fresh = template.map((cell) =>
-    makeBlock('table-cell', [], {
-      cell: {
-        table: info.id,
-        row: at,
-        col: cell?.cell?.col ?? 0,
-      },
-      align: cell?.align,
-    }),
-  );
-  grid.splice(at, 0, fresh);
-  return rebuildTable(state, info, grid, { row: at, col: info.col });
+  const span = state.blocks[state.selection.focus.index]?.cell?.rowspan ?? 1;
+  const at = where === 'above' ? info.row : info.row + span;
+  return rebuildTable(state, info, cellsWithRow(info.cells, at), {
+    row: at,
+    col: info.col,
+  });
 }
 
 export function addColumn(
@@ -711,41 +716,19 @@ export function addColumn(
 ): AndesRichTextState {
   const info = tableAt(state);
   if (!info) return state;
-  const grid = gridOf(info);
-  const at = where === 'before' ? info.col : info.col + 1;
-  grid.forEach((row, r) => {
-    const neighbour = row[info.col];
-    row.splice(
-      at,
-      0,
-      makeBlock('table-cell', [], {
-        cell: {
-          table: info.id,
-          row: r,
-          col: at,
-          ...(neighbour?.cell?.header ? { header: true } : {}),
-          ...(neighbour?.cell?.each ? { each: neighbour.cell.each } : {}),
-        },
-      }),
-    );
+  const span = state.blocks[state.selection.focus.index]?.cell?.colspan ?? 1;
+  const at = where === 'before' ? info.col : info.col + span;
+  return rebuildTable(state, info, cellsWithColumn(info.cells, at), {
+    row: info.row,
+    col: at,
   });
-  // Column widths no longer add up: let the table share the space again.
-  grid[0] = present(grid[0]).map((cell) =>
-    cell?.cell?.width
-      ? { ...cell, cell: { ...cell.cell, width: undefined } }
-      : cell,
-  );
-  return rebuildTable(state, info, grid, { row: info.row, col: at });
 }
 
 export function deleteRow(state: AndesRichTextState): AndesRichTextState {
   const info = tableAt(state);
   if (!info) return state;
-  const grid = gridOf(info);
-  grid.splice(info.row, 1);
-  if (grid.length === 0) return removeTable(state, info.first);
-  return rebuildTable(state, info, grid, {
-    row: Math.max(info.row - (info.row >= grid.length ? 1 : 0), 0),
+  return rebuildTable(state, info, cellsWithoutRow(info.cells, info.row), {
+    row: info.row,
     col: info.col,
   });
 }
@@ -754,11 +737,9 @@ export function deleteColumn(state: AndesRichTextState): AndesRichTextState {
   const info = tableAt(state);
   if (!info) return state;
   if (info.cols <= 1) return removeTable(state, info.first);
-  const grid = gridOf(info);
-  grid.forEach((row) => row.splice(info.col, 1));
-  return rebuildTable(state, info, grid, {
+  return rebuildTable(state, info, cellsWithoutColumn(info.cells, info.col), {
     row: info.row,
-    col: Math.max(info.col - (info.col >= info.cols - 1 ? 1 : 0), 0),
+    col: info.col,
   });
 }
 
@@ -815,10 +796,26 @@ export function setRowEach(
   state: AndesRichTextState,
   expr: string | null,
 ): AndesRichTextState {
-  const info = tableAt(state);
-  if (!info) return state;
-  const blocks = state.blocks.map((block, i) => {
-    if (i < info.first || i > info.last || block.cell?.row !== info.row)
+  const found = tableAt(state);
+  if (!found) return state;
+  const repeat = !!expr && expr.trim() !== '';
+  // A merged cell cannot run into or out of a repeated row: it goes back to single cells.
+  const crossing = (cell: AndesRichTextBlock) =>
+    repeat &&
+    !!cell.cell &&
+    (cell.cell.rowspan ?? 1) > 1 &&
+    cell.cell.row <= found.row &&
+    found.row < cell.cell.row + (cell.cell.rowspan ?? 1);
+  let current = state;
+  if (found.cells.some(crossing)) {
+    const cells = found.cells.flatMap((cell) =>
+      crossing(cell) ? splitBlockOfCells(cell) : [cell],
+    );
+    current = rebuildTable(state, found, cells, found);
+  }
+  const info = present(tableAt(current));
+  const blocks = current.blocks.map((block, i) => {
+    if (i < info.first || i > info.last || block.cell?.row !== found.row)
       return block;
     const copy: {
       -readonly [K in keyof AndesRichTextCell]?: AndesRichTextCell[K];
@@ -830,7 +827,7 @@ export function setRowEach(
     }
     return { ...block, cell: copy as AndesRichTextCell };
   });
-  return { ...state, blocks };
+  return { ...current, blocks };
 }
 
 /**
@@ -845,7 +842,11 @@ export function moveCell(
   if (!info) return null;
   const index = state.selection.focus.index;
   if (direction === 1 && index === info.last) {
-    return addRow({ ...state, selection: caret(index, 0) }, 'below');
+    // A new row at the bottom of the table, whatever the last cell covers.
+    return rebuildTable(state, info, cellsWithRow(info.cells, info.rows), {
+      row: info.rows,
+      col: info.col,
+    });
   }
   if (direction === -1 && index === info.first) {
     return state;

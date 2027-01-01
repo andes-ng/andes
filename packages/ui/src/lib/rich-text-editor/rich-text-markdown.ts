@@ -35,6 +35,7 @@ import {
   normalizeTables,
   paragraph,
   stripAtomCharacters,
+  tableGrid,
 } from './rich-text-model';
 import {
   andesTemplateClosers,
@@ -367,13 +368,11 @@ function cellMarkdown(cell: AndesRichTextBlock): string {
 
 /** A table as a GitHub table; a header row is made up (empty) when the table has none. */
 function tableMarkdown(cells: readonly AndesRichTextBlock[]): string {
-  const rows: AndesRichTextBlock[][] = [];
-  for (const cell of cells) {
-    (rows[cell.cell?.row ?? 0] ??= []).push(cell);
-  }
+  // Markdown has no merged cells: a covered place is written as an empty one.
+  const rows = tableGrid(cells);
   const width = rows[0]?.length ?? 0;
-  const line = (row: readonly AndesRichTextBlock[]) =>
-    `| ${row.map(cellMarkdown).join(' | ')} |`;
+  const line = (row: readonly (AndesRichTextBlock | undefined)[]) =>
+    `| ${Array.from(row, (cell) => (cell ? cellMarkdown(cell) : ' ')).join(' | ')} |`;
   const rule = `| ${new Array(width)
     .fill(0)
     .map((_, c) => {
@@ -381,7 +380,7 @@ function tableMarkdown(cells: readonly AndesRichTextBlock[]): string {
       return align === 'center' ? ':---:' : align === 'right' ? '---:' : '---';
     })
     .join(' | ')} |`;
-  const headed = present(rows[0]).every((cell) => cell.cell?.header);
+  const headed = present(rows[0]).every((cell) => !cell || cell.cell?.header);
   const out: string[] = headed
     ? [line(present(rows[0])), rule]
     : [
@@ -390,7 +389,7 @@ function tableMarkdown(cells: readonly AndesRichTextBlock[]): string {
         line(present(rows[0])),
       ];
   for (const row of rows.slice(1)) {
-    const each = row[0]?.cell?.each;
+    const each = row.find((cell) => cell)?.cell?.each;
     if (each) {
       out.push(`{{#each ${each}}}`, line(row), '{{/each}}');
     } else {

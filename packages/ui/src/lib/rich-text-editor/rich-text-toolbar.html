@@ -27,6 +27,19 @@
         [aria-label]="editor.labelStrings().blockType"
         (selectionChange)="onBlockChange($event)"
       />
+      } @case ('size') {
+      <andes-select
+        class="andes-rte-toolbar__size"
+        data-rte-tool
+        variant="borderless"
+        [size]="size()"
+        [options]="sizeOptions()"
+        [value]="sizeValue()"
+        [disabled]="!editor.editable()"
+        [matchTriggerWidth]="false"
+        [aria-label]="editor.labelStrings().fontSize"
+        (selectionChange)="onSizeChange($event)"
+      />
       } @case ('doc') {
       <andes-rich-text-document-tool [tool]="entry.key" [size]="size()" />
       } @case ('button') {

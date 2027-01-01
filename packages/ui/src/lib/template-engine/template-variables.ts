@@ -1,35 +1,35 @@
 import type {
-  TemplateAst,
-  TemplateExpression,
-  TemplateIssue,
-  TemplateIssueSeverity,
-  TemplateLocation,
-  TemplateNode,
-  TemplatePathExpression,
-  TemplatePosition,
+  AndesTemplateAst,
+  AndesTemplateExpression,
+  AndesTemplateSourceIssue,
+  AndesTemplateSourceIssueSeverity,
+  AndesTemplateLocation,
+  AndesTemplateNode,
+  AndesTemplatePathExpression,
+  AndesTemplatePosition,
 } from './template-ast';
 import {
-  TemplateHtmlTracker,
-  TEMPLATE_URL_ATTRIBUTES,
+  AndesTemplateHtmlTracker,
+  ANDES_TEMPLATE_URL_ATTRIBUTES,
 } from './template-escape';
 import {
-  TEMPLATE_FORMATTERS,
-  templateFormatterDefinition,
-  type TemplateFormatterRegistry,
+  ANDES_TEMPLATE_BUILTIN_FORMATTERS,
+  andesTemplateFormatterDefinition,
+  type AndesTemplateFormatterRegistry,
 } from './template-formatters';
-import { parseTemplate } from './template-parser';
-import { printTemplateExpression } from './template-printer';
+import { andesParseTemplate } from './template-parser';
+import { andesPrintTemplateExpression } from './template-printer';
 import type {
-  TemplateSchema,
-  TemplateVariableSchema,
-  TemplateVariableType,
+  AndesTemplateSchema,
+  AndesTemplateVariableSchema,
+  AndesTemplateSchemaType,
 } from './template-schema';
 import {
-  BRAND_VARIABLES_SCHEMA,
-  resolveBrand,
-  SYSTEM_VARIABLES_SCHEMA,
-  systemVariables,
-  TEMPLATE_RESERVED_NAMESPACES,
+  ANDES_BRAND_VARIABLES_SCHEMA,
+  andesResolveBrand,
+  ANDES_SYSTEM_VARIABLES_SCHEMA,
+  andesSystemVariables,
+  ANDES_TEMPLATE_RESERVED_NAMESPACES,
   type AndesBrand,
 } from './template-store';
 import { present } from './present';
@@ -40,40 +40,40 @@ import { present } from './present';
  * data for previews.
  */
 
-export type TemplateVariableUsageKind =
+export type AndesTemplateVariableUsageKind =
   'output' | 'raw' | 'condition' | 'iterable' | 'with' | 'argument' | 'partial';
 
 /** One place a variable is used. */
-export interface TemplateVariableUsage {
+export interface AndesTemplateVariableUsage {
   /** The data path, loop variables mapped back: `item.price` inside `{{#each items as item}}` is `items[].price`. */
   path: string;
   /** The path split in steps: `['items', '[]', 'price']`. */
   segments: string[];
   /** As written in the tag. */
   written: string;
-  kind: TemplateVariableUsageKind;
+  kind: AndesTemplateVariableUsageKind;
   /** Written with no fallback (`??`, `default`), no `?.` and no `{{#if}}` guarding it. */
   required: boolean;
   /** The type the use implies (`currency` means a number, `#each` a list), or `null`. */
-  type: TemplateVariableType | null;
+  type: AndesTemplateSchemaType | null;
   /** The formatters applied to it, in order. */
   formatters: string[];
-  loc: TemplateLocation;
+  loc: AndesTemplateLocation;
 }
 
 /** A variable a template uses, all its uses merged. */
-export interface TemplateVariable {
+export interface AndesTemplateExtractedVariable {
   path: string;
   segments: string[];
   /** The first step: the name the data must provide. */
   root: string;
   required: boolean;
-  type: TemplateVariableType | null;
-  kinds: TemplateVariableUsageKind[];
+  type: AndesTemplateSchemaType | null;
+  kinds: AndesTemplateVariableUsageKind[];
   formatters: string[];
   /** Used inside a loop (the path goes through `[]`). */
   inLoop: boolean;
-  occurrences: TemplateLocation[];
+  occurrences: AndesTemplateLocation[];
 }
 
 interface Scope {
@@ -83,10 +83,12 @@ interface Scope {
   bare: boolean;
 }
 
-const STRONG = new Set<TemplateVariableUsageKind>(['iterable', 'with']);
+const STRONG = new Set<AndesTemplateVariableUsageKind>(['iterable', 'with']);
 
 /** `['items', '[]', 'price']` as `items[].price`. */
-export function templatePathFromSegments(segments: readonly string[]): string {
+export function andesTemplatePathFromSegments(
+  segments: readonly string[],
+): string {
   let out = '';
   for (const segment of segments) {
     out += segment === '[]' ? '[]' : out ? `.${segment}` : segment;
@@ -95,9 +97,9 @@ export function templatePathFromSegments(segments: readonly string[]): string {
 }
 
 function pathsIn(
-  expression: TemplateExpression,
-  out: TemplatePathExpression[] = [],
-): TemplatePathExpression[] {
+  expression: AndesTemplateExpression,
+  out: AndesTemplatePathExpression[] = [],
+): AndesTemplatePathExpression[] {
   switch (expression.type) {
     case 'path':
       out.push(expression);
@@ -118,9 +120,9 @@ function pathsIn(
 }
 
 function pipesIn(
-  expression: TemplateExpression,
-  out: Extract<TemplateExpression, { type: 'pipe' }>[] = [],
-): Extract<TemplateExpression, { type: 'pipe' }>[] {
+  expression: AndesTemplateExpression,
+  out: Extract<AndesTemplateExpression, { type: 'pipe' }>[] = [],
+): Extract<AndesTemplateExpression, { type: 'pipe' }>[] {
   switch (expression.type) {
     case 'not':
       pipesIn(expression.argument, out);
@@ -138,7 +140,7 @@ function pipesIn(
   return out;
 }
 
-const TYPE_FROM_LITERAL = (value: unknown): TemplateVariableType | null =>
+const TYPE_FROM_LITERAL = (value: unknown): AndesTemplateSchemaType | null =>
   typeof value === 'number'
     ? 'number'
     : typeof value === 'boolean'
@@ -148,26 +150,29 @@ const TYPE_FROM_LITERAL = (value: unknown): TemplateVariableType | null =>
         : null;
 
 interface WalkOptions {
-  formatters?: TemplateFormatterRegistry | undefined;
+  formatters?: AndesTemplateFormatterRegistry | undefined;
 }
 
 interface Walked {
-  usages: TemplateVariableUsage[];
-  ast: TemplateAst;
+  usages: AndesTemplateVariableUsage[];
+  ast: AndesTemplateAst;
 }
 
 class UsageWalker {
-  readonly usages: TemplateVariableUsage[] = [];
+  readonly usages: AndesTemplateVariableUsage[] = [];
   private readonly scopes: Scope[] = [];
   private readonly guards: Set<string>[] = [];
-  private readonly tracker = new TemplateHtmlTracker();
-  private readonly formatters: TemplateFormatterRegistry;
+  private readonly tracker = new AndesTemplateHtmlTracker();
+  private readonly formatters: AndesTemplateFormatterRegistry;
 
   constructor(options: WalkOptions) {
-    this.formatters = { ...TEMPLATE_FORMATTERS, ...options.formatters };
+    this.formatters = {
+      ...ANDES_TEMPLATE_BUILTIN_FORMATTERS,
+      ...options.formatters,
+    };
   }
 
-  resolve(path: TemplatePathExpression): string[] | null {
+  resolve(path: AndesTemplatePathExpression): string[] | null {
     const steps = path.segments.map((s) =>
       typeof s.key === 'number' ? '[]' : s.key,
     );
@@ -201,7 +206,7 @@ class UsageWalker {
 
   guarded(segments: readonly string[]): boolean {
     for (let n = 1; n <= segments.length; n++) {
-      const prefix = templatePathFromSegments(segments.slice(0, n));
+      const prefix = andesTemplatePathFromSegments(segments.slice(0, n));
       if (this.guards.some((set) => set.has(prefix))) {
         return true;
       }
@@ -209,23 +214,23 @@ class UsageWalker {
     return false;
   }
 
-  guardSet(expression: TemplateExpression): Set<string> {
+  guardSet(expression: AndesTemplateExpression): Set<string> {
     const set = new Set<string>();
     for (const path of pathsIn(expression)) {
       const segments = this.resolve(path);
       if (segments) {
-        set.add(templatePathFromSegments(segments));
+        set.add(andesTemplatePathFromSegments(segments));
       }
     }
     return set;
   }
 
   record(
-    path: TemplatePathExpression,
-    kind: TemplateVariableUsageKind,
+    path: AndesTemplatePathExpression,
+    kind: AndesTemplateVariableUsageKind,
     formatters: string[],
     fallback: boolean,
-    type: TemplateVariableType | null,
+    type: AndesTemplateSchemaType | null,
   ): void {
     const segments = this.resolve(path);
     if (!segments) {
@@ -241,9 +246,9 @@ class UsageWalker {
       !optional &&
       !this.guarded(segments);
     this.usages.push({
-      path: templatePathFromSegments(segments),
+      path: andesTemplatePathFromSegments(segments),
       segments,
-      written: printTemplateExpression(path),
+      written: andesPrintTemplateExpression(path),
       kind,
       required,
       type,
@@ -254,10 +259,10 @@ class UsageWalker {
 
   /** Records every path of an expression: the main one with `kind`, the rest as arguments. */
   expression(
-    expression: TemplateExpression,
-    kind: TemplateVariableUsageKind,
+    expression: AndesTemplateExpression,
+    kind: AndesTemplateVariableUsageKind,
   ): void {
-    const chain: Extract<TemplateExpression, { type: 'pipe' }>[] = [];
+    const chain: Extract<AndesTemplateExpression, { type: 'pipe' }>[] = [];
     let base = expression;
     while (base.type === 'pipe') {
       chain.unshift(base);
@@ -265,11 +270,11 @@ class UsageWalker {
     }
     const formatters = chain.map((p) => p.formatter);
     const fallback = formatters.includes('default');
-    let impliedType: TemplateVariableType | null = null;
+    let impliedType: AndesTemplateSchemaType | null = null;
     if (chain.length) {
       const formatter = this.formatters[present(chain[0]).formatter];
       const input = formatter
-        ? templateFormatterDefinition(formatter).input
+        ? andesTemplateFormatterDefinition(formatter).input
         : undefined;
       impliedType = input && input.length === 1 ? present(input[0]) : null;
     }
@@ -282,7 +287,7 @@ class UsageWalker {
       if (
         context.kind === 'attr' &&
         context.atStart &&
-        TEMPLATE_URL_ATTRIBUTES.includes(context.name)
+        ANDES_TEMPLATE_URL_ATTRIBUTES.includes(context.name)
       ) {
         impliedType =
           (context.name === 'src' && context.tag === 'img') ||
@@ -299,11 +304,11 @@ class UsageWalker {
   }
 
   private base(
-    expression: TemplateExpression,
-    kind: TemplateVariableUsageKind,
+    expression: AndesTemplateExpression,
+    kind: AndesTemplateVariableUsageKind,
     formatters: string[],
     fallback: boolean,
-    type: TemplateVariableType | null,
+    type: AndesTemplateSchemaType | null,
   ): void {
     switch (expression.type) {
       case 'path':
@@ -353,19 +358,19 @@ class UsageWalker {
     }
   }
 
-  private retype(type: TemplateVariableType | null): void {
+  private retype(type: AndesTemplateSchemaType | null): void {
     const last = this.usages[this.usages.length - 1];
     if (type && last && last.kind === 'condition' && !last.type) {
       last.type = type;
     }
   }
 
-  nodes(nodes: readonly TemplateNode[]): void {
+  nodes(nodes: readonly AndesTemplateNode[]): void {
     nodes.forEach((node) => this.node(node));
   }
 
   private guardedBody(
-    body: readonly TemplateNode[],
+    body: readonly AndesTemplateNode[],
     guard: Set<string> | null,
   ): void {
     if (guard) {
@@ -377,7 +382,7 @@ class UsageWalker {
     }
   }
 
-  node(node: TemplateNode): void {
+  node(node: AndesTemplateNode): void {
     switch (node.type) {
       case 'text':
         this.tracker.feed(node.value);
@@ -441,7 +446,7 @@ class UsageWalker {
         });
         this.guardedBody(
           node.body,
-          base ? new Set([templatePathFromSegments(base)]) : null,
+          base ? new Set([andesTemplatePathFromSegments(base)]) : null,
         );
         this.scopes.pop();
         if (node.alternate) {
@@ -453,10 +458,13 @@ class UsageWalker {
   }
 }
 
-function walk(template: string | TemplateAst, options: WalkOptions): Walked {
+function walk(
+  template: string | AndesTemplateAst,
+  options: WalkOptions,
+): Walked {
   const ast =
     typeof template === 'string'
-      ? parseTemplate(template, { tolerant: true })
+      ? andesParseTemplate(template, { tolerant: true })
       : template;
   const walker = new UsageWalker(options);
   walker.nodes(ast.body);
@@ -464,14 +472,14 @@ function walk(template: string | TemplateAst, options: WalkOptions): Walked {
 }
 
 /** Every use of a variable, in source order. */
-export function extractVariableUsages(
-  template: string | TemplateAst,
+export function andesExtractVariableUsages(
+  template: string | AndesTemplateAst,
   options: WalkOptions = {},
-): TemplateVariableUsage[] {
+): AndesTemplateVariableUsage[] {
   return walk(template, options).usages;
 }
 
-const TYPE_RANK: Record<TemplateVariableType, number> = {
+const TYPE_RANK: Record<AndesTemplateSchemaType, number> = {
   list: 8,
   object: 7,
   date: 6,
@@ -482,7 +490,7 @@ const TYPE_RANK: Record<TemplateVariableType, number> = {
   text: 1,
 };
 
-export interface TemplateExtractOptions extends WalkOptions {
+export interface AndesTemplateExtractOptions extends WalkOptions {
   /** Leave out `brand.*` and `system.*`. Default true. */
   skipReserved?: boolean | undefined;
 }
@@ -492,15 +500,15 @@ export interface TemplateExtractOptions extends WalkOptions {
  * type its uses imply, the formatters applied, and where it appears. A template that does not
  * parse is read as far as it can be.
  */
-export function extractVariables(
-  template: string | TemplateAst,
-  options: TemplateExtractOptions = {},
-): TemplateVariable[] {
-  const byPath = new Map<string, TemplateVariable>();
-  for (const usage of extractVariableUsages(template, options)) {
+export function andesExtractVariables(
+  template: string | AndesTemplateAst,
+  options: AndesTemplateExtractOptions = {},
+): AndesTemplateExtractedVariable[] {
+  const byPath = new Map<string, AndesTemplateExtractedVariable>();
+  for (const usage of andesExtractVariableUsages(template, options)) {
     if (
       options.skipReserved !== false &&
-      TEMPLATE_RESERVED_NAMESPACES.includes(usage.segments[0] ?? '')
+      ANDES_TEMPLATE_RESERVED_NAMESPACES.includes(usage.segments[0] ?? '')
     ) {
       continue;
     }
@@ -552,13 +560,13 @@ export function extractVariables(
 }
 
 /** A schema built from what a template uses (a starting point to fill labels and examples). */
-export function variablesToSchema(
-  variables: readonly TemplateVariable[],
-): TemplateSchema {
-  const schema: TemplateSchema = {};
+export function andesVariablesToSchema(
+  variables: readonly AndesTemplateExtractedVariable[],
+): AndesTemplateSchema {
+  const schema: AndesTemplateSchema = {};
   for (const variable of variables) {
     let properties = schema;
-    let node: TemplateVariableSchema | null = null;
+    let node: AndesTemplateVariableSchema | null = null;
     variable.segments.forEach((step, index) => {
       const last = index === variable.segments.length - 1;
       if (step === '[]') {
@@ -573,11 +581,11 @@ export function variablesToSchema(
         }
         return;
       }
-      const existing: TemplateVariableSchema | undefined =
+      const existing: AndesTemplateVariableSchema | undefined =
         Object.prototype.hasOwnProperty.call(properties, step)
           ? properties[step]
           : undefined;
-      const next: TemplateVariableSchema = existing ?? {
+      const next: AndesTemplateVariableSchema = existing ?? {
         type: last ? (variable.type ?? 'text') : 'object',
       };
       if (!existing) {
@@ -608,7 +616,7 @@ export function variablesToSchema(
 
 /* --------------------------------------------------------------------------------- validation */
 
-export interface TemplateValidateOptions extends WalkOptions {
+export interface AndesTemplateValidateOptions extends WalkOptions {
   /** The partials `{{> name}}` may use; when given, other names are errors. */
   partials?: readonly string[] | undefined;
   /** Report schema variables marked `required` that the template never uses. Default true. */
@@ -616,23 +624,23 @@ export interface TemplateValidateOptions extends WalkOptions {
 }
 
 interface SchemaHit {
-  node: TemplateVariableSchema | null;
+  node: AndesTemplateVariableSchema | null;
   /** The step that failed, and why. */
   failure: {
     index: number;
     reason: 'unknown' | 'not-object' | 'not-list';
-    type?: TemplateVariableType | undefined;
+    type?: AndesTemplateSchemaType | undefined;
     siblings: string[];
   } | null;
   open: boolean;
 }
 
 function lookupSchema(
-  schema: TemplateSchema,
+  schema: AndesTemplateSchema,
   segments: readonly string[],
 ): SchemaHit {
-  let node: TemplateVariableSchema | null = null;
-  let properties: TemplateSchema | undefined = schema;
+  let node: AndesTemplateVariableSchema | null = null;
+  let properties: AndesTemplateSchema | undefined = schema;
   for (let index = 0; index < segments.length; index++) {
     const step = segments[index];
     if (step === '[]') {
@@ -675,7 +683,7 @@ function lookupSchema(
         open: false,
       };
     }
-    const next: TemplateVariableSchema | undefined =
+    const next: AndesTemplateVariableSchema | undefined =
       properties &&
       Object.prototype.hasOwnProperty.call(properties, present(step))
         ? properties[present(step)]
@@ -738,8 +746,8 @@ function suggestion(name: string, candidates: readonly string[]): string {
 
 /** Formatter inputs that also accept a variable of another type. */
 function accepts(
-  input: readonly TemplateVariableType[],
-  type: TemplateVariableType,
+  input: readonly AndesTemplateSchemaType[],
+  type: AndesTemplateSchemaType,
 ): boolean {
   if (input.includes(type)) {
     return true;
@@ -750,7 +758,9 @@ function accepts(
   return false;
 }
 
-function isConstant(expression: TemplateExpression): { value: unknown } | null {
+function isConstant(
+  expression: AndesTemplateExpression,
+): { value: unknown } | null {
   if (expression.type === 'literal') {
     return { value: expression.value };
   }
@@ -769,20 +779,23 @@ function isConstant(expression: TemplateExpression): { value: unknown } | null {
  * unknown partials, and required schema variables the template never uses. `brand.*` and
  * `system.*` are always known.
  */
-export function validateTemplate(
-  template: string | TemplateAst,
-  schema: TemplateSchema = {},
-  options: TemplateValidateOptions = {},
-): TemplateIssue[] {
+export function andesValidateTemplate(
+  template: string | AndesTemplateAst,
+  schema: AndesTemplateSchema = {},
+  options: AndesTemplateValidateOptions = {},
+): AndesTemplateSourceIssue[] {
   const { usages, ast } = walk(template, options);
-  const issues: TemplateIssue[] = [...ast.errors];
-  const formatters = { ...TEMPLATE_FORMATTERS, ...options.formatters };
-  const zero: TemplatePosition = { offset: 0, line: 1, column: 1 };
+  const issues: AndesTemplateSourceIssue[] = [...ast.errors];
+  const formatters = {
+    ...ANDES_TEMPLATE_BUILTIN_FORMATTERS,
+    ...options.formatters,
+  };
+  const zero: AndesTemplatePosition = { offset: 0, line: 1, column: 1 };
   const add = (
-    severity: TemplateIssueSeverity,
+    severity: AndesTemplateSourceIssueSeverity,
     code: string,
     message: string,
-    loc: TemplateLocation | null,
+    loc: AndesTemplateLocation | null,
     path?: string,
   ) => {
     issues.push({
@@ -795,7 +808,7 @@ export function validateTemplate(
     });
   };
 
-  for (const name of TEMPLATE_RESERVED_NAMESPACES) {
+  for (const name of ANDES_TEMPLATE_RESERVED_NAMESPACES) {
     if (Object.prototype.hasOwnProperty.call(schema, name)) {
       add(
         'warning',
@@ -806,17 +819,19 @@ export function validateTemplate(
       );
     }
   }
-  const full: TemplateSchema = {
+  const full: AndesTemplateSchema = {
     ...schema,
-    ...BRAND_VARIABLES_SCHEMA,
-    ...SYSTEM_VARIABLES_SCHEMA,
+    ...ANDES_BRAND_VARIABLES_SCHEMA,
+    ...ANDES_SYSTEM_VARIABLES_SCHEMA,
   };
 
   for (const usage of usages) {
     const hit = lookupSchema(full, usage.segments);
     if (hit.failure) {
       const { index, reason } = hit.failure;
-      const prefix = templatePathFromSegments(usage.segments.slice(0, index));
+      const prefix = andesTemplatePathFromSegments(
+        usage.segments.slice(0, index),
+      );
       const step = usage.segments[index] ?? '';
       if (reason === 'unknown') {
         add(
@@ -880,7 +895,7 @@ export function validateTemplate(
     if (usage.formatters.length) {
       const formatter = formatters[usage.formatters[0] ?? ''];
       const input = formatter
-        ? templateFormatterDefinition(formatter).input
+        ? andesTemplateFormatterDefinition(formatter).input
         : undefined;
       if (input && !accepts(input, declared)) {
         add(
@@ -904,7 +919,7 @@ export function validateTemplate(
   }
 
   // Formatters, their arguments, branches and partials.
-  const visitExpression = (expression: TemplateExpression) => {
+  const visitExpression = (expression: AndesTemplateExpression) => {
     for (const pipe of pipesIn(expression)) {
       const formatter = Object.prototype.hasOwnProperty.call(
         formatters,
@@ -921,7 +936,8 @@ export function validateTemplate(
         );
         continue;
       }
-      const { minArgs = 0, maxArgs } = templateFormatterDefinition(formatter);
+      const { minArgs = 0, maxArgs } =
+        andesTemplateFormatterDefinition(formatter);
       if (
         pipe.args.length < minArgs ||
         (maxArgs !== undefined && pipe.args.length > maxArgs)
@@ -941,7 +957,7 @@ export function validateTemplate(
       }
     }
   };
-  const visit = (nodes: readonly TemplateNode[]) => {
+  const visit = (nodes: readonly AndesTemplateNode[]) => {
     for (const node of nodes) {
       switch (node.type) {
         case 'output':
@@ -965,7 +981,7 @@ export function validateTemplate(
           let settled = false;
           node.branches.forEach((branch, index) => {
             visitExpression(branch.condition);
-            const printed = printTemplateExpression(branch.condition);
+            const printed = andesPrintTemplateExpression(branch.condition);
             const constant = isConstant(branch.condition);
             if (settled) {
               add(
@@ -1051,7 +1067,7 @@ export function validateTemplate(
       if (
         variable.required &&
         !used.has(name) &&
-        !TEMPLATE_RESERVED_NAMESPACES.includes(name)
+        !ANDES_TEMPLATE_RESERVED_NAMESPACES.includes(name)
       ) {
         add(
           'info',
@@ -1064,7 +1080,7 @@ export function validateTemplate(
     }
   }
 
-  const order: Record<TemplateIssueSeverity, number> = {
+  const order: Record<AndesTemplateSourceIssueSeverity, number> = {
     error: 0,
     warning: 1,
     info: 2,
@@ -1077,7 +1093,7 @@ export function validateTemplate(
 
 /* -------------------------------------------------------------------------------- sample data */
 
-export interface TemplateSampleOptions {
+export interface AndesTemplateSampleOptions {
   /** Items in each sample list. Default 2. */
   listLength?: number | undefined;
   /** Add `brand` and `system`. Default true. */
@@ -1111,10 +1127,10 @@ function clone(value: unknown): unknown {
 }
 
 function sampleValue(
-  variable: TemplateVariableSchema,
+  variable: AndesTemplateVariableSchema,
   name: string,
   position: number,
-  options: TemplateSampleOptions,
+  options: AndesTemplateSampleOptions,
   depth: number,
 ): unknown {
   if (variable.example !== undefined) {
@@ -1206,25 +1222,28 @@ function sampleValue(
  * for its type and name (names, emails, prices, dates, a placeholder image), plus `brand` and
  * `system` unless turned off.
  */
-export function sampleDataFromSchema(
-  schema: TemplateSchema,
-  options: TemplateSampleOptions = {},
+export function andesSampleDataFromSchema(
+  schema: AndesTemplateSchema,
+  options: AndesTemplateSampleOptions = {},
 ): Record<string, unknown> {
   const data: Record<string, unknown> = {};
   for (const [name, variable] of Object.entries(schema)) {
-    if (name !== '__proto__' && !TEMPLATE_RESERVED_NAMESPACES.includes(name)) {
+    if (
+      name !== '__proto__' &&
+      !ANDES_TEMPLATE_RESERVED_NAMESPACES.includes(name)
+    ) {
       data[name] = sampleValue(variable, name, 0, options, 0);
     }
   }
   if (options.includeReserved !== false) {
-    data['brand'] = resolveBrand(
+    data['brand'] = andesResolveBrand(
       options.brand ?? {
         name: 'Andes Coffee',
         logoUrl: PLACEHOLDER_IMAGE,
         address: 'Av. Larco 345, Miraflores, Lima',
       },
     );
-    data['system'] = systemVariables({
+    data['system'] = andesSystemVariables({
       now: options.now ?? '2026-03-14T15:30:00Z',
       unsubscribeUrl: 'https://example.com/unsubscribe',
       preferencesUrl: 'https://example.com/preferences',

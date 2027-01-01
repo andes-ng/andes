@@ -1,52 +1,59 @@
 import type {
-  TemplateAst,
-  TemplateExpression,
-  TemplateIssue,
-  TemplateLocation,
-  TemplateNode,
-  TemplatePathExpression,
+  AndesTemplateAst,
+  AndesTemplateExpression,
+  AndesTemplateSourceIssue,
+  AndesTemplateLocation,
+  AndesTemplateNode,
+  AndesTemplatePathExpression,
 } from './template-ast';
-import { TemplateLimitError, TemplateRenderError } from './template-errors';
 import {
-  cleanPlainText,
-  escapeAttribute,
-  escapeHtml,
-  escapeMarkdown,
-  isSafeCssValue,
-  isSafeImageUrl,
-  isSafeUrl,
-  TEMPLATE_BLOCKED_URL,
-  TEMPLATE_URL_ATTRIBUTES,
-  TemplateHtmlTracker,
-  TemplateSafeHtml,
-  type TemplateEscapeMode,
-  type TemplateImagePolicy,
-  type TemplateUrlPolicy,
+  AndesTemplateLimitError,
+  AndesTemplateRenderError,
+} from './template-errors';
+import {
+  andesCleanPlainText,
+  andesEscapeAttribute,
+  andesEscapeHtml,
+  andesEscapeMarkdown,
+  andesIsSafeCssValue,
+  andesIsSafeImageUrl,
+  andesIsSafeUrl,
+  ANDES_TEMPLATE_BLOCKED_URL,
+  ANDES_TEMPLATE_URL_ATTRIBUTES,
+  AndesTemplateHtmlTracker,
+  AndesTemplateSafeHtml,
+  type AndesTemplateEscapeMode,
+  type AndesTemplateImagePolicy,
+  type AndesTemplateUrlPolicy,
 } from './template-escape';
 import {
-  TEMPLATE_FORMATTERS,
-  templateFormatterDefinition,
-  templateValueToString,
-  type TemplateFormatterContext,
-  type TemplateFormatterRegistry,
+  ANDES_TEMPLATE_BUILTIN_FORMATTERS,
+  andesTemplateFormatterDefinition,
+  andesTemplateValueToString,
+  type AndesTemplateFormatterContext,
+  type AndesTemplateFormatterRegistry,
 } from './template-formatters';
-import { parseTemplate, TEMPLATE_FORBIDDEN_KEYS } from './template-parser';
-import { printTemplate, printTemplatePath } from './template-printer';
+import {
+  andesParseTemplate,
+  ANDES_TEMPLATE_FORBIDDEN_KEYS,
+} from './template-parser';
+import { andesPrintTemplate, andesPrintTemplatePath } from './template-printer';
 import { present } from './present';
 
 /** What a render writes for a variable the data does not have. */
-export type TemplateMissingPolicy = 'error' | 'empty' | 'keep' | 'placeholder';
+export type AndesTemplateMissingPolicy =
+  'error' | 'empty' | 'keep' | 'placeholder';
 
-export interface TemplateRenderOptions {
+export interface AndesTemplateEngineRenderOptions {
   /**
    * How values are escaped. `html` (the default) escapes each value for where it lands in the
    * markup: text, an attribute, a URL, a style; `attr` and `url` escape everything for one
    * attribute or URL part; `text` writes plain text (control characters removed); `markdown`
    * escapes Markdown; `none` writes values as they are.
    */
-  escape?: TemplateEscapeMode | undefined;
+  escape?: AndesTemplateEscapeMode | undefined;
   /** `empty` (default) writes nothing; `keep` writes the tag back; `placeholder` writes `[path]`; `error` throws. */
-  missing?: TemplateMissingPolicy | undefined;
+  missing?: AndesTemplateMissingPolicy | undefined;
   /** The text `placeholder` writes for a missing variable. Default: `[path]`. */
   placeholder?: ((path: string) => string) | undefined;
   /** BCP 47 locale for the formatters. Default `en`. */
@@ -58,15 +65,15 @@ export interface TemplateRenderOptions {
   /** "Now" for `relativeTime`. Default: the moment of the render. */
   now?: Date | string | number | undefined;
   /** Formatters to add to (or replace in) the built-in set. */
-  formatters?: TemplateFormatterRegistry | undefined;
+  formatters?: AndesTemplateFormatterRegistry | undefined;
   /** Templates `{{> name}}` can include, as source or parsed. */
-  partials?: Readonly<Record<string, string | TemplateAst>> | undefined;
+  partials?: Readonly<Record<string, string | AndesTemplateAst>> | undefined;
   /** Write `{{{ raw }}}` values unescaped (default). Off: they are escaped like any value. */
   allowRaw?: boolean | undefined;
   /** Which links are allowed in `href` and other URL attributes. */
-  urlPolicy?: TemplateUrlPolicy | undefined;
+  urlPolicy?: AndesTemplateUrlPolicy | undefined;
   /** Which images are allowed in `src`. */
-  imagePolicy?: TemplateImagePolicy | undefined;
+  imagePolicy?: AndesTemplateImagePolicy | undefined;
   /** Loop iterations allowed in one render. Default 10 000. */
   maxIterations?: number | undefined;
   /** Characters a render may write. Default 1 000 000. */
@@ -75,12 +82,12 @@ export interface TemplateRenderOptions {
   maxDepth?: number | undefined;
 }
 
-export interface TemplateRenderResult {
+export interface AndesTemplateEngineRenderResult {
   output: string;
   /** The variables the data did not have, as written in the template, in order of first use. */
   missing: string[];
   /** Values refused or replaced for safety (a `javascript:` link, a value inside a script). */
-  warnings: TemplateIssue[];
+  warnings: AndesTemplateSourceIssue[];
 }
 
 interface Frame {
@@ -103,14 +110,14 @@ const has = (value: object, key: string) =>
   Object.prototype.hasOwnProperty.call(value, key);
 
 /** Reads `key` of `value` the safe way: own properties only, never the prototype chain. */
-export function readTemplateProperty(
+export function andesReadTemplateProperty(
   value: unknown,
   key: string | number,
 ): unknown {
   if (value === null || value === undefined) {
     return undefined;
   }
-  if (typeof key === 'string' && TEMPLATE_FORBIDDEN_KEYS.includes(key)) {
+  if (typeof key === 'string' && ANDES_TEMPLATE_FORBIDDEN_KEYS.includes(key)) {
     return undefined;
   }
   if (typeof value === 'string') {
@@ -139,11 +146,11 @@ export function readTemplateProperty(
 }
 
 /** `[]`, `''`, `0`, `false`, `null` and `undefined` are false; everything else is true. */
-export function isTemplateTruthy(value: unknown): boolean {
+export function andesIsTemplateTruthy(value: unknown): boolean {
   if (Array.isArray(value)) {
     return value.length > 0;
   }
-  if (value instanceof TemplateSafeHtml) {
+  if (value instanceof AndesTemplateSafeHtml) {
     return value.html !== '';
   }
   return Boolean(value);
@@ -210,16 +217,16 @@ function compare(
 }
 
 /** The path a missing-variable report names: `user.name`, `items[0].price`. */
-function pathName(path: TemplatePathExpression): string {
-  return printTemplatePath({
+function pathName(path: AndesTemplatePathExpression): string {
+  return andesPrintTemplatePath({
     ...path,
     segments: path.segments.map((s) => ({ ...s, optional: false })),
   });
 }
 
 function firstPath(
-  expression: TemplateExpression,
-): TemplatePathExpression | null {
+  expression: AndesTemplateExpression,
+): AndesTemplatePathExpression | null {
   switch (expression.type) {
     case 'path':
       return expression;
@@ -240,25 +247,28 @@ class Renderer {
   private iterations = 0;
   private depth = 0;
   private frames: Frame[] = [];
-  private readonly tracker: TemplateHtmlTracker | null;
-  private readonly formatters: TemplateFormatterRegistry;
-  private readonly context: TemplateFormatterContext;
-  private readonly partials = new Map<string, TemplateAst>();
+  private readonly tracker: AndesTemplateHtmlTracker | null;
+  private readonly formatters: AndesTemplateFormatterRegistry;
+  private readonly context: AndesTemplateFormatterContext;
+  private readonly partials = new Map<string, AndesTemplateAst>();
   private readonly missingPaths: string[] = [];
-  readonly warnings: TemplateIssue[] = [];
+  readonly warnings: AndesTemplateSourceIssue[] = [];
   private source = '';
-  private readonly mode: TemplateEscapeMode;
+  private readonly mode: AndesTemplateEscapeMode;
   private readonly maxIterations: number;
   private readonly maxOutputSize: number;
   private readonly maxDepth: number;
 
   constructor(
     private readonly root: unknown,
-    private readonly options: TemplateRenderOptions,
+    private readonly options: AndesTemplateEngineRenderOptions,
   ) {
     this.mode = options.escape ?? 'html';
-    this.tracker = this.mode === 'html' ? new TemplateHtmlTracker() : null;
-    this.formatters = { ...TEMPLATE_FORMATTERS, ...options.formatters };
+    this.tracker = this.mode === 'html' ? new AndesTemplateHtmlTracker() : null;
+    this.formatters = {
+      ...ANDES_TEMPLATE_BUILTIN_FORMATTERS,
+      ...options.formatters,
+    };
     const now = options.now === undefined ? new Date() : new Date(options.now);
     this.context = {
       locale: options.locale ?? 'en',
@@ -279,18 +289,18 @@ class Renderer {
     return this.parts.join('');
   }
 
-  run(ast: TemplateAst): void {
+  run(ast: AndesTemplateAst): void {
     this.source = ast.source;
     this.nodes(ast.body);
   }
 
-  private write(text: string, location: TemplateLocation | null): void {
+  private write(text: string, location: AndesTemplateLocation | null): void {
     if (!text) {
       return;
     }
     this.size += text.length;
     if (this.size > this.maxOutputSize) {
-      throw new TemplateLimitError(
+      throw new AndesTemplateLimitError(
         'maxOutputSize',
         this.maxOutputSize,
         location?.start ?? null,
@@ -302,7 +312,7 @@ class Renderer {
   private warn(
     code: string,
     message: string,
-    location: TemplateLocation,
+    location: AndesTemplateLocation,
     path?: string,
   ): void {
     if (this.warnings.length < 200) {
@@ -317,22 +327,26 @@ class Renderer {
     }
   }
 
-  private enter(location: TemplateLocation): void {
+  private enter(location: AndesTemplateLocation): void {
     this.depth++;
     if (this.depth > this.maxDepth) {
-      throw new TemplateLimitError('maxDepth', this.maxDepth, location.start);
+      throw new AndesTemplateLimitError(
+        'maxDepth',
+        this.maxDepth,
+        location.start,
+      );
     }
   }
 
-  private nodes(nodes: readonly TemplateNode[]): void {
+  private nodes(nodes: readonly AndesTemplateNode[]): void {
     for (const node of nodes) {
       this.node(node);
     }
   }
 
   private block(
-    nodes: readonly TemplateNode[],
-    location: TemplateLocation,
+    nodes: readonly AndesTemplateNode[],
+    location: AndesTemplateLocation,
     frame?: Frame,
   ): void {
     this.enter(location);
@@ -346,7 +360,7 @@ class Renderer {
     this.depth--;
   }
 
-  private node(node: TemplateNode): void {
+  private node(node: AndesTemplateNode): void {
     switch (node.type) {
       case 'text':
         this.write(node.value, node.loc);
@@ -359,7 +373,7 @@ class Renderer {
         return;
       case 'if': {
         for (const branch of node.branches) {
-          const truthy = isTemplateTruthy(this.evaluate(branch.condition));
+          const truthy = andesIsTemplateTruthy(this.evaluate(branch.condition));
           if (node.unless ? !truthy : truthy) {
             this.block(branch.body, node.loc);
             return;
@@ -375,7 +389,7 @@ class Renderer {
         return;
       case 'with': {
         const value = this.evaluate(node.value);
-        if (!isTemplateTruthy(value)) {
+        if (!andesIsTemplateTruthy(value)) {
           if (node.alternate) {
             this.block(node.alternate.body, node.loc);
           }
@@ -399,7 +413,7 @@ class Renderer {
     }
   }
 
-  private each(node: Extract<TemplateNode, { type: 'each' }>): void {
+  private each(node: Extract<AndesTemplateNode, { type: 'each' }>): void {
     const iterable = this.evaluate(node.iterable);
     let entries: [string | number, unknown][] = [];
     if (Array.isArray(iterable)) {
@@ -415,7 +429,7 @@ class Renderer {
       !(iterable instanceof Date)
     ) {
       entries = Object.keys(iterable)
-        .filter((key) => !TEMPLATE_FORBIDDEN_KEYS.includes(key))
+        .filter((key) => !ANDES_TEMPLATE_FORBIDDEN_KEYS.includes(key))
         .map((key) => [key, (iterable as Record<string, unknown>)[key]]);
     }
     if (!entries.length) {
@@ -428,7 +442,7 @@ class Renderer {
     entries.forEach(([key, value], position) => {
       this.iterations++;
       if (this.iterations > this.maxIterations) {
-        throw new TemplateLimitError(
+        throw new AndesTemplateLimitError(
           'maxIterations',
           this.maxIterations,
           node.loc.start,
@@ -455,13 +469,13 @@ class Renderer {
 
   private partial(
     name: string,
-    contextExpression: TemplateExpression | null,
-    location: TemplateLocation,
+    contextExpression: AndesTemplateExpression | null,
+    location: AndesTemplateLocation,
   ): void {
     const partials = this.options.partials ?? {};
     const entry = has(partials, name) ? partials[name] : undefined;
     if (entry === undefined) {
-      throw new TemplateRenderError(
+      throw new AndesTemplateRenderError(
         'unknown-partial',
         `Unknown partial "${name}"`,
         location.start,
@@ -469,7 +483,7 @@ class Renderer {
     }
     let ast = this.partials.get(name);
     if (!ast) {
-      ast = typeof entry === 'string' ? parseTemplate(entry) : entry;
+      ast = typeof entry === 'string' ? andesParseTemplate(entry) : entry;
       this.partials.set(name, ast);
     }
     const frame: Frame | undefined = contextExpression
@@ -497,7 +511,7 @@ class Renderer {
 
   /* ----------------------------------------------------------------------------- expressions */
 
-  private lookup(path: TemplatePathExpression): unknown {
+  private lookup(path: AndesTemplatePathExpression): unknown {
     const { root } = path;
     let value: unknown;
     if (root === 'this') {
@@ -538,7 +552,7 @@ class Renderer {
           frame.context &&
           typeof frame.context === 'object'
         ) {
-          const inner = readTemplateProperty(frame.context, root);
+          const inner = andesReadTemplateProperty(frame.context, root);
           if (inner !== undefined) {
             value = inner;
             found = true;
@@ -546,11 +560,11 @@ class Renderer {
         }
       }
       if (!found) {
-        value = readTemplateProperty(this.root, root);
+        value = andesReadTemplateProperty(this.root, root);
       }
     }
     for (const segment of path.segments) {
-      value = readTemplateProperty(value, segment.key);
+      value = andesReadTemplateProperty(value, segment.key);
       if (value === undefined) {
         return undefined;
       }
@@ -558,24 +572,24 @@ class Renderer {
     return value;
   }
 
-  evaluate(expression: TemplateExpression): unknown {
+  evaluate(expression: AndesTemplateExpression): unknown {
     switch (expression.type) {
       case 'literal':
         return expression.value;
       case 'path':
         return this.lookup(expression);
       case 'not':
-        return !isTemplateTruthy(this.evaluate(expression.argument));
+        return !andesIsTemplateTruthy(this.evaluate(expression.argument));
       case 'binary': {
         const { operator } = expression;
         const left = this.evaluate(expression.left);
         if (operator === '&&') {
-          return isTemplateTruthy(left)
+          return andesIsTemplateTruthy(left)
             ? this.evaluate(expression.right)
             : left;
         }
         if (operator === '||') {
-          return isTemplateTruthy(left)
+          return andesIsTemplateTruthy(left)
             ? left
             : this.evaluate(expression.right);
         }
@@ -592,21 +606,21 @@ class Renderer {
   }
 
   private pipe(
-    expression: Extract<TemplateExpression, { type: 'pipe' }>,
+    expression: Extract<AndesTemplateExpression, { type: 'pipe' }>,
     input: unknown,
   ): unknown {
     const formatter = has(this.formatters, expression.formatter)
       ? this.formatters[expression.formatter]
       : undefined;
     if (!formatter) {
-      throw new TemplateRenderError(
+      throw new AndesTemplateRenderError(
         'unknown-formatter',
         `Unknown formatter "${expression.formatter}"`,
         expression.loc.start,
       );
     }
     const args = expression.args.map((arg) => this.evaluate(arg));
-    return templateFormatterDefinition(formatter).format(
+    return andesTemplateFormatterDefinition(formatter).format(
       input,
       args,
       this.context,
@@ -616,11 +630,11 @@ class Renderer {
   /* ---------------------------------------------------------------------------------- output */
 
   private outputNode(
-    expression: TemplateExpression,
+    expression: AndesTemplateExpression,
     raw: boolean,
-    location: TemplateLocation,
+    location: AndesTemplateLocation,
   ): void {
-    const chain: Extract<TemplateExpression, { type: 'pipe' }>[] = [];
+    const chain: Extract<AndesTemplateExpression, { type: 'pipe' }>[] = [];
     let base = expression;
     while (base.type === 'pipe') {
       chain.unshift(base);
@@ -636,7 +650,7 @@ class Renderer {
     ) {
       const name = path
         ? pathName(path)
-        : printTemplate([
+        : andesPrintTemplate([
             {
               type: 'output',
               expression: base,
@@ -650,7 +664,7 @@ class Renderer {
       }
       const policy = this.options.missing ?? 'empty';
       if (policy === 'error') {
-        throw new TemplateRenderError(
+        throw new AndesTemplateRenderError(
           'missing-variable',
           `Missing variable "${name}"`,
           location.start,
@@ -687,29 +701,29 @@ class Renderer {
   private emit(
     value: unknown,
     raw: boolean,
-    location: TemplateLocation,
+    location: AndesTemplateLocation,
     path?: string,
   ): void {
     if (value === undefined || value === null) {
       return;
     }
-    const safe = value instanceof TemplateSafeHtml;
-    const text = templateValueToString(value);
+    const safe = value instanceof AndesTemplateSafeHtml;
+    const text = andesTemplateValueToString(value);
     switch (this.mode) {
       case 'none':
         this.write(text, location);
         return;
       case 'text':
-        this.write(raw ? text : cleanPlainText(text), location);
+        this.write(raw ? text : andesCleanPlainText(text), location);
         return;
       case 'markdown':
-        this.write(raw || safe ? text : escapeMarkdown(text), location);
+        this.write(raw || safe ? text : andesEscapeMarkdown(text), location);
         return;
       case 'url':
         this.write(raw ? text : encodeURIComponent(text), location);
         return;
       case 'attr':
-        this.write(raw ? text : escapeAttribute(text), location);
+        this.write(raw ? text : andesEscapeAttribute(text), location);
         return;
       case 'html':
         this.emitHtml(text, raw, safe, location, path);
@@ -721,10 +735,10 @@ class Renderer {
     text: string,
     raw: boolean,
     safe: boolean,
-    location: TemplateLocation,
+    location: AndesTemplateLocation,
     path?: string,
   ): void {
-    const tracker = this.tracker as TemplateHtmlTracker;
+    const tracker = this.tracker as AndesTemplateHtmlTracker;
     const context = tracker.context;
     const refuse = (code: string, message: string) => {
       this.warn(code, message, location, path);
@@ -741,13 +755,13 @@ class Renderer {
       case 'text':
       case 'rcdata':
       case 'comment':
-        this.write(escapeHtml(text), location);
+        this.write(andesEscapeHtml(text), location);
         return;
       case 'script':
         refuse('unsafe-context', 'A value inside a <script> was left out');
         return;
       case 'style':
-        if (isSafeCssValue(text)) {
+        if (andesIsSafeCssValue(text)) {
           this.write(text, location);
         } else {
           refuse(
@@ -791,27 +805,27 @@ class Renderer {
           return;
         }
         if (name === 'style') {
-          if (!isSafeCssValue(value)) {
+          if (!andesIsSafeCssValue(value)) {
             refuse(
               'unsafe-css',
               'A style value with characters that could add declarations was left out',
             );
             return;
           }
-        } else if (TEMPLATE_URL_ATTRIBUTES.includes(name)) {
+        } else if (ANDES_TEMPLATE_URL_ATTRIBUTES.includes(name)) {
           const image =
             IMAGE_ATTRIBUTES.includes(name) &&
             (name !== 'src' || IMAGE_TAGS.includes(context.tag));
           if (context.atStart) {
             const allowed = image
-              ? isSafeImageUrl(value, this.options.imagePolicy)
-              : isSafeUrl(value, this.options.urlPolicy);
+              ? andesIsSafeImageUrl(value, this.options.imagePolicy)
+              : andesIsSafeUrl(value, this.options.urlPolicy);
             if (!allowed && value.trim() !== '') {
               refuse(
                 image ? 'blocked-image' : 'blocked-url',
                 `${image ? 'An image' : 'A link'} with a URL the policy does not allow was replaced`,
               );
-              value = TEMPLATE_BLOCKED_URL;
+              value = ANDES_TEMPLATE_BLOCKED_URL;
             }
           } else if (!tracker.attributeValueHasUrlStart()) {
             // The scheme is not settled yet: encode, so data cannot finish writing one.
@@ -819,23 +833,23 @@ class Renderer {
           }
         }
         tracker.wroteValue(value);
-        this.write(escapeAttribute(value, quoted), location);
+        this.write(andesEscapeAttribute(value, quoted), location);
         return;
       }
     }
   }
 }
 
-function toAst(template: string | TemplateAst): TemplateAst {
-  return typeof template === 'string' ? parseTemplate(template) : template;
+function toAst(template: string | AndesTemplateAst): AndesTemplateAst {
+  return typeof template === 'string' ? andesParseTemplate(template) : template;
 }
 
 /** Renders a template and reports the missing variables and the values refused for safety. */
-export function renderTemplateDetailed(
-  template: string | TemplateAst,
+export function andesRenderTemplateDetailed(
+  template: string | AndesTemplateAst,
   data: unknown,
-  options: TemplateRenderOptions = {},
-): TemplateRenderResult {
+  options: AndesTemplateEngineRenderOptions = {},
+): AndesTemplateEngineRenderResult {
   const ast = toAst(template);
   const root = data !== null && typeof data === 'object' ? data : {};
   const renderer = new Renderer(root, options);
@@ -848,14 +862,14 @@ export function renderTemplateDetailed(
 }
 
 /**
- * Renders a template (source or parsed) with data. Throws a `TemplateSyntaxError` for a template
- * that does not parse, and a `TemplateRenderError` for an unknown formatter or partial, a missing
+ * Renders a template (source or parsed) with data. Throws an `AndesTemplateSyntaxError` for a template
+ * that does not parse, and an `AndesTemplateRenderError` for an unknown formatter or partial, a missing
  * variable under `missing: 'error'`, or a limit reached.
  */
-export function renderTemplate(
-  template: string | TemplateAst,
+export function andesRenderTemplate(
+  template: string | AndesTemplateAst,
   data: unknown,
-  options: TemplateRenderOptions = {},
+  options: AndesTemplateEngineRenderOptions = {},
 ): string {
-  return renderTemplateDetailed(template, data, options).output;
+  return andesRenderTemplateDetailed(template, data, options).output;
 }

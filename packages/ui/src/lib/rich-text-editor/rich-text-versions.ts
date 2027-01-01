@@ -32,7 +32,7 @@ import {
   AndesSheetTitle,
 } from '../sheet';
 import { AndesSpinner } from '../spinner';
-import { diffTemplateLines } from '../template-engine';
+import { andesDiffTemplateLines } from '../template-engine';
 import {
   ANDES_RICH_TEXT_HOST,
   AndesRichTextVersion,
@@ -136,7 +136,7 @@ export class AndesRichTextVersions {
   protected readonly changes = computed(() => {
     const version = this.current();
     return version
-      ? diffTemplateLines(
+      ? andesDiffTemplateLines(
           this.editor.versionText(version),
           this.editor.currentText(),
         )

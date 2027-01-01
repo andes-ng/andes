@@ -28,6 +28,16 @@ This gets identity without coupling a component to a specific screen. Changing a
 
 Token names are public API under semantic versioning, so they are defined alongside the components that use them rather than guessed ahead of them.
 
+## Template vocabulary
+
+The template engine works on source text and the editor works on a variable catalogue and blocks. Where both have a word for something, the engine's name says which one it is:
+
+- **Source issue** (`AndesTemplateSourceIssue`): a problem in the template text, with its span. An **issue** (`AndesTemplateIssue`) is the editor's finding on a block.
+- **Extracted variable** (`AndesTemplateExtractedVariable`): a variable the engine reads out of a template. A **variable** (`AndesTemplateVariable`) is an entry of the editor's catalogue.
+- **Schema type** (`AndesTemplateSchemaType`): the type of a value in a template schema. A **variable type** (`AndesTemplateVariableType`) is what the catalogue offers, and also has `currency` and `email`.
+- **Formatter entry** (`AndesTemplateFormatterEntry`): what the engine's registry runs. A **formatter** (`AndesTemplateFormatter`) is a choice the editor offers.
+- **Engine render options** (`AndesTemplateEngineRenderOptions`): the options of the library's engine. **Render options** (`AndesTemplateRenderOptions`) are those of any renderer plugged into the editor.
+
 ## `clsx`, and why there's no Tailwind CSS or `tw-animate-css`
 
 - **`clsx`** is a small utility for conditionally building CSS class strings. `AndesButton` uses it directly to compose its variant/size/state classes.

@@ -3,18 +3,18 @@ import { present } from './present'; /*
  * text converter for email alternatives, a style inliner and an attribute rewriter.
  */
 
-export interface TemplateHtmlAttribute {
+export interface AndesTemplateHtmlAttribute {
   name: string;
   value: string | null;
   quote: '"' | "'" | '';
 }
 
-export interface TemplateHtmlTag {
+export interface AndesTemplateHtmlTag {
   /** Lower-case tag name. */
   name: string;
   closing: boolean;
   selfClosing: boolean;
-  attributes: TemplateHtmlAttribute[];
+  attributes: AndesTemplateHtmlAttribute[];
   start: number;
   /** Offset just after `>`. */
   end: number;
@@ -36,10 +36,10 @@ const isLetter = (ch: string | undefined) =>
   ch !== undefined && ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z'));
 
 /** Reads the tag that starts at `start` (a `<`), or `null` when it is not a tag. */
-export function scanHtmlTag(
+export function andesScanHtmlTag(
   html: string,
   start: number,
-): TemplateHtmlTag | null {
+): AndesTemplateHtmlTag | null {
   let i = start + 1;
   const closing = html[i] === '/';
   if (closing) {
@@ -58,7 +58,7 @@ export function scanHtmlTag(
     name += html[i];
     i++;
   }
-  const attributes: TemplateHtmlAttribute[] = [];
+  const attributes: AndesTemplateHtmlAttribute[] = [];
   let selfClosing = false;
   while (i < html.length) {
     while (isSpace(html[i])) {
@@ -127,7 +127,7 @@ export function scanHtmlTag(
 }
 
 /** Writes a tag back from its parts. */
-export function printHtmlTag(tag: TemplateHtmlTag): string {
+export function printHtmlTag(tag: AndesTemplateHtmlTag): string {
   if (tag.closing) {
     return `</${tag.name}>`;
   }
@@ -142,14 +142,14 @@ export function printHtmlTag(tag: TemplateHtmlTag): string {
 }
 
 export function getHtmlAttribute(
-  tag: TemplateHtmlTag,
+  tag: AndesTemplateHtmlTag,
   name: string,
 ): string | null {
   return tag.attributes.find((attr) => attr.name === name)?.value ?? null;
 }
 
 export function setHtmlAttribute(
-  tag: TemplateHtmlTag,
+  tag: AndesTemplateHtmlTag,
   name: string,
   value: string,
 ): void {
@@ -165,9 +165,9 @@ export function setHtmlAttribute(
  * Calls `rewrite` for every opening tag; what it returns replaces the tag (`undefined` keeps it).
  * Comments, and the content of `script` and `style`, are copied untouched.
  */
-export function rewriteHtmlTags(
+export function andesRewriteHtmlTags(
   html: string,
-  rewrite: (tag: TemplateHtmlTag) => string | undefined,
+  rewrite: (tag: AndesTemplateHtmlTag) => string | undefined,
 ): string {
   let out = '';
   let i = 0;
@@ -185,7 +185,7 @@ export function rewriteHtmlTags(
       i = stop;
       continue;
     }
-    const tag = scanHtmlTag(html, lt);
+    const tag = andesScanHtmlTag(html, lt);
     if (!tag) {
       out += '<';
       i = lt + 1;
@@ -232,7 +232,7 @@ const NAMED_ENTITIES: Record<string, string> = {
 };
 
 /** Decodes the named entities above and every numeric one. */
-export function decodeHtmlEntities(text: string): string {
+export function andesDecodeHtmlEntities(text: string): string {
   let out = '';
   let i = 0;
   while (i < text.length) {
@@ -278,7 +278,7 @@ export function decodeHtmlEntities(text: string): string {
 
 /* -------------------------------------------------------------------------------- HTML to text */
 
-export interface TemplateHtmlToTextOptions {
+export interface AndesTemplateHtmlToTextOptions {
   /** Write a link as `text (url)`. Default true. */
   linkUrls?: boolean | undefined;
   /** Write images as their `alt` text in brackets. Default true. */
@@ -351,7 +351,7 @@ const VOID_TAGS = new Set([
   'wbr',
 ]);
 
-function isHidden(tag: TemplateHtmlTag): boolean {
+function isHidden(tag: AndesTemplateHtmlTag): boolean {
   if (tag.attributes.some((attr) => attr.name === 'hidden')) {
     return true;
   }
@@ -370,9 +370,9 @@ function isHidden(tag: TemplateHtmlTag): boolean {
  * headings on their own lines, list items with a dash or a number, table cells spaced on one line,
  * links as `text (url)`, images as their alt text, and hidden or script content left out.
  */
-export function htmlToText(
+export function andesHtmlToText(
   html: string,
-  options: TemplateHtmlToTextOptions = {},
+  options: AndesTemplateHtmlToTextOptions = {},
 ): string {
   const linkUrls = options.linkUrls !== false;
   const imageAlt = options.imageAlt !== false;
@@ -389,7 +389,7 @@ export function htmlToText(
     if (!pending) {
       return;
     }
-    let textValue = decodeHtmlEntities(pending);
+    let textValue = andesDecodeHtmlEntities(pending);
     if (!pre) {
       let collapsed = '';
       let space = false;
@@ -458,7 +458,7 @@ export function htmlToText(
       i = end < 0 ? html.length : end + 1;
       continue;
     }
-    const tag = scanHtmlTag(html, lt);
+    const tag = andesScanHtmlTag(html, lt);
     if (!tag) {
       if (!skipDepth) {
         pending += '<';
@@ -595,7 +595,7 @@ export function htmlToText(
 /* ----------------------------------------------------------------------------- style inlining */
 
 /** CSS declarations by selector: `tag`, `.class` or `tag.class`. */
-export type TemplateStyleMap = Readonly<
+export type AndesTemplateStyleMap = Readonly<
   Record<string, string | Readonly<Record<string, string>>>
 >;
 
@@ -612,7 +612,7 @@ function declarations(
 
 function matches(
   selector: string,
-  tag: TemplateHtmlTag,
+  tag: AndesTemplateHtmlTag,
   classes: readonly string[],
 ): boolean {
   const dot = selector.indexOf('.');
@@ -630,14 +630,17 @@ function matches(
  * Writes the style map into `style` attributes, which is what email clients read: map rules
  * first (tag rules, then class rules), then the element's own `style`, which wins.
  */
-export function inlineStyles(html: string, styles: TemplateStyleMap): string {
+export function andesInlineStyles(
+  html: string,
+  styles: AndesTemplateStyleMap,
+): string {
   const selectors = Object.keys(styles).sort(
     (a, b) => Number(a.includes('.')) - Number(b.includes('.')),
   );
   if (!selectors.length) {
     return html;
   }
-  return rewriteHtmlTags(html, (tag) => {
+  return andesRewriteHtmlTags(html, (tag) => {
     const classes = (getHtmlAttribute(tag, 'class') ?? '')
       .split(' ')
       .filter(Boolean);

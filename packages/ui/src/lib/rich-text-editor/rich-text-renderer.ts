@@ -4,20 +4,20 @@
  * The editor talks to a renderer through `AndesTemplateRenderer`, so an application can plug in
  * another engine (the one its server sends with) through the `renderer` input or the
  * `ANDES_TEMPLATE_RENDERER` token. The default, `andesTemplateEngineRenderer`, is the library's
- * own template engine (`renderTemplate`, `validateTemplate`, `extractVariables`,
- * `sampleDataFromSchema`), with the editor's variable catalogue turned into the engine's schema
+ * own template engine (`andesRenderTemplate`, `andesValidateTemplate`, `andesExtractVariables`,
+ * `andesSampleDataFromSchema`), with the editor's variable catalogue turned into the engine's schema
  * by `andesTemplateSchema`.
  */
 import { InjectionToken } from '@angular/core';
 
 import {
-  extractVariables,
-  renderTemplate,
-  sampleDataFromSchema,
-  TemplateSchema,
-  TemplateVariableSchema,
-  TemplateVariableType,
-  validateTemplate,
+  andesExtractVariables,
+  andesRenderTemplate,
+  andesSampleDataFromSchema,
+  AndesTemplateSchema,
+  AndesTemplateVariableSchema,
+  AndesTemplateSchemaType,
+  andesValidateTemplate,
 } from '../template-engine';
 import {
   AndesTemplateIssue,
@@ -69,7 +69,7 @@ export const ANDES_TEMPLATE_RENDERER =
 
 function engineType(
   type: AndesTemplateVariableType | undefined,
-): TemplateVariableType {
+): AndesTemplateSchemaType {
   switch (type) {
     case 'currency':
       return 'number';
@@ -81,10 +81,12 @@ function engineType(
   }
 }
 
-function fieldSchema(variable: AndesTemplateVariable): TemplateVariableSchema {
+function fieldSchema(
+  variable: AndesTemplateVariable,
+): AndesTemplateVariableSchema {
   const type =
     variable.children && !variable.type ? 'object' : engineType(variable.type);
-  const schema: TemplateVariableSchema = {
+  const schema: AndesTemplateVariableSchema = {
     type,
     label: variable.label,
     ...(variable.description ? { description: variable.description } : {}),
@@ -106,8 +108,8 @@ function fieldSchema(variable: AndesTemplateVariable): TemplateVariableSchema {
 function schemaOf(
   tree: readonly AndesTemplateVariable[],
   group: string,
-): TemplateSchema {
-  const out: TemplateSchema = {};
+): AndesTemplateSchema {
+  const out: AndesTemplateSchema = {};
   for (const variable of tree) {
     if (!variable.path) {
       Object.assign(out, schemaOf(variable.children ?? [], variable.label));
@@ -135,7 +137,7 @@ function schemaOf(
           ...(group ? { group } : {}),
         };
         node[key].properties ??= {};
-        node = node[key].properties as TemplateSchema;
+        node = node[key].properties as AndesTemplateSchema;
       }
     });
   }
@@ -145,21 +147,21 @@ function schemaOf(
 /** The editor's variable catalogue as the engine's schema. */
 export function andesTemplateSchema(
   tree: readonly AndesTemplateVariable[],
-): TemplateSchema {
+): AndesTemplateSchema {
   return schemaOf(tree, '');
 }
 
 /** The library's template engine behind the editor's renderer interface. */
 export const andesTemplateEngineRenderer: AndesTemplateRenderer = {
   render(source, data, options = {}) {
-    return renderTemplate(source, data, {
+    return andesRenderTemplate(source, data, {
       escape: options.escape ?? 'html',
       missing: options.missing ?? 'empty',
       ...(options.locale ? { locale: options.locale } : {}),
     });
   },
   validate(source, variables) {
-    return validateTemplate(source, andesTemplateSchema(variables)).map(
+    return andesValidateTemplate(source, andesTemplateSchema(variables)).map(
       (issue) => ({
         kind: issue.code,
         message: issue.message,
@@ -169,9 +171,9 @@ export const andesTemplateEngineRenderer: AndesTemplateRenderer = {
     );
   },
   variables(source) {
-    return extractVariables(source).map((variable) => variable.path);
+    return andesExtractVariables(source).map((variable) => variable.path);
   },
   sampleData(variables) {
-    return sampleDataFromSchema(andesTemplateSchema(variables));
+    return andesSampleDataFromSchema(andesTemplateSchema(variables));
   },
 };

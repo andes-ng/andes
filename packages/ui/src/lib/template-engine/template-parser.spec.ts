@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import type { TemplateAst, TemplateNode } from './template-ast';
-import { TemplateSyntaxError } from './template-errors';
-import { parseTemplate, parseTemplateExpression } from './template-parser';
-import { printTemplate, printTemplateExpression } from './template-printer';
+import type { AndesTemplateAst, AndesTemplateNode } from './template-ast';
+import { AndesTemplateSyntaxError } from './template-errors';
+import {
+  andesParseTemplate,
+  andesParseTemplateExpression,
+} from './template-parser';
+import {
+  andesPrintTemplate,
+  andesPrintTemplateExpression,
+} from './template-printer';
 import { present } from './present';
 
 /** The tree without positions, so two parses of equal text compare equal. */
@@ -24,14 +30,17 @@ function shape(value: unknown): unknown {
 }
 
 function errorsOf(source: string) {
-  return parseTemplate(source, { tolerant: true }).errors;
+  return andesParseTemplate(source, { tolerant: true }).errors;
 }
 
-describe('parseTemplate: nodes', () => {
+describe('andesParseTemplate: nodes', () => {
   it('reads text and an output tag', () => {
-    const ast = parseTemplate('Hi {{ user.name }}!');
+    const ast = andesParseTemplate('Hi {{ user.name }}!');
     expect(ast.body.map((n) => n.type)).toEqual(['text', 'output', 'text']);
-    const output = ast.body[1] as Extract<TemplateNode, { type: 'output' }>;
+    const output = ast.body[1] as Extract<
+      AndesTemplateNode,
+      { type: 'output' }
+    >;
     expect(output.raw).toBe(false);
     expect(output.expression).toMatchObject({
       type: 'path',
@@ -43,7 +52,7 @@ describe('parseTemplate: nodes', () => {
   });
 
   it('reads paths with indexes, quoted keys, negative indexes and optional steps', () => {
-    const expression = parseTemplateExpression(
+    const expression = andesParseTemplateExpression(
       "items[0].tags[-1]?.label['first name']",
     );
     expect(expression).toMatchObject({
@@ -60,7 +69,7 @@ describe('parseTemplate: nodes', () => {
   });
 
   it('reads formatters with arguments separated by colons or commas', () => {
-    const expression = parseTemplateExpression(
+    const expression = andesParseTemplateExpression(
       "order.total | currency:'USD' | truncate:10, '…'",
     );
     expect(expression).toMatchObject({
@@ -72,14 +81,14 @@ describe('parseTemplate: nodes', () => {
   });
 
   it('gives ?? a higher precedence than comparisons, and pipes the lowest', () => {
-    expect(printTemplateExpression(parseTemplateExpression('a ?? 0 > 5'))).toBe(
-      'a ?? 0 > 5',
-    );
-    expect(parseTemplateExpression('a ?? b | upper')).toMatchObject({
+    expect(
+      andesPrintTemplateExpression(andesParseTemplateExpression('a ?? 0 > 5')),
+    ).toBe('a ?? 0 > 5');
+    expect(andesParseTemplateExpression('a ?? b | upper')).toMatchObject({
       type: 'pipe',
       input: { type: 'binary', operator: '??' },
     });
-    expect(parseTemplateExpression('a or b and not c')).toMatchObject({
+    expect(andesParseTemplateExpression('a or b and not c')).toMatchObject({
       type: 'binary',
       operator: '||',
       word: true,
@@ -92,27 +101,29 @@ describe('parseTemplate: nodes', () => {
   });
 
   it('reads === and !== as == and !=', () => {
-    expect(parseTemplateExpression('a === 1')).toMatchObject({
+    expect(andesParseTemplateExpression('a === 1')).toMatchObject({
       operator: '==',
     });
-    expect(parseTemplateExpression("a !== 'x'")).toMatchObject({
+    expect(andesParseTemplateExpression("a !== 'x'")).toMatchObject({
       operator: '!=',
     });
   });
 
   it('reads literals: strings with escapes, numbers, negatives, booleans and null', () => {
-    expect(parseTemplateExpression("'it\\'s'")).toMatchObject({
+    expect(andesParseTemplateExpression("'it\\'s'")).toMatchObject({
       value: "it's",
     });
-    expect(parseTemplateExpression('"a\\nb"')).toMatchObject({ value: 'a\nb' });
-    expect(parseTemplateExpression('12.5')).toMatchObject({ value: 12.5 });
-    expect(parseTemplateExpression('-3')).toMatchObject({ value: -3 });
-    expect(parseTemplateExpression('true')).toMatchObject({ value: true });
-    expect(parseTemplateExpression('null')).toMatchObject({ value: null });
+    expect(andesParseTemplateExpression('"a\\nb"')).toMatchObject({
+      value: 'a\nb',
+    });
+    expect(andesParseTemplateExpression('12.5')).toMatchObject({ value: 12.5 });
+    expect(andesParseTemplateExpression('-3')).toMatchObject({ value: -3 });
+    expect(andesParseTemplateExpression('true')).toMatchObject({ value: true });
+    expect(andesParseTemplateExpression('null')).toMatchObject({ value: null });
   });
 
   it('reads if / else if / else, unless, each with names, with, partials and comments', () => {
-    const ast = parseTemplate(
+    const ast = andesParseTemplate(
       '{{#if a}}A{{else if b}}B{{else}}C{{/if}}{{#unless d}}D{{/unless}}{{#each items as item, i}}{{ item }}{{else}}none{{/each}}{{#with user as u}}{{ u.name }}{{/with}}{{> footer brand}}{{! note }}{{!-- has }} --}}',
     );
     const [ifNode, unless, each, withNode, partial, comment, dashed] = ast.body;
@@ -148,18 +159,18 @@ describe('parseTemplate: nodes', () => {
   });
 
   it('reads raw output with triple braces and with &', () => {
-    const ast = parseTemplate('{{{ html }}}{{& html }}');
+    const ast = andesParseTemplate('{{{ html }}}{{& html }}');
     expect(ast.body).toMatchObject([{ raw: true }, { raw: true }]);
   });
 
   it('keeps a string holding }} inside one tag', () => {
-    const ast = parseTemplate("{{ a | default:'}}' }}x");
+    const ast = andesParseTemplate("{{ a | default:'}}' }}x");
     expect(ast.body).toHaveLength(2);
     expect(ast.body[1]).toMatchObject({ value: 'x' });
   });
 
   it('writes \\{{ as literal braces', () => {
-    const ast = parseTemplate('Use \\{{ name }} to insert');
+    const ast = andesParseTemplate('Use \\{{ name }} to insert');
     expect(ast.body).toHaveLength(1);
     expect(ast.body[0]).toMatchObject({
       value: 'Use {{ name }} to insert',
@@ -168,9 +179,9 @@ describe('parseTemplate: nodes', () => {
   });
 });
 
-describe('parseTemplate: whitespace', () => {
+describe('andesParseTemplate: whitespace', () => {
   it('removes the lines block tags stand alone on', () => {
-    const ast = parseTemplate(
+    const ast = andesParseTemplate(
       'Items:\n  {{#each items as i}}\n  - {{ i }}\n  {{/each}}\nEnd',
     );
     const values = ast.body.flatMap((n) =>
@@ -184,21 +195,22 @@ describe('parseTemplate: whitespace', () => {
   });
 
   it('keeps the lines with options.standaloneLines off', () => {
-    const ast = parseTemplate('a\n{{#if x}}\nb\n{{/if}}\n', {
+    const ast = andesParseTemplate('a\n{{#if x}}\nb\n{{/if}}\n', {
       standaloneLines: false,
     });
     expect((ast.body[0] as { value: string }).value).toBe('a\n');
     expect(
       (
         present(
-          (ast.body[1] as Extract<TemplateNode, { type: 'if' }>).branches[0],
+          (ast.body[1] as Extract<AndesTemplateNode, { type: 'if' }>)
+            .branches[0],
         ).body[0] as { value: string }
       ).value,
     ).toBe('\nb\n');
   });
 
   it('trims around ~ and keeps the typed text in raw', () => {
-    const ast = parseTemplate('a   {{~ x ~}}   b');
+    const ast = andesParseTemplate('a   {{~ x ~}}   b');
     expect(ast.body[0]).toMatchObject({ value: 'a', raw: 'a   ' });
     expect(ast.body[2]).toMatchObject({ value: 'b', raw: '   b' });
   });
@@ -214,13 +226,13 @@ function thrownBy(run: () => unknown): unknown {
   return undefined;
 }
 
-describe('parseTemplate: errors and positions', () => {
-  it('throws a TemplateSyntaxError with the line and column', () => {
-    expect(() => parseTemplate('Hi\n  {{#if a}}x')).toThrow(
-      TemplateSyntaxError,
+describe('andesParseTemplate: errors and positions', () => {
+  it('throws an AndesTemplateSyntaxError with the line and column', () => {
+    expect(() => andesParseTemplate('Hi\n  {{#if a}}x')).toThrow(
+      AndesTemplateSyntaxError,
     );
-    const caught = thrownBy(() => parseTemplate('Hi\n  {{#if a}}x'));
-    const syntax = caught as TemplateSyntaxError;
+    const caught = thrownBy(() => andesParseTemplate('Hi\n  {{#if a}}x'));
+    const syntax = caught as AndesTemplateSyntaxError;
     expect(syntax.position).toMatchObject({ line: 2, column: 3 });
     expect(present(syntax.issues[0]).code).toBe('unclosed-block');
     expect(syntax.message).toContain('2:3');
@@ -280,12 +292,14 @@ describe('parseTemplate: errors and positions', () => {
   });
 
   it('collects several errors in tolerant mode and keeps bad tags as text', () => {
-    const ast = parseTemplate('{{ a | }} ok {{ b }} {{#if c}}', {
+    const ast = andesParseTemplate('{{ a | }} ok {{ b }} {{#if c}}', {
       tolerant: true,
     });
     expect(ast.errors.map((e) => e.code)).toEqual(['syntax', 'unclosed-block']);
     expect(ast.body[0]).toMatchObject({ type: 'text', raw: '{{ a | }} ok ' });
-    expect(printTemplate(ast)).toBe('{{ a | }} ok {{ b }} {{#if c}}{{/if}}');
+    expect(andesPrintTemplate(ast)).toBe(
+      '{{ a | }} ok {{ b }} {{#if c}}{{/if}}',
+    );
   });
 
   it('counts lines and columns across \\r\\n and multi-line tags', () => {
@@ -294,7 +308,7 @@ describe('parseTemplate: errors and positions', () => {
   });
 });
 
-describe('printTemplate: round trip', () => {
+describe('andesPrintTemplate: round trip', () => {
   const samples = [
     'Hello {{ user.firstName | capitalize }}, you have {{ count | plural:"# message":"# messages" }}.',
     '{{#if order.total > 100 and not user.vip}}Free shipping{{else if order.total >= 50}}Almost!{{else}}Add more{{/if}}',
@@ -311,22 +325,22 @@ describe('printTemplate: round trip', () => {
   ];
 
   it.each(samples)('parse(print(parse(x))) equals parse(x): %s', (source) => {
-    const ast = parseTemplate(source);
-    const printed = printTemplate(ast);
-    expect(shape(parseTemplate(printed))).toEqual(shape(ast));
-    expect(printTemplate(parseTemplate(printed))).toBe(printed);
+    const ast = andesParseTemplate(source);
+    const printed = andesPrintTemplate(ast);
+    expect(shape(andesParseTemplate(printed))).toEqual(shape(ast));
+    expect(andesPrintTemplate(andesParseTemplate(printed))).toBe(printed);
   });
 
   it('prints canonical tags', () => {
     expect(
-      printTemplate(
-        parseTemplate('{{user.name|upper}}{{#if  a}}x{{/if}}{{&h}}'),
+      andesPrintTemplate(
+        andesParseTemplate('{{user.name|upper}}{{#if  a}}x{{/if}}{{&h}}'),
       ),
     ).toBe('{{ user.name | upper }}{{#if a}}x{{/if}}{{{ h }}}');
   });
 
   it('prints nodes an editor builds without raw text', () => {
-    const ast: TemplateAst = {
+    const ast: AndesTemplateAst = {
       type: 'template',
       source: '',
       errors: [],
@@ -358,7 +372,7 @@ describe('printTemplate: round trip', () => {
         },
       ],
     };
-    expect(printTemplate(ast)).toBe(
+    expect(andesPrintTemplate(ast)).toBe(
       "Type \\{{ to insert{{ order['first total'] | currency:'PEN' }}",
     );
   });
@@ -372,13 +386,17 @@ describe('printTemplate: round trip', () => {
       '(a | upper) == b',
       "a | default:(b ?? 'x')",
     ]) {
-      const printed = printTemplateExpression(parseTemplateExpression(source));
-      expect(shape(parseTemplateExpression(printed))).toEqual(
-        shape(parseTemplateExpression(source)),
+      const printed = andesPrintTemplateExpression(
+        andesParseTemplateExpression(source),
+      );
+      expect(shape(andesParseTemplateExpression(printed))).toEqual(
+        shape(andesParseTemplateExpression(source)),
       );
     }
     expect(
-      printTemplateExpression(parseTemplateExpression('(a && b) || c')),
+      andesPrintTemplateExpression(
+        andesParseTemplateExpression('(a && b) || c'),
+      ),
     ).toBe('a && b || c');
   });
 });

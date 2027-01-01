@@ -1,21 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  TEMPLATE_FORMATTERS,
-  templateFormatterDefinition,
-  templateValueToString,
-  toTemplateDate,
+  ANDES_TEMPLATE_BUILTIN_FORMATTERS,
+  andesTemplateFormatterDefinition,
+  andesTemplateValueToString,
+  andesToTemplateDate,
 } from './template-formatters';
-import { renderTemplate, type TemplateRenderOptions } from './template-render';
+import {
+  andesRenderTemplate,
+  type AndesTemplateEngineRenderOptions,
+} from './template-render';
 
 const NOW = '2026-03-14T15:30:00Z';
 
 const fmt = (
   source: string,
   data: unknown = {},
-  options: TemplateRenderOptions = {},
+  options: AndesTemplateEngineRenderOptions = {},
 ) =>
-  renderTemplate(source, data, {
+  andesRenderTemplate(source, data, {
     escape: 'text',
     now: NOW,
     timeZone: 'UTC',
@@ -227,7 +230,7 @@ describe('list and plural formatters', () => {
 describe('other formatters', () => {
   it('writes JSON (escaped where it lands) and encodes URL parts', () => {
     expect(
-      renderTemplate('<pre>{{ o | json }}</pre>', { o: { a: '<b>' } }),
+      andesRenderTemplate('<pre>{{ o | json }}</pre>', { o: { a: '<b>' } }),
     ).toBe('<pre>{&quot;a&quot;:&quot;&lt;b&gt;&quot;}</pre>');
     expect(fmt('{{ o | json:2 }}', { o: [1] })).toBe('[\n  1\n]');
     expect(fmt('{{ q | url }}', { q: 'a b/c' })).toBe('a%20b%2Fc');
@@ -240,27 +243,31 @@ describe('other formatters', () => {
   });
 
   it('turns line breaks into <br> after escaping', () => {
-    expect(renderTemplate('{{ t | nl2br }}', { t: '<a>\r\nb' })).toBe(
+    expect(andesRenderTemplate('{{ t | nl2br }}', { t: '<a>\r\nb' })).toBe(
       '&lt;a&gt;<br>b',
     );
-    expect(renderTemplate('{{ t | escape }}', { t: '<a>' })).toBe('&lt;a&gt;');
+    expect(andesRenderTemplate('{{ t | escape }}', { t: '<a>' })).toBe(
+      '&lt;a&gt;',
+    );
   });
 
   it('describes every built-in for pickers and validation', () => {
-    for (const [name, formatter] of Object.entries(TEMPLATE_FORMATTERS)) {
-      const definition = templateFormatterDefinition(formatter);
+    for (const [name, formatter] of Object.entries(
+      ANDES_TEMPLATE_BUILTIN_FORMATTERS,
+    )) {
+      const definition = andesTemplateFormatterDefinition(formatter);
       expect(definition.description, name).toBeTruthy();
       expect(typeof definition.format).toBe('function');
     }
   });
 
   it('converts values to text and dates', () => {
-    expect(templateValueToString(undefined)).toBe('');
-    expect(templateValueToString(new Date(NOW))).toBe(
+    expect(andesTemplateValueToString(undefined)).toBe('');
+    expect(andesTemplateValueToString(new Date(NOW))).toBe(
       '2026-03-14T15:30:00.000Z',
     );
-    expect(templateValueToString(10n)).toBe('10');
-    expect(toTemplateDate('')).toBeNull();
-    expect(toTemplateDate(new Date('x'))).toBeNull();
+    expect(andesTemplateValueToString(10n)).toBe('10');
+    expect(andesToTemplateDate('')).toBeNull();
+    expect(andesToTemplateDate(new Date('x'))).toBeNull();
   });
 });

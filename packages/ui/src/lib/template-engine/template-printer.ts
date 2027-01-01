@@ -1,15 +1,15 @@
 import type {
-  TemplateAst,
-  TemplateElseBranch,
-  TemplateExpression,
-  TemplateNode,
-  TemplatePathExpression,
-  TemplateTrim,
+  AndesTemplateAst,
+  AndesTemplateElseBranch,
+  AndesTemplateExpression,
+  AndesTemplateNode,
+  AndesTemplatePathExpression,
+  AndesTemplateTrim,
 } from './template-ast';
 
 /*
  * Writes a syntax tree back to template source. Text is written as it was typed (`raw`), tags in
- * one canonical spelling, so `parseTemplate(printTemplate(ast))` gives the same tree and printing
+ * one canonical spelling, so `andesParseTemplate(andesPrintTemplate(ast))` gives the same tree and printing
  * twice gives the same text.
  */
 
@@ -23,7 +23,7 @@ const PRECEDENCE = {
   primary: 6,
 } as const;
 
-function levelOf(expression: TemplateExpression): number {
+function levelOf(expression: AndesTemplateExpression): number {
   switch (expression.type) {
     case 'pipe':
       return PRECEDENCE.pipe;
@@ -63,7 +63,7 @@ function isIdentifier(key: string): boolean {
 }
 
 /** A string literal in single quotes. */
-export function quoteTemplateString(value: string): string {
+export function andesQuoteTemplateString(value: string): string {
   let out = "'";
   for (const ch of value) {
     out +=
@@ -79,7 +79,9 @@ export function quoteTemplateString(value: string): string {
 }
 
 /** `user.address?.city`, `items[0].price`, `row['first name']`. */
-export function printTemplatePath(path: TemplatePathExpression): string {
+export function andesPrintTemplatePath(
+  path: AndesTemplatePathExpression,
+): string {
   let out = path.root;
   for (const segment of path.segments) {
     const dot = segment.optional ? '?.' : '.';
@@ -90,7 +92,7 @@ export function printTemplatePath(path: TemplatePathExpression): string {
       const key =
         typeof segment.key === 'number'
           ? String(segment.key)
-          : quoteTemplateString(segment.key);
+          : andesQuoteTemplateString(segment.key);
       out += `${segment.optional ? '?.' : ''}[${key}]`;
     } else {
       out += `${dot}${segment.key}`;
@@ -99,22 +101,22 @@ export function printTemplatePath(path: TemplatePathExpression): string {
   return out;
 }
 
-function wrap(expression: TemplateExpression, minimum: number): string {
-  const text = printTemplateExpression(expression);
+function wrap(expression: AndesTemplateExpression, minimum: number): string {
+  const text = andesPrintTemplateExpression(expression);
   return levelOf(expression) < minimum ? `(${text})` : text;
 }
 
 /** Writes one expression, adding parentheses only where the grammar needs them. */
-export function printTemplateExpression(
-  expression: TemplateExpression,
+export function andesPrintTemplateExpression(
+  expression: AndesTemplateExpression,
 ): string {
   switch (expression.type) {
     case 'path':
-      return printTemplatePath(expression);
+      return andesPrintTemplatePath(expression);
     case 'literal': {
       const { value } = expression;
       return typeof value === 'string'
-        ? quoteTemplateString(value)
+        ? andesQuoteTemplateString(value)
         : String(value);
     }
     case 'not':
@@ -144,30 +146,32 @@ export function printTemplateExpression(
   }
 }
 
-function tag(trim: TemplateTrim, inner: string): string {
+function tag(trim: AndesTemplateTrim, inner: string): string {
   return `{{${trim.before ? '~' : ''}${inner}${trim.after ? '~' : ''}}}`;
 }
 
 /** Escapes text so it prints as literal text (a typed `{{` becomes `\{{`). */
-export function escapeTemplateText(value: string): string {
+export function andesEscapeTemplateText(value: string): string {
   return value.split('{{').join('\\{{');
 }
 
-function printElse(alternate: TemplateElseBranch | null): string {
+function printElse(alternate: AndesTemplateElseBranch | null): string {
   return alternate
     ? tag(alternate.trim, 'else') + printNodes(alternate.body)
     : '';
 }
 
-function printNode(node: TemplateNode): string {
+function printNode(node: AndesTemplateNode): string {
   switch (node.type) {
     case 'text':
       // An editor may build text nodes without `raw`: then the value is escaped.
-      return (node.raw as string | undefined) ?? escapeTemplateText(node.value);
+      return (
+        (node.raw as string | undefined) ?? andesEscapeTemplateText(node.value)
+      );
     case 'output':
       return node.raw
-        ? `{{{ ${printTemplateExpression(node.expression)} }}}`
-        : tag(node.trim, ` ${printTemplateExpression(node.expression)} `);
+        ? `{{{ ${andesPrintTemplateExpression(node.expression)} }}}`
+        : tag(node.trim, ` ${andesPrintTemplateExpression(node.expression)} `);
     case 'comment':
       return node.block
         ? `{{${node.trim.before ? '~' : ''}!--${node.value}--${node.trim.after ? '~' : ''}}}`
@@ -175,15 +179,15 @@ function printNode(node: TemplateNode): string {
     case 'partial':
       return tag(
         node.trim,
-        `> ${node.name}${node.context ? ` ${printTemplateExpression(node.context)}` : ''}`,
+        `> ${node.name}${node.context ? ` ${andesPrintTemplateExpression(node.context)}` : ''}`,
       );
     case 'if': {
       let out = '';
       node.branches.forEach((branch, index) => {
         const head =
           index === 0
-            ? `#${node.unless ? 'unless' : 'if'} ${printTemplateExpression(branch.condition)}`
-            : `else if ${printTemplateExpression(branch.condition)}`;
+            ? `#${node.unless ? 'unless' : 'if'} ${andesPrintTemplateExpression(branch.condition)}`
+            : `else if ${andesPrintTemplateExpression(branch.condition)}`;
         out += tag(branch.trim, head) + printNodes(branch.body);
       });
       return (
@@ -199,7 +203,7 @@ function printNode(node: TemplateNode): string {
       return (
         tag(
           node.openTrim,
-          `#each ${printTemplateExpression(node.iterable)}${names}`,
+          `#each ${andesPrintTemplateExpression(node.iterable)}${names}`,
         ) +
         printNodes(node.body) +
         printElse(node.alternate) +
@@ -210,7 +214,7 @@ function printNode(node: TemplateNode): string {
       return (
         tag(
           node.openTrim,
-          `#with ${printTemplateExpression(node.value)}${node.alias ? ` as ${node.alias}` : ''}`,
+          `#with ${andesPrintTemplateExpression(node.value)}${node.alias ? ` as ${node.alias}` : ''}`,
         ) +
         printNodes(node.body) +
         printElse(node.alternate) +
@@ -219,15 +223,15 @@ function printNode(node: TemplateNode): string {
   }
 }
 
-function printNodes(nodes: readonly TemplateNode[]): string {
+function printNodes(nodes: readonly AndesTemplateNode[]): string {
   return nodes.map(printNode).join('');
 }
 
 /** Writes a template (or a list of nodes) back to source. */
-export function printTemplate(
-  template: TemplateAst | readonly TemplateNode[],
+export function andesPrintTemplate(
+  template: AndesTemplateAst | readonly AndesTemplateNode[],
 ): string {
   return printNodes(
-    Array.isArray(template) ? template : (template as TemplateAst).body,
+    Array.isArray(template) ? template : (template as AndesTemplateAst).body,
   );
 }

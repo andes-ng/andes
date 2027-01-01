@@ -1,19 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import { TemplateLimitError, TemplateRenderError } from './template-errors';
-import { markSafeHtml } from './template-escape';
-import { parseTemplate } from './template-parser';
 import {
-  renderTemplate,
-  renderTemplateDetailed,
-  type TemplateRenderOptions,
+  AndesTemplateLimitError,
+  AndesTemplateRenderError,
+} from './template-errors';
+import { andesMarkSafeHtml } from './template-escape';
+import { andesParseTemplate } from './template-parser';
+import {
+  andesRenderTemplate,
+  andesRenderTemplateDetailed,
+  type AndesTemplateEngineRenderOptions,
 } from './template-render';
 
 const text = (
   source: string,
   data: unknown = {},
-  options: TemplateRenderOptions = {},
-) => renderTemplate(source, data, { escape: 'text', ...options });
+  options: AndesTemplateEngineRenderOptions = {},
+) => andesRenderTemplate(source, data, { escape: 'text', ...options });
 
 const data = {
   user: {
@@ -32,7 +35,7 @@ const data = {
   map: { x: 1, y: 2 },
 };
 
-describe('renderTemplate: values and paths', () => {
+describe('andesRenderTemplate: values and paths', () => {
   it('writes paths, indexes, negative indexes and length', () => {
     expect(
       text(
@@ -65,14 +68,14 @@ describe('renderTemplate: values and paths', () => {
 
   it('accepts a parsed template', () => {
     expect(
-      renderTemplate(parseTemplate('Hi {{ user.name }}'), data, {
+      andesRenderTemplate(andesParseTemplate('Hi {{ user.name }}'), data, {
         escape: 'text',
       }),
     ).toBe('Hi Ana');
   });
 });
 
-describe('renderTemplate: blocks', () => {
+describe('andesRenderTemplate: blocks', () => {
   it('runs if / else if / else and unless', () => {
     const source =
       '{{#if user.age > 40}}old{{else if user.age >= 30 and user.vip}}vip{{else}}young{{/if}}{{#unless empty}}!{{/unless}}';
@@ -160,7 +163,7 @@ describe('renderTemplate: blocks', () => {
   });
 });
 
-describe('renderTemplate: partials', () => {
+describe('andesRenderTemplate: partials', () => {
   it('includes partials with or without a context, recursively', () => {
     const partials = {
       footer: '-- {{ brand }}',
@@ -191,18 +194,20 @@ describe('renderTemplate: partials', () => {
   });
 
   it('throws for an unknown partial and stops endless recursion at maxDepth', () => {
-    expect(() => text('{{> nope}}')).toThrow(TemplateRenderError);
+    expect(() => text('{{> nope}}')).toThrow(AndesTemplateRenderError);
     expect(() =>
       text('{{> loop}}', {}, { partials: { loop: 'x{{> loop}}' } }),
-    ).toThrow(TemplateLimitError);
+    ).toThrow(AndesTemplateLimitError);
   });
 });
 
-describe('renderTemplate: missing variables', () => {
+describe('andesRenderTemplate: missing variables', () => {
   const source = 'Hi {{ user.first }} {{ items[5].name | upper }}!';
 
   it('writes nothing by default and lists what is missing', () => {
-    const result = renderTemplateDetailed(source, data, { escape: 'text' });
+    const result = andesRenderTemplateDetailed(source, data, {
+      escape: 'text',
+    });
     expect(result.output).toBe('Hi  !');
     expect(result.missing).toEqual(['user.first', 'items[5].name']);
   });
@@ -241,7 +246,7 @@ describe('renderTemplate: missing variables', () => {
   });
 
   it('does not report values behind ?., ?? or default, nor null values', () => {
-    const result = renderTemplateDetailed(
+    const result = andesRenderTemplateDetailed(
       "{{ user.job?.title }}{{ user.job ?? '' }}{{ user.job | default:'-' }}{{ n }}",
       { ...data, n: null },
       {
@@ -262,7 +267,7 @@ describe('renderTemplate: missing variables', () => {
   });
 });
 
-describe('renderTemplate: formatters and options', () => {
+describe('andesRenderTemplate: formatters and options', () => {
   it('chains formatters with arguments that are paths', () => {
     expect(
       text(
@@ -311,17 +316,17 @@ describe('renderTemplate: formatters and options', () => {
     );
   });
 
-  it('writes trusted HTML from markSafeHtml without escaping in HTML text', () => {
+  it('writes trusted HTML from andesMarkSafeHtml without escaping in HTML text', () => {
     const formatters = {
-      bold: (value: unknown) => markSafeHtml(`<b>${String(value)}</b>`),
+      bold: (value: unknown) => andesMarkSafeHtml(`<b>${String(value)}</b>`),
     };
     expect(
-      renderTemplate('{{ name | bold }}', { name: 'x' }, { formatters }),
+      andesRenderTemplate('{{ name | bold }}', { name: 'x' }, { formatters }),
     ).toBe('<b>x</b>');
   });
 });
 
-describe('renderTemplate: limits', () => {
+describe('andesRenderTemplate: limits', () => {
   it('stops at maxIterations', () => {
     const big = { rows: Array.from({ length: 50 }, (_, i) => i) };
     expect(() =>
@@ -345,7 +350,7 @@ describe('renderTemplate: limits', () => {
     const nested = '{{#if a}}'.repeat(10) + 'x' + '{{/if}}'.repeat(10);
     expect(text(nested, { a: true }, { maxDepth: 10 })).toBe('x');
     expect(() => text(nested, { a: true }, { maxDepth: 9 })).toThrow(
-      TemplateLimitError,
+      AndesTemplateLimitError,
     );
   });
 
@@ -356,7 +361,7 @@ describe('renderTemplate: limits', () => {
       price: i * 1.5,
     }));
     const started = performance.now();
-    const out = renderTemplate(
+    const out = andesRenderTemplate(
       '{{#each rows as r}}<tr><td>{{ r.id }}</td><td>{{ r.name }}</td><td>{{ r.price | number:2 }}</td></tr>{{/each}}',
       { rows },
     );

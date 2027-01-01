@@ -1,4 +1,4 @@
-import type { TemplateSchema } from './template-schema';
+import type { AndesTemplateSchema } from './template-schema';
 import { present } from './present';
 
 /*
@@ -22,7 +22,7 @@ export interface AndesTemplate {
   body: string;
   /** Email preview text shown after the subject in an inbox. */
   preheader?: string | undefined;
-  variables: TemplateSchema;
+  variables: AndesTemplateSchema;
   /** The id of the brand it is drawn with. */
   brand?: string | undefined;
   /** Starts at 1 and goes up by one on every saved change. */
@@ -32,7 +32,7 @@ export interface AndesTemplate {
 }
 
 /** The names data cannot use: the render fills them. */
-export const TEMPLATE_RESERVED_NAMESPACES: readonly string[] = [
+export const ANDES_TEMPLATE_RESERVED_NAMESPACES: readonly string[] = [
   'brand',
   'system',
 ];
@@ -47,7 +47,7 @@ export interface AndesTemplateChange {
   after?: unknown | undefined;
 }
 
-export interface TemplateLineChange {
+export interface AndesTemplateLineChange {
   type: 'equal' | 'added' | 'removed';
   text: string;
   /** Line number in the old text (from 1), for `equal` and `removed`. */
@@ -59,20 +59,20 @@ export interface TemplateLineChange {
 export interface AndesTemplateDiff {
   changes: AndesTemplateChange[];
   /** The body, line by line. */
-  body: TemplateLineChange[];
+  body: AndesTemplateLineChange[];
   /** The subject, line by line (empty when neither has one). */
-  subject: TemplateLineChange[];
+  subject: AndesTemplateLineChange[];
 }
 
 /**
  * A line-by-line difference (longest common subsequence). Texts over `limit` lines on both sides
  * are compared as one removed block and one added block, to bound the work.
  */
-export function diffTemplateLines(
+export function andesDiffTemplateLines(
   before: string,
   after: string,
   limit = 2000,
-): TemplateLineChange[] {
+): AndesTemplateLineChange[] {
   const a = before === '' ? [] : before.split('\n');
   const b = after === '' ? [] : after.split('\n');
   // Trim the common head and tail first: most edits touch a few lines.
@@ -88,7 +88,7 @@ export function diffTemplateLines(
   ) {
     tail++;
   }
-  const out: TemplateLineChange[] = [];
+  const out: AndesTemplateLineChange[] = [];
   for (let i = 0; i < head; i++) {
     out.push({
       type: 'equal',
@@ -171,7 +171,7 @@ function same(a: unknown, b: unknown): boolean {
 }
 
 /** What changed between two versions of a template: fields, variables, and the body line by line. */
-export function diffTemplates(
+export function andesDiffTemplates(
   before: AndesTemplate,
   after: AndesTemplate,
 ): AndesTemplateDiff {
@@ -222,19 +222,19 @@ export function diffTemplates(
   }
   return {
     changes,
-    body: diffTemplateLines(before.body, after.body),
-    subject: diffTemplateLines(before.subject ?? '', after.subject ?? ''),
+    body: andesDiffTemplateLines(before.body, after.body),
+    subject: andesDiffTemplateLines(before.subject ?? '', after.subject ?? ''),
   };
 }
 
 /** The next version of a template with `patch` applied; unchanged content keeps its version. */
-export function nextTemplateVersion(
+export function andesNextTemplateVersion(
   template: AndesTemplate,
   patch: Partial<Omit<AndesTemplate, 'id' | 'version'>>,
   now: Date = new Date(),
 ): AndesTemplate {
   const next = { ...template, ...patch };
-  if (!diffTemplates(template, next).changes.length) {
+  if (!andesDiffTemplates(template, next).changes.length) {
     return template;
   }
   return {
@@ -249,7 +249,7 @@ export function nextTemplateVersion(
 /**
  * The locales to try, in order: `es-PE` gives `es-PE`, `es`, then the fallbacks and the default.
  */
-export function templateLocaleChain(
+export function andesTemplateLocaleChain(
   locale: string,
   fallbacks: readonly string[] = [],
   defaultLocale = 'en',
@@ -277,7 +277,7 @@ export function templateLocaleChain(
   return chain;
 }
 
-export interface TemplateLocaleOptions {
+export interface AndesTemplateLocaleOptions {
   /** Locales to try after the requested one and its parents. */
   fallbackLocales?: readonly string[] | undefined;
   /** The last locale to try. Default `en`. */
@@ -289,11 +289,13 @@ export interface TemplateLocaleOptions {
  * (`es` for `es-PE`), a sibling of the same language (`es-MX`), the fallbacks, the default
  * locale, and at last any translation.
  */
-export function resolveTemplateLocale<T extends { id: string; locale: string }>(
+export function andesResolveTemplateLocale<
+  T extends { id: string; locale: string },
+>(
   templates: readonly T[],
   id: string,
   locale: string,
-  options: TemplateLocaleOptions = {},
+  options: AndesTemplateLocaleOptions = {},
 ): T | undefined {
   const candidates = templates.filter((t) => t.id === id);
   if (!candidates.length) {
@@ -302,7 +304,7 @@ export function resolveTemplateLocale<T extends { id: string; locale: string }>(
   const find = (wanted: string) =>
     candidates.find((t) => t.locale.toLowerCase() === wanted.toLowerCase());
   const language = (locale.split('-')[0] ?? '').toLowerCase();
-  for (const wanted of templateLocaleChain(locale, [], '')) {
+  for (const wanted of andesTemplateLocaleChain(locale, [], '')) {
     const hit = find(wanted);
     if (hit) {
       return hit;
@@ -314,7 +316,7 @@ export function resolveTemplateLocale<T extends { id: string; locale: string }>(
   if (sibling) {
     return sibling;
   }
-  for (const wanted of templateLocaleChain(
+  for (const wanted of andesTemplateLocaleChain(
     '',
     options.fallbackLocales ?? [],
     options.defaultLocale ?? 'en',
@@ -346,7 +348,7 @@ const RTL_LANGUAGES = [
 ];
 
 /** `rtl` for Arabic, Hebrew, Persian, Urdu and the other right-to-left languages. */
-export function templateDirection(locale: string): 'ltr' | 'rtl' {
+export function andesTemplateDirection(locale: string): 'ltr' | 'rtl' {
   return RTL_LANGUAGES.includes((locale.split('-')[0] ?? '').toLowerCase())
     ? 'rtl'
     : 'ltr';
@@ -365,7 +367,7 @@ export interface AndesBrandColors {
   border?: string | undefined;
 }
 
-/** A brand as configured: everything is optional and `resolveBrand` fills the rest. */
+/** A brand as configured: everything is optional and `andesResolveBrand` fills the rest. */
 export interface AndesBrand {
   name: string;
   logoUrl?: string | undefined;
@@ -411,7 +413,7 @@ const SYSTEM_FONTS =
   "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 /** The brand as template variables (`brand.logoUrl`, `brand.colors.primary`...), defaults filled. */
-export function resolveBrand(
+export function andesResolveBrand(
   brand: AndesBrand | null | undefined,
 ): AndesBrandVariables {
   const source = brand ?? { name: '' };
@@ -465,7 +467,7 @@ export interface AndesSystemVariables {
 }
 
 /** The `system.*` variables for a render. */
-export function systemVariables(
+export function andesSystemVariables(
   options: AndesSystemVariableOptions = {},
 ): AndesSystemVariables {
   const now = options.now === undefined ? new Date() : new Date(options.now);
@@ -475,7 +477,7 @@ export function systemVariables(
     year: now.getUTCFullYear(),
     today: now.toISOString().slice(0, 10),
     locale,
-    direction: templateDirection(locale),
+    direction: andesTemplateDirection(locale),
     timeZone: options.timeZone ?? 'UTC',
     unsubscribeUrl: options.unsubscribeUrl ?? '',
     preferencesUrl: options.preferencesUrl ?? '',
@@ -490,7 +492,7 @@ export function systemVariables(
  * The data a template renders with: the caller's data plus `brand` and `system`. The reserved
  * names always come from the render, so data cannot overwrite the brand or the unsubscribe link.
  */
-export function withTemplateContext(
+export function andesWithTemplateContext(
   data: unknown,
   context: {
     brand?: AndesBrand | null | undefined;
@@ -503,13 +505,13 @@ export function withTemplateContext(
       : {};
   return {
     ...base,
-    brand: resolveBrand(context.brand),
-    system: systemVariables(context.system),
+    brand: andesResolveBrand(context.brand),
+    system: andesSystemVariables(context.system),
   };
 }
 
 /** The schema of `brand.*`, known to validation and pickers without being declared. */
-export const BRAND_VARIABLES_SCHEMA: TemplateSchema = {
+export const ANDES_BRAND_VARIABLES_SCHEMA: AndesTemplateSchema = {
   brand: {
     type: 'object',
     label: 'Brand',
@@ -563,7 +565,7 @@ export const BRAND_VARIABLES_SCHEMA: TemplateSchema = {
 };
 
 /** The schema of `system.*`. */
-export const SYSTEM_VARIABLES_SCHEMA: TemplateSchema = {
+export const ANDES_SYSTEM_VARIABLES_SCHEMA: AndesTemplateSchema = {
   system: {
     type: 'object',
     label: 'System',

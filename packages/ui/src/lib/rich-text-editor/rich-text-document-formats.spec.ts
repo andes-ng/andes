@@ -34,7 +34,7 @@ import {
   andesRichTextSanitizeLink,
 } from './rich-text-url';
 import { present } from './present';
-import { renderDocument, renderEmailHtml } from '../template-engine';
+import { andesRenderDocument, andesRenderEmailHtml } from '../template-engine';
 
 const chip = (path: string, extra = {}) =>
   makeAtomRun({ kind: 'variable', path, ...extra });
@@ -374,7 +374,7 @@ describe('email and print that survive limited clients', () => {
   it('wraps the page and the email in the shells of the template engine', () => {
     const page = andesRichTextToPrintHtml([callout], { header: [brandLine] });
     const email = andesRichTextToEmailHtml([callout]);
-    const rendered = renderDocument({ header: 'x', body: '<p>y</p>' }, {});
+    const rendered = andesRenderDocument({ header: 'x', body: '<p>y</p>' }, {});
 
     for (const html of [page, rendered.html]) {
       expect(html).toContain(
@@ -384,7 +384,7 @@ describe('email and print that survive limited clients', () => {
     expect(email).toContain(
       '<!--[if mso]><table role="presentation" width="600"',
     );
-    expect(renderEmailHtml({ body: '<p>y</p>' }, {}).html).toContain(
+    expect(andesRenderEmailHtml({ body: '<p>y</p>' }, {}).html).toContain(
       '<!--[if mso]><table role="presentation" width="600"',
     );
   });

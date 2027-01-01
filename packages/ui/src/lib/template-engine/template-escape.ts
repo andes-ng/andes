@@ -4,11 +4,11 @@
  */
 
 /** How a rendered value is made safe for where it lands. */
-export type TemplateEscapeMode =
+export type AndesTemplateEscapeMode =
   'html' | 'attr' | 'url' | 'text' | 'markdown' | 'none';
 
 /** A value a formatter vouches for: it is written without escaping (only into HTML text). */
-export class TemplateSafeHtml {
+export class AndesTemplateSafeHtml {
   constructor(readonly html: string) {}
 
   toString(): string {
@@ -17,8 +17,8 @@ export class TemplateSafeHtml {
 }
 
 /** Marks trusted HTML (from your own code, never from user data) so it is written as is. */
-export function markSafeHtml(html: string): TemplateSafeHtml {
-  return new TemplateSafeHtml(html);
+export function andesMarkSafeHtml(html: string): AndesTemplateSafeHtml {
+  return new AndesTemplateSafeHtml(html);
 }
 
 const HTML_ESCAPES: Record<string, string> = {
@@ -31,7 +31,7 @@ const HTML_ESCAPES: Record<string, string> = {
 };
 
 /** Escapes `& < > " ' \`` for HTML text and quoted attribute values. */
-export function escapeHtml(value: string): string {
+export function andesEscapeHtml(value: string): string {
   let out = '';
   for (const ch of value) {
     out += HTML_ESCAPES[ch] ?? ch;
@@ -44,9 +44,9 @@ export function escapeHtml(value: string): string {
  * every character that is not a letter or a digit written as a character reference, so it cannot
  * end the value or start another attribute.
  */
-export function escapeAttribute(value: string, quoted = true): string {
+export function andesEscapeAttribute(value: string, quoted = true): string {
   if (quoted) {
-    return escapeHtml(value);
+    return andesEscapeHtml(value);
   }
   let out = '';
   for (const ch of value) {
@@ -62,7 +62,7 @@ export function escapeAttribute(value: string, quoted = true): string {
 }
 
 /** Escapes the characters that would change Markdown formatting. */
-export function escapeMarkdown(value: string): string {
+export function andesEscapeMarkdown(value: string): string {
   let out = '';
   for (const ch of value) {
     out += '\\`*_{}[]()#+-.!|<>~'.includes(ch) ? `\\${ch}` : ch;
@@ -74,7 +74,7 @@ export function escapeMarkdown(value: string): string {
  * Removes control characters (keeping tab and line breaks) and the invisible bidirectional
  * overrides that can make a plain-text message read differently from what it contains.
  */
-export function cleanPlainText(value: string): string {
+export function andesCleanPlainText(value: string): string {
   let out = '';
   for (const ch of value) {
     const code = ch.codePointAt(0) as number;
@@ -91,14 +91,14 @@ export function cleanPlainText(value: string): string {
 
 /* ------------------------------------------------------------------------------------------ URLs */
 
-export interface TemplateUrlPolicy {
+export interface AndesTemplateUrlPolicy {
   /** Schemes a link may use. Default: `http`, `https`, `mailto`, `tel`. */
   allowedSchemes?: readonly string[] | undefined;
   /** Allow relative URLs (`/path`, `#top`, `?q=1`). Default true. */
   allowRelative?: boolean | undefined;
 }
 
-export interface TemplateImagePolicy {
+export interface AndesTemplateImagePolicy {
   /** Only `https:` images (the default), or also `http:`. */
   requireHttps?: boolean | undefined;
   /** Allow `data:image/png|jpeg|gif|webp|svg+xml` images. Default true. */
@@ -109,7 +109,7 @@ export interface TemplateImagePolicy {
   allowRelative?: boolean | undefined;
 }
 
-export const TEMPLATE_DEFAULT_URL_SCHEMES: readonly string[] = [
+export const ANDES_TEMPLATE_DEFAULT_URL_SCHEMES: readonly string[] = [
   'http',
   'https',
   'mailto',
@@ -147,9 +147,9 @@ const DATA_IMAGE_PREFIXES = [
 ];
 
 /** True when `url` is safe to put in a link under the policy. */
-export function isSafeUrl(
+export function andesIsSafeUrl(
   url: string,
-  policy: TemplateUrlPolicy = {},
+  policy: AndesTemplateUrlPolicy = {},
 ): boolean {
   const value = url.trim();
   if (!value) {
@@ -159,15 +159,15 @@ export function isSafeUrl(
   if (scheme === null) {
     return policy.allowRelative !== false;
   }
-  return (policy.allowedSchemes ?? TEMPLATE_DEFAULT_URL_SCHEMES).includes(
+  return (policy.allowedSchemes ?? ANDES_TEMPLATE_DEFAULT_URL_SCHEMES).includes(
     scheme,
   );
 }
 
 /** True when `url` is an image the policy allows. */
-export function isSafeImageUrl(
+export function andesIsSafeImageUrl(
   url: string,
-  policy: TemplateImagePolicy = {},
+  policy: AndesTemplateImagePolicy = {},
 ): boolean {
   const value = url.trim();
   if (!value) {
@@ -206,14 +206,14 @@ export function isSafeImageUrl(
 }
 
 /** The value written in place of a refused URL. */
-export const TEMPLATE_BLOCKED_URL = 'about:invalid#blocked';
+export const ANDES_TEMPLATE_BLOCKED_URL = 'about:invalid#blocked';
 
 /**
  * A CSS value is accepted when it holds only characters a plain value needs (`#0a7`, `12px`,
  * `rgb(0 0 0 / 50%)`, `"Inter", sans-serif`), and none that could end the declaration, open a
  * block, load a URL or run an expression.
  */
-export function isSafeCssValue(value: string): boolean {
+export function andesIsSafeCssValue(value: string): boolean {
   const lower = value.toLowerCase();
   if (
     lower.includes('url(') ||
@@ -241,7 +241,7 @@ export function isSafeCssValue(value: string): boolean {
 /* -------------------------------------------------------------------------- HTML context tracker */
 
 /** Where in an HTML document the next written character lands. */
-export type TemplateHtmlContext =
+export type AndesTemplateHtmlContext =
   | { kind: 'text' }
   | { kind: 'rcdata'; tag: string }
   | { kind: 'script' }
@@ -286,7 +286,7 @@ const RAW_TAGS = [
 ];
 
 /** Attributes holding a URL. */
-export const TEMPLATE_URL_ATTRIBUTES: readonly string[] = [
+export const ANDES_TEMPLATE_URL_ATTRIBUTES: readonly string[] = [
   'href',
   'src',
   'action',
@@ -307,7 +307,7 @@ export const TEMPLATE_URL_ATTRIBUTES: readonly string[] = [
  * escaped for the spot it lands in: text, an attribute value (and which attribute), a URL, a style,
  * a script, a comment. Only template text and trusted HTML are fed to it, never escaped data.
  */
-export class TemplateHtmlTracker {
+export class AndesTemplateHtmlTracker {
   private state: State = 'text';
   private tag = '';
   private closing = false;
@@ -459,7 +459,7 @@ export class TemplateHtmlTracker {
   }
 
   /** The context a value written now would land in. */
-  get context(): TemplateHtmlContext {
+  get context(): AndesTemplateHtmlContext {
     switch (this.state) {
       case 'text':
         return { kind: 'text' };

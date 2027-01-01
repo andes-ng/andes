@@ -6,9 +6,9 @@ worker and on a server. It never evaluates code (`eval`, `new Function` or a pat
 data are not used), so templates written by users are safe to render.
 
 ```ts
-import { renderTemplate } from '@andes-ng/ui';
+import { andesRenderTemplate } from '@andes-ng/ui';
 
-renderTemplate(
+andesRenderTemplate(
   '<p>Hi {{ user.name }}, you owe {{ total | currency:"PEN" }}</p>',
   {
     user: { name: 'Ana' },
@@ -47,9 +47,9 @@ values are false in conditions.
 
 ## Rendering
 
-`renderTemplate(template, data, options)` returns a string; `renderTemplateDetailed` also returns
+`andesRenderTemplate(template, data, options)` returns a string; `andesRenderTemplateDetailed` also returns
 `missing` (the variables the data did not have) and `warnings` (values replaced for safety). The
-template is source text or a tree from `parseTemplate`.
+template is source text or a tree from `andesParseTemplate`.
 
 | Option                                       | Default                                               | Effect                                                                 |
 | -------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -86,55 +86,55 @@ are never called.
 
 A custom formatter is a function `(value, args, context) => result` or a definition with
 `format`, `input` and `output` types, `minArgs`, `maxArgs`, `description` and `example`, which
-validation and pickers use. Return `markSafeHtml(html)` for trusted markup.
+validation and pickers use. Return `andesMarkSafeHtml(html)` for trusted markup.
 
 ## Variables, schema and validation
 
-- `extractVariables(template)` lists each path used (`items[].price` for `item.price` inside
+- `andesExtractVariables(template)` lists each path used (`items[].price` for `item.price` inside
   `{{#each items as item}}`), whether it is required (no fallback, no `?.`, no `{{#if}}` guarding
   it), the type its use implies (`currency` means a number, `#each` a list, an `href` a URL) and
-  where it appears. `variablesToSchema` turns that list into a starting schema.
-- A `TemplateSchema` maps names to `{ type, label, description, required, example, default,
+  where it appears. `andesVariablesToSchema` turns that list into a starting schema.
+- An `AndesTemplateSchema` maps names to `{ type, label, description, required, example, default,
 items, properties, open, group }`, with types `text`, `number`, `boolean`, `date`, `list`,
   `object`, `image`, `url`.
-- `validateTemplate(template, schema)` returns issues `{ severity, code, message, start, end,
+- `andesValidateTemplate(template, schema)` returns issues `{ severity, code, message, start, end,
 path }`: syntax errors and unbalanced blocks, unknown variables (with a suggestion), properties
   read from a value without them, `#each` over a non-list, unknown formatters, wrong argument
   counts, formatters given the wrong type, unreachable branches, raw output, unknown partials and
   required schema variables never used.
-- `sampleDataFromSchema(schema)` makes preview data from examples, defaults, types and names.
+- `andesSampleDataFromSchema(schema)` makes preview data from examples, defaults, types and names.
 
 ## Editors
 
-`parseTemplate(source, { tolerant: true })` returns the tree with `errors` instead of throwing; a
+`andesParseTemplate(source, { tolerant: true })` returns the tree with `errors` instead of throwing; a
 broken tag stays as text. Every node and expression has a `loc` with offset, line and column.
-`printTemplate(ast)` writes the tree back (text as typed, tags in a canonical spelling), and
-`parseTemplateExpression` / `printTemplateExpression` work on one expression, e.g. a chip.
+`andesPrintTemplate(ast)` writes the tree back (text as typed, tags in a canonical spelling), and
+`andesParseTemplateExpression` / `andesPrintTemplateExpression` work on one expression, e.g. a chip.
 
 ## Outputs
 
-- `renderHtml`, `renderPlainText`, `renderMarkdown`: the render with `brand.*` and `system.*` filled.
-- `renderEmailHtml({ subject, preheader, body, text?, styles?, layout? }, data, options)`: a
+- `andesRenderHtml`, `andesRenderPlainText`, `andesRenderMarkdown`: the render with `brand.*` and `system.*` filled.
+- `andesRenderEmailHtml({ subject, preheader, body, text?, styles?, layout? }, data, options)`: a
   table-based branded email (logo, card, footer with address, social links and unsubscribe link),
   styles inlined from a selector map, URLs made absolute with `baseUrl`, images given `alt`,
   `border` and block display, the subject, the preview text and a text alternative made with
-  `htmlToText`.
-- `renderNotification({ email, text, push, inApp }, data, options)`: every channel at once; push is
+  `andesHtmlToText`.
+- `andesRenderNotification({ email, text, push, inApp }, data, options)`: every channel at once; push is
   plain text cut to its limits.
-- `renderDocument({ title, body, header, footer, page, pageNumbers, css }, data, options)`: a
+- `andesRenderDocument({ title, body, header, footer, page, pageNumbers, css }, data, options)`: a
   complete HTML document for the browser's print to PDF with `@page` size, orientation and
   margins, a header and a footer repeated on every page, page numbers, table headers repeated
   across pages and `.page-break`, `.keep-together` and `.num` helpers.
-- `TemplateOutputAdapter` and `renderDocumentWith(adapter, …)`: plug in a PDF or word-processing
+- `AndesTemplateOutputAdapter` and `andesRenderDocumentWith(adapter, …)`: plug in a PDF or word-processing
   library (or a headless browser on a server) without adding it to this package.
 
 ## Templates, brands and locales
 
 `AndesTemplate` is the record a template is stored as (`id`, `name`, `channel`, `locale`,
-`subject`, `body`, `variables`, `brand`, `version`). `diffTemplates` and `diffTemplateLines`
-compare versions, `nextTemplateVersion` saves a change, `resolveTemplateLocale` picks the best
+`subject`, `body`, `variables`, `brand`, `version`). `andesDiffTemplates` and `andesDiffTemplateLines`
+compare versions, `andesNextTemplateVersion` saves a change, `andesResolveTemplateLocale` picks the best
 translation (`es-PE`, then `es`, a sibling such as `es-MX`, the fallbacks, the default), and
-`templateDirection` tells right-to-left locales. `resolveBrand` turns a brand into `brand.*`
-variables (logo, colors, fonts, footer, address, social links), `systemVariables` builds
+`andesTemplateDirection` tells right-to-left locales. `andesResolveBrand` turns a brand into `brand.*`
+variables (logo, colors, fonts, footer, address, social links), `andesSystemVariables` builds
 `system.*` (`now`, `year`, `today`, `locale`, `direction`, `unsubscribeUrl`…), and
-`withTemplateContext` adds both over the data, which can never override them.
+`andesWithTemplateContext` adds both over the data, which can never override them.

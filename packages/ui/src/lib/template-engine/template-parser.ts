@@ -1,17 +1,20 @@
 import type {
-  TemplateAst,
-  TemplateComparisonOperator,
-  TemplateElseBranch,
-  TemplateExpression,
-  TemplateIfBranch,
-  TemplateIssue,
-  TemplateLocation,
-  TemplateNode,
-  TemplatePathSegment,
-  TemplateTextNode,
-  TemplateTrim,
+  AndesTemplateAst,
+  AndesTemplateComparisonOperator,
+  AndesTemplateElseBranch,
+  AndesTemplateExpression,
+  AndesTemplateIfBranch,
+  AndesTemplateSourceIssue,
+  AndesTemplateLocation,
+  AndesTemplateNode,
+  AndesTemplatePathSegment,
+  AndesTemplateTextNode,
+  AndesTemplateTrim,
 } from './template-ast';
-import { TemplateLineMap, TemplateSyntaxError } from './template-errors';
+import {
+  AndesTemplateLineMap,
+  AndesTemplateSyntaxError,
+} from './template-errors';
 import { present } from './present';
 
 /*
@@ -19,9 +22,9 @@ import { present } from './present';
  * no `eval`, no `new Function`. Every error carries the exact span it is about.
  */
 
-export interface TemplateParseOptions {
+export interface AndesTemplateParseOptions {
   /**
-   * Return the tree and its `errors` instead of throwing a `TemplateSyntaxError`. A tag that does
+   * Return the tree and its `errors` instead of throwing an `AndesTemplateSyntaxError`. A tag that does
    * not parse is kept as text, so an editor can still show (and print back) everything typed.
    */
   tolerant?: boolean | undefined;
@@ -33,7 +36,7 @@ export interface TemplateParseOptions {
 }
 
 /** Names a path may never step through: they reach an object's prototype. */
-export const TEMPLATE_FORBIDDEN_KEYS: readonly string[] = [
+export const ANDES_TEMPLATE_FORBIDDEN_KEYS: readonly string[] = [
   '__proto__',
   'constructor',
   'prototype',
@@ -44,7 +47,7 @@ export const TEMPLATE_FORBIDDEN_KEYS: readonly string[] = [
 ];
 
 /** Words with a meaning inside a tag, so they cannot be variable names. */
-export const TEMPLATE_KEYWORDS: readonly string[] = [
+export const ANDES_TEMPLATE_KEYWORDS: readonly string[] = [
   'true',
   'false',
   'null',
@@ -218,7 +221,7 @@ function tokenize(source: string, from: number, to: number): Token[] {
 /* ------------------------------------------------------------------------------ expression parser */
 
 /** The comparison each spelling stands for. */
-const COMPARISONS: Record<string, TemplateComparisonOperator> = {
+const COMPARISONS: Record<string, AndesTemplateComparisonOperator> = {
   '==': '==',
   '===': '==',
   '!=': '!=',
@@ -234,7 +237,7 @@ class ExpressionParser {
   private readonly tokens: Token[];
 
   constructor(
-    private readonly lines: TemplateLineMap,
+    private readonly lines: AndesTemplateLineMap,
     source: string,
     from: number,
     to: number,
@@ -278,7 +281,7 @@ class ExpressionParser {
     return token.type === 'eof' ? 'the end of the tag' : `"${token.text}"`;
   }
 
-  loc(start: number, end: number): TemplateLocation {
+  loc(start: number, end: number): AndesTemplateLocation {
     return this.lines.location(start, end);
   }
 
@@ -291,16 +294,19 @@ class ExpressionParser {
   /** `identifier`, refusing the words that mean something in a tag. */
   name(what: string): Token {
     const token = this.peek;
-    if (token.type !== 'ident' || TEMPLATE_KEYWORDS.includes(token.text)) {
+    if (
+      token.type !== 'ident' ||
+      ANDES_TEMPLATE_KEYWORDS.includes(token.text)
+    ) {
       this.fail(`Expected ${what}, found ${this.describe(token)}`);
     }
-    if (TEMPLATE_FORBIDDEN_KEYS.includes(token.text)) {
+    if (ANDES_TEMPLATE_FORBIDDEN_KEYS.includes(token.text)) {
       this.fail(`"${token.text}" cannot be used as a name`);
     }
     return this.next();
   }
 
-  pipeline(): TemplateExpression {
+  pipeline(): AndesTemplateExpression {
     let expression = this.or();
     while (this.isPunct('|')) {
       this.next();
@@ -311,7 +317,7 @@ class ExpressionParser {
         );
       }
       this.next();
-      const args: TemplateExpression[] = [];
+      const args: AndesTemplateExpression[] = [];
       if (this.isPunct(':')) {
         this.next();
         args.push(this.argument(name.text));
@@ -334,14 +340,14 @@ class ExpressionParser {
     return expression;
   }
 
-  argument(formatter: string): TemplateExpression {
+  argument(formatter: string): AndesTemplateExpression {
     if (this.atEnd() || this.isPunct('|')) {
       this.fail(`Expected an argument for "${formatter}"`);
     }
     return this.coalesce();
   }
 
-  or(): TemplateExpression {
+  or(): AndesTemplateExpression {
     let left = this.and();
     while (this.isPunct('||') || this.isWord('or')) {
       const word = this.next().type === 'ident';
@@ -351,7 +357,7 @@ class ExpressionParser {
     return left;
   }
 
-  and(): TemplateExpression {
+  and(): AndesTemplateExpression {
     let left = this.not();
     while (this.isPunct('&&') || this.isWord('and')) {
       const word = this.next().type === 'ident';
@@ -361,7 +367,7 @@ class ExpressionParser {
     return left;
   }
 
-  not(): TemplateExpression {
+  not(): AndesTemplateExpression {
     if (this.isPunct('!') || this.isWord('not')) {
       const token = this.next();
       const argument = this.not();
@@ -375,7 +381,7 @@ class ExpressionParser {
     return this.comparison();
   }
 
-  comparison(): TemplateExpression {
+  comparison(): AndesTemplateExpression {
     const left = this.coalesce();
     const token = this.peek;
     if (token.type === 'punct') {
@@ -389,7 +395,7 @@ class ExpressionParser {
     return left;
   }
 
-  coalesce(): TemplateExpression {
+  coalesce(): AndesTemplateExpression {
     let left = this.primary();
     while (this.isPunct('??')) {
       this.next();
@@ -400,11 +406,11 @@ class ExpressionParser {
   }
 
   binary(
-    operator: TemplateComparisonOperator | '&&' | '||' | '??',
-    left: TemplateExpression,
-    right: TemplateExpression,
+    operator: AndesTemplateComparisonOperator | '&&' | '||' | '??',
+    left: AndesTemplateExpression,
+    right: AndesTemplateExpression,
     word: boolean,
-  ): TemplateExpression {
+  ): AndesTemplateExpression {
     return {
       type: 'binary',
       operator,
@@ -415,7 +421,7 @@ class ExpressionParser {
     };
   }
 
-  primary(): TemplateExpression {
+  primary(): AndesTemplateExpression {
     const token = this.peek;
     if (token.type === 'punct' && token.text === '(') {
       this.next();
@@ -467,7 +473,7 @@ class ExpressionParser {
           loc: this.loc(token.start, token.end),
         };
       }
-      if (TEMPLATE_KEYWORDS.includes(token.text)) {
+      if (ANDES_TEMPLATE_KEYWORDS.includes(token.text)) {
         this.fail(`Unexpected "${token.text}"`);
       }
       return this.path();
@@ -482,9 +488,9 @@ class ExpressionParser {
     );
   }
 
-  path(): TemplateExpression {
+  path(): AndesTemplateExpression {
     const head = this.next();
-    if (TEMPLATE_FORBIDDEN_KEYS.includes(head.text)) {
+    if (ANDES_TEMPLATE_FORBIDDEN_KEYS.includes(head.text)) {
       throw new ParseFail(
         `"${head.text}" cannot be used in a path`,
         head.start,
@@ -492,7 +498,7 @@ class ExpressionParser {
         'forbidden-key',
       );
     }
-    const segments: TemplatePathSegment[] = [];
+    const segments: AndesTemplatePathSegment[] = [];
     let end = head.end;
     for (;;) {
       let optional = false;
@@ -531,7 +537,7 @@ class ExpressionParser {
     };
   }
 
-  bracket(segments: TemplatePathSegment[], optional: boolean): number {
+  bracket(segments: AndesTemplatePathSegment[], optional: boolean): number {
     this.next();
     const key = this.peek;
     let value: string | number;
@@ -562,7 +568,7 @@ class ExpressionParser {
   }
 
   checkKey(key: string, token: Token): void {
-    if (TEMPLATE_FORBIDDEN_KEYS.includes(key)) {
+    if (ANDES_TEMPLATE_FORBIDDEN_KEYS.includes(key)) {
       throw new ParseFail(
         `"${key}" cannot be used in a path`,
         token.start,
@@ -574,8 +580,10 @@ class ExpressionParser {
 }
 
 /** Parses one expression on its own, e.g. what a visual editor puts in a chip. */
-export function parseTemplateExpression(source: string): TemplateExpression {
-  const lines = new TemplateLineMap(source);
+export function andesParseTemplateExpression(
+  source: string,
+): AndesTemplateExpression {
+  const lines = new AndesTemplateLineMap(source);
   try {
     const parser = new ExpressionParser(lines, source, 0, source.length);
     const expression = parser.pipeline();
@@ -583,7 +591,7 @@ export function parseTemplateExpression(source: string): TemplateExpression {
     return expression;
   } catch (error) {
     if (error instanceof ParseFail) {
-      throw new TemplateSyntaxError([
+      throw new AndesTemplateSyntaxError([
         {
           severity: 'error',
           code: error.code,
@@ -614,10 +622,10 @@ interface TagToken {
   tag: TagKind;
   start: number;
   end: number;
-  trim: TemplateTrim;
+  trim: AndesTemplateTrim;
   raw?: boolean | undefined;
   block?: BlockName | undefined;
-  expression?: TemplateExpression | null | undefined;
+  expression?: AndesTemplateExpression | null | undefined;
   item?: string | null | undefined;
   index?: string | null | undefined;
   partial?: string | undefined;
@@ -661,14 +669,14 @@ function unescapeText(raw: string): string {
 }
 
 class TemplateParser {
-  readonly errors: TemplateIssue[] = [];
-  readonly lines: TemplateLineMap;
+  readonly errors: AndesTemplateSourceIssue[] = [];
+  readonly lines: AndesTemplateLineMap;
 
   constructor(
     readonly source: string,
-    readonly options: TemplateParseOptions,
+    readonly options: AndesTemplateParseOptions,
   ) {
-    this.lines = new TemplateLineMap(source);
+    this.lines = new AndesTemplateLineMap(source);
   }
 
   error(message: string, start: number, end: number, code = 'syntax'): void {
@@ -821,7 +829,7 @@ class TemplateParser {
     innerStart: number,
     innerEnd: number,
     triple: boolean,
-    trim: TemplateTrim,
+    trim: AndesTemplateTrim,
   ): TagToken {
     const { source } = this;
     let p = innerStart;
@@ -829,7 +837,7 @@ class TemplateParser {
       p++;
     }
     const base = { kind: 'tag' as const, start, end, trim };
-    const expression = (from: number): TemplateExpression => {
+    const expression = (from: number): AndesTemplateExpression => {
       const parser = new ExpressionParser(this.lines, source, from, innerEnd);
       const value = parser.pipeline();
       parser.expectEnd();
@@ -997,17 +1005,17 @@ class TemplateParser {
     }
   }
 
-  parse(): TemplateAst {
+  parse(): AndesTemplateAst {
     const tokens = this.lex();
     this.whitespace(tokens);
 
     interface Frame {
       token: TagToken;
-      node: TemplateNode;
-      body: TemplateNode[];
+      node: AndesTemplateNode;
+      body: AndesTemplateNode[];
       sawElse: boolean;
     }
-    const root: TemplateNode[] = [];
+    const root: AndesTemplateNode[] = [];
     const stack: Frame[] = [];
     const body = () =>
       stack.length ? present(stack[stack.length - 1]).body : root;
@@ -1019,7 +1027,7 @@ class TemplateParser {
 
     for (const token of tokens) {
       if (token.kind === 'text') {
-        const node: TemplateTextNode = {
+        const node: AndesTemplateTextNode = {
           type: 'text',
           value: token.value,
           raw: token.raw,
@@ -1041,7 +1049,7 @@ class TemplateParser {
         case 'output':
           body().push({
             type: 'output',
-            expression: token.expression as TemplateExpression,
+            expression: token.expression as AndesTemplateExpression,
             raw: token.raw === true,
             trim: token.trim,
             loc: tagLoc,
@@ -1066,11 +1074,11 @@ class TemplateParser {
           });
           break;
         case 'open': {
-          const expression = token.expression as TemplateExpression;
-          let node: TemplateNode;
-          let inner: TemplateNode[];
+          const expression = token.expression as AndesTemplateExpression;
+          let node: AndesTemplateNode;
+          let inner: AndesTemplateNode[];
           if (token.block === 'if' || token.block === 'unless') {
-            const branch: TemplateIfBranch = {
+            const branch: AndesTemplateIfBranch = {
               condition: expression,
               body: [],
               trim: token.trim,
@@ -1148,7 +1156,7 @@ class TemplateParser {
               );
               break;
             }
-            const branch: TemplateIfBranch = {
+            const branch: AndesTemplateIfBranch = {
               condition: token.expression,
               body: [],
               trim: token.trim,
@@ -1157,7 +1165,7 @@ class TemplateParser {
             node.branches.push(branch);
             frame.body = branch.body;
           } else {
-            const alternate: TemplateElseBranch = {
+            const alternate: AndesTemplateElseBranch = {
               body: [],
               trim: token.trim,
               loc: tagLoc,
@@ -1236,16 +1244,16 @@ class TemplateParser {
 }
 
 /**
- * Parses a template into its syntax tree. Throws a `TemplateSyntaxError` listing every error, or,
+ * Parses a template into its syntax tree. Throws an `AndesTemplateSyntaxError` listing every error, or,
  * with `tolerant: true`, returns the tree with the errors in `errors`.
  */
-export function parseTemplate(
+export function andesParseTemplate(
   source: string,
-  options: TemplateParseOptions = {},
-): TemplateAst {
+  options: AndesTemplateParseOptions = {},
+): AndesTemplateAst {
   const ast = new TemplateParser(String(source), options).parse();
   if (ast.errors.length && !options.tolerant) {
-    throw new TemplateSyntaxError(ast.errors);
+    throw new AndesTemplateSyntaxError(ast.errors);
   }
   return ast;
 }

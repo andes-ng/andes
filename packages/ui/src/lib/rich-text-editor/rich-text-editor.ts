@@ -300,7 +300,7 @@ import {
   blockShortcutOnSpace,
   inlineShortcut,
 } from './rich-text-shortcuts';
-import { systemVariables } from '../template-engine';
+import { andesSystemVariables } from '../template-engine';
 import {
   AndesRichTextObjectBar,
   AndesRichTextTableAction,
@@ -1651,7 +1651,7 @@ export class AndesRichTextEditor
       ...fromEngine,
       ...andesTemplateSampleData(tree),
       system: {
-        ...systemVariables({
+        ...andesSystemVariables({
           locale: this.locale() ?? 'en',
           recipientEmail: 'recipient@example.com',
           viewInBrowserUrl: 'https://example.com/view',

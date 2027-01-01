@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  decodeHtmlEntities,
-  htmlToText,
-  inlineStyles,
-  scanHtmlTag,
+  andesDecodeHtmlEntities,
+  andesHtmlToText,
+  andesInlineStyles,
+  andesScanHtmlTag,
 } from './template-html';
 import {
-  renderDocument,
-  renderDocumentWith,
-  renderEmailHtml,
-  renderHtml,
-  renderMarkdown,
-  renderNotification,
-  renderPlainText,
-  type TemplateOutputAdapter,
+  andesRenderDocument,
+  andesRenderDocumentWith,
+  andesRenderEmailHtml,
+  andesRenderHtml,
+  andesRenderMarkdown,
+  andesRenderNotification,
+  andesRenderPlainText,
+  type AndesTemplateOutputAdapter,
 } from './template-output';
 import type { AndesBrand } from './template-store';
 
@@ -33,7 +33,7 @@ const options = {
   system: { unsubscribeUrl: 'https://example.com/u?id=1' },
 };
 
-describe('htmlToText', () => {
+describe('andesHtmlToText', () => {
   it('turns HTML into readable text', () => {
     const html = `<html><head><title>T</title><style>p{}</style></head><body>
       <div style="display:none">preheader</div>
@@ -44,7 +44,7 @@ describe('htmlToText', () => {
       <img src="x.png" alt="Logo"><hr><pre>  keep
   spaces</pre><script>alert(1)</script><!-- note -->
     </body></html>`;
-    expect(htmlToText(html)).toBe(
+    expect(andesHtmlToText(html)).toBe(
       [
         'Hello Ana',
         '',
@@ -72,7 +72,7 @@ describe('htmlToText', () => {
 
   it('can leave out link URLs and image alt text', () => {
     expect(
-      htmlToText('<a href="https://a.test">A</a> <img alt="I">', {
+      andesHtmlToText('<a href="https://a.test">A</a> <img alt="I">', {
         linkUrls: false,
         imageAlt: false,
       }),
@@ -80,24 +80,26 @@ describe('htmlToText', () => {
   });
 
   it('decodes entities and scans tags', () => {
-    expect(decodeHtmlEntities('&lt;&#65;&#x42;&amp;&unknown;&')).toBe(
+    expect(andesDecodeHtmlEntities('&lt;&#65;&#x42;&amp;&unknown;&')).toBe(
       '<AB&&unknown;&',
     );
-    expect(scanHtmlTag('<a href="x" data-y=z disabled>', 0)).toMatchObject({
-      name: 'a',
-      attributes: [
-        { name: 'href', value: 'x' },
-        { name: 'data-y', value: 'z' },
-        { name: 'disabled', value: null },
-      ],
-    });
-    expect(scanHtmlTag('< a>', 0)).toBeNull();
+    expect(andesScanHtmlTag('<a href="x" data-y=z disabled>', 0)).toMatchObject(
+      {
+        name: 'a',
+        attributes: [
+          { name: 'href', value: 'x' },
+          { name: 'data-y', value: 'z' },
+          { name: 'disabled', value: null },
+        ],
+      },
+    );
+    expect(andesScanHtmlTag('< a>', 0)).toBeNull();
   });
 });
 
-describe('inlineStyles', () => {
+describe('andesInlineStyles', () => {
   it('writes map rules before the element style, tag rules before class rules', () => {
-    const out = inlineStyles(
+    const out = andesInlineStyles(
       '<p class="lead x">a</p><a class="button" style="color: red">b</a><style>p{}</style>',
       {
         p: 'margin: 0',
@@ -114,23 +116,27 @@ describe('inlineStyles', () => {
 describe('simple outputs', () => {
   it('render HTML, plain text and Markdown with brand and system values', () => {
     expect(
-      renderHtml(
+      andesRenderHtml(
         '<p>{{ brand.name }} © {{ system.year }} {{ v }}</p>',
         { v: '<x>' },
         options,
       ),
     ).toBe('<p>Andes Coffee © 2026 &lt;x&gt;</p>');
     expect(
-      renderPlainText('{{ v }} from {{ brand.name }}', { v: '<x>' }, options),
+      andesRenderPlainText(
+        '{{ v }} from {{ brand.name }}',
+        { v: '<x>' },
+        options,
+      ),
     ).toBe('<x> from Andes Coffee');
-    expect(renderMarkdown('# {{ v }}', { v: '*hi*' }, options)).toBe(
+    expect(andesRenderMarkdown('# {{ v }}', { v: '*hi*' }, options)).toBe(
       '# \\*hi\\*',
     );
   });
 
   it('never lets data replace brand or system', () => {
     expect(
-      renderPlainText(
+      andesRenderPlainText(
         '{{ brand.name }}|{{ system.unsubscribeUrl }}',
         { brand: { name: 'Fake' }, system: { unsubscribeUrl: 'x' } },
         options,
@@ -139,7 +145,7 @@ describe('simple outputs', () => {
   });
 });
 
-describe('renderEmailHtml', () => {
+describe('andesRenderEmailHtml', () => {
   const template = {
     subject: 'Your order {{ order.id }} is on its way, {{ user.name }}',
     preheader: 'Arrives {{ order.eta | date:"long" }}',
@@ -154,7 +160,7 @@ describe('renderEmailHtml', () => {
   };
 
   it('renders the subject, preview text, branded layout and text alternative', () => {
-    const email = renderEmailHtml(template, data, {
+    const email = andesRenderEmailHtml(template, data, {
       ...options,
       baseUrl: 'https://shop.example.com',
     });
@@ -199,7 +205,7 @@ describe('renderEmailHtml', () => {
   });
 
   it('warns about images an email client would not show and localizes the layout', () => {
-    const email = renderEmailHtml(
+    const email = andesRenderEmailHtml(
       { body: '<img src="data:image/png;base64,AAAA" alt="x">' },
       {},
       { ...options, locale: 'ar' },
@@ -210,7 +216,7 @@ describe('renderEmailHtml', () => {
   });
 
   it('sends the body alone with layout none and uses a text written by hand', () => {
-    const email = renderEmailHtml(
+    const email = andesRenderEmailHtml(
       { body: '<p>{{ a }}</p>', layout: 'none', text: 'A: {{ a }}' },
       { a: 1 },
       options,
@@ -222,9 +228,9 @@ describe('renderEmailHtml', () => {
   });
 });
 
-describe('renderNotification', () => {
+describe('andesRenderNotification', () => {
   it('renders every channel and merges the missing variables', () => {
-    const result = renderNotification(
+    const result = andesRenderNotification(
       {
         email: {
           subject: 'Reset your password',
@@ -274,7 +280,7 @@ describe('renderNotification', () => {
   });
 
   it('renders a text-only channel and leaves undefined channels null', () => {
-    const result = renderNotification(
+    const result = andesRenderNotification(
       { text: 'Code: {{ code }}' },
       { code: '<123>' },
       options,
@@ -288,7 +294,7 @@ describe('renderNotification', () => {
   });
 });
 
-describe('renderDocument', () => {
+describe('andesRenderDocument', () => {
   const template = {
     title: 'Invoice {{ invoice.number }}',
     header: '<strong>{{ brand.name }}</strong>',
@@ -304,7 +310,7 @@ describe('renderDocument', () => {
   };
 
   it('writes print-ready HTML with page CSS, repeated header and footer and page numbers', () => {
-    const doc = renderDocument(
+    const doc = andesRenderDocument(
       template,
       { invoice: { number: 'F-1', lines: ['<a>', 'b'] } },
       { ...options, locale: 'es-PE' },
@@ -332,7 +338,7 @@ describe('renderDocument', () => {
   });
 
   it('defaults to A4 portrait without a frame when there is no header or footer', () => {
-    const doc = renderDocument({ body: '<p>x</p>' }, {}, { locale: 'ar' });
+    const doc = andesRenderDocument({ body: '<p>x</p>' }, {}, { locale: 'ar' });
     expect(doc.html).toContain('size: A4 portrait; margin: 18mm 16mm;');
     expect(doc.html).toContain('dir="rtl"');
     expect(doc.html).not.toContain('andes-doc-frame"');
@@ -340,7 +346,7 @@ describe('renderDocument', () => {
   });
 
   it('keeps page number text from closing the style element', () => {
-    const doc = renderDocument(
+    const doc = andesRenderDocument(
       { body: '<p>x</p>', pageNumbers: '</style><script>{page}' },
       {},
       options,
@@ -350,16 +356,17 @@ describe('renderDocument', () => {
   });
 
   it('hands the document to an output adapter', async () => {
-    const adapter: TemplateOutputAdapter<{ name: string; bytes: number }> = {
-      id: 'html-file',
-      mediaType: 'text/html',
-      extension: 'html',
-      convert: (document) => ({
-        name: `${document.title}.html`,
-        bytes: document.html.length + document.text.length * 0,
-      }),
-    };
-    const { output, document } = await renderDocumentWith(
+    const adapter: AndesTemplateOutputAdapter<{ name: string; bytes: number }> =
+      {
+        id: 'html-file',
+        mediaType: 'text/html',
+        extension: 'html',
+        convert: (document) => ({
+          name: `${document.title}.html`,
+          bytes: document.html.length + document.text.length * 0,
+        }),
+      };
+    const { output, document } = await andesRenderDocumentWith(
       adapter,
       { title: 'Report', body: '<p>{{ brand.name }}</p>' },
       {},

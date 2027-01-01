@@ -16,30 +16,30 @@ import { AndesButton } from '../lib/button';
 import { AndesSegmented } from '../lib/segmented';
 import { AndesTag } from '../lib/tag';
 import {
-  escapeHtml,
-  extractVariables,
-  parseTemplate,
-  renderDocument,
-  renderDocumentWith,
-  renderEmailHtml,
-  renderNotification,
-  renderTemplateDetailed,
-  sampleDataFromSchema,
-  TEMPLATE_FORMATTERS,
-  templateDirection,
-  templateFormatterDefinition,
-  validateTemplate,
-  variablesToSchema,
-  withTemplateContext,
+  andesEscapeHtml,
+  andesExtractVariables,
+  andesParseTemplate,
+  andesRenderDocument,
+  andesRenderDocumentWith,
+  andesRenderEmailHtml,
+  andesRenderNotification,
+  andesRenderTemplateDetailed,
+  andesSampleDataFromSchema,
+  ANDES_TEMPLATE_BUILTIN_FORMATTERS,
+  andesTemplateDirection,
+  andesTemplateFormatterDefinition,
+  andesValidateTemplate,
+  andesVariablesToSchema,
+  andesWithTemplateContext,
   type AndesBrand,
   type AndesDocumentTemplate,
   type AndesEmailTemplate,
   type AndesNotificationTemplate,
-  type TemplateEscapeMode,
-  type TemplateIssue,
-  type TemplateMissingPolicy,
-  type TemplateOutputAdapter,
-  type TemplateSchema,
+  type AndesTemplateEscapeMode,
+  type AndesTemplateSourceIssue,
+  type AndesTemplateMissingPolicy,
+  type AndesTemplateOutputAdapter,
+  type AndesTemplateSchema,
 } from '../lib/template-engine';
 import { AndesTextarea } from '../lib/textarea';
 
@@ -60,7 +60,7 @@ export const withDescription: Decorator = (story, context) => {
   return description
     ? {
         ...rendered,
-        template: `<p ngNonBindable style="max-width: 46rem; margin: 0 0 1.25rem; ${muted}">${escapeHtml(description)}</p>${rendered.template}`,
+        template: `<p ngNonBindable style="max-width: 46rem; margin: 0 0 1.25rem; ${muted}">${andesEscapeHtml(description)}</p>${rendered.template}`,
       }
     : rendered;
 };
@@ -167,9 +167,9 @@ export class AndesTemplateFrame {
     }`,
 })
 export class AndesTemplateIssues {
-  readonly issues = input<readonly TemplateIssue[]>([]);
+  readonly issues = input<readonly AndesTemplateSourceIssue[]>([]);
 
-  color(issue: TemplateIssue): string {
+  color(issue: AndesTemplateSourceIssue): string {
     return issue.severity === 'error'
       ? 'error'
       : issue.severity === 'warning'
@@ -229,7 +229,7 @@ const CELL =
 })
 export class AndesTemplateVariables {
   readonly source = input('');
-  readonly variables = computed(() => extractVariables(this.source()));
+  readonly variables = computed(() => andesExtractVariables(this.source()));
 }
 
 /* --------------------------------------------------------------------------------- playground */
@@ -246,7 +246,7 @@ function errorMessage(error: unknown): string {
 
 /** Wraps a rendered fragment in a page for the preview frame. */
 export function previewPage(body: string, locale: string): string {
-  return `<!DOCTYPE html><html lang="${escapeHtml(locale)}" dir="${templateDirection(locale)}"><head><meta charset="utf-8"><style>body{margin:16px;font:15px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1f2328}table{border-collapse:collapse}td,th{padding:4px 8px;border-bottom:1px solid #e5e7eb;text-align:start}</style></head><body>${body}</body></html>`;
+  return `<!DOCTYPE html><html lang="${andesEscapeHtml(locale)}" dir="${andesTemplateDirection(locale)}"><head><meta charset="utf-8"><style>body{margin:16px;font:15px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1f2328}table{border-collapse:collapse}td,th{padding:4px 8px;border-bottom:1px solid #e5e7eb;text-align:start}</style></head><body>${body}</body></html>`;
 }
 
 /**
@@ -358,13 +358,13 @@ export class AndesTemplatePlayground {
   readonly source = input('');
   readonly data = input<unknown>({});
   /** The schema to validate against; without one, the schema the template implies. */
-  readonly schema = input<TemplateSchema | null>(null);
+  readonly schema = input<AndesTemplateSchema | null>(null);
   readonly mode = input<PlaygroundMode>('html');
   /** The email subject, in `email` mode. */
   readonly subject = input('');
   readonly initialView = input<PlaygroundView>('preview');
   readonly initialLocale = input('en');
-  readonly initialMissing = input<TemplateMissingPolicy>('empty');
+  readonly initialMissing = input<AndesTemplateMissingPolicy>('empty');
   readonly localeOptions = input<readonly string[]>(['en', 'es-PE', 'ar']);
   readonly partials = input<Readonly<Record<string, string>>>({});
   readonly rows = input(10);
@@ -374,7 +374,7 @@ export class AndesTemplatePlayground {
   readonly text = linkedSignal(() => this.source());
   readonly json = linkedSignal(() => JSON.stringify(this.data(), null, 2));
   readonly locale = linkedSignal(() => this.initialLocale());
-  readonly missing = linkedSignal<TemplateMissingPolicy>(() =>
+  readonly missing = linkedSignal<AndesTemplateMissingPolicy>(() =>
     this.initialMissing(),
   );
   readonly view = linkedSignal<PlaygroundView>(() => this.initialView());
@@ -403,7 +403,7 @@ export class AndesTemplatePlayground {
         output: '',
         text: '',
         missing: [] as string[],
-        warnings: [] as TemplateIssue[],
+        warnings: [] as AndesTemplateSourceIssue[],
         error: `The data is not valid JSON: ${errorMessage(error)}`,
       };
     }
@@ -420,9 +420,9 @@ export class AndesTemplatePlayground {
     };
     try {
       // Parsed leniently: a tag with a syntax error is shown as text and the rest still renders.
-      const ast = parseTemplate(this.text(), { tolerant: true });
+      const ast = andesParseTemplate(this.text(), { tolerant: true });
       if (this.mode() === 'email') {
-        const email = renderEmailHtml(
+        const email = andesRenderEmailHtml(
           { subject: this.subject(), body: ast },
           data,
           options,
@@ -435,15 +435,15 @@ export class AndesTemplatePlayground {
           error: '',
         };
       }
-      const escape: TemplateEscapeMode =
+      const escape: AndesTemplateEscapeMode =
         this.mode() === 'html'
           ? 'html'
           : this.mode() === 'markdown'
             ? 'markdown'
             : 'text';
-      const rendered = renderTemplateDetailed(
+      const rendered = andesRenderTemplateDetailed(
         ast,
-        withTemplateContext(data, {
+        andesWithTemplateContext(data, {
           brand: STORY_BRAND,
           system: { ...STORY_SYSTEM, locale: this.locale() },
         }),
@@ -458,7 +458,7 @@ export class AndesTemplatePlayground {
         output: '',
         text: '',
         missing: [] as string[],
-        warnings: [] as TemplateIssue[],
+        warnings: [] as AndesTemplateSourceIssue[],
         error: errorMessage(error),
       };
     }
@@ -472,16 +472,17 @@ export class AndesTemplatePlayground {
     return previewPage(
       this.mode() === 'html'
         ? output
-        : `<pre style="white-space: pre-wrap; font: inherit">${escapeHtml(output)}</pre>`,
+        : `<pre style="white-space: pre-wrap; font: inherit">${andesEscapeHtml(output)}</pre>`,
       this.locale(),
     );
   });
 
   readonly issues = computed(() => {
     const schema =
-      this.schema() ?? variablesToSchema(extractVariables(this.text()));
+      this.schema() ??
+      andesVariablesToSchema(andesExtractVariables(this.text()));
     return [
-      ...validateTemplate(this.text(), schema, {
+      ...andesValidateTemplate(this.text(), schema, {
         partials: Object.keys(this.partials()),
         reportUnused: this.schema() !== null,
       }),
@@ -588,16 +589,17 @@ const CATALOG_EXAMPLES: Record<string, string> = {
 })
 export class AndesTemplateFormatterCatalog {
   readonly locales = ['en-US', 'es-PE', 'ar-EG'];
-  readonly rows = Object.entries(TEMPLATE_FORMATTERS).map(
+  readonly rows = Object.entries(ANDES_TEMPLATE_BUILTIN_FORMATTERS).map(
     ([name, formatter]) => {
       const example = CATALOG_EXAMPLES[name] ?? `{{ name | ${name} }}`;
       return {
         name,
-        description: templateFormatterDefinition(formatter).description ?? '',
+        description:
+          andesTemplateFormatterDefinition(formatter).description ?? '',
         example,
         outputs: this.locales.map((locale) => {
           try {
-            return renderTemplateDetailed(example, CATALOG_DATA, {
+            return andesRenderTemplateDetailed(example, CATALOG_DATA, {
               locale,
               now: STORY_NOW,
               timeZone: 'America/Lima',
@@ -715,7 +717,7 @@ export class AndesTemplateNotificationPreview {
   });
 
   readonly result = computed(() =>
-    renderNotification(this.template(), this.data(), {
+    andesRenderNotification(this.template(), this.data(), {
       brand: STORY_BRAND,
       system: STORY_SYSTEM,
       locale: this.locale(),
@@ -726,7 +728,7 @@ export class AndesTemplateNotificationPreview {
     }),
   );
 
-  readonly problems = computed((): TemplateIssue[] => {
+  readonly problems = computed((): AndesTemplateSourceIssue[] => {
     const zero = { offset: 0, line: 1, column: 1 };
     return [
       ...this.result().missing.map((path) => ({
@@ -745,7 +747,7 @@ export class AndesTemplateNotificationPreview {
 /* -------------------------------------------------------------------------- document preview */
 
 /** A tiny output adapter: the print-ready document as a downloadable `.html` file. */
-export const HTML_FILE_ADAPTER: TemplateOutputAdapter<{
+export const HTML_FILE_ADAPTER: AndesTemplateOutputAdapter<{
   fileName: string;
   blob: Blob;
 }> = {
@@ -810,11 +812,12 @@ export class AndesTemplateDocumentPreview {
   }));
 
   readonly html = computed(
-    () => renderDocument(this.template(), this.data(), this.options()).html,
+    () =>
+      andesRenderDocument(this.template(), this.data(), this.options()).html,
   );
 
   async download(): Promise<void> {
-    const { output } = await renderDocumentWith(
+    const { output } = await andesRenderDocumentWith(
       HTML_FILE_ADAPTER,
       this.template(),
       this.data(),
@@ -916,7 +919,7 @@ export class AndesTemplateEscapingTable {
   readonly payload = signal(0);
   readonly rows = computed(() =>
     CONTEXTS.map(({ label, source }) => {
-      const result = renderTemplateDetailed(
+      const result = andesRenderTemplateDetailed(
         source,
         { v: this.payloads[this.payload()] },
         { escape: label === 'Plain text mode' ? 'text' : 'html' },
@@ -933,7 +936,7 @@ export class AndesTemplateEscapingTable {
 
 /* ------------------------------------------------------------------------- sample templates */
 
-export const WELCOME_SCHEMA: TemplateSchema = {
+export const WELCOME_SCHEMA: AndesTemplateSchema = {
   user: {
     type: 'object',
     required: true,
@@ -972,7 +975,7 @@ export const WELCOME_EMAIL: AndesEmailTemplate = {
 <p class="muted">Questions? Write to <a href="mailto:{{ brand.supportEmail }}">{{ brand.supportEmail }}</a>.</p>`,
 };
 
-export const WELCOME_DATA = sampleDataFromSchema(WELCOME_SCHEMA, {
+export const WELCOME_DATA = andesSampleDataFromSchema(WELCOME_SCHEMA, {
   includeReserved: false,
 });
 
@@ -1305,7 +1308,7 @@ export const PLAYGROUND_DATA = {
   },
 };
 
-export const PLAYGROUND_SCHEMA: TemplateSchema = {
+export const PLAYGROUND_SCHEMA: AndesTemplateSchema = {
   customer: {
     type: 'object',
     required: true,

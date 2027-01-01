@@ -77,7 +77,7 @@ Read the page of each part you write.
 - `andesTemplateFlatten(tree: readonly AndesTemplateVariable[]): AndesTemplateVariableEntry[]`: The catalogue as a flat list with full paths (groups give their label to `group`).
 - `andesTemplateParseVariable(inner: string): AndesRichTextVariableAtom | null`: Reads the inside of a value token (`user.name | upper ?? 'x'`) into a variable, or `null` when it is not one (a block token, an empty token, a path with odd characters).
 - `andesTemplateSampleData(tree: readonly AndesTemplateVariable[]): Record<string, unknown>`: Sample data built from the catalogue's `sample` values (a list sample is its items).
-- `andesTemplateSchema(tree: readonly AndesTemplateVariable[]): TemplateSchema`: The editor's variable catalogue as the engine's schema.
+- `andesTemplateSchema(tree: readonly AndesTemplateVariable[]): AndesTemplateSchema`: The editor's variable catalogue as the engine's schema.
 - `provideAndesChannelProfiles(...profiles: readonly AndesChannelProfile[]): Provider`
 
 ## Tokens it reads

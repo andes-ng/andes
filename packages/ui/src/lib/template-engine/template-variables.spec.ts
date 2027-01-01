@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import type { TemplateSchema } from './template-schema';
-import { renderTemplate } from './template-render';
+import type { AndesTemplateSchema } from './template-schema';
+import { andesRenderTemplate } from './template-render';
 import {
-  extractVariables,
-  extractVariableUsages,
-  sampleDataFromSchema,
-  validateTemplate,
-  variablesToSchema,
+  andesExtractVariables,
+  andesExtractVariableUsages,
+  andesSampleDataFromSchema,
+  andesValidateTemplate,
+  andesVariablesToSchema,
 } from './template-variables';
 import { present } from './present';
 
@@ -20,7 +20,7 @@ const INVOICE = `<h1>Invoice {{ invoice.number }}</h1>
 Due {{ invoice.dueDate | date:'long' }}, {{ invoice.lines | length }} lines, paid: {{ invoice.paid | yesno }}
 {{#if invoice.total > 1000}}Big{{/if}}{{#with customer.address as a}}{{ a.city }}{{/with}}`;
 
-const schema: TemplateSchema = {
+const schema: AndesTemplateSchema = {
   invoice: {
     type: 'object',
     required: true,
@@ -62,8 +62,8 @@ const schema: TemplateSchema = {
   },
 };
 
-describe('extractVariables', () => {
-  const variables = extractVariables(INVOICE);
+describe('andesExtractVariables', () => {
+  const variables = andesExtractVariables(INVOICE);
   const byPath = Object.fromEntries(variables.map((v) => [v.path, v]));
 
   it('lists every path, loop variables mapped back to their list', () => {
@@ -114,18 +114,20 @@ describe('extractVariables', () => {
 
   it('leaves out brand.* and system.* unless asked', () => {
     expect(variables.some((v) => v.root === 'brand')).toBe(false);
-    const all = extractVariables(INVOICE, { skipReserved: false });
+    const all = andesExtractVariables(INVOICE, { skipReserved: false });
     expect(all.find((v) => v.path === 'brand.logoUrl')?.type).toBe('image');
   });
 
   it('keeps positions of every use', () => {
-    const usage = present(extractVariableUsages('a\n  {{ user.name }}')[0]);
+    const usage = present(
+      andesExtractVariableUsages('a\n  {{ user.name }}')[0],
+    );
     expect(usage.loc.start).toMatchObject({ line: 2, column: 6 });
     expect(usage.written).toBe('user.name');
   });
 
   it('maps loops without a name, this and nested loops', () => {
-    const paths = extractVariables(
+    const paths = andesExtractVariables(
       '{{#each orders}}{{ id }}{{ this.total }}{{#each items as it}}{{ it.sku }}{{/each}}{{/each}}{{ @index }}',
     ).map((v) => v.path);
     expect(paths).toEqual([
@@ -138,7 +140,7 @@ describe('extractVariables', () => {
   });
 
   it('builds a schema from what a template uses', () => {
-    const built = variablesToSchema(extractVariables(INVOICE));
+    const built = andesVariablesToSchema(andesExtractVariables(INVOICE));
     expect(built['invoice']).toMatchObject({ type: 'object', required: true });
     expect(present(built['invoice']).properties?.['lines']).toMatchObject({
       type: 'list',
@@ -148,29 +150,35 @@ describe('extractVariables', () => {
       },
     });
     expect(
-      validateTemplate(INVOICE, built).filter((i) => i.severity === 'error'),
+      andesValidateTemplate(INVOICE, built).filter(
+        (i) => i.severity === 'error',
+      ),
     ).toEqual([]);
   });
 
   it('reads a template with syntax errors as far as it can', () => {
     expect(
-      extractVariables('{{ a }} {{ b | }} {{#if c}}').map((v) => v.path),
+      andesExtractVariables('{{ a }} {{ b | }} {{#if c}}').map((v) => v.path),
     ).toEqual(['a', 'c']);
   });
 });
 
-describe('validateTemplate', () => {
-  const codes = (source: string, s: TemplateSchema = schema, options = {}) =>
-    validateTemplate(source, s, { reportUnused: false, ...options }).map(
+describe('andesValidateTemplate', () => {
+  const codes = (
+    source: string,
+    s: AndesTemplateSchema = schema,
+    options = {},
+  ) =>
+    andesValidateTemplate(source, s, { reportUnused: false, ...options }).map(
       (i) => i.code,
     );
 
   it('accepts a valid template', () => {
-    expect(validateTemplate(INVOICE, schema)).toEqual([]);
+    expect(andesValidateTemplate(INVOICE, schema)).toEqual([]);
   });
 
   it('reports unknown variables with a suggestion and their span', () => {
-    const [issue] = validateTemplate('Hi {{ custmer.name }}', schema, {
+    const [issue] = andesValidateTemplate('Hi {{ custmer.name }}', schema, {
       reportUnused: false,
     });
     expect(issue).toMatchObject({
@@ -184,7 +192,7 @@ describe('validateTemplate', () => {
     expect(present(issue).start).toMatchObject({ offset: 6, column: 7 });
     expect(
       present(
-        validateTemplate('{{ customer.nmae }}', schema, {
+        andesValidateTemplate('{{ customer.nmae }}', schema, {
           reportUnused: false,
         })[0],
       ).message,
@@ -213,8 +221,9 @@ describe('validateTemplate', () => {
       ),
     ).toEqual([]);
     expect(
-      present(validateTemplate('{{ invoice.number | currency }}', schema)[0])
-        .message,
+      present(
+        andesValidateTemplate('{{ invoice.number | currency }}', schema)[0],
+      ).message,
     ).toBe('"currency" expects number, but "invoice.number" is text');
   });
 
@@ -224,7 +233,7 @@ describe('validateTemplate', () => {
     ]);
     expect(
       present(
-        validateTemplate('{{ invoice.total | curency }}', schema, {
+        andesValidateTemplate('{{ invoice.total | curency }}', schema, {
           reportUnused: false,
         })[0],
       ).message,
@@ -278,7 +287,7 @@ describe('validateTemplate', () => {
   });
 
   it('sorts issues by position', () => {
-    const issues = validateTemplate(
+    const issues = andesValidateTemplate(
       '{{ b1 }} {{ a1 }}',
       {},
       { reportUnused: false },
@@ -287,9 +296,9 @@ describe('validateTemplate', () => {
   });
 });
 
-describe('sampleDataFromSchema', () => {
+describe('andesSampleDataFromSchema', () => {
   it('builds preview data from examples, defaults, types and names', () => {
-    const data = sampleDataFromSchema(
+    const data = andesSampleDataFromSchema(
       {
         name: { type: 'text' },
         email: { type: 'text' },
@@ -337,16 +346,16 @@ describe('sampleDataFromSchema', () => {
   });
 
   it('renders the invoice with its own sample data and no missing variable', () => {
-    const data = sampleDataFromSchema(schema);
+    const data = andesSampleDataFromSchema(schema);
     expect(() =>
-      renderTemplate(INVOICE, data, { missing: 'error', locale: 'es-PE' }),
+      andesRenderTemplate(INVOICE, data, { missing: 'error', locale: 'es-PE' }),
     ).not.toThrow();
   });
 
   it('can leave out the reserved namespaces', () => {
     expect(
       Object.keys(
-        sampleDataFromSchema(
+        andesSampleDataFromSchema(
           { a: { type: 'text' } },
           { includeReserved: false },
         ),

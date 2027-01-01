@@ -1,27 +1,30 @@
-import type { TemplateAst, TemplateIssue } from './template-ast';
+import type {
+  AndesTemplateAst,
+  AndesTemplateSourceIssue,
+} from './template-ast';
 import {
-  escapeHtml,
-  isSafeCssValue,
-  isSafeImageUrl,
-  isSafeUrl,
-  type TemplateImagePolicy,
+  andesEscapeHtml,
+  andesIsSafeCssValue,
+  andesIsSafeImageUrl,
+  andesIsSafeUrl,
+  type AndesTemplateImagePolicy,
 } from './template-escape';
 import {
   getHtmlAttribute,
-  htmlToText,
-  inlineStyles,
+  andesHtmlToText,
+  andesInlineStyles,
   printHtmlTag,
-  rewriteHtmlTags,
+  andesRewriteHtmlTags,
   setHtmlAttribute,
-  type TemplateStyleMap,
+  type AndesTemplateStyleMap,
 } from './template-html';
 import {
-  renderTemplateDetailed,
-  type TemplateRenderOptions,
+  andesRenderTemplateDetailed,
+  type AndesTemplateEngineRenderOptions,
 } from './template-render';
 import {
   ANDES_DEFAULT_BRAND_COLORS,
-  withTemplateContext,
+  andesWithTemplateContext,
   type AndesBrand,
   type AndesBrandVariables,
   type AndesSystemVariableOptions,
@@ -34,16 +37,16 @@ import {
 import { present } from './present';
 
 /*
- * Output targets built on `renderTemplate`: escaped HTML, plain text, Markdown, a table-based
+ * Output targets built on `andesRenderTemplate`: escaped HTML, plain text, Markdown, a table-based
  * email with inlined styles and a text alternative, a notification for every channel, and a
  * document ready for the browser's print to PDF. Binary formats plug in through an adapter.
  */
 
-type Template = string | TemplateAst;
+type Template = string | AndesTemplateAst;
 
 /** Options shared by the output helpers: render options plus the reserved namespaces. */
-export interface TemplateOutputOptions extends Omit<
-  TemplateRenderOptions,
+export interface AndesTemplateOutputOptions extends Omit<
+  AndesTemplateEngineRenderOptions,
   'escape'
 > {
   /** The brand behind `brand.*`. */
@@ -52,16 +55,16 @@ export interface TemplateOutputOptions extends Omit<
   system?: AndesSystemVariableOptions | undefined;
 }
 
-export interface TemplateOutputResult {
+export interface AndesTemplateOutputResult {
   missing: string[];
-  warnings: TemplateIssue[];
+  warnings: AndesTemplateSourceIssue[];
 }
 
 function context(
   data: unknown,
-  options: TemplateOutputOptions,
+  options: AndesTemplateOutputOptions,
 ): Record<string, unknown> {
-  return withTemplateContext(data, {
+  return andesWithTemplateContext(data, {
     brand: options.brand,
     system: {
       now: options.now,
@@ -75,15 +78,15 @@ function context(
 function render(
   template: Template,
   data: Record<string, unknown>,
-  options: TemplateOutputOptions,
-  escape: TemplateRenderOptions['escape'],
+  options: AndesTemplateOutputOptions,
+  escape: AndesTemplateEngineRenderOptions['escape'],
 ) {
-  return renderTemplateDetailed(template, data, { ...options, escape });
+  return andesRenderTemplateDetailed(template, data, { ...options, escape });
 }
 
 function merge(
-  target: TemplateOutputResult,
-  result: TemplateOutputResult,
+  target: AndesTemplateOutputResult,
+  result: AndesTemplateOutputResult,
 ): void {
   for (const path of result.missing) {
     if (!target.missing.includes(path)) {
@@ -94,28 +97,28 @@ function merge(
 }
 
 /** HTML with every value escaped for where it lands; `brand.*` and `system.*` filled. */
-export function renderHtml(
+export function andesRenderHtml(
   template: Template,
   data: unknown,
-  options: TemplateOutputOptions = {},
+  options: AndesTemplateOutputOptions = {},
 ): string {
   return render(template, context(data, options), options, 'html').output;
 }
 
 /** Plain text (SMS, push, a text email written by hand): values unescaped, control characters removed. */
-export function renderPlainText(
+export function andesRenderPlainText(
   template: Template,
   data: unknown,
-  options: TemplateOutputOptions = {},
+  options: AndesTemplateOutputOptions = {},
 ): string {
   return render(template, context(data, options), options, 'text').output;
 }
 
 /** Markdown, with the Markdown characters in values escaped so data cannot add formatting or links. */
-export function renderMarkdown(
+export function andesRenderMarkdown(
   template: Template,
   data: unknown,
-  options: TemplateOutputOptions = {},
+  options: AndesTemplateOutputOptions = {},
 ): string {
   return render(template, context(data, options), options, 'markdown').output;
 }
@@ -132,21 +135,21 @@ export interface AndesEmailTemplate {
   /** A text alternative written by hand; by default it is made from the HTML. */
   text?: Template | undefined;
   /** Extra CSS by selector (`p`, `.button`, `td.total`), inlined after the brand styles. */
-  styles?: TemplateStyleMap | undefined;
+  styles?: AndesTemplateStyleMap | undefined;
   /** `branded` (default) wraps the body with the logo header and the footer; `none` sends the body alone. */
   layout?: 'branded' | 'none' | undefined;
   /** Content width in pixels. Default 600. */
   width?: number | undefined;
 }
 
-export interface AndesEmailOptions extends TemplateOutputOptions {
+export interface AndesEmailOptions extends AndesTemplateOutputOptions {
   /** Base URL that makes relative image and link URLs absolute (email clients need absolute ones). */
   baseUrl?: string | undefined;
   /** Which images may be used. Default: https only, data images not allowed (most clients block them). */
-  imagePolicy?: TemplateImagePolicy | undefined;
+  imagePolicy?: AndesTemplateImagePolicy | undefined;
 }
 
-export interface AndesEmailResult extends TemplateOutputResult {
+export interface AndesEmailResult extends AndesTemplateOutputResult {
   subject: string;
   preheader: string;
   html: string;
@@ -154,7 +157,9 @@ export interface AndesEmailResult extends TemplateOutputResult {
 }
 
 /** The inline styles a branded email starts from, by selector. */
-export function brandEmailStyles(brand: AndesBrandVariables): TemplateStyleMap {
+export function andesBrandEmailStyles(
+  brand: AndesBrandVariables,
+): AndesTemplateStyleMap {
   const { colors } = brand;
   return {
     body: `margin: 0; padding: 0; background-color: ${colors.background}`,
@@ -214,9 +219,9 @@ function absolute(url: string, base: string | undefined): string {
 function prepareEmailHtml(
   html: string,
   options: AndesEmailOptions,
-  result: TemplateOutputResult,
+  result: AndesTemplateOutputResult,
 ): string {
-  return rewriteHtmlTags(html, (tag) => {
+  return andesRewriteHtmlTags(html, (tag) => {
     if (tag.name === 'a') {
       const href = getHtmlAttribute(tag, 'href');
       if (href) {
@@ -232,12 +237,12 @@ function prepareEmailHtml(
       return undefined;
     }
     const src = absolute(getHtmlAttribute(tag, 'src') ?? '', options.baseUrl);
-    const policy: TemplateImagePolicy = {
+    const policy: AndesTemplateImagePolicy = {
       allowDataImages: false,
       allowRelative: false,
       ...options.imagePolicy,
     };
-    if (src && !isSafeImageUrl(src, policy)) {
+    if (src && !andesIsSafeImageUrl(src, policy)) {
       result.warnings.push({
         severity: 'warning',
         code: 'email-image',
@@ -279,14 +284,14 @@ function prepareEmailHtml(
  * images given `alt`, `border` and block display, plus the subject, the preview text and a plain
  * text alternative.
  */
-export function renderEmailHtml(
+export function andesRenderEmailHtml(
   template: AndesEmailTemplate,
   data: unknown,
   options: AndesEmailOptions = {},
 ): AndesEmailResult {
   const values = context(data, options);
   const brand = values['brand'] as AndesBrandVariables;
-  const result: TemplateOutputResult = { missing: [], warnings: [] };
+  const result: AndesTemplateOutputResult = { missing: [], warnings: [] };
   const plain = (source: Template | undefined) => {
     if (source === undefined) {
       return '';
@@ -299,11 +304,11 @@ export function renderEmailHtml(
   const preheader = plain(template.preheader);
   const body = render(template.body, values, options, 'html');
   merge(result, body);
-  const styles: TemplateStyleMap = {
-    ...brandEmailStyles(brand),
+  const styles: AndesTemplateStyleMap = {
+    ...andesBrandEmailStyles(brand),
     ...template.styles,
   };
-  const content = inlineStyles(body.output, styles);
+  const content = andesInlineStyles(body.output, styles);
   const system = values['system'] as { locale: string; direction: string };
   const language = String(system.locale).split('-')[0] ?? '';
   const unsubscribeLabel =
@@ -321,12 +326,12 @@ export function renderEmailHtml(
     result.warnings.push(...rows.warnings);
     const width = template.width ?? 600;
     html = andesEmailDocument({
-      lang: escapeHtml(system.locale),
+      lang: andesEscapeHtml(system.locale),
       dir: system.direction === 'rtl' ? 'rtl' : 'ltr',
-      title: escapeHtml(subject),
+      title: andesEscapeHtml(subject),
       head: ['<meta name="color-scheme" content="light">'],
-      preheader: escapeHtml(preheader),
-      background: escapeHtml(
+      preheader: andesEscapeHtml(preheader),
+      background: andesEscapeHtml(
         cssValue(
           brand.colors.background,
           present(ANDES_DEFAULT_BRAND_COLORS.background),
@@ -352,7 +357,7 @@ export function renderEmailHtml(
       warnings: [],
     });
     text = [
-      htmlToText(absoluteBody),
+      andesHtmlToText(absoluteBody),
       footer,
       unsubscribe ? `${unsubscribeLabel}: ${unsubscribe}` : '',
     ]
@@ -394,7 +399,7 @@ export interface AndesNotificationOptions extends AndesEmailOptions {
     { title?: number | undefined; body?: number | undefined } | undefined;
 }
 
-export interface AndesNotificationResult extends TemplateOutputResult {
+export interface AndesNotificationResult extends AndesTemplateOutputResult {
   subject: string;
   html: string;
   /** The email's text alternative, or the `text` channel. */
@@ -425,7 +430,7 @@ function cut(value: string, max: number): string {
  * (plain text cut to the limits, a safe URL), and in-app (escaped HTML and text). The missing
  * variables and warnings of all channels are merged.
  */
-export function renderNotification(
+export function andesRenderNotification(
   template: AndesNotificationTemplate,
   data: unknown,
   options: AndesNotificationOptions = {},
@@ -450,10 +455,10 @@ export function renderNotification(
   };
   const url = (source: Template | undefined) => {
     const value = plain(source);
-    return value && isSafeUrl(value, options.urlPolicy) ? value : '';
+    return value && andesIsSafeUrl(value, options.urlPolicy) ? value : '';
   };
   if (template.email) {
-    const email = renderEmailHtml(template.email, data, options);
+    const email = andesRenderEmailHtml(template.email, data, options);
     merge(result, email);
     result.subject = email.subject;
     result.html = email.html;
@@ -480,7 +485,7 @@ export function renderNotification(
     result.inApp = {
       title: plain(template.inApp.title),
       html: body.output,
-      text: htmlToText(body.output),
+      text: andesHtmlToText(body.output),
       actionUrl: url(template.inApp.actionUrl),
       actionLabel: plain(template.inApp.actionLabel),
       avatarUrl: url(template.inApp.avatarUrl),
@@ -528,30 +533,30 @@ export interface AndesDocumentTemplate {
   css?: string | undefined;
 }
 
-export interface AndesDocumentResult extends TemplateOutputResult {
+export interface AndesDocumentResult extends AndesTemplateOutputResult {
   title: string;
   html: string;
 }
 
 function cssValue(value: string | undefined, fallback: string): string {
-  return value && isSafeCssValue(value) ? value : fallback;
+  return value && andesIsSafeCssValue(value) ? value : fallback;
 }
 
 /**
  * A complete HTML document ready for the browser's print to PDF: `@page` size, orientation and
  * margins, a header and a footer repeated on every printed page, page numbers in the page margin,
  * table headers repeated across pages, rows kept whole, `.page-break` / `.keep-together` helpers,
- * and a paper-like look on screen. Values are escaped for where they land, like `renderHtml`.
+ * and a paper-like look on screen. Values are escaped for where they land, like `andesRenderHtml`.
  */
-export function renderDocument(
+export function andesRenderDocument(
   template: AndesDocumentTemplate,
   data: unknown,
-  options: TemplateOutputOptions = {},
+  options: AndesTemplateOutputOptions = {},
 ): AndesDocumentResult {
   const values = context(data, options);
   const brand = values['brand'] as AndesBrandVariables;
   const system = values['system'] as { locale: string; direction: string };
-  const result: TemplateOutputResult = { missing: [], warnings: [] };
+  const result: AndesTemplateOutputResult = { missing: [], warnings: [] };
   const html = (source: Template | undefined) => {
     if (source === undefined) {
       return '';
@@ -625,9 +630,9 @@ table.data td { border-bottom: 1px solid ${brand.colors.border}; }
 ${(template.css ?? '').split('</').join('<\\/')}
 `;
   const document = andesPrintDocument({
-    lang: escapeHtml(system.locale),
+    lang: andesEscapeHtml(system.locale),
     dir: system.direction === 'rtl' ? 'rtl' : 'ltr',
-    title: escapeHtml(title),
+    title: andesEscapeHtml(title),
     css,
     header,
     footer,
@@ -655,7 +660,7 @@ export interface AndesRenderedDocument {
  * a DOCX from a word-processing library, a file to download. The engine stays free of those
  * dependencies; an application registers the adapter it needs.
  */
-export interface TemplateOutputAdapter<TOutput> {
+export interface AndesTemplateOutputAdapter<TOutput> {
   /** A short id, e.g. `pdf`, `docx`, `html-file`. */
   readonly id: string;
   /** The media type of the output, e.g. `application/pdf`. */
@@ -666,18 +671,18 @@ export interface TemplateOutputAdapter<TOutput> {
 }
 
 /** Renders a document and passes it to an adapter. */
-export async function renderDocumentWith<TOutput>(
-  adapter: TemplateOutputAdapter<TOutput>,
+export async function andesRenderDocumentWith<TOutput>(
+  adapter: AndesTemplateOutputAdapter<TOutput>,
   template: AndesDocumentTemplate,
   data: unknown,
-  options: TemplateOutputOptions = {},
+  options: AndesTemplateOutputOptions = {},
 ): Promise<{ output: TOutput; document: AndesDocumentResult }> {
-  const document = renderDocument(template, data, options);
+  const document = andesRenderDocument(template, data, options);
   const values = context(data, options);
   const output = await adapter.convert({
     title: document.title,
     html: document.html,
-    text: htmlToText(document.html),
+    text: andesHtmlToText(document.html),
     data: values,
   });
   return { output, document };

@@ -11,9 +11,9 @@ evaluating code.
 ## Example
 
 ```ts
-import { renderTemplate } from '@andes-ng/ui';
+import { andesRenderTemplate } from '@andes-ng/ui';
 
-renderTemplate('<p>Hi {{ user.name }}</p>', { user: { name: 'Ana' } });
+andesRenderTemplate('<p>Hi {{ user.name }}</p>', { user: { name: 'Ana' } });
 ```
 
 The syntax, the formatters and the safety rules are in the module's `README.md`.

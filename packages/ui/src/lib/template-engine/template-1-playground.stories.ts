@@ -12,7 +12,7 @@ import {
   withDescription,
   withTemplateKit,
 } from '../../testing/template-story-kit';
-import { sampleDataFromSchema } from './template-variables';
+import { andesSampleDataFromSchema } from './template-variables';
 
 const meta: Meta<AndesTemplatePlayground> = {
   title: 'Guides/Templates/Playground',
@@ -71,7 +71,9 @@ export const FromSchema: Story = {
   render: () => ({
     props: {
       source: PLAYGROUND_SOURCE,
-      data: sampleDataFromSchema(PLAYGROUND_SCHEMA, { includeReserved: false }),
+      data: andesSampleDataFromSchema(PLAYGROUND_SCHEMA, {
+        includeReserved: false,
+      }),
       schema: PLAYGROUND_SCHEMA,
     },
     template: `<andes-template-playground [source]="source" [data]="data" [schema]="schema" />`,

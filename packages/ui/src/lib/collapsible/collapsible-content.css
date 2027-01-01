@@ -1,0 +1,68 @@
+/* Height animates through a grid row (0fr -> 1fr), which resolves to the content's real height
+   without measuring it. The inner box must be allowed to shrink to nothing (min-height: 0). */
+:host {
+  --_duration: var(
+    --andes-collapsible-duration,
+    var(--andes-motion-duration-slow, 200ms)
+  );
+  --_easing: var(
+    --andes-collapsible-easing,
+    var(--andes-motion-ease-in-out, ease-in-out)
+  );
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  font-family: var(--andes-font-family), sans-serif;
+  /* Hide from focus and assistive tech only once the collapse has played. */
+  transition:
+    grid-template-rows var(--_duration) var(--_easing),
+    visibility 0s linear var(--_duration);
+}
+
+:host([data-state='open']) {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--_duration) var(--_easing),
+    visibility 0s linear 0s;
+}
+
+.andes-collapsible-content__inner {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Once fully open nothing needs clipping, so focus rings and shadows of the content show. */
+:host([data-state='open']:not([data-animating]))
+  .andes-collapsible-content__inner {
+  overflow: visible;
+}
+
+.andes-collapsible-content__body {
+  display: flow-root;
+}
+
+/* With a preview the row stays at its content and the inner box's maximum height moves instead:
+   a grid row cannot animate from a fixed length, and `max-height` never pads short content. */
+:host([data-preview]) {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+:host([data-preview]) .andes-collapsible-content__inner {
+  max-height: var(--andes-collapsible-collapsed-height);
+  transition: max-height var(--_duration) var(--_easing);
+}
+
+:host([data-preview][data-state='open']) .andes-collapsible-content__inner {
+  max-height: var(--andes-collapsible-content-height, none);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host,
+  :host([data-state='open']),
+  :host([data-preview]) .andes-collapsible-content__inner {
+    transition: none;
+  }
+}

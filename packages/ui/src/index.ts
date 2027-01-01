@@ -51,7 +51,7 @@ export * from './lib/dialog';
 
 export * from './lib/divider';
 
-// @slot drawer
+export * from './lib/drawer';
 
 export * from './lib/dropdown-menu';
 
@@ -73,7 +73,7 @@ export * from './lib/input';
 
 export * from './lib/input-number';
 
-// @slot kbd
+export * from './lib/kbd';
 
 // @slot layout
 
@@ -115,7 +115,7 @@ export * from './lib/segmented';
 
 export * from './lib/select';
 
-// @slot sheet
+export * from './lib/sheet';
 
 export * from './lib/skeleton';
 

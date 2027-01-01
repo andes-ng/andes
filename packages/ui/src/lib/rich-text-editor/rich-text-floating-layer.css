@@ -1,0 +1,6 @@
+/* A point for the overlay to hang from: it takes no room and draws nothing. */
+:host {
+  position: absolute;
+  width: 0;
+  height: 0;
+}

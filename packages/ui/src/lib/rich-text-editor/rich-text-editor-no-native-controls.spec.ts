@@ -130,6 +130,7 @@ describe('the rich text editor draws no native control', () => {
 
   it('finds the templates', () => {
     expect(templates.map(([file]) => file).sort()).toEqual([
+      'rich-text-channel-preview.html',
       'rich-text-document-tool.html',
       'rich-text-editor.html',
       'rich-text-link-form.html',

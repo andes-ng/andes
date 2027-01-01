@@ -6,24 +6,19 @@
   display: flex;
   flex-direction: column;
   gap: var(--andes-space-1, 0.25rem);
-  min-width: min(20rem, calc(100vw - 4rem));
+  min-width: min(
+    var(--andes-size-80, 20rem),
+    calc(100vw - var(--andes-size-16, 4rem))
+  );
 }
 
 .andes-rte-link__row {
   display: flex;
-  align-items: center;
-  gap: 0.125rem;
+  align-items: flex-start;
+  gap: var(--andes-size-0-5, 0.125rem);
 }
 
 .andes-rte-link__input {
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.andes-rte-link__error {
-  margin: 0;
-  color: var(--andes-color-danger-text, #b91c1c);
-  font-family: var(--andes-font-family), sans-serif;
-  font-size: 0.75rem;
-  line-height: 1rem;
 }

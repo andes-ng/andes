@@ -4,18 +4,24 @@
   [attr.aria-label]="editor.labelStrings().linkEdit"
 >
   <div class="andes-rte-link__row">
-    <andes-input
+    <andes-form-field
       class="andes-rte-link__input"
-      size="sm"
-      [value]="address()"
-      [placeholder]="editor.labelStrings().linkPlaceholder"
-      [aria-label]="editor.labelStrings().linkUrl"
-      [status]="invalid() ? 'error' : undefined"
-      [aria-invalid]="invalid()"
-      [aria-describedby]="invalid() ? errorId : undefined"
-      (valueChange)="onAddress($event)"
-      (pressEnter)="apply()"
-    />
+      [validateStatus]="invalid() ? 'error' : undefined"
+    >
+      <andes-input
+        size="sm"
+        [value]="address()"
+        [placeholder]="editor.labelStrings().linkPlaceholder"
+        [aria-label]="editor.labelStrings().linkUrl"
+        [status]="invalid() ? 'error' : undefined"
+        [aria-invalid]="invalid()"
+        (valueChange)="onAddress($event)"
+        (pressEnter)="apply()"
+      />
+      <andes-form-error
+        >{{ editor.labelStrings().linkInvalid }}</andes-form-error
+      >
+    </andes-form-field>
     <andes-tooltip [content]="editor.labelStrings().linkApply" side="bottom">
       <andes-button
         andesTooltipTrigger
@@ -55,9 +61,4 @@
       </andes-button>
     </andes-tooltip>
   </div>
-  @if (invalid()) {
-  <p class="andes-rte-link__error" role="alert" [id]="errorId">
-    {{ editor.labelStrings().linkInvalid }}
-  </p>
-  }
 </div>

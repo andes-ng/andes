@@ -1,0 +1,95 @@
+<!--
+  The bar itself is not a tab stop (the controls inside are, one at a time): its key handler is
+  the delegated Escape of the roving tabindex, so it needs neither focusability nor a role of its
+  own beyond the toolbar.
+-->
+<!-- eslint-disable @angular-eslint/template/interactive-supports-focus -->
+<div
+  #bar
+  class="andes-toolbar"
+  role="toolbar"
+  aria-orientation="horizontal"
+  [attr.aria-label]="ariaLabel() ?? null"
+  [attr.aria-labelledby]="ariaLabelledby() ?? null"
+  (keydown)="onKeydown($event)"
+  (focusin)="onFocusIn($event)"
+>
+  <div class="andes-toolbar__row">
+    @for (group of rowGroups(); track group.items[0]) {
+    <div class="andes-toolbar__group">
+      @if (!$first || layout() === 'wrap') {
+      <andes-divider
+        class="andes-toolbar__separator"
+        orientation="vertical"
+        decorative
+        size="0"
+      />
+      } @for (item of group.items; track item) {
+      <div class="andes-toolbar__item" [attr.data-toolbar-item]="indexOf(item)">
+        <ng-container *ngTemplateOutlet="item.template" />
+      </div>
+      }
+    </div>
+    } @if (overflowGroups().length > 0) {
+    <div class="andes-toolbar__group">
+      @if (rowGroups().length > 0) {
+      <andes-divider
+        class="andes-toolbar__separator"
+        orientation="vertical"
+        decorative
+        size="0"
+      />
+      }
+      <andes-tooltip
+        [content]="moreLabel()"
+        [side]="panelSide()"
+        [openDelay]="500"
+      >
+        <andes-button
+          andesTooltipTrigger
+          data-toolbar-more
+          variant="ghost"
+          [size]="size() === 'sm' ? 'icon-sm' : 'icon'"
+          [ripple]="false"
+          [aria-label]="moreLabel()"
+          (click)="toggleMore()"
+        >
+          <ng-icon name="lucideEllipsis" />
+        </andes-button>
+      </andes-tooltip>
+    </div>
+    }
+  </div>
+  @if (moreOpen() && overflowGroups().length > 0) {
+  <div
+    class="andes-toolbar__panel"
+    role="group"
+    [id]="panelId"
+    [attr.aria-label]="moreLabel()"
+  >
+    <div class="andes-toolbar__panel-rows">
+      @for (group of overflowGroups(); track group.items[0]) {
+      <div class="andes-toolbar__group">
+        <andes-divider
+          class="andes-toolbar__separator"
+          orientation="vertical"
+          decorative
+          size="0"
+          size="0"
+        />
+        @for (item of group.items; track item) {
+        <div class="andes-toolbar__item">
+          <ng-container *ngTemplateOutlet="item.template" />
+        </div>
+        }
+      </div>
+      }
+    </div>
+  </div>
+  }
+  <div
+    class="andes-toolbar__sizer"
+    aria-hidden="true"
+    [style.width.px]="naturalWidth()"
+  ></div>
+</div>

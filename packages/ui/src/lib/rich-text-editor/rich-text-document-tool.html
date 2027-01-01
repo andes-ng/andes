@@ -3,6 +3,8 @@
   <andes-dropdown-menu
     trigger="click"
     [items]="alignItems()"
+    selectable
+    [selectedKeys]="alignSelected()"
     [disabled]="disabled()"
     (itemClick)="onAlign($event)"
   >
@@ -66,32 +68,30 @@
           [dropTitle]="labels().imageDrop"
           [aria-label]="labels().imageUpload"
         />
-        <div class="andes-rte-tool__row">
+        <andes-form-field
+          [label]="labels().imageUrl"
+          [validateStatus]="imageError() ? 'error' : undefined"
+        >
           <andes-input
-            class="andes-rte-tool__grow"
             size="sm"
             [value]="imageUrl()"
             [placeholder]="labels().imageUrlPlaceholder"
             [aria-label]="labels().imageUrl"
-            [status]="imageError() ? 'error' : undefined"
-            [aria-invalid]="imageError()"
             (valueChange)="imageUrl.set($event); imageError.set(false)"
             (pressEnter)="insertImageUrl()"
           />
-        </div>
-        <andes-input
-          size="sm"
-          [value]="imageAlt()"
-          [placeholder]="labels().imageAltPlaceholder"
-          [aria-label]="labels().imageAlt"
-          (valueChange)="imageAlt.set($event)"
-          (pressEnter)="insertImageUrl()"
-        />
-        @if (imageError()) {
-        <p class="andes-rte-tool__error" role="alert">
-          {{ labels().imageInvalidUrl }}
-        </p>
-        }
+          <andes-form-error>{{ labels().imageInvalidUrl }}</andes-form-error>
+        </andes-form-field>
+        <andes-form-field [label]="labels().imageAlt">
+          <andes-input
+            size="sm"
+            [value]="imageAlt()"
+            [placeholder]="labels().imageAltPlaceholder"
+            [aria-label]="labels().imageAlt"
+            (valueChange)="imageAlt.set($event)"
+            (pressEnter)="insertImageUrl()"
+          />
+        </andes-form-field>
         <div class="andes-rte-tool__actions">
           <andes-button
             size="sm"
@@ -258,7 +258,7 @@
     [size]="size()"
     [pressed]="editor.variableDisplayMode() === 'value'"
     [aria-label]="labels().variableDisplay"
-    [disabled]="editor.previewOn()"
+    [disabled]="editor.previewLocked()"
     (click)="toggleDisplay()"
   >
     <ng-icon name="lucideVariable" />
@@ -312,62 +312,42 @@
 
 <ng-template #colorTool let-icon let-label="label">
   <andes-tooltip [content]="label" side="bottom" [openDelay]="500">
-    <andes-popover
-      [(open)]="colorOpen"
-      side="bottom"
-      align="start"
-      [restoreFocus]="false"
+    <andes-color-picker
+      andesTooltipTrigger
+      data-rte-tool
+      class="andes-rte-tool__color"
+      [attr.data-size]="size()"
+      [aria-label]="label"
+      [open]="colorOpen()"
+      [presets]="colorPresets()"
+      [eyeDropper]="true"
+      disabledAlpha
+      recentColors
+      [contrastWith]="tool() === 'highlight' ? textInk : '#ffffff'"
+      [disabled]="disabled()"
+      (openChange)="onColorOpen($event)"
+      (colorChangeComplete)="onColor($event.value)"
     >
-      <andes-button
-        andesPopoverTrigger
-        andesTooltipTrigger
-        data-rte-tool
-        variant="ghost"
-        [size]="iconSize()"
-        [ripple]="false"
-        [aria-label]="label"
-        [disabled]="disabled()"
-      >
+      <span andesColorPickerTrigger class="andes-rte-tool__glyph">
         <ng-icon [name]="icon" />
+      </span>
+      <andes-button
+        slot="panel-footer"
+        variant="ghost"
+        size="sm"
+        [ripple]="false"
+        (click)="onColor(null); colorOpen.set(false)"
+      >
+        <ng-icon name="lucideX" slot="icon-start" />
+        {{ labels().colorNone }}
       </andes-button>
-
-      <andes-popover-content>
-        <div
-          class="andes-rte-tool__panel"
-          role="group"
-          [attr.aria-label]="label"
-        >
-          @for (group of swatchGroups(); track group.label) {
-          <p class="andes-rte-tool__caption">{{ group.label }}</p>
-          <div class="andes-rte-tool__swatches">
-            @for (swatch of group.items; track swatch.color) {
-            <andes-button
-              class="andes-rte-tool__swatch"
-              variant="ghost"
-              size="icon-sm"
-              [ripple]="false"
-              [aria-label]="swatch.label"
-              (click)="onColor(swatch.color)"
-            >
-              <span
-                class="andes-rte-tool__chip"
-                [style.background-color]="swatch.color"
-              ></span>
-            </andes-button>
-            }
-          </div>
-          }
-          <andes-button
-            variant="ghost"
-            size="sm"
-            [ripple]="false"
-            (click)="onColor(null)"
-          >
-            <ng-icon name="lucideX" slot="icon-start" />
-            {{ labels().colorNone }}
-          </andes-button>
-        </div>
-      </andes-popover-content>
-    </andes-popover>
+    </andes-color-picker>
   </andes-tooltip>
 </ng-template>
+
+<ng-template #alignLeftIcon><ng-icon name="lucideAlignLeft" /></ng-template>
+<ng-template #alignCenterIcon><ng-icon name="lucideAlignCenter" /></ng-template>
+<ng-template #alignRightIcon><ng-icon name="lucideAlignRight" /></ng-template>
+<ng-template #alignJustifyIcon
+  ><ng-icon name="lucideAlignJustify"
+/></ng-template>

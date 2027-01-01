@@ -1,123 +1,39 @@
+/*
+ * The bar is an `andes-toolbar`; the editor's own custom properties are handed to its hooks.
+ */
 :host {
   display: block;
   min-width: 0;
 }
 
-/*
- * The controls wrap onto more rows, never a sideways scroll: each group of related controls is
- * a unit that moves to the next row as a whole. The line between two groups is drawn at the
- * start of the second one, and the rows start half a group gap before the bar's edge, so the
- * line of a group that opens a row falls outside the bar and is clipped instead of dangling.
- * `layout="scroll"` keeps one row that scrolls sideways instead.
- */
-.andes-rte-toolbar {
-  --_sep: var(--andes-size-3, 0.75rem);
-
-  box-sizing: border-box;
-  min-width: 0;
-  position: relative;
-  padding: var(--andes-rich-text-toolbar-padding, var(--andes-size-1, 0.25rem));
-}
-
-:host([data-layout='wrap']) .andes-rte-toolbar {
-  overflow-x: clip;
-}
-
-.andes-rte-toolbar__rows {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: var(--andes-rich-text-toolbar-row-gap, var(--andes-size-1, 0.25rem));
-  min-width: 0;
-  margin-inline-start: calc(var(--_sep) * -1);
-}
-
-.andes-rte-toolbar__group {
-  position: relative;
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--andes-rich-text-toolbar-gap, var(--andes-size-0-5, 0.125rem));
-  padding-inline-start: var(--_sep);
-}
-
-.andes-rte-toolbar__group::before {
-  content: '';
-  position: absolute;
-  inset-block: var(--andes-size-1, 0.25rem);
-  inset-inline-start: calc(var(--_sep) / 2);
-  width: var(--andes-px-1, 1px);
-  background-color: var(
+andes-toolbar {
+  --andes-toolbar-padding: var(
+    --andes-rich-text-toolbar-padding,
+    var(--andes-size-1, 0.25rem)
+  );
+  --andes-toolbar-gap: var(
+    --andes-rich-text-toolbar-gap,
+    var(--andes-size-0-5, 0.125rem)
+  );
+  --andes-toolbar-row-gap: var(
+    --andes-rich-text-toolbar-row-gap,
+    var(--andes-size-1, 0.25rem)
+  );
+  --andes-toolbar-separator: var(
     --andes-rich-text-toolbar-separator,
     var(--andes-color-border)
   );
 }
 
-:host([data-layout='scroll']) .andes-rte-toolbar {
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-
-:host([data-layout='scroll']) .andes-rte-toolbar__rows {
-  flex-wrap: nowrap;
-}
-
-/* One row: the separators start at the second group, so nothing hangs outside the bar. */
-:host([data-layout='collapse']) .andes-rte-toolbar__rows {
-  flex-wrap: nowrap;
-  margin-inline-start: 0;
-}
-
-:host([data-layout='collapse']) .andes-rte-toolbar__group--first {
-  padding-inline-start: 0;
-}
-
-:host([data-layout='collapse']) .andes-rte-toolbar__group--first::before {
-  content: none;
-}
-
-.andes-rte-toolbar__more {
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline-end: var(--andes-space-1);
-  z-index: var(--andes-z-index-raised-top);
-  box-sizing: border-box;
-  width: max-content;
-  max-width: calc(100% - var(--andes-space-2));
-  padding: var(--andes-space-1);
-  overflow-x: clip;
-  border: var(--andes-px-1, 1px) solid var(--andes-color-border);
-  border-radius: var(--andes-radius-md);
-  background-color: var(--andes-color-popover);
-  color: var(--andes-color-popover-foreground);
-  box-shadow: var(--andes-shadow-md);
-}
-
-.andes-rte-toolbar__more-rows {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: var(--andes-space-1);
-  margin-inline-start: calc(var(--_sep) * -1);
-}
-
-:host([data-placement='bottom']) .andes-rte-toolbar__more {
-  inset-block: auto 100%;
-}
-
-:host([data-size='md']) .andes-rte-toolbar {
-  padding: var(
+:host([data-size='md']) andes-toolbar {
+  --andes-toolbar-padding: var(
     --andes-rich-text-toolbar-padding,
     var(--andes-size-1-5, 0.375rem)
   );
-}
-
-:host([data-size='md']) .andes-rte-toolbar__group {
-  gap: var(--andes-rich-text-toolbar-gap, var(--andes-size-1, 0.25rem));
-}
-
-.andes-rte-toolbar__group > * {
-  flex: none;
+  --andes-toolbar-gap: var(
+    --andes-rich-text-toolbar-gap,
+    var(--andes-size-1, 0.25rem)
+  );
 }
 
 .andes-rte-toolbar__block {
@@ -127,9 +43,18 @@
   min-width: var(--_block-width);
 }
 
-:host([data-variant='bubble']) .andes-rte-toolbar {
+:host([data-variant='bubble']) andes-toolbar {
   max-width: min(
     var(--andes-size-128, 32rem),
     calc(100vw - var(--andes-size-8, 2rem))
   );
+}
+
+/* Key caps in a tooltip sit on its inverted surface, so they borrow its ink. */
+.andes-rte-toolbar__keys {
+  --andes-kbd-bg: transparent;
+  --andes-kbd-border: currentColor;
+  --andes-kbd-color: currentColor;
+
+  margin-inline-start: var(--andes-size-1-5, 0.375rem);
 }

@@ -89,6 +89,15 @@ export {
   renderNotification,
   renderPlainText,
 } from './template-output';
+export {
+  andesEmailDocument,
+  andesPageContent,
+  andesPrintDocument,
+} from './template-shell';
+export type {
+  AndesEmailDocumentParts,
+  AndesPrintDocumentParts,
+} from './template-shell';
 export type {
   AndesDocumentResult,
   AndesDocumentTemplate,

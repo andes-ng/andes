@@ -258,6 +258,7 @@ export interface AndesRichTextLabels {
   imageReplace: string;
   imageRemove: string;
   imageEdit: string;
+  imageAlignment: string;
   imageAlignLeft: string;
   imageAlignCenter: string;
   imageAlignRight: string;
@@ -338,6 +339,7 @@ export interface AndesRichTextLabels {
   templatesAll: string;
   templatesEmpty: string;
   templatesReplace: string;
+  templatesReplaceConfirm: string;
   templatesInsert: string;
   templatesSave: string;
   templatesSaveName: string;
@@ -363,6 +365,7 @@ export interface AndesRichTextLabels {
   social: string;
   pageBreak: string;
   objectRemove: string;
+  objectAlignment: string;
   objectEdit: string;
   done: string;
 
@@ -379,6 +382,13 @@ export interface AndesRichTextLabels {
   previewWidth: string;
   previewTheme: string;
   previewFormat: string;
+  previewFrame: string;
+  previewApproximate: string;
+  previewSender: string;
+  previewNow: string;
+  previewResize: string;
+  /** `{count}`, `{segments}` and `{encoding}` are replaced. */
+  smsCount: string;
   pageHeader: string;
   pageFooter: string;
   issues: string;
@@ -394,6 +404,7 @@ export interface AndesRichTextLabels {
   columnsToolbar: string;
   columnsLayout: string;
   columnsTop: string;
+  columnsVerticalAlign: string;
   columnsMiddle: string;
   columnsBottom: string;
   columnsBorder: string;
@@ -512,6 +523,7 @@ export const ANDES_RICH_TEXT_LABELS: AndesRichTextLabels = {
   imageReplace: 'Replace image',
   imageRemove: 'Remove image',
   imageEdit: 'Image details',
+  imageAlignment: 'Image alignment',
   imageAlignLeft: 'Left',
   imageAlignCenter: 'Center',
   imageAlignRight: 'Right',
@@ -589,6 +601,7 @@ export const ANDES_RICH_TEXT_LABELS: AndesRichTextLabels = {
   templatesAll: 'All',
   templatesEmpty: 'No templates match',
   templatesReplace: 'Replace document',
+  templatesReplaceConfirm: 'Replace the whole document with this template?',
   templatesInsert: 'Insert at cursor',
   templatesSave: 'Save as template',
   templatesSaveName: 'Template name',
@@ -614,6 +627,7 @@ export const ANDES_RICH_TEXT_LABELS: AndesRichTextLabels = {
   social: 'Social links',
   pageBreak: 'Page break',
   objectRemove: 'Remove',
+  objectAlignment: 'Alignment',
   objectEdit: 'Edit',
   done: 'Done',
 
@@ -629,6 +643,12 @@ export const ANDES_RICH_TEXT_LABELS: AndesRichTextLabels = {
   previewWidth: 'Preview width',
   previewTheme: 'Preview theme',
   previewFormat: 'Preview format',
+  previewFrame: 'Preview frame',
+  previewApproximate: 'Approximate preview',
+  previewSender: 'Sender',
+  previewNow: 'now',
+  previewResize: 'Resize the preview',
+  smsCount: '{count} characters · {segments} SMS ({encoding})',
   pageHeader: 'Page header',
   pageFooter: 'Page footer',
   issues: '{count} issues',
@@ -643,6 +663,7 @@ export const ANDES_RICH_TEXT_LABELS: AndesRichTextLabels = {
   columnsToolbar: 'Columns',
   columnsLayout: 'Column layout',
   columnsTop: 'Align to top',
+  columnsVerticalAlign: 'Vertical alignment',
   columnsMiddle: 'Align to middle',
   columnsBottom: 'Align to bottom',
   columnsBorder: 'Column borders',
@@ -707,6 +728,10 @@ export type AndesRichTextAction =
 
 /** What the toolbar reads from, and asks of, the editor it sits in. */
 export interface AndesRichTextToolbarHost {
+  readonly templateList: Signal<readonly AndesRichTextTemplate[]>;
+  readonly snippetList: Signal<readonly AndesRichTextSnippet[]>;
+  /** The tools that never move behind "More". */
+  readonly pinnedTools: Signal<readonly AndesRichTextToolbarItem[]>;
   readonly labelStrings: Signal<AndesRichTextLabels>;
   readonly policy: Signal<AndesRichTextPolicy>;
   readonly activeMarks: Signal<readonly AndesRichTextMark[]>;
@@ -717,7 +742,7 @@ export interface AndesRichTextToolbarHost {
   readonly link: Signal<{ href: string; text: string } | null>;
   readonly editable: Signal<boolean>;
   readonly linkOpen: WritableSignal<boolean>;
-  /** The shortcut text for a tooltip ("Ctrl+B" or the Mac equivalent), or ''. */
+  /** The shortcut of a command for its key caps ("Mod+B"), or ''. */
   shortcutHint(name: string): string;
   run(action: AndesRichTextAction): void;
   /** Links the selection; `false` (and nothing changes) when the address is not safe. */
@@ -735,6 +760,8 @@ export interface AndesRichTextDocumentHost extends AndesRichTextToolbarHost {
   readonly variablesEnabled: Signal<boolean>;
   readonly variableDisplayMode: Signal<AndesRichTextVariableDisplay>;
   readonly previewOn: Signal<boolean>;
+  /** The preview has taken the place of the writing area. */
+  readonly previewLocked: Signal<boolean>;
   readonly alignment: Signal<AndesRichTextAlign>;
   readonly brandValue: Signal<AndesRichTextBrand | null>;
   readonly swatches: Signal<
@@ -744,8 +771,6 @@ export interface AndesRichTextDocumentHost extends AndesRichTextToolbarHost {
       readonly brand: boolean;
     }[]
   >;
-  readonly templateList: Signal<readonly AndesRichTextTemplate[]>;
-  readonly snippetList: Signal<readonly AndesRichTextSnippet[]>;
   readonly issueList: Signal<readonly AndesTemplateIssue[]>;
   readonly selectedObject: Signal<AndesRichTextBlock | null>;
   readonly variablePopupOpen: WritableSignal<boolean>;
@@ -759,7 +784,11 @@ export interface AndesRichTextDocumentHost extends AndesRichTextToolbarHost {
   insertVariable(atom: AndesRichTextAtom): void;
   setVariableDisplay(display: AndesRichTextVariableDisplay): void;
   setPreview(on: boolean): void;
-  applyColor(kind: 'color' | 'highlight', color: string | null): void;
+  applyColor(
+    kind: 'color' | 'highlight',
+    color: string | null,
+    keepFocus?: boolean,
+  ): void;
   pickImageFiles(): void;
   insertImageFiles(files: readonly File[]): void;
   insertImageUrl(image: AndesRichTextImage): boolean;

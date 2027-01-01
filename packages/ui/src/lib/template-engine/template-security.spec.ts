@@ -61,16 +61,18 @@ describe('contextual escaping in HTML', () => {
     'java\nscript:alert(1)',
     'vbscript:msgbox(1)',
     'data:text/html,<script>alert(1)</script>',
-    '&#106;avascript:alert(1)',
   ])('blocks %j at the start of href', (url) => {
     const result = renderTemplateDetailed('<a href="{{ url }}">x</a>', { url });
-    if (url.startsWith('&')) {
-      // An entity in data is escaped, so it is a harmless relative link.
-      expect(result.output).toBe(`<a href="${escapeHtml(url)}">x</a>`);
-      return;
-    }
     expect(result.output).toBe(`<a href="${TEMPLATE_BLOCKED_URL}">x</a>`);
     expect(result.warnings[0]).toMatchObject({ code: 'blocked-url' });
+  });
+
+  it('escapes an entity at the start of href into a harmless relative link', () => {
+    const url = '&#106;avascript:alert(1)';
+
+    const out = renderTemplate('<a href="{{ url }}">x</a>', { url });
+
+    expect(out).toBe(`<a href="${escapeHtml(url)}">x</a>`);
   });
 
   it.each([

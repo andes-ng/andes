@@ -123,3 +123,33 @@ export {
   andesRichTextSanitizeImageSrc,
   andesRichTextSanitizeLink,
 } from './rich-text-url';
+export {
+  ANDES_APP_CHANNEL_PROFILES,
+  ANDES_CHANNEL_DOCUMENT,
+  ANDES_CHANNEL_EMAIL,
+  ANDES_CHANNEL_MESSAGING,
+  ANDES_CHANNEL_NOTIFICATION,
+  ANDES_CHANNEL_PROFILES,
+  ANDES_CHANNEL_PUSH,
+  ANDES_CHANNEL_SMS,
+  andesChannelWrite,
+  provideAndesChannelProfiles,
+} from './rich-text-channel';
+export type {
+  AndesChannelContent,
+  AndesChannelField,
+  AndesChannelIssue,
+  AndesChannelLimit,
+  AndesChannelMeasure,
+  AndesChannelMessage,
+  AndesChannelPreview,
+  AndesChannelProfile,
+  AndesChannelTheme,
+  AndesChannelWriteOptions,
+} from './rich-text-channel';
+export { andesSmsSegments, ANDES_MARKUP_CHAT } from './rich-text-channel-text';
+export type {
+  AndesMarkupSyntax,
+  AndesSmsSegments,
+} from './rich-text-channel-text';
+export { AndesRichTextChannelFrame } from './rich-text-channel-preview';

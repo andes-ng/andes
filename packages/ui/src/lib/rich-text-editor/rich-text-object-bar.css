@@ -3,12 +3,9 @@
 }
 
 .andes-rte-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--andes-space-1);
-  padding: var(--andes-space-1);
+  --andes-toolbar-padding: var(--andes-space-1);
+  --andes-toolbar-gap: var(--andes-space-1);
+
   border: var(--andes-px-1, 1px) solid var(--andes-color-border);
   border-radius: var(--andes-radius-lg);
   background-color: var(--andes-color-popover);
@@ -17,26 +14,14 @@
   font-family: var(--andes-font-family), sans-serif;
 }
 
-.andes-rte-bar__sep {
-  align-self: stretch;
-  width: var(--andes-px-1, 1px);
-  margin-block: var(--andes-space-1);
-  background-color: var(--andes-color-border);
-}
-
 .andes-rte-bar__number {
   width: var(--andes-size-26, 6.5rem);
 }
 
-/* On a phone the bar takes a second line: the width field narrows and the dividers, which
-   would open that line, are dropped. */
+/* On a phone the width field narrows. */
 @media (max-width: 30rem) {
   .andes-rte-bar__number {
     width: var(--andes-size-18, 4.5rem);
-  }
-
-  .andes-rte-bar__sep {
-    display: none;
   }
 }
 
@@ -48,9 +33,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--andes-size-2, 0.5rem);
-  width: min(
-    var(--andes-size-72, 18rem),
-    calc(100vw - var(--andes-size-8, 2rem))
+  width: var(
+    --_form-width,
+    min(var(--andes-size-72, 18rem), calc(100vw - var(--andes-size-8, 2rem)))
   );
 }
 
@@ -63,4 +48,9 @@
 .andes-rte-bar__upload {
   display: inline-flex;
   width: auto;
+}
+
+/* In the drawer of a phone a form takes the whole width. */
+.andes-rte-bar__sheet {
+  --_form-width: 100%;
 }

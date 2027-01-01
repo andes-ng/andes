@@ -6,6 +6,8 @@ import {
   inject,
   input,
   signal,
+  TemplateRef,
+  viewChild,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -33,12 +35,21 @@ import {
 
 import { AndesButton } from '../button';
 import {
+  AndesColorPicker,
+  AndesColorPickerTrigger,
+  AndesColorPreset,
+} from '../color-picker';
+import {
   AndesDropdownMenu,
   AndesDropdownMenuClickEvent,
   AndesDropdownMenuItemDef,
   AndesDropdownMenuTrigger,
 } from '../dropdown-menu';
-import { provideAndesFieldBoundary } from '../form-field';
+import {
+  AndesFormError,
+  AndesFormField,
+  provideAndesFieldBoundary,
+} from '../form-field';
 import { AndesInput } from '../input';
 import { AndesPopover } from '../popover';
 import { AndesPopoverContent } from '../popover';
@@ -118,8 +129,12 @@ const TABLE_GRID = 6;
   selector: 'andes-rich-text-document-tool',
   imports: [
     AndesButton,
+    AndesColorPicker,
+    AndesColorPickerTrigger,
     AndesDropdownMenu,
     AndesDropdownMenuTrigger,
+    AndesFormError,
+    AndesFormField,
     AndesInput,
     AndesPopover,
     AndesPopoverContent,
@@ -179,7 +194,7 @@ export class AndesRichTextDocumentTool {
   protected readonly disabled = computed(
     () =>
       !this.editor.editable() ||
-      (this.editor.previewOn() && this.tool() !== 'preview'),
+      (this.editor.previewLocked() && this.tool() !== 'preview'),
   );
 
   // Panels.
@@ -215,14 +230,39 @@ export class AndesRichTextDocumentTool {
     () => ALIGN_ICONS[this.editor.alignment()],
   );
 
+  private readonly leftIcon = viewChild<TemplateRef<unknown>>('alignLeftIcon');
+  private readonly centerIcon =
+    viewChild<TemplateRef<unknown>>('alignCenterIcon');
+  private readonly rightIcon =
+    viewChild<TemplateRef<unknown>>('alignRightIcon');
+  private readonly justifyIcon =
+    viewChild<TemplateRef<unknown>>('alignJustifyIcon');
+  private readonly alignIcons = {
+    left: this.leftIcon,
+    center: this.centerIcon,
+    right: this.rightIcon,
+    justify: this.justifyIcon,
+  };
+  /** Bumped by each choice, so a menu shows the document again after marking its own. */
+  private readonly chosen = signal(0);
+
   protected readonly alignItems = computed<AndesDropdownMenuItemDef[]>(() => {
     const l = this.labels();
-    return [
-      { key: 'left', label: l.alignLeft },
-      { key: 'center', label: l.alignCenter },
-      { key: 'right', label: l.alignRight },
-      { key: 'justify', label: l.alignJustify },
+    const names: [AndesRichTextAlign, string][] = [
+      ['left', l.alignLeft],
+      ['center', l.alignCenter],
+      ['right', l.alignRight],
+      ['justify', l.alignJustify],
     ];
+    return names.map(([key, label]) => {
+      const icon = this.alignIcons[key]();
+      return { key, label, ...(icon ? { icon } : {}) };
+    });
+  });
+
+  protected readonly alignSelected = computed<readonly string[]>(() => {
+    this.chosen();
+    return [this.editor.alignment()];
   });
 
   protected readonly logicItems = computed<AndesDropdownMenuItemDef[]>(() => {
@@ -257,13 +297,20 @@ export class AndesRichTextDocumentTool {
     ];
   });
 
-  protected readonly swatchGroups = computed(() => {
+  protected readonly colorPresets = computed<AndesColorPreset[]>(() => {
     const all = this.editor.swatches();
+    const group = (label: string, brand: boolean): AndesColorPreset => ({
+      label,
+      collapsible: false,
+      colors: all.filter((s) => s.brand === brand).map((s) => s.color),
+    });
     return [
-      { label: this.labels().brandColors, items: all.filter((s) => s.brand) },
-      { label: this.labels().colors, items: all.filter((s) => !s.brand) },
-    ].filter((group) => group.items.length > 0);
+      group(this.labels().brandColors, true),
+      group(this.labels().colors, false),
+    ].filter((preset) => preset.colors?.length);
   });
+  /** The ink a highlight sits behind, for the contrast check. */
+  protected readonly textInk = '#0f172a';
 
   protected readonly columnItems = computed<AndesDropdownMenuItemDef[]>(() => {
     const l = this.labels();
@@ -359,6 +406,7 @@ export class AndesRichTextDocumentTool {
   }
 
   protected onAlign(event: AndesDropdownMenuClickEvent): void {
+    this.chosen.update((n) => n + 1);
     this.editor.run({ type: 'align', align: event.key as AndesRichTextAlign });
   }
 
@@ -388,12 +436,20 @@ export class AndesRichTextDocumentTool {
     );
   }
 
-  protected onColor(color: string | null): void {
+  protected onColor(color: unknown): void {
     this.editor.applyColor(
       this.tool() === 'highlight' ? 'highlight' : 'color',
-      color,
+      color === null ? null : String(color),
+      // The picker stays in use: the text takes the focus back when it closes.
+      this.colorOpen(),
     );
-    this.colorOpen.set(false);
+  }
+
+  protected onColorOpen(open: boolean): void {
+    this.colorOpen.set(open);
+    if (!open) {
+      this.editor.focusEditor();
+    }
   }
 
   protected readonly beforeUpload = (file: File): boolean => {

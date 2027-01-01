@@ -153,6 +153,8 @@ export * from './lib/toast';
 
 export * from './lib/toggle';
 
+export * from './lib/toolbar';
+
 export * from './lib/tooltip';
 
 // @slot tour

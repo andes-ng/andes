@@ -111,3 +111,22 @@ export const DocumentMerged: Story = {
       </div>`,
   }),
 };
+
+/** A draft under review, with its headings beside it. */
+export const DocumentReview: Story = {
+  name: 'Draft under review with its outline',
+  parameters: about(
+    'showOutline lists the headings beside the page and takes the reader to one, and while the preview is on the watermark stamps the text the application gives, on screen only.',
+  ),
+  render: () => ({
+    props: {
+      ...shared,
+      catalogue: SAMPLE_VARIABLES,
+      doc: signal(CONTRACT_HTML),
+    },
+    template: `
+      <div [style]="wide">
+        <andes-rich-text-editor aria-label="Draft contract" mode="document" showOutline watermark="Draft" [preview]="true" [variables]="catalogue" [(value)]="doc" />
+      </div>`,
+  }),
+};

@@ -20,12 +20,17 @@ import {
   type TemplateRenderOptions,
 } from './template-render';
 import {
-  templateDirection,
+  ANDES_DEFAULT_BRAND_COLORS,
   withTemplateContext,
   type AndesBrand,
   type AndesBrandVariables,
   type AndesSystemVariableOptions,
 } from './template-store';
+import {
+  andesEmailDocument,
+  andesPageContent,
+  andesPrintDocument,
+} from './template-shell';
 import { present } from './present';
 
 /*
@@ -165,21 +170,8 @@ export function brandEmailStyles(brand: AndesBrandVariables): TemplateStyleMap {
   };
 }
 
-const EMAIL_LAYOUT = `<!DOCTYPE html>
-<html lang="{{ system.locale }}" dir="{{ system.direction }}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="x-apple-disable-message-reformatting">
-<meta name="color-scheme" content="light">
-<title>{{ email.subject }}</title>
-</head>
-<body style="margin: 0; padding: 0; background-color: {{ brand.colors.background }}">
-{{#if email.preheader}}<div style="display: none; max-height: 0; overflow: hidden; mso-hide: all">{{ email.preheader }}</div>{{/if}}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: {{ brand.colors.background }}">
-<tr><td align="center" style="padding: 24px 12px">
-<table role="presentation" width="{{ email.width }}" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: {{ email.width }}px">
-{{#if brand.logoUrl}}<tr><td align="center" style="padding: 8px 0 24px"><img src="{{ brand.logoUrl }}" alt="{{ brand.logoAlt }}" width="{{ brand.logoWidth }}"></td></tr>{{/if}}
+/* The rows of the branded layout: the logo, the card with the content and the footer. */
+const EMAIL_ROWS = `{{#if brand.logoUrl}}<tr><td align="center" style="padding: 8px 0 24px"><img src="{{ brand.logoUrl }}" alt="{{ brand.logoAlt }}" width="{{ brand.logoWidth }}"></td></tr>{{/if}}
 <tr><td style="padding: 32px; background-color: {{ brand.colors.surface }}; border-radius: 8px; font-family: {{ brand.fontFamily }}; color: {{ brand.colors.text }}; text-align: start">
 {{{ email.content }}}
 </td></tr>
@@ -188,12 +180,7 @@ const EMAIL_LAYOUT = `<!DOCTYPE html>
 {{#if brand.address}}<p style="margin: 0 0 8px; font-size: 12px; line-height: 18px; color: {{ brand.colors.muted }}">{{ brand.address }}</p>{{/if}}
 {{#if brand.social}}<p style="margin: 0 0 8px; font-size: 12px; line-height: 18px">{{#each brand.social as link}}{{#if @index}} · {{/if}}<a href="{{ link.url }}" style="color: {{ brand.colors.muted }}">{{ link.label }}</a>{{/each}}</p>{{/if}}
 {{#if system.unsubscribeUrl}}<p style="margin: 0; font-size: 12px; line-height: 18px"><a href="{{ system.unsubscribeUrl }}" style="color: {{ brand.colors.muted }}">{{ email.unsubscribeLabel }}</a></p>{{/if}}
-</td></tr>
-</table>
-</td></tr>
-</table>
-</body>
-</html>`;
+</td></tr>`;
 
 const UNSUBSCRIBE_LABELS: Record<string, string> = {
   en: 'Unsubscribe',
@@ -317,31 +304,38 @@ export function renderEmailHtml(
     ...template.styles,
   };
   const content = inlineStyles(body.output, styles);
-  const language =
-    String((values['system'] as { locale: string }).locale).split('-')[0] ?? '';
+  const system = values['system'] as { locale: string; direction: string };
+  const language = String(system.locale).split('-')[0] ?? '';
   const unsubscribeLabel =
     UNSUBSCRIBE_LABELS[language] ?? UNSUBSCRIBE_LABELS['en'];
   let html: string;
   if (template.layout === 'none') {
     html = content;
   } else {
-    const layout = render(
-      EMAIL_LAYOUT,
-      {
-        ...values,
-        email: {
-          subject,
-          preheader,
-          content,
-          width: template.width ?? 600,
-          unsubscribeLabel,
-        },
-      },
+    const rows = render(
+      EMAIL_ROWS,
+      { ...values, email: { content, unsubscribeLabel } },
       { ...options, missing: 'empty', allowRaw: true },
       'html',
     );
-    result.warnings.push(...layout.warnings);
-    html = layout.output;
+    result.warnings.push(...rows.warnings);
+    const width = template.width ?? 600;
+    html = andesEmailDocument({
+      lang: escapeHtml(system.locale),
+      dir: system.direction === 'rtl' ? 'rtl' : 'ltr',
+      title: escapeHtml(subject),
+      head: ['<meta name="color-scheme" content="light">'],
+      preheader: escapeHtml(preheader),
+      background: escapeHtml(
+        cssValue(
+          brand.colors.background,
+          present(ANDES_DEFAULT_BRAND_COLORS.background),
+        ),
+      ),
+      width,
+      column: `style="width: 100%; max-width: ${width}px"`,
+      rows: rows.output,
+    });
   }
   html = prepareEmailHtml(html, options, result);
   let text: string;
@@ -539,41 +533,7 @@ export interface AndesDocumentResult extends TemplateOutputResult {
   html: string;
 }
 
-function cssString(text: string): string {
-  let out = '"';
-  for (const ch of text) {
-    out += ch === '"' || ch === '\\' ? `\\${ch}` : ch === '\n' ? ' ' : ch;
-  }
-  return `${out}"`;
-}
-
-/** `Page {page} of {pages}` as a CSS `content` value. */
-function pageCounterContent(format: string): string {
-  const parts: string[] = [];
-  let rest = format;
-  while (rest) {
-    const page = rest.indexOf('{page}');
-    const pages = rest.indexOf('{pages}');
-    const next = [page, pages].filter((i) => i >= 0).sort((a, b) => a - b)[0];
-    if (next === undefined) {
-      parts.push(cssString(rest));
-      break;
-    }
-    if (next > 0) {
-      parts.push(cssString(rest.slice(0, next)));
-    }
-    if (next === pages) {
-      parts.push('counter(pages)');
-      rest = rest.slice(next + 7);
-    } else {
-      parts.push('counter(page)');
-      rest = rest.slice(next + 6);
-    }
-  }
-  return parts.join(' ');
-}
-
-function cssLength(value: string | undefined, fallback: string): string {
+function cssValue(value: string | undefined, fallback: string): string {
   return value && isSafeCssValue(value) ? value : fallback;
 }
 
@@ -627,9 +587,9 @@ export function renderDocument(
           page.margin.bottom,
           page.margin.left,
         ]
-          .map((v) => cssLength(v, '16mm'))
+          .map((v) => cssValue(v, '16mm'))
           .join(' ')
-      : cssLength(page.margin, '18mm 16mm');
+      : cssValue(page.margin, '18mm 16mm');
   const numbers = template.pageNumbers ?? '';
   const pageWidth: Record<string, [string, string]> = {
     A3: ['297mm', '420mm'],
@@ -643,17 +603,13 @@ export function renderDocument(
   const [w, h] = present(pageWidth[size as string]);
   const screenWidth = orientation === 'landscape' ? h : w;
   const css = `
-@page { size: ${size} ${orientation}; margin: ${margin};${numbers ? ` @bottom-center { content: ${pageCounterContent(numbers)}; font: 9pt ${brand.fontFamily}; color: ${brand.colors.muted}; }` : ''} }
+@page { size: ${size} ${orientation}; margin: ${margin};${numbers ? ` @bottom-center { content: ${andesPageContent(numbers)}; font: 9pt ${brand.fontFamily}; color: ${brand.colors.muted}; }` : ''} }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { margin: 0; font-family: ${brand.fontFamily}; font-size: 11pt; line-height: 1.5; color: ${brand.colors.text}; background: #ffffff; }
 h1, h2, h3 { font-family: ${brand.headingFontFamily}; line-height: 1.25; margin: 0 0 0.5em; break-after: avoid; }
 p { margin: 0 0 0.75em; orphans: 3; widows: 3; }
-img { max-width: 100%; }
 table { width: 100%; border-collapse: collapse; }
-thead { display: table-header-group; }
-tfoot { display: table-footer-group; }
-tr, img, figure, .keep-together { break-inside: avoid; }
 th, td { padding: 6px 8px; text-align: start; vertical-align: top; }
 table.data th { border-bottom: 2px solid ${brand.colors.border}; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.04em; color: ${brand.colors.muted}; }
 table.data td { border-bottom: 1px solid ${brand.colors.border}; }
@@ -661,32 +617,23 @@ table.data td { border-bottom: 1px solid ${brand.colors.border}; }
 .muted { color: ${brand.colors.muted}; }
 .page-break { break-after: page; }
 .page-break-before { break-before: page; }
-.andes-doc-frame { width: 100%; border-collapse: collapse; }
-.andes-doc-frame > thead > tr > td, .andes-doc-frame > tfoot > tr > td, .andes-doc-frame > tbody > tr > td { padding: 0; }
-.andes-doc-header { padding-bottom: 6mm; }
-.andes-doc-footer { padding-top: 6mm; font-size: 9pt; color: ${brand.colors.muted}; }
+.andes-doc-footer { font-size: 9pt; color: ${brand.colors.muted}; }
 @media screen {
   html { background: ${brand.colors.background}; }
   body { width: ${screenWidth}; min-height: 100vh; margin: 24px auto; padding: 18mm 16mm; background: #ffffff; box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 8px 24px rgb(0 0 0 / 8%); }
 }
 ${(template.css ?? '').split('</').join('<\\/')}
 `;
-  const framed =
-    header || footer
-      ? `<table class="andes-doc-frame" role="presentation">${header ? `<thead><tr><td><div class="andes-doc-header">${header}</div></td></tr></thead>` : ''}${footer ? `<tfoot><tr><td><div class="andes-doc-footer">${footer}</div></td></tr></tfoot>` : ''}<tbody><tr><td>${body}</td></tr></tbody></table>`
-      : body;
-  const document = `<!DOCTYPE html>
-<html lang="${escapeHtml(system.locale)}" dir="${escapeHtml(system.direction ?? templateDirection(system.locale))}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)}</title>
-<style>${css}</style>
-</head>
-<body>
-${framed}
-</body>
-</html>`;
+  const document = andesPrintDocument({
+    lang: escapeHtml(system.locale),
+    dir: system.direction === 'rtl' ? 'rtl' : 'ltr',
+    title: escapeHtml(title),
+    css,
+    header,
+    footer,
+    body,
+    gap: '6mm',
+  });
   return { title, html: document, ...result };
 }
 

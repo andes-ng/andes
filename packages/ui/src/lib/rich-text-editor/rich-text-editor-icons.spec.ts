@@ -72,11 +72,14 @@ describe('the rich text editor icons', () => {
       .componentInstance as AndesRichTextEditor;
     editor.linkOpen.set(true);
     await settle(fixture);
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    await settle(fixture);
-    const form = document.querySelector(
-      'andes-rich-text-link-form',
-    ) as HTMLElement;
+    const form = await vi.waitFor(() => {
+      fixture.detectChanges();
+      const found = document.querySelector<HTMLElement>(
+        'andes-rich-text-link-form',
+      );
+      if (!found) throw new Error('the link form is not open yet');
+      return found;
+    });
 
     expect(icons(form).length).toBeGreaterThanOrEqual(2);
     expect(icons(form, false)).toEqual([]);

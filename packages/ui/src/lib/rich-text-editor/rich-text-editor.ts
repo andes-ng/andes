@@ -6,6 +6,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChildren,
   DestroyRef,
   effect,
   ElementRef,
@@ -33,7 +34,35 @@ import {
 import clsx from 'clsx';
 
 import { andesIdRefs, injectAndesFieldBinding } from '../form-field';
+import { AndesAlert } from '../alert';
+import { AndesAvatar, AndesAvatarFallback } from '../avatar';
+import { AndesAnchor, type AndesAnchorItem } from '../anchor';
 import { AndesButton } from '../button';
+import {
+  AndesContextMenu,
+  type AndesContextMenuClickEvent,
+} from '../context-menu';
+import {
+  AndesCard,
+  AndesCardContent,
+  AndesCardDescription,
+  AndesCardFooter,
+  AndesCardHeader,
+  AndesCardTitle,
+} from '../card';
+import { AndesScrollArea } from '../scroll-area';
+import { AndesSplitter, AndesSplitterPanel } from '../splitter';
+import { AndesFormField } from '../form-field';
+import {
+  AndesDrawer,
+  AndesDrawerContent,
+  AndesDrawerHeader,
+  AndesDrawerTitle,
+} from '../drawer';
+import { AndesEmpty } from '../empty';
+import { AndesProgress } from '../progress';
+import { AndesPopconfirm } from '../popconfirm';
+import { AndesPopconfirmTrigger } from '../popover';
 import {
   AndesDialog,
   AndesDialogContent,
@@ -47,6 +76,7 @@ import { AndesPopover } from '../popover';
 import { AndesSegmented } from '../segmented';
 import { AndesTag } from '../tag';
 import { AndesUpload } from '../upload';
+import { AndesWatermark } from '../watermark';
 import { AndesPopoverContent } from '../popover';
 import { AndesPopoverTrigger } from '../popover';
 import {
@@ -171,6 +201,18 @@ import {
   spacerHeight,
 } from './rich-text-html';
 import {
+  ANDES_APP_CHANNEL_PROFILES,
+  ANDES_CHANNEL_PROFILES,
+  andesChannelPolicy,
+  andesChannelWrite,
+  type AndesChannelMessage,
+  type AndesChannelProfile,
+} from './rich-text-channel';
+import {
+  AndesRichTextChannelFrame,
+  AndesRichTextChannelPreview,
+} from './rich-text-channel-preview';
+import {
   AndesRichTextHistory,
   type AndesRichTextChangeKind,
 } from './rich-text-history';
@@ -254,6 +296,7 @@ import {
   AndesTemplateVariableEntry,
 } from './rich-text-template';
 import { AndesRichTextTemplateForm } from './rich-text-template-form';
+import { AndesRichTextFloatingLayer } from './rich-text-floating-layer';
 import { AndesRichTextToolbar } from './rich-text-toolbar';
 import { AndesRichTextVariableList } from './rich-text-variable-list';
 import {
@@ -263,6 +306,11 @@ import {
   andesRichTextSanitizeUrl,
 } from './rich-text-url';
 import { present } from './present';
+import { injectAndesRichTextNarrow } from './rich-text-narrow';
+import {
+  andesRichTextActions,
+  type AndesRichTextObjectActions,
+} from './rich-text-object-actions';
 
 export interface AndesRichTextCountInfo {
   value: string;
@@ -466,6 +514,16 @@ function roman(n: number): string {
   return out;
 }
 
+function headingEntries(blocks: readonly AndesRichTextBlock[]) {
+  return blocks
+    .filter((b) => b.type === 'heading')
+    .map((b) => ({
+      id: b.id,
+      level: b.level ?? 1,
+      text: runsTemplateText(b.runs),
+    }));
+}
+
 function orderedMarker(depth: number, n: number): string {
   const style = depth % 3;
   return `${style === 0 ? n : style === 1 ? letters(n) : roman(n)}.`;
@@ -570,6 +628,15 @@ function shown<T extends string>(
 @Component({
   selector: 'andes-rich-text-editor',
   imports: [
+    AndesAlert,
+    AndesAvatar,
+    AndesAvatarFallback,
+    AndesEmpty,
+    AndesFormField,
+    AndesPopconfirm,
+    AndesPopconfirmTrigger,
+    AndesRichTextChannelPreview,
+    AndesRichTextFloatingLayer,
     AndesButton,
     AndesDialog,
     AndesDialogContent,
@@ -578,6 +645,23 @@ function shown<T extends string>(
     AndesDialogHeader,
     AndesDialogTitle,
     AndesInput,
+    AndesCard,
+    AndesCardContent,
+    AndesCardDescription,
+    AndesCardFooter,
+    AndesCardHeader,
+    AndesCardTitle,
+    AndesScrollArea,
+    AndesContextMenu,
+    AndesDrawer,
+    AndesDrawerContent,
+    AndesDrawerHeader,
+    AndesDrawerTitle,
+    AndesAnchor,
+    AndesSplitter,
+    AndesSplitterPanel,
+    AndesWatermark,
+    AndesProgress,
     AndesPopover,
     AndesPopoverContent,
     AndesPopoverTrigger,
@@ -632,7 +716,7 @@ function shown<T extends string>(
     '[attr.data-focused]': "hasFocus() ? '' : null",
     '[attr.data-empty]': "isEmpty() ? '' : null",
     '[attr.data-sticky]': "toolbarSticky() ? '' : null",
-    '[attr.data-mode]': 'mode()',
+    '[attr.data-mode]': 'shownMode()',
   },
 })
 export class AndesRichTextEditor
@@ -678,8 +762,13 @@ export class AndesRichTextEditor
   /** Keeps the toolbar in view while the page scrolls past a tall editor. */
   readonly toolbarSticky = input(false, { transform: booleanAttribute });
   readonly toolbarSize = input<'sm' | 'md'>('sm');
-  /** `wrap` (default): controls that do not fit go to more rows; `scroll`: one sideways row. */
+  /**
+   * `collapse` (default): one row, and what does not fit goes behind "More"; `wrap`: more rows;
+   * `scroll`: one sideways row.
+   */
   readonly toolbarLayout = input<AndesRichTextToolbarLayout>('collapse');
+  /** Tools that never move behind "More", such as `table` in an editor made for tables. */
+  readonly toolbarPinned = input<readonly AndesRichTextToolbarItem[]>([]);
   /** A shorter, tighter bar (bold, italic, underline, link, lists, undo and redo). */
   readonly compact = input(false, { transform: booleanAttribute });
   /** A small bar of inline formats that floats over a selection. */
@@ -742,7 +831,49 @@ export class AndesRichTextEditor
 
   /** `text` (a field), `document` (a page canvas) or `email` (a centred email column). */
   readonly mode = input<AndesRichTextMode>('text');
+  /**
+   * The channel written for, as a profile or the id of a built-in or provided one. It decides
+   * what the content may hold, the toolbar, the fields, the limits and the previews, and takes
+   * the place of `mode`.
+   */
+  readonly channel = input<AndesChannelProfile | string | undefined>(undefined);
+  /** The plain-text fields of the channel: a subject, a title. */
+  readonly channelFields = model<Readonly<Record<string, string>>>({});
+  /** Who the previews show as sending; the brand's name when unset. */
+  readonly channelSender = input<string | undefined>(undefined);
+  /** The id of the preview shown; the first of the profile when unset. */
+  readonly channelPreview = model('');
+  protected readonly channelFrames = contentChildren(AndesRichTextChannelFrame);
+
+  private readonly appChannels = inject(ANDES_APP_CHANNEL_PROFILES, {
+    optional: true,
+  });
+  readonly channelProfile = computed<AndesChannelProfile | undefined>(() => {
+    const channel = this.channel();
+    if (typeof channel !== 'string') return channel;
+    const named = (profile: AndesChannelProfile) => profile.id === channel;
+    return (
+      [...(this.appChannels ?? [])].reverse().find(named) ??
+      ANDES_CHANNEL_PROFILES.find(named)
+    );
+  });
+  protected readonly shownMode = computed<AndesRichTextMode>(() => {
+    const surface = this.channelProfile()?.surface;
+    if (!surface) return this.mode();
+    return ({ page: 'document', column: 'email', plain: 'text' } as const)[
+      surface
+    ];
+  });
   /** Allows images (on by default in the document and email modes). */
+  /** A list of the headings of a document beside it, which takes the reader to one. */
+  readonly showOutline = input(false, { transform: booleanAttribute });
+
+  /**
+   * A mark over the preview of a document, such as a draft or a confidentiality notice, in the
+   * application's own words. It is on screen only: `print()` writes the document without it.
+   */
+  readonly watermark = input<string | readonly string[] | undefined>(undefined);
+
   readonly images = input<boolean | undefined, unknown>(undefined, {
     transform: (v: unknown) =>
       v === undefined ? undefined : booleanAttribute(v),
@@ -937,7 +1068,7 @@ export class AndesRichTextEditor
 
   readonly policy = computed<AndesRichTextPolicy>(() => {
     const blocks = this.blocks();
-    return {
+    return andesChannelPolicy(this.channelProfile()?.content, {
       marks: this.marks(),
       headingLevels: ([1, 2, 3] as const).filter((level) =>
         blocks.includes(`h${level}` as AndesRichTextBlockKey),
@@ -953,27 +1084,25 @@ export class AndesRichTextEditor
       tables: this.tablesOn(),
       variables: this.variables() !== null,
       layout:
-        this.mode() !== 'text' ||
+        this.shownMode() !== 'text' ||
         this.brand() !== null ||
         this.variables() !== null,
       colors: true,
       align: true,
-    };
+    });
   });
 
   protected readonly imagesOn = computed(
-    () => this.images() ?? this.mode() !== 'text',
+    () => this.images() ?? this.shownMode() !== 'text',
   );
   protected readonly tablesOn = computed(
-    () => this.tables() ?? this.mode() !== 'text',
+    () => this.tables() ?? this.shownMode() !== 'text',
   );
   readonly variablesEnabled = computed(() => this.variables() !== null);
 
   // The document, for the template: the edited blocks, or the merged ones while previewing.
   protected readonly documentBlocks = computed(() =>
-    this.previewOn() && this.mode() !== 'email'
-      ? this.mergedBlocks()
-      : this.state().blocks,
+    this.previewLocked() ? this.mergedBlocks() : this.state().blocks,
   );
   readonly isEmpty = computed(() => isDocumentEmpty(this.state().blocks));
   protected readonly showPlaceholder = computed(
@@ -1153,6 +1282,38 @@ export class AndesRichTextEditor
   private readonly plainContent = computed(() =>
     plainText(this.documentBlocks()),
   );
+  /** The message the channel would send, merged with the preview data. */
+  private readonly channelDraft = computed(() => {
+    const profile = this.channelProfile();
+    if (!profile) return undefined;
+    return andesChannelWrite(
+      profile,
+      { ...this.channelFields(), body: this.templateSource() },
+      {
+        data: this.sampleData(),
+        renderer: this.engine(),
+        locale: this.locale(),
+      },
+    );
+  });
+  private readonly bodyMeasures = computed(
+    () => this.channelDraft()?.measures['body'] ?? [],
+  );
+  protected readonly counterOn = computed(
+    () => this.showCount() || this.bodyMeasures().length > 0,
+  );
+  protected readonly channelFieldViews = computed(() =>
+    (this.channelProfile()?.fields ?? []).map((field) => {
+      const measures = this.channelDraft()?.measures[field.key] ?? [];
+      return {
+        ...field,
+        value: this.channelFields()[field.key] ?? '',
+        count: measures.map((m) => `${m.count}/${m.max}`).join(' · '),
+        over: measures.some((m) => m.over),
+        invalid: measures.some((m) => m.over && m.severity === 'error'),
+      };
+    }),
+  );
   readonly characterCount = computed(() => {
     const strategy = this.countStrategy();
     const text = this.plainContent();
@@ -1162,10 +1323,34 @@ export class AndesRichTextEditor
     () => this.countMax() ?? this.maxLength(),
   );
   protected readonly countExceeded = computed(() => {
+    if (this.bodyMeasures().some((measure) => measure.over)) return true;
     const limit = this.countLimit();
     return limit !== undefined && this.characterCount() > limit;
   });
+  private readonly channelCount = computed(() => {
+    const body = this.channelDraft()?.fields['body'] ?? '';
+    const measures = this.bodyMeasures();
+    // A size limit beside a length limit reads as the same figure twice: it is only news once
+    // it is broken.
+    return measures
+      .filter(
+        (measure) =>
+          measure.unit !== 'bytes' || measure.over || measures.length === 1,
+      )
+      .map((measure) =>
+        measure.segments
+          ? this.resolvedLabels()
+              .smsCount.replace('{count}', String([...body].length))
+              .replace('{segments}', String(measure.segments.segments))
+              .replace('{encoding}', measure.segments.encoding)
+          : `${measure.count}/${measure.max}`,
+      )
+      .join(' · ');
+  });
   protected readonly countText = computed(() => {
+    if (this.bodyMeasures().length > 0 && !this.countFormatter()) {
+      return this.channelCount();
+    }
     const info: AndesRichTextCountInfo = {
       value: this.plainContent(),
       count: this.characterCount(),
@@ -1180,6 +1365,7 @@ export class AndesRichTextEditor
       : `${info.count}`;
   });
   protected readonly countLabel = computed(() => {
+    if (this.bodyMeasures().length > 0) return this.channelCount();
     const max = this.countLimit();
     return this.resolvedLabels()
       .count.replace('{count}', String(this.characterCount()))
@@ -1190,7 +1376,10 @@ export class AndesRichTextEditor
     () =>
       this.ariaInvalid() ||
       this.resolvedStatus() === 'error' ||
-      this.countExceeded(),
+      // A channel's warning limit only shows; its error limit marks the field.
+      (this.channelProfile()
+        ? this.bodyMeasures().some((m) => m.over && m.severity === 'error')
+        : this.countExceeded()),
   );
 
   protected readonly describedBy = computed(() =>
@@ -1198,7 +1387,7 @@ export class AndesRichTextEditor
       this.ariaDescribedby(),
       this.field.describedBy(),
       this.editable() ? this.hintId : undefined,
-      this.showCount() ? this.countId : undefined,
+      this.counterOn() ? this.countId : undefined,
     ),
   );
 
@@ -1213,10 +1402,14 @@ export class AndesRichTextEditor
     if (Array.isArray(toolbar)) {
       return toolbar;
     }
-    if (this.mode() === 'document') {
+    const channelToolbar = this.channelProfile()?.toolbar;
+    if (channelToolbar !== undefined) {
+      return channelToolbar || [];
+    }
+    if (this.shownMode() === 'document') {
       return ANDES_RICH_TEXT_DOCUMENT_TOOLBAR;
     }
-    if (this.mode() === 'email') {
+    if (this.shownMode() === 'email') {
       return ANDES_RICH_TEXT_EMAIL_TOOLBAR;
     }
     const base = this.compact()
@@ -1280,10 +1473,10 @@ export class AndesRichTextEditor
   );
 
   protected readonly headerOn = computed(
-    () => this.showHeader() ?? this.mode() !== 'text',
+    () => this.showHeader() ?? this.shownMode() !== 'text',
   );
   protected readonly footerOn = computed(
-    () => this.showFooter() ?? this.mode() !== 'text',
+    () => this.showFooter() ?? this.shownMode() !== 'text',
   );
 
   private regionBlocks(html: string): AndesRichTextBlock[] {
@@ -1297,12 +1490,23 @@ export class AndesRichTextEditor
   readonly formatterList = computed(() => this.formatters());
   readonly variableDisplayMode = computed(() => this.variableDisplay());
   readonly previewOn = computed(() => this.preview());
+  /** A preview of what is sent, which sits beside the text instead of taking its place. */
+  protected readonly splitPreview = computed(
+    () =>
+      this.previewOn() &&
+      (!!this.framedPreview() || this.shownMode() === 'email'),
+  );
+  /** The writing area itself shows the preview, so nothing in it can be changed. */
+  readonly previewLocked = computed(
+    () => this.previewOn() && !this.splitPreview(),
+  );
   readonly alignment = computed<AndesRichTextAlign>(() =>
     alignAt(this.state()),
   );
   readonly brandValue = computed(() => this.brand());
   readonly templateList = computed(() => this.templates());
   readonly snippetList = computed(() => this.snippets());
+  readonly pinnedTools = computed(() => this.toolbarPinned());
   readonly templatesOpen = signal(false);
   readonly variablePopupOpen = signal(false);
 
@@ -1381,12 +1585,12 @@ export class AndesRichTextEditor
 
   /** The sheet of the document mode, in millimetres. */
   protected readonly pageStyle = computed<Record<string, string>>(() => {
-    if (this.mode() === 'email') {
+    if (this.shownMode() === 'email') {
       return {
         '--andes-rte-email-width': `${Math.max(320, Math.min(this.emailWidth(), 1200))}px`,
       };
     }
-    if (this.mode() !== 'document') return {};
+    if (this.shownMode() !== 'document') return {};
     const size = andesRichTextPageSize(this.page());
     const m = andesRichTextPageMargins(this.page());
     return {
@@ -1433,13 +1637,13 @@ export class AndesRichTextEditor
 
   /** The email preview: the merged message as email-safe HTML, or its plain text. */
   protected readonly emailPreview = computed(() => {
-    if (!this.previewOn() || this.mode() !== 'email') return '';
+    if (!this.previewOn() || this.shownMode() !== 'email') return '';
     if (this.shownFormat() === 'text') return '';
     return this.getHtml({
       emailSafe: true,
       data: this.sampleData(),
-      title: this.emailSubject(),
-      preheader: this.emailPreheader(),
+      title: this.shownSubject(),
+      preheader: this.shownPreheader(),
       darkMode: this.shownTheme() === 'dark',
     }).replace(
       '</head>',
@@ -1449,16 +1653,72 @@ export class AndesRichTextEditor
     );
   });
   protected readonly emailPreviewText = computed(() =>
-    this.previewOn() && this.mode() === 'email' && this.shownFormat() === 'text'
+    this.previewOn() &&
+    this.shownMode() === 'email' &&
+    this.shownFormat() === 'text'
       ? this.getPlainText(this.sampleData())
       : '',
   );
+  private readonly shownSubject = computed(
+    () => this.emailSubject() ?? this.channelFields()['subject'],
+  );
+  private readonly shownPreheader = computed(
+    () => this.emailPreheader() ?? this.channelFields()['preheader'],
+  );
+  protected readonly senderName = computed(
+    () => this.emailFrom() ?? this.channelSender() ?? this.brand()?.name,
+  );
+  protected readonly channelPreviews = computed(
+    () => this.channelProfile()?.previews ?? [],
+  );
+  protected readonly shownChannelPreview = computed(
+    () =>
+      this.channelPreviews().find((p) => p.id === this.channelPreview()) ??
+      this.channelPreviews()[0],
+  );
+  protected readonly channelPreviewOptions = computed(() =>
+    this.channelPreviews().map((p) => ({ value: p.id, label: p.label })),
+  );
+  /** The preview drawn from the message, in place of the page or the inbox. */
+  protected readonly framedPreview = computed(() => {
+    const preview = this.shownChannelPreview();
+    return this.previewOn() &&
+      preview &&
+      preview.frame !== 'page' &&
+      preview.frame !== 'email'
+      ? preview
+      : undefined;
+  });
+  protected readonly framedMessage = computed(() => this.channelDraft());
+
+  /**
+   * The message of the `channel`, ready for the application to send; `undefined` without one.
+   * Nothing is sent from here.
+   */
+  channelMessage(data?: unknown): AndesChannelMessage | undefined {
+    const profile = this.channelProfile();
+    if (!profile) return undefined;
+    return andesChannelWrite(
+      profile,
+      { ...this.channelFields(), body: this.templateSource() },
+      { data, renderer: this.engine(), locale: this.locale() },
+    );
+  }
+
+  protected setChannelField(key: string, value: string): void {
+    this.channelFields.set({ ...this.channelFields(), [key]: value });
+  }
+
+  protected chooseChannelPreview(value: unknown): void {
+    if (typeof value === 'string') this.channelPreview.set(value);
+  }
+
   protected readonly mergedPreheader = computed(() => {
-    const text = this.emailPreheader() ?? '';
+    const text = this.shownPreheader() ?? '';
     return text ? this.mergeText(text) : '';
   });
   protected readonly mergedSubject = computed(() => {
-    const text = this.emailSubject() ?? '';
+    const text = this.shownSubject() ?? '';
     return text ? this.mergeText(text) : '';
   });
 
@@ -1531,6 +1791,10 @@ export class AndesRichTextEditor
   protected readonly suggestAt = signal<{ left: number; top: number } | null>(
     null,
   );
+  private readonly formattingBar =
+    viewChild<AndesRichTextToolbar>('formattingBar');
+  private readonly selectionBar =
+    viewChild<AndesRichTextToolbar>('selectionBar');
   private readonly suggestList =
     viewChild<AndesRichTextVariableList>('suggestList');
 
@@ -1555,7 +1819,7 @@ export class AndesRichTextEditor
 
   // Objects, tables, uploads.
   readonly selectedObject = computed<AndesRichTextBlock | null>(() => {
-    if (this.previewOn()) return null;
+    if (this.previewLocked()) return null;
     const state = this.state();
     if (!isCollapsed(state.selection)) return null;
     const block = state.blocks[state.selection.focus.index];
@@ -1565,7 +1829,7 @@ export class AndesRichTextEditor
   });
   protected readonly inTable = computed(
     () =>
-      !this.previewOn() &&
+      !this.previewLocked() &&
       isCell(this.state().blocks[this.state().selection.focus.index]),
   );
   /** The editor has had the focus once: from then on the object and table bars show. */
@@ -1583,6 +1847,17 @@ export class AndesRichTextEditor
   private readonly uploadControllers = new Map<string, AbortController>();
   private uploadCount = 0;
   private readonly picker = viewChild<AndesUpload>('picker');
+  protected readonly onPhone = injectAndesRichTextNarrow();
+  private replacing: string | undefined;
+  private readonly objectBar = viewChild(AndesRichTextObjectBar);
+  private readonly objectMenu = viewChild<AndesContextMenu>('objectMenu');
+  /** A context menu waiting for the bar of the object it was asked over. */
+  private readonly menuRequest = signal<{
+    readonly x: number;
+    readonly y: number;
+    readonly source: 'context-menu' | 'keyboard';
+    readonly variable?: AndesRichTextObjectActions;
+  } | null>(null);
   protected readonly templateQuery = signal('');
   protected readonly templateCategory = signal<string>('');
   protected readonly templateName = signal('');
@@ -1671,7 +1946,7 @@ export class AndesRichTextEditor
 
     // The email mode starts an empty header and footer from the brand.
     effect(() => {
-      const email = this.mode() === 'email' && this.brandRegions();
+      const email = this.shownMode() === 'email' && this.brandRegions();
       const brand = this.brand();
       const header = this.headerOn();
       const footer = this.footerOn();
@@ -1701,6 +1976,23 @@ export class AndesRichTextEditor
       });
     });
 
+    // Opens the context menu once the object it was asked over has its bar.
+    afterRenderEffect(() => {
+      const request = this.menuRequest();
+      const bar = this.objectBar();
+      const menu = this.objectMenu();
+      if (!request || !menu) return;
+      const actions = request.variable ?? bar?.actions();
+      if (!actions) return;
+      untracked(() => {
+        this.menuRequest.set(null);
+        menu.openAt(request.x, request.y, {
+          source: request.source,
+          context: actions,
+        });
+      });
+    });
+
     // Place the floating parts (object bar, suggestions) and fill the preview frames.
     afterRenderEffect(() => {
       const object = this.selectedObject();
@@ -1708,13 +2000,13 @@ export class AndesRichTextEditor
       this.state();
       const suggest = this.suggest();
       const email = this.emailPreview();
+      const frame = this.emailFrame()?.nativeElement;
       const print = this.printHtml();
       // The bar is measured once it exists.
       this.objectBarBox();
       untracked(() => {
         this.placeObjectBar(object, table);
         if (suggest) this.placeSuggest();
-        const frame = this.emailFrame()?.nativeElement;
         if (frame && frame.srcdoc !== email) frame.srcdoc = email;
         const printFrame = this.printFrame()?.nativeElement;
         if (printFrame && print !== null && printFrame.srcdoc !== print)
@@ -1934,24 +2226,8 @@ export class AndesRichTextEditor
 
   shortcutHint(name: string): string {
     const key = SHORTCUTS[name];
-    if (!key) {
-      return '';
-    }
-    const mac = isMac(this.host.nativeElement.ownerDocument.defaultView);
-    const parts = key
-      .split('+')
-      .map((part) =>
-        part === 'Alt'
-          ? mac
-            ? '⌥'
-            : 'Alt'
-          : part === 'Shift'
-            ? mac
-              ? '⇧'
-              : 'Shift'
-            : part,
-      );
-    return mac ? `⌘${parts.join('')}` : `Ctrl+${parts.join('+')}`;
+    // `Mod` is drawn by the key cap as the platform's own command key.
+    return key ? `Mod+${key}` : '';
   }
 
   run(action: AndesRichTextAction): void {
@@ -2429,6 +2705,13 @@ export class AndesRichTextEditor
     const wasReleased = this.tabReleased;
     this.tabReleased = false;
 
+    if (
+      (key === 'ContextMenu' || (key === 'F10' && event.shiftKey && !mod)) &&
+      this.openMenuFromKeyboard()
+    ) {
+      event.preventDefault();
+      return;
+    }
     if (key === 'F10' && event.altKey) {
       event.preventDefault();
       this.focusToolbar();
@@ -2902,7 +3185,7 @@ export class AndesRichTextEditor
   protected onClick(event: MouseEvent): void {
     const target = event.target as HTMLElement | null;
     const chip = target?.closest?.<HTMLElement>('[data-rte-atom]');
-    if (chip && this.editable() && !this.previewOn()) {
+    if (chip && this.editable() && !this.previewLocked()) {
       event.preventDefault();
       const blockElement = chip.closest<HTMLElement>(`[${BLOCK_ATTRIBUTE}]`);
       const id = blockElement?.getAttribute(BLOCK_ATTRIBUTE);
@@ -3064,14 +3347,7 @@ export class AndesRichTextEditor
   }
 
   private focusToolbar(): void {
-    const root = this.host.nativeElement;
-    const first = root.querySelector<HTMLElement>(
-      '[data-slot="rich-text-toolbar"][data-variant="bar"] [data-rte-tool] button:not([disabled]), [data-slot="rich-text-toolbar"][data-variant="bubble"] [data-rte-tool] button:not([disabled])',
-    );
-    const active = root.querySelector<HTMLElement>(
-      '[data-slot="rich-text-toolbar"] button[tabindex="0"]:not([disabled])',
-    );
-    (active ?? first)?.focus();
+    (this.formattingBar() ?? this.selectionBar())?.focus();
   }
 
   // ---------------------------------------------------------------- template tools
@@ -3289,7 +3565,7 @@ export class AndesRichTextEditor
 
   /** The columns row the caret is in (for its bar), or `null`. */
   readonly regionInfo = computed(() => {
-    if (this.previewOn()) return null;
+    if (this.previewLocked()) return null;
     const block = this.state().blocks[this.state().selection.focus.index];
     return block?.region && !block.cell && isTextBlock(block)
       ? block.region
@@ -3339,12 +3615,16 @@ export class AndesRichTextEditor
     this.suggest.set(null);
   }
 
-  applyColor(kind: 'color' | 'highlight', color: string | null): void {
+  applyColor(
+    kind: 'color' | 'highlight',
+    color: string | null,
+    keepFocus = false,
+  ): void {
     if (!this.editable()) return;
     const safe = color === null ? null : andesRichTextSanitizeColor(color);
     if (color !== null && !safe) return;
     this.commit(setColor(this.state(), kind, safe), 'format');
-    this.focusEditor();
+    if (!keepFocus) this.focusEditor();
   }
 
   insertTable(rows: number, cols: number): void {
@@ -3672,6 +3952,10 @@ export class AndesRichTextEditor
     this.editingMarkerState.set(null);
   }
 
+  protected onFormDrawerOpenChange(open: boolean): void {
+    if (!open) this.closeForms();
+  }
+
   protected formOpenChange(open: boolean): void {
     if (!open) {
       this.editingAtomState.set(null);
@@ -3697,11 +3981,19 @@ export class AndesRichTextEditor
   // ---------------------------------------------------------------- images
 
   pickImageFiles(): void {
+    this.replacing = undefined;
+    this.picker()?.open();
+  }
+
+  /** Asks for a file that takes the place of an image. */
+  pickReplacement(id: string): void {
+    this.replacing = id;
     this.picker()?.open();
   }
 
   protected readonly beforePick = (file: File): boolean => {
-    this.insertImageFiles([file]);
+    this.insertImageFiles([file], this.replacing);
+    this.replacing = undefined;
     return false;
   };
 
@@ -3891,8 +4183,153 @@ export class AndesRichTextEditor
     return andesRichTextSanitizeImageSrc(src);
   }
 
+  /** Right click on an image, a table, a variable or another object; elsewhere, the browser's. */
+  protected onContextMenu(event: MouseEvent): void {
+    // Shift+F10 has already been answered by `openMenuFromKeyboard`.
+    if (event.defaultPrevented) return;
+    const target = event.target as HTMLElement | null;
+    if (target && this.requestMenu(target, event.clientX, event.clientY)) {
+      event.preventDefault();
+    }
+  }
+
+  private openMenuFromKeyboard(): boolean {
+    const surface = this.surfaceRef().nativeElement;
+    const id = this.state().blocks[this.state().selection.focus.index]?.id;
+    const block = surface.querySelector<HTMLElement>(
+      `[${BLOCK_ATTRIBUTE}="${id}"]`,
+    );
+    const target =
+      this.selectedObject() || this.inTable() ? block : this.chipAtCaret(block);
+    if (!target) return false;
+    const { left, top } = target.getBoundingClientRect();
+    return this.requestMenu(target, left, top, 'keyboard');
+  }
+
+  /** The variable that ends or starts where the caret is. */
+  private chipAtCaret(block: HTMLElement | null): HTMLElement | null {
+    const { focus } = this.state().selection;
+    const current = this.state().blocks[focus.index];
+    if (!block || !atomAt(current, focus.offset)) return null;
+    const chips = Array.from(
+      block.querySelectorAll<HTMLElement>('[data-rte-atom]'),
+    );
+    return (
+      chips.find((chip) => {
+        const at = this.positionOfChip(chip);
+        return (
+          at &&
+          atomAt(current, at.offset)?.offset ===
+            atomAt(current, focus.offset)?.offset
+        );
+      }) ?? null
+    );
+  }
+
+  private positionOfChip(
+    chip: HTMLElement,
+  ): { id: string; offset: number } | null {
+    const id = chip
+      .closest<HTMLElement>(`[${BLOCK_ATTRIBUTE}]`)
+      ?.getAttribute(BLOCK_ATTRIBUTE);
+    const parent = chip.parentNode;
+    if (!id || !parent) return null;
+    const at = domPointToModel(
+      this.surfaceRef().nativeElement,
+      this.state().blocks,
+      parent,
+      Array.prototype.indexOf.call(parent.childNodes, chip),
+    );
+    return at ? { id, offset: at.offset } : null;
+  }
+
+  /** Selects what is under the menu and asks for it; `false` where there is no object. */
+  private requestMenu(
+    target: HTMLElement,
+    x: number,
+    y: number,
+    source: 'context-menu' | 'keyboard' = 'context-menu',
+  ): boolean {
+    if (!this.editable() || this.previewLocked()) return false;
+    const chip = target.closest<HTMLElement>('[data-rte-atom]');
+    if (chip) {
+      const at = this.positionOfChip(chip);
+      if (!at) return false;
+      this.menuRequest.set({
+        x,
+        y,
+        source,
+        variable: this.variableActions(at.id, at.offset, chip),
+      });
+      return true;
+    }
+    const element = target.closest<HTMLElement>(`[${BLOCK_ATTRIBUTE}]`);
+    const id = element?.getAttribute(BLOCK_ATTRIBUTE);
+    const block = this.state().blocks.find((b) => b.id === id);
+    if (!block) return false;
+    if (isCell(block)) {
+      // A caret or a selection already in that cell stays as it is.
+      if (this.state().blocks[this.state().selection.focus.index] !== block) {
+        this.placeCaretIn(block.id);
+      } else {
+        this.touched.set(true);
+      }
+    } else if (isTextBlock(block) || block.type === 'template') {
+      return false;
+    } else {
+      this.placeCaretIn(block.id);
+    }
+    this.menuRequest.set({ x, y, source });
+    return true;
+  }
+
+  private placeCaretIn(id: string): void {
+    this.state.set(selectBlock(this.state(), id));
+    this.requestFocus = true;
+    this.surfaceRef().nativeElement.focus({ preventScroll: true });
+    this.requestFocus = false;
+    this.touched.set(true);
+    this.selectionRequest.update((n) => n + 1);
+  }
+
+  private variableActions(
+    blockId: string,
+    offset: number,
+    chip: HTMLElement,
+  ): AndesRichTextObjectActions {
+    const labels = this.resolvedLabels();
+    return andesRichTextActions((entry) => [
+      entry('edit', labels.variableEdit, () =>
+        this.openAtomForm(blockId, offset, chip),
+      ),
+      entry(
+        'remove',
+        labels.variableRemove,
+        () => {
+          const block = this.state().blocks.find((b) => b.id === blockId);
+          const found = atomAt(block, offset);
+          if (!found) return;
+          this.commit(
+            updateVariable(this.state(), blockId, found.offset, null),
+            'structure',
+          );
+          this.focusEditor();
+        },
+        true,
+      ),
+    ]);
+  }
+
+  protected onMenuItem(event: AndesContextMenuClickEvent): void {
+    (event.context as AndesRichTextObjectActions).run(event.key);
+  }
+
+  protected readonly menuEntries = (context: unknown) => [
+    ...(context as AndesRichTextObjectActions).items,
+  ];
+
   protected selectObject(event: Event, block: AndesRichTextBlock): void {
-    if (this.previewOn()) return;
+    if (this.previewLocked()) return;
     if ((event.target as HTMLElement).closest('[data-rte-handle]')) return;
     event.preventDefault();
     this.state.set(selectBlock(this.state(), block.id));
@@ -3904,7 +4341,7 @@ export class AndesRichTextEditor
 
   protected onMarkerClick(event: Event, block: AndesRichTextBlock): void {
     event.preventDefault();
-    if (!this.editable() || this.previewOn()) return;
+    if (!this.editable() || this.previewLocked()) return;
     this.openMarkerForm(block.id);
   }
 
@@ -4104,15 +4541,29 @@ export class AndesRichTextEditor
         'andes-rte--warning',
       this.isDisabled() && 'andes-rte--disabled',
       this.readonly() && 'andes-rte--readonly',
-      `andes-rte--mode-${this.mode()}`,
+      `andes-rte--mode-${this.shownMode()}`,
       this.brand() && 'andes-rte--branded',
-      this.previewOn() && 'andes-rte--preview',
+      this.previewLocked() && 'andes-rte--preview',
       this.toolbarPosition() === 'bottom' && 'andes-rte--toolbar-bottom',
     ),
   );
 
+  protected readonly watermarkText = computed(() =>
+    this.previewOn() && this.shownMode() === 'document'
+      ? this.watermark()
+      : undefined,
+  );
+
+  /** What the styles of the writing area hang from, which nested region editors do not share. */
+  protected readonly mainClasses = computed(() =>
+    clsx(
+      `andes-rte__main--${this.shownMode()}`,
+      this.brand() && 'andes-rte__main--branded',
+    ),
+  );
+
   /** The header and footer regions show in the document and email modes. */
-  protected readonly regionsOn = computed(() => this.mode() !== 'text');
+  protected readonly regionsOn = computed(() => this.shownMode() !== 'text');
 
   protected readonly frameStyle = computed(() => ({
     ...this.brandStyle(),
@@ -4227,7 +4678,7 @@ export class AndesRichTextEditor
   /** A signature line's text: its tokens merged with the sample data when values are shown. */
   protected signatureText(text: string | undefined): string {
     if (!text) return '';
-    if (this.variableDisplay() === 'value' || this.previewOn()) {
+    if (this.variableDisplay() === 'value' || this.previewLocked()) {
       return this.mergeText(text);
     }
     // Names: each token shown by its variable's label, like a chip.
@@ -4245,14 +4696,43 @@ export class AndesRichTextEditor
   }
 
   protected readonly tocEntries = computed(() =>
-    this.state()
-      .blocks.filter((b) => b.type === 'heading')
-      .map((b) => ({
-        id: b.id,
-        level: b.level ?? 1,
-        text: runsTemplateText(b.runs),
-      })),
+    headingEntries(this.state().blocks),
   );
+
+  /** The headings as the links of the outline, each level under the one above it. */
+  protected readonly outlineItems = computed<AndesAnchorItem[]>(() => {
+    const items: AndesAnchorItem[] = [];
+    const open: { level: number; item: AndesAnchorItem }[] = [];
+    // The blocks on screen: a preview draws the merged document, with blocks of its own.
+    for (const heading of headingEntries(this.documentBlocks())) {
+      if (!heading.text.trim()) continue;
+      const item = {
+        key: heading.id,
+        href: `#${this.headingId(heading.id)}`,
+        title: heading.text,
+      };
+      while ((open.at(-1)?.level ?? 0) >= heading.level) open.pop();
+      const parent = open.at(-1)?.item;
+      if (parent) (parent.children ??= []).push(item);
+      else items.push(item);
+      open.push({ level: heading.level, item });
+    }
+    return items;
+  });
+  protected readonly outlineOn = computed(
+    () => this.showOutline() && this.shownMode() === 'document',
+  );
+  /** What scrolls under the outline: the body when the screen bounds it, else the page. */
+  protected readonly outlineContainer = (): Window | HTMLElement | null => {
+    const body = this.surfaceRef().nativeElement.parentElement;
+    return body && body.scrollHeight > body.clientHeight
+      ? body
+      : this.host.nativeElement.ownerDocument.defaultView;
+  };
+
+  protected headingId(blockId: string): string {
+    return `${this.hintId}-${blockId}`;
+  }
 
   protected layoutStyle(block: AndesRichTextBlock): Record<string, string> {
     const out: Record<string, string> = {};

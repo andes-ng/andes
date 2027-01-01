@@ -34,6 +34,7 @@ import {
   andesRichTextSanitizeLink,
 } from './rich-text-url';
 import { present } from './present';
+import { renderDocument, renderEmailHtml } from '../template-engine';
 
 const chip = (path: string, extra = {}) =>
   makeAtomRun({ kind: 'variable', path, ...extra });
@@ -368,6 +369,24 @@ describe('email and print that survive limited clients', () => {
       firstHeader: [],
     });
     expect(page).toMatch(/<thead>.*Northwind.*<\/thead>/);
+  });
+
+  it('wraps the page and the email in the shells of the template engine', () => {
+    const page = andesRichTextToPrintHtml([callout], { header: [brandLine] });
+    const email = andesRichTextToEmailHtml([callout]);
+    const rendered = renderDocument({ header: 'x', body: '<p>y</p>' }, {});
+
+    for (const html of [page, rendered.html]) {
+      expect(html).toContain(
+        '<table class="andes-doc-frame" role="presentation">',
+      );
+    }
+    expect(email).toContain(
+      '<!--[if mso]><table role="presentation" width="600"',
+    );
+    expect(renderEmailHtml({ body: '<p>y</p>' }, {}).html).toContain(
+      '<!--[if mso]><table role="presentation" width="600"',
+    );
   });
 
   it('writes the first-page variant in the margin boxes where they exist', () => {

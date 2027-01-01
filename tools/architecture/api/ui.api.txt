@@ -6727,6 +6727,25 @@ type AndesToggleGroupType
 type AndesToggleSize
 type AndesToggleStatus
 type AndesToggleVariant
+class AndesToolbar
+  .ariaLabel
+  .ariaLabelledby
+  .escaped
+  .focus
+  .layout
+  .moreLabel
+  .moreOpen
+  .panelSide
+  .reveal
+  .size
+class AndesToolbarGroup
+class AndesToolbarItem
+  .group
+  .key
+  .pinned
+  .template
+type AndesToolbarLayout
+type AndesToolbarSize
 class AndesTooltip
   .align
   .alignOffset

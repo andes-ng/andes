@@ -1,0 +1,60 @@
+<div
+  class="andes-rte-channel"
+  [attr.data-frame]="preview().frame"
+  [attr.data-theme]="dark() ? 'dark' : 'light'"
+  [style.--_width.px]="preview().width"
+  [style.--_wallpaper]="theme().background"
+  [style.--_surface]="theme().surface"
+  [style.--_text]="theme().text"
+  [style.--_quiet]="theme().muted"
+  [style.--_accent]="theme().accent"
+  [style.--_round]="theme().radius"
+  [style.--_font]="theme().font"
+>
+  @if (custom(); as frame) {
+  <ng-container
+    *ngTemplateOutlet="frame.template; context: { $implicit: message() }"
+  />
+  } @else {
+  <div class="andes-rte-channel__item">
+    <div class="andes-rte-channel__from">
+      <andes-avatar class="andes-rte-channel__avatar" aria-hidden="true">
+        <andes-avatar-fallback>{{ initial() }}</andes-avatar-fallback>
+      </andes-avatar>
+      <span class="andes-rte-channel__sender">{{ sender() }}</span>
+      @if (preview().frame === 'notification') {
+      <span class="andes-rte-channel__time">{{ labels().previewNow }}</span>
+      }
+    </div>
+    <div class="andes-rte-channel__content">
+      @for (heading of headings(); track heading.key) {
+      <div
+        class="andes-rte-channel__title"
+        [class.andes-rte-channel--clamped]="clamp(heading.key) !== null"
+        [style.--_lines]="clamp(heading.key)"
+        dir="auto"
+      >
+        {{ heading.text }}
+      </div>
+      }
+      <div
+        class="andes-rte-channel__body"
+        [class.andes-rte-channel--clamped]="clamp('body') !== null"
+        [style.--_lines]="clamp('body')"
+        dir="auto"
+      >
+        @for (line of lines(); track $index) {
+        <span class="andes-rte-channel__line" [attr.data-kind]="line.kind">
+          @for (run of line.runs; track $index) {<span
+            [attr.data-marks]="run.marks.join(' ')"
+            >{{ run.text }}</span
+          >} @empty {<br />}
+        </span>
+        }
+      </div>
+    </div>
+  </div>
+  } @if (preview().approximate !== false) {
+  <p class="andes-rte-channel__note">{{ labels().previewApproximate }}</p>
+  }
+</div>

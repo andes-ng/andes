@@ -24,6 +24,7 @@ import { vi } from 'vitest';
     [links]="links()"
     [bubbleToolbar]="bubble()"
     [toolbarLayout]="layout()"
+    [toolbarPinned]="pinned()"
   />`,
 })
 class Host {
@@ -38,6 +39,7 @@ class Host {
   readonly links = signal(true);
   readonly bubble = signal(false);
   readonly layout = signal<'collapse' | 'wrap' | 'scroll'>('collapse');
+  readonly pinned = signal<readonly AndesRichTextToolbarItem[]>([]);
   readonly blocks = signal<
     readonly (
       | 'h1'
@@ -310,7 +312,7 @@ describe('AndesRichTextEditor toolbar', () => {
     ]);
     await flush();
     const groups = Array.from(
-      root.querySelectorAll('[role="toolbar"] .andes-rte-toolbar__group'),
+      root.querySelectorAll('[role="toolbar"] .andes-toolbar__group'),
     ).map((group) =>
       Array.from(group.querySelectorAll('button[aria-label]'))
         .map((el) => el.getAttribute('aria-label'))
@@ -545,9 +547,7 @@ describe('AndesRichTextEditor selection toolbar', () => {
         Object.defineProperty(HTMLElement.prototype, size, {
           configurable: true,
           get(this: HTMLElement) {
-            return this.classList.contains('andes-rte-toolbar__rows')
-              ? 200
-              : 30;
+            return this.classList.contains('andes-toolbar__row') ? 200 : 30;
           },
         });
       }
@@ -560,9 +560,11 @@ describe('AndesRichTextEditor selection toolbar', () => {
     });
 
     const more = (root: HTMLElement) =>
-      present(root.querySelector<HTMLButtonElement>('[data-rte-more] button'));
+      present(
+        root.querySelector<HTMLButtonElement>('[data-toolbar-more] button'),
+      );
     const panel = (root: HTMLElement) =>
-      root.querySelector<HTMLElement>('.andes-rte-toolbar__more');
+      root.querySelector<HTMLElement>('.andes-toolbar__panel');
 
     it('puts the rest behind a button that opens and closes them', async () => {
       const { root, flush } = await setup();
@@ -597,11 +599,22 @@ describe('AndesRichTextEditor selection toolbar', () => {
       expect(document.activeElement).toBe(more(root));
     });
 
+    it('keeps a pinned tool in the row', async () => {
+      const { root, host, flush } = await setup();
+      host.pinned.set(['quote']);
+      await flush();
+
+      const row = present(
+        root.querySelector<HTMLElement>('.andes-toolbar__row'),
+      );
+      expect(row.querySelector('[aria-label="Quote"]')).not.toBeNull();
+    });
+
     it('shows every control again in several rows when asked to', async () => {
       const { root, host, flush } = await setup();
       host.layout.set('wrap');
       await flush();
-      expect(root.querySelector('[data-rte-more]')).toBeNull();
+      expect(root.querySelector('[data-toolbar-more]')).toBeNull();
       expect(root.querySelector('[aria-label="Quote"]')).not.toBeNull();
     });
   });

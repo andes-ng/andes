@@ -12,7 +12,6 @@ import {
   AndesRichTextAtom,
   AndesRichTextBlock,
   AndesRichTextBlockExtra,
-  AndesRichTextBlockType,
   AndesRichTextCell,
   AndesRichTextImage,
   AndesRichTextRun,
@@ -197,22 +196,6 @@ export function selectBlock(
   return index === -1
     ? state
     : { ...state, selection: caret(index, 0), pending: null };
-}
-
-export function makeObjectBlock(
-  type: Extract<
-    AndesRichTextBlockType,
-    | 'button'
-    | 'spacer'
-    | 'social'
-    | 'page-break'
-    | 'divider'
-    | 'signature'
-    | 'toc'
-  >,
-  extra: AndesRichTextBlockExtra = {},
-): AndesRichTextBlock {
-  return makeBlock(type, [], extra);
 }
 
 // ---------------------------------------------------------------- alignment and colour
@@ -850,29 +833,6 @@ export function setRowEach(
   return { ...state, blocks };
 }
 
-/** Sets the column widths (percent, one per column) of the caret's table. */
-export function setColumnWidths(
-  state: AndesRichTextState,
-  widths: readonly (number | undefined)[],
-): AndesRichTextState {
-  const info = tableAt(state);
-  if (!info) return state;
-  const blocks = state.blocks.map((block, i) => {
-    if (i < info.first || i > info.last || block.cell?.row !== 0) return block;
-    const width = widths[block.cell.col];
-    const copy: {
-      -readonly [K in keyof AndesRichTextCell]?: AndesRichTextCell[K];
-    } = { ...block.cell };
-    if (width && width > 0) {
-      copy.width = Math.round(Math.min(width, 100) * 10) / 10;
-    } else {
-      delete copy.width;
-    }
-    return { ...block, cell: copy as AndesRichTextCell };
-  });
-  return { ...state, blocks };
-}
-
 /**
  * Tab and Shift+Tab inside a table: the next or previous cell (with its text selected, like a
  * spreadsheet), and a new row after the last cell. `null` outside a table.
@@ -921,9 +881,6 @@ export function tableFromTsv(text: string): AndesRichTextBlock[] | null {
 /** The column layouts offered: equal columns and the usual ratios. */
 export type AndesRichTextColumnsPreset =
   '2' | '3' | '4' | '30-70' | '70-30' | '25-50-25' | '33-67' | '67-33';
-
-export const ANDES_RICH_TEXT_COLUMN_PRESETS: readonly AndesRichTextColumnsPreset[] =
-  ['2', '3', '4', '30-70', '70-30', '25-50-25'];
 
 /** The number of columns and their widths for a preset. */
 export function columnsOf(preset: AndesRichTextColumnsPreset): {
@@ -1182,9 +1139,4 @@ export function setLayout(
     return next as unknown as AndesRichTextBlock;
   });
   return { ...state, blocks };
-}
-
-/** The paragraph attributes of the caret's block. */
-export function layoutAt(state: AndesRichTextState): AndesRichTextBlock {
-  return present(state.blocks[state.selection.focus.index]);
 }

@@ -226,15 +226,18 @@ describe('renderTemplate: missing variables', () => {
   });
 
   it('throws with the path and position with error', () => {
+    let thrown: unknown;
     try {
       text('ok\n  {{ user.first }}', data, { missing: 'error' });
-      expect.unreachable();
     } catch (error) {
-      const render = error as TemplateRenderError;
-      expect(render.code).toBe('missing-variable');
-      expect(render.path).toBe('user.first');
-      expect(render.position).toMatchObject({ line: 2, column: 3 });
+      thrown = error;
     }
+
+    expect(thrown).toMatchObject({
+      code: 'missing-variable',
+      path: 'user.first',
+      position: { line: 2, column: 3 },
+    });
   });
 
   it('does not report values behind ?., ?? or default, nor null values', () => {

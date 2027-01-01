@@ -9,14 +9,11 @@ import {
   untracked,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import {
-  lucideBraces,
-  lucideTrash2,
-  lucideTriangleAlert,
-} from '@ng-icons/lucide';
+import { lucideBraces, lucideTrash2 } from '@ng-icons/lucide';
 
+import { AndesAlert } from '../alert';
 import { AndesButton } from '../button';
-import { provideAndesFieldBoundary } from '../form-field';
+import { AndesFormField, provideAndesFieldBoundary } from '../form-field';
 import { AndesInput } from '../input';
 import { AndesSelect } from '../select';
 import {
@@ -56,10 +53,17 @@ export interface AndesRichTextTemplateFormHost extends AndesRichTextDocumentHost
  */
 @Component({
   selector: 'andes-rich-text-template-form',
-  imports: [AndesButton, AndesInput, AndesSelect, NgIcon],
+  imports: [
+    AndesAlert,
+    AndesButton,
+    AndesFormField,
+    AndesInput,
+    AndesSelect,
+    NgIcon,
+  ],
   viewProviders: [
     provideAndesFieldBoundary(),
-    provideIcons({ lucideBraces, lucideTrash2, lucideTriangleAlert }),
+    provideIcons({ lucideBraces, lucideTrash2 }),
   ],
   templateUrl: './rich-text-template-form.html',
   styleUrl: './rich-text-template-form.css',
@@ -211,6 +215,10 @@ export class AndesRichTextTemplateForm {
       if (expr === '') return;
       this.editor.applyMarker({ kind: marker.kind, expr });
     }
+  }
+
+  protected chooseList(value: unknown): void {
+    this.list.set(typeof value === 'string' ? value : null);
   }
 
   protected pickCondition(value: unknown): void {

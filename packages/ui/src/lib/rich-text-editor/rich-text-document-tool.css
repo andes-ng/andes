@@ -13,28 +13,10 @@
   width: auto;
 }
 
-.andes-rte-tool__row {
-  display: flex;
-  align-items: center;
-  gap: var(--andes-size-1, 0.25rem);
-}
-
-.andes-rte-tool__grow {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
 .andes-rte-tool__actions {
   display: flex;
   justify-content: flex-end;
   gap: var(--andes-size-2, 0.5rem);
-}
-
-.andes-rte-tool__error {
-  margin: 0;
-  color: var(--andes-color-danger-text);
-  font-size: var(--andes-size-3, 0.75rem);
-  line-height: var(--andes-size-4, 1rem);
 }
 
 .andes-rte-tool__caption {
@@ -80,19 +62,27 @@
   );
 }
 
-.andes-rte-tool__swatches {
-  display: grid;
-  grid-template-columns: repeat(8, auto);
-  justify-content: start;
-  gap: var(--andes-size-0-5, 0.125rem);
+/* The picker's trigger drawn as the ghost icon button its neighbours are. */
+.andes-rte-tool__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--andes-control-height-md, 2rem);
+  height: var(--andes-control-height-md, 2rem);
+  border-radius: var(--andes-radius-md, 0.375rem);
+  font-size: var(--andes-size-4, 1rem);
 }
 
-.andes-rte-tool__chip {
-  display: block;
-  width: var(--andes-size-4, 1rem);
-  height: var(--andes-size-4, 1rem);
-  border-radius: var(--andes-radius-full, 9999px);
-  box-shadow: inset 0 0 0 var(--andes-px-1, 1px) var(--andes-swatch-15-23-42-18);
+.andes-rte-tool__color[data-size='sm'] .andes-rte-tool__glyph {
+  width: var(--andes-control-height-sm, 1.5rem);
+  height: var(--andes-control-height-sm, 1.5rem);
+  font-size: var(--andes-size-3-5, 0.875rem);
+}
+
+@media (hover: hover) {
+  .andes-rte-tool__glyph:hover {
+    background-color: var(--andes-color-accent);
+  }
 }
 
 .andes-rte-tool__text {

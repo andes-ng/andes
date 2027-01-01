@@ -1,7 +1,9 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   output,
@@ -12,6 +14,7 @@ import { lucideBraces, lucideSearch } from '@ng-icons/lucide';
 
 import { provideAndesFieldBoundary } from '../form-field';
 import { AndesInput } from '../input';
+import { AndesScrollArea } from '../scroll-area';
 import {
   ANDES_RICH_TEXT_HOST,
   AndesRichTextDocumentHost,
@@ -40,7 +43,7 @@ interface Group {
  */
 @Component({
   selector: 'andes-rich-text-variable-list',
-  imports: [AndesInput, NgIcon],
+  imports: [AndesInput, AndesScrollArea, NgIcon],
   viewProviders: [
     provideAndesFieldBoundary(),
     provideIcons({ lucideBraces, lucideSearch }),
@@ -120,6 +123,16 @@ export class AndesRichTextVariableList {
       ? null
       : `${this.listId}-${Math.min(this.active(), this.count() - 1)}`,
   );
+
+  constructor() {
+    // The keyboard moves the active option, not the focus, so the list is scrolled to it.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterRenderEffect(() => {
+      const id = this.activeId();
+      if (!id) return;
+      host.querySelector(`#${id}`)?.scrollIntoView?.({ block: 'nearest' });
+    });
+  }
 
   protected optionId(index: number): string {
     return `${this.listId}-${index}`;

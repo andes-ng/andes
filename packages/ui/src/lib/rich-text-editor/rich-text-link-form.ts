@@ -10,13 +10,15 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideUnlink, lucideX } from '@ng-icons/lucide';
 
 import { AndesButton } from '../button';
-import { provideAndesFieldBoundary } from '../form-field';
+import {
+  AndesFormError,
+  AndesFormField,
+  provideAndesFieldBoundary,
+} from '../form-field';
 import { AndesInput } from '../input';
 import { AndesTooltip } from '../tooltip';
 import { AndesTooltipTrigger } from '../tooltip';
 import { ANDES_RICH_TEXT_HOST } from './rich-text-editor-types';
-
-let nextId = 0;
 
 /**
  * The body of the link popover: one address field applied with Enter, and Apply, Remove (when
@@ -26,7 +28,15 @@ let nextId = 0;
  */
 @Component({
   selector: 'andes-rich-text-link-form',
-  imports: [AndesButton, AndesInput, AndesTooltip, AndesTooltipTrigger, NgIcon],
+  imports: [
+    AndesButton,
+    AndesFormError,
+    AndesFormField,
+    AndesInput,
+    AndesTooltip,
+    AndesTooltipTrigger,
+    NgIcon,
+  ],
   viewProviders: [
     provideAndesFieldBoundary(),
     provideIcons({ lucideCheck, lucideUnlink, lucideX }),
@@ -41,7 +51,6 @@ export class AndesRichTextLinkForm {
 
   protected readonly address = signal('');
   protected readonly invalid = signal(false);
-  protected readonly errorId = `andes-rich-text-link-error-${nextId++}`;
 
   constructor() {
     // Each time the popover opens, start from the link under the caret (or from nothing).

@@ -339,6 +339,16 @@ describe('renderDocument', () => {
     expect(doc.html).not.toContain('@bottom-center');
   });
 
+  it('keeps page number text from closing the style element', () => {
+    const doc = renderDocument(
+      { body: '<p>x</p>', pageNumbers: '</style><script>{page}' },
+      {},
+      options,
+    );
+
+    expect(doc.html).not.toContain('</style><script>');
+  });
+
   it('hands the document to an output adapter', async () => {
     const adapter: TemplateOutputAdapter<{ name: string; bytes: number }> = {
       id: 'html-file',

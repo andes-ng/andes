@@ -1,142 +1,120 @@
-<!--
-  The bar itself is not a tab stop (the controls inside are, one at a time): its key handler is
-  the delegated arrow, Home, End and Escape handling of the roving tabindex, so it needs neither
-  focusability nor a key handler of its own for assistive technology.
--->
-<!-- eslint-disable @angular-eslint/template/interactive-supports-focus -->
-<div
-  class="andes-rte-toolbar"
-  role="toolbar"
-  aria-orientation="horizontal"
-  [attr.aria-label]="label()"
-  (keydown)="onKeydown($event)"
-  (focusin)="onFocusIn($event)"
+<andes-toolbar
+  [aria-label]="label()"
+  [layout]="layout()"
+  [size]="size()"
+  [panelSide]="placement() === 'top' ? 'bottom' : 'top'"
+  [moreLabel]="editor.labelStrings().toolbarMore"
+  (escaped)="editor.focusEditor()"
 >
-  <div class="andes-rte-toolbar__rows">
-    @for (group of rowGroups(); track $index) {
-    <div
-      class="andes-rte-toolbar__group"
-      [class.andes-rte-toolbar__group--first]="$first"
+  @for (group of groups(); track $index) {
+  <ng-container andesToolbarGroup>
+    @for (entry of group; track entry.key) {
+    <ng-template
+      andesToolbarItem
+      [key]="entry.key"
+      [pinned]="isPinned(entry.key)"
     >
-      <ng-container
-        *ngTemplateOutlet="controls; context: { $implicit: group }"
+      @switch (entry.kind) { @case ('block') {
+      <andes-select
+        class="andes-rte-toolbar__block"
+        data-rte-tool
+        variant="borderless"
+        [size]="size()"
+        [options]="blockOptions()"
+        [value]="editor.blockKey()"
+        [disabled]="!editor.editable()"
+        [matchTriggerWidth]="false"
+        [aria-label]="editor.labelStrings().blockType"
+        (selectionChange)="onBlockChange($event)"
       />
-    </div>
-    } @if (moreGroups().length > 0) {
-    <div class="andes-rte-toolbar__group" data-more>
-      <andes-tooltip
-        [content]="editor.labelStrings().toolbarMore"
-        side="bottom"
-        [openDelay]="500"
-      >
+      } @case ('doc') {
+      <andes-rich-text-document-tool [tool]="entry.key" [size]="size()" />
+      } @case ('button') {
+      <andes-tooltip side="bottom" [openDelay]="500">
+        <ng-template andesTooltipContent>
+          <ng-container
+            *ngTemplateOutlet="tipContent; context: { $implicit: entry }"
+          />
+        </ng-template>
         <andes-button
           andesTooltipTrigger
           data-rte-tool
-          data-rte-more
           variant="ghost"
           [size]="size() === 'sm' ? 'icon-sm' : 'icon'"
           [ripple]="false"
-          [aria-label]="editor.labelStrings().toolbarMore"
-          (click)="toggleMore()"
+          [aria-label]="labelOf(entry)"
+          [disabled]="isDisabled(entry)"
+          (click)="editor.run(entry.action)"
         >
-          <ng-icon name="lucideEllipsis" />
+          <ng-icon [name]="entry.icon" />
         </andes-button>
       </andes-tooltip>
-    </div>
+      } @case ('toggle') { @if (entry.key === 'link' && variant() === 'bar') {
+      <andes-tooltip side="bottom" [openDelay]="500">
+        <ng-template andesTooltipContent>
+          <ng-container
+            *ngTemplateOutlet="tipContent; context: { $implicit: entry }"
+          />
+        </ng-template>
+        <andes-popover
+          [(open)]="editor.linkOpen"
+          side="bottom"
+          align="start"
+          [restoreFocus]="false"
+          (openChange)="editor.linkOpenChange($event)"
+        >
+          <andes-toggle
+            #linkToggle
+            andesTooltipTrigger
+            andesPopoverTrigger
+            data-rte-tool
+            [size]="size()"
+            [pressed]="isPressed(entry)"
+            [aria-label]="labelOf(entry)"
+            [disabled]="isDisabled(entry)"
+            (click)="onToggle(entry, linkToggle)"
+          >
+            <ng-icon [name]="entry.icon" />
+          </andes-toggle>
+          <andes-popover-content>
+            <andes-rich-text-link-form />
+          </andes-popover-content>
+        </andes-popover>
+      </andes-tooltip>
+      } @else {
+      <andes-tooltip side="bottom" [openDelay]="500">
+        <ng-template andesTooltipContent>
+          <ng-container
+            *ngTemplateOutlet="tipContent; context: { $implicit: entry }"
+          />
+        </ng-template>
+        <andes-toggle
+          #toggle
+          andesTooltipTrigger
+          data-rte-tool
+          [size]="size()"
+          [pressed]="isPressed(entry)"
+          [aria-label]="labelOf(entry)"
+          [disabled]="isDisabled(entry)"
+          (click)="onToggle(entry, toggle)"
+        >
+          <ng-icon [name]="entry.icon" />
+        </andes-toggle>
+      </andes-tooltip>
+      } } }
+    </ng-template>
     }
-  </div>
-  @if (moreOpen() && moreGroups().length > 0) {
-  <div
-    class="andes-rte-toolbar__more"
-    role="group"
-    [id]="moreId"
-    [attr.aria-label]="editor.labelStrings().toolbarMore"
-  >
-    <div class="andes-rte-toolbar__more-rows">
-      @for (group of moreGroups(); track $index) {
-      <div class="andes-rte-toolbar__group">
-        <ng-container
-          *ngTemplateOutlet="controls; context: { $implicit: group }"
-        />
-      </div>
-      }
-    </div>
-  </div>
+  </ng-container>
   }
-</div>
+</andes-toolbar>
 
-<ng-template #controls let-group>
-  @for (entry of group; track $index) { @switch (entry.kind) { @case ('block') {
-  <andes-select
-    class="andes-rte-toolbar__block"
-    data-rte-tool
-    variant="borderless"
-    [size]="size()"
-    [options]="blockOptions()"
-    [value]="editor.blockKey()"
-    [disabled]="!editor.editable()"
-    [matchTriggerWidth]="false"
-    [aria-label]="editor.labelStrings().blockType"
-    (selectionChange)="onBlockChange($event)"
+<ng-template #tipContent let-entry>
+  {{ labelOf(entry) }} @if (shortcutOf(entry); as shortcut) {
+  <andes-kbd
+    class="andes-rte-toolbar__keys"
+    size="sm"
+    separator="none"
+    [shortcut]="shortcut"
   />
-  } @case ('doc') {
-  <andes-rich-text-document-tool [tool]="entry.key" [size]="size()" />
-  } @case ('button') {
-  <andes-tooltip [content]="tip(entry)" side="bottom" [openDelay]="500">
-    <andes-button
-      andesTooltipTrigger
-      data-rte-tool
-      variant="ghost"
-      [size]="size() === 'sm' ? 'icon-sm' : 'icon'"
-      [ripple]="false"
-      [aria-label]="labelOf(entry)"
-      [disabled]="isDisabled(entry)"
-      (click)="editor.run(entry.action)"
-    >
-      <ng-icon [name]="entry.icon" />
-    </andes-button>
-  </andes-tooltip>
-  } @case ('toggle') { @if (entry.key === 'link' && variant() === 'bar') {
-  <andes-tooltip [content]="tip(entry)" side="bottom" [openDelay]="500">
-    <andes-popover
-      [(open)]="editor.linkOpen"
-      side="bottom"
-      align="start"
-      [restoreFocus]="false"
-      (openChange)="editor.linkOpenChange($event)"
-    >
-      <andes-toggle
-        #linkToggle
-        andesTooltipTrigger
-        andesPopoverTrigger
-        data-rte-tool
-        [size]="size()"
-        [pressed]="isPressed(entry)"
-        [aria-label]="labelOf(entry)"
-        [disabled]="isDisabled(entry)"
-        (click)="onToggle(entry, linkToggle)"
-      >
-        <ng-icon [name]="entry.icon" />
-      </andes-toggle>
-      <andes-popover-content>
-        <andes-rich-text-link-form />
-      </andes-popover-content>
-    </andes-popover>
-  </andes-tooltip>
-  } @else {
-  <andes-tooltip [content]="tip(entry)" side="bottom" [openDelay]="500">
-    <andes-toggle
-      #toggle
-      andesTooltipTrigger
-      data-rte-tool
-      [size]="size()"
-      [pressed]="isPressed(entry)"
-      [aria-label]="labelOf(entry)"
-      [disabled]="isDisabled(entry)"
-      (click)="onToggle(entry, toggle)"
-    >
-      <ng-icon [name]="entry.icon" />
-    </andes-toggle>
-  </andes-tooltip>
-  } } } }
+  }
 </ng-template>

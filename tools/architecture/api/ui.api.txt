@@ -3,11 +3,13 @@ const ANDES_BUTTON_CONTEXT
 const ANDES_BUTTON_GROUP
 const ANDES_CAROUSEL_LABELS
 const ANDES_CASCADER_DEFAULT_LABELS
+const ANDES_COLLAPSIBLE
 const ANDES_COLOR_PICKER_DEFAULT_LABELS
 const ANDES_COLOR_PICKER_HOVER_CLOSE_DELAY
 const ANDES_COLOR_PICKER_HOVER_OPEN_DELAY
 const ANDES_DEFAULT_FORM_ERROR_MESSAGES
 const ANDES_DIALOG_IMPORTS
+const ANDES_EDGE_PANEL
 const ANDES_EMPTY_CONFIG
 const ANDES_EMPTY_TEXTS_EN
 const ANDES_EMPTY_TEXTS_ES
@@ -624,6 +626,59 @@ type AndesCalendarView
 interface AndesCalendarWeek
   .days
   .key
+class AndesCard
+  .actionLabel
+  .activeTabId
+  .activeTabKey
+  .cardClick
+  .clickable
+  .collapseLabel
+  .collapsed
+  .collapsible
+  .hasTabs
+  .hoverable
+  .href
+  .idPrefix
+  .isCollapsed
+  .loading
+  .panelId
+  .registerTitle
+  .rel
+  .resolvedActiveTabKey
+  .selectTab
+  .selectable
+  .selected
+  .size
+  .tabBarExtraContent
+  .tabId
+  .tabLabelTemplate
+  .tabList
+  .target
+  .type
+  .variant
+class AndesCardAction
+class AndesCardActions
+class AndesCardContent
+  .domId
+class AndesCardDescription
+class AndesCardFooter
+class AndesCardGrid
+  .hoverable
+class AndesCardHeader
+class AndesCardMeta
+type AndesCardSize
+interface AndesCardTab
+  .disabled
+  .key
+  .label
+interface AndesCardTabLabelContext
+  .$implicit
+  .selected
+class AndesCardTitle
+  .level
+type AndesCardTitleLevel
+type AndesCardType
+type AndesCardVariant
 class AndesCarousel
   .active
   .activeEffect
@@ -1053,6 +1108,29 @@ type AndesCheckboxStatus
 type AndesCheckboxValue
 type AndesCheckboxVariant
 function andesCheckedKeysByStrategy
+class AndesCollapsible
+  .collapse
+  .contentId
+  .disabled
+  .expand
+  .group
+  .isDisabled
+  .isOpen
+  .open
+  .toggle
+interface AndesCollapsibleApi
+  .contentId
+  .isDisabled
+  .isOpen
+  .toggle
+class AndesCollapsibleContent
+  .collapsedHeight
+  .forceMount
+  .unmountOnClose
+class AndesCollapsibleLazy
+  .templateRef
+class AndesCollapsibleTrigger
+  .disabled
 class AndesColor
   .alpha
   .brightness
@@ -1584,6 +1662,7 @@ interface AndesDateRange
   .start
 function andesDateRangeFilter
 type AndesDecimalInput
+function andesDetectKeyPlatform
 class AndesDialog
   .afterOpenChange
   .autoFocusButton
@@ -1783,6 +1862,57 @@ type AndesDividerOrientation
 type AndesDividerSize
 type AndesDividerSpacing
 type AndesDividerVariant
+class AndesDrawer
+  .activeSnapPoint
+  .afterOpenChange
+  .autoFocus
+  .beforeClose
+  .childClosed
+  .childOpened
+  .closable
+  .close
+  .closeDisabled
+  .closeIcon
+  .closeLabel
+  .closeOnEscape
+  .closeOnOutsideClick
+  .closePlacement
+  .destroyOnHidden
+  .forceRender
+  .handleLabel
+  .height
+  .isOpen
+  .loading
+  .mask
+  .maskBlur
+  .maxSize
+  .mountLazyContent
+  .open
+  .panelClass
+  .push
+  .registerDescriptionId
+  .registerLazyContent
+  .registerTitleId
+  .requestClose
+  .resizable
+  .resizeEnd
+  .resizeLabel
+  .resizeStart
+  .resizing
+  .restoreFocus
+  .size
+  .snapPoints
+  .swipeToDismiss
+  .toggle
+  .trapFocus
+  .zIndex
+class AndesDrawerClose
+class AndesDrawerContent
+class AndesDrawerDescription
+class AndesDrawerFooter
+class AndesDrawerHeader
+class AndesDrawerTitle
+class AndesDrawerTrigger
 function andesDrawTransformedImage
 class AndesDropdownButton
   .activateItem
@@ -2015,6 +2145,53 @@ interface AndesDropdownMenuSubmenuOption
 class AndesDropdownMenuSubTrigger
 class AndesDropdownMenuTrigger
 type AndesDropdownMenuTriggerAction
+class AndesEdgePanel
+  .afterOpenChange
+  .autoFocus
+  .beforeClose
+  .childClosed
+  .childOpened
+  .closable
+  .close
+  .closeDisabled
+  .closeIcon
+  .closeLabel
+  .closeOnEscape
+  .closeOnOutsideClick
+  .closePlacement
+  .destroyOnHidden
+  .forceRender
+  .height
+  .isOpen
+  .loading
+  .mask
+  .maskBlur
+  .maxSize
+  .mountLazyContent
+  .open
+  .panelClass
+  .push
+  .registerDescriptionId
+  .registerLazyContent
+  .registerTitleId
+  .requestClose
+  .resizable
+  .resizeEnd
+  .resizeLabel
+  .resizeStart
+  .resizing
+  .restoreFocus
+  .size
+  .toggle
+  .trapFocus
+  .zIndex
+type AndesEdgePanelAutoFocus
+type AndesEdgePanelBeforeClose
+type AndesEdgePanelClosePlacement
+class AndesEdgePanelLazyOutlet
+  .ngOnInit
+type AndesEdgePanelLength
+type AndesEdgePanelSize
 class AndesEmpty
   .announce
   .classNames
@@ -2814,6 +2991,41 @@ interface AndesInputVisibilityIconContext
   .$implicit
 function andesIsoDate
 function andesIsTreeDescendantOrSelf
+class AndesKbd
+  .key
+  .listen
+  .platform
+  .separator
+  .shortcut
+  .size
+  .variant
+class AndesKbdGroup
+  .ariaLabel
+  .keys
+  .listen
+  .platform
+  .separator
+  .size
+  .variant
+interface AndesKbdKey
+  .id
+  .isGlyph
+  .name
+  .separator
+  .symbol
+type AndesKbdPlatform
+type AndesKbdSeparator
+function andesKbdSeparatorText
+type AndesKbdSize
+type AndesKbdVariant
+function andesKeyInfo
+interface AndesKeyInfo
+  .isGlyph
+  .name
+  .symbol
+type AndesKeyPlatform
+type AndesKeyPlatformInput
+function andesKeySymbol
 interface AndesLinkedForm
   .canSubmit
   .name
@@ -2822,6 +3034,7 @@ interface AndesLinkedForm
   .submit
   .submitted
   .valid
+function andesMatchShortcut
 interface AndesMentionContext
   .end
   .prefix
@@ -3463,6 +3676,7 @@ interface AndesPaginationTotalContext
   .total
 type AndesPaginationVariant
 type AndesPaletteColor
+function andesParseShortcut
 type AndesPickerType
 class AndesPopconfirm
   .actionsOn
@@ -3765,6 +3979,65 @@ class AndesPopoverTitle
   .id
 class AndesPopoverTrigger
 type AndesPopoverTriggerAction
+class AndesProgress
+  .ariaLabel
+  .ariaLabelledby
+  .ariaValuetext
+  .buffer
+  .format
+  .gapDegree
+  .gapPlacement
+  .gapPosition
+  .indeterminate
+  .max
+  .min
+  .percent
+  .percentPosition
+  .railColor
+  .rounding
+  .segments
+  .showInfo
+  .size
+  .status
+  .steps
+  .strokeColor
+  .strokeLinecap
+  .strokeWidth
+  .success
+  .thresholds
+  .trailColor
+  .type
+  .value
+  .variant
+type AndesProgressFormat
+interface AndesProgressFormatContext
+  .$implicit
+  .percent
+  .successPercent
+type AndesProgressFormatFn
+type AndesProgressGradient
+type AndesProgressLinecap
+interface AndesProgressPercentPosition
+  .align
+  .type
+interface AndesProgressSegment
+  .color
+  .label
+  .text
+  .value
+type AndesProgressSize
+type AndesProgressSizePreset
+type AndesProgressStatus
+type AndesProgressSteps
+type AndesProgressStrokeColor
+interface AndesProgressSuccess
+  .percent
+  .strokeColor
+interface AndesProgressThreshold
+  .from
+  .variant
+type AndesProgressType
+type AndesProgressVariant
 class AndesQrCode
   .ariaLabel
   .bgColor
@@ -3998,6 +4271,46 @@ interface AndesRgba
   .g
   .r
 function andesRowsToCsv
+class AndesScrollArea
+  .ariaLabel
+  .ariaLabelledby
+  .contentClass
+  .edgeShadow
+  .focusable
+  .hideDelay
+  .minThumbSize
+  .orientation
+  .reachedEnd
+  .reachedStart
+  .restoreKey
+  .scrollButtonLabel
+  .scrollBy
+  .scrollTo
+  .scrollToBottom
+  .scrollToTop
+  .scrollbarClass
+  .scrolled
+  .showScrollButton
+  .stickToBottom
+  .thumbClass
+  .type
+  .update
+  .viewport
+  .viewportClass
+type AndesScrollAreaButton
+type AndesScrollAreaOrientation
+type AndesScrollAreaType
+interface AndesScrollPosition
+  .atBottom
+  .atEnd
+  .atStart
+  .atTop
+  .clientHeight
+  .clientWidth
+  .left
+  .scrollHeight
+  .scrollWidth
+  .top
 class AndesSegmented
   .ariaDescribedby
   .ariaInvalid
@@ -4458,6 +4771,62 @@ class AndesSeparator
   .plain
   .size
   .variant
+class AndesSheet
+  .afterOpenChange
+  .autoFocus
+  .beforeClose
+  .childClosed
+  .childOpened
+  .closable
+  .close
+  .closeDisabled
+  .closeIcon
+  .closeLabel
+  .closeOnEscape
+  .closeOnOutsideClick
+  .closePlacement
+  .destroyOnHidden
+  .forceRender
+  .height
+  .isOpen
+  .loading
+  .mask
+  .maskBlur
+  .maxSize
+  .mountLazyContent
+  .open
+  .panelClass
+  .push
+  .registerDescriptionId
+  .registerLazyContent
+  .registerTitleId
+  .requestClose
+  .resizable
+  .resizeEnd
+  .resizeLabel
+  .resizeStart
+  .resizing
+  .restoreFocus
+  .side
+  .size
+  .toggle
+  .trapFocus
+  .width
+  .zIndex
+class AndesSheetClose
+class AndesSheetContent
+class AndesSheetDescription
+class AndesSheetFooter
+class AndesSheetHeader
+type AndesSheetSide
+class AndesSheetTitle
+class AndesSheetTrigger
+class AndesShortcut
+  .andesShortcutPressed
+  .inFields
+  .platform
+  .shortcut
+type AndesShortcutMatch
 class AndesSkeleton
   .active
   .animated

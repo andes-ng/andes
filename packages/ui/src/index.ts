@@ -57,6 +57,8 @@ export * from './lib/dropdown-menu';
 
 export * from './lib/empty';
 
+export * from './lib/event-calendar';
+
 // @slot flex
 
 // @slot float-button

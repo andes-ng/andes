@@ -1,0 +1,109 @@
+<form
+  class="andes-event-calendar-editor"
+  novalidate
+  (submit)="$event.preventDefault(); save()"
+>
+  <andes-form-field
+    [label]="labels().fieldTitle"
+    [required]="true"
+    [validateStatus]="titleError() ? 'error' : undefined"
+    [help]="titleError() ?? undefined"
+  >
+    <andes-input
+      [value]="title()"
+      (valueChange)="title.set($event)"
+      data-field="title"
+    />
+  </andes-form-field>
+
+  <andes-switch
+    class="andes-event-calendar-editor__switch"
+    [checked]="allDay()"
+    (checkedChange)="setAllDay($event)"
+    >{{ labels().fieldAllDay }}</andes-switch
+  >
+
+  <div class="andes-event-calendar-editor__row">
+    <andes-form-field [label]="labels().fieldStart">
+      <andes-date-picker
+        [value]="start()"
+        [showTime]="!allDay()"
+        [needConfirm]="false"
+        [allowClear]="false"
+        [locale]="locale()"
+        [weekStartsOn]="weekStart()"
+        (valueChange)="setStart($event)"
+      />
+    </andes-form-field>
+    <andes-form-field
+      [label]="labels().fieldEnd"
+      [validateStatus]="endError() ? 'error' : undefined"
+      [help]="endError() ?? undefined"
+    >
+      <andes-date-picker
+        [value]="endShown()"
+        [showTime]="!allDay()"
+        [needConfirm]="false"
+        [allowClear]="false"
+        [min]="allDay() ? start() : null"
+        [locale]="locale()"
+        [weekStartsOn]="weekStart()"
+        (valueChange)="setEnd($event)"
+      />
+    </andes-form-field>
+  </div>
+
+  <div class="andes-event-calendar-editor__row">
+    <andes-form-field [label]="labels().fieldColor">
+      <andes-color-picker
+        data-field="color"
+        [aria-label]="labels().fieldColor"
+        format="hex"
+        [value]="pickerColor()"
+        [presets]="colorPresets()"
+        [showText]="true"
+        [showAlpha]="false"
+        [eyeDropper]="false"
+        [showCopy]="false"
+        [allowClear]="false"
+        (valueChange)="setColor($event)"
+      />
+    </andes-form-field>
+    @if (resources().length) {
+    <andes-form-field [label]="labels().fieldResource">
+      <andes-select
+        [options]="resourceOptions()"
+        [value]="resourceId()"
+        (valueChange)="setResource($event)"
+      />
+    </andes-form-field>
+    }
+  </div>
+
+  <andes-recurrence-picker
+    [aria-label]="labels().fieldRepeat"
+    [labels]="repeatLabels()"
+    [value]="recurrence()"
+    (valueChange)="setRecurrence($event)"
+    [start]="start()"
+    [locale]="locale()"
+    [weekStart]="weekStart()"
+    [preview]="3"
+    [stacked]="true"
+  />
+
+  <div andesDialogFooter class="andes-event-calendar-editor__footer">
+    @if (deletable()) {
+    <andes-button
+      variant="danger"
+      class="andes-event-calendar-editor__delete"
+      (click)="deleted.emit()"
+      >{{ labels().delete }}</andes-button
+    >
+    }
+    <andes-button variant="secondary" (click)="cancelled.emit()"
+      >{{ labels().cancel }}</andes-button
+    >
+    <andes-button (click)="save()">{{ labels().save }}</andes-button>
+  </div>
+</form>

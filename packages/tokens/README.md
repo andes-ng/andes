@@ -118,14 +118,18 @@ themselves, so one can still keep an opacity-only fade.
 
 ## Stacking
 
-| Token                         | Value | Use it for                                |
-| ----------------------------- | ----- | ----------------------------------------- |
-| `--andes-z-index-raised`      | `2`   | Over its neighbours, inside one component |
-| `--andes-z-index-raised-high` | `3`   | Over a raised part, inside one component  |
-| `--andes-z-index-raised-top`  | `4`   | Over everything else inside one component |
-| `--andes-z-index-lifted`      | `1`   | Just above the content it sits on         |
-| `--andes-z-index-behind`      | `-1`  | Behind the content of its own component   |
-| `--andes-z-index-stack-front` | `100` | The front of a stack of cards             |
+| Token                         | Value | Use it for                                  |
+| ----------------------------- | ----- | ------------------------------------------- |
+| `--andes-z-index-raised`      | `2`   | Over its neighbours, inside one component   |
+| `--andes-z-index-raised-high` | `3`   | Over a raised part, inside one component    |
+| `--andes-z-index-raised-top`  | `4`   | Over everything else inside one component   |
+| `--andes-z-index-lifted`      | `1`   | Just above the content it sits on           |
+| `--andes-z-index-behind`      | `-1`  | Behind the content of its own component     |
+| `--andes-z-index-stack-front` | `100` | The front of a stack of cards               |
+| `--andes-z-index-pinned-tab`  | `30`  | A tab pinned over the content of a scroller |
+| `--andes-z-index-pinned-side` | `40`  | The pinned column of a scroller             |
+| `--andes-z-index-pinned-mark` | `45`  | A mark over the pinned column               |
+| `--andes-z-index-pinned-head` | `50`  | The pinned head of a scroller               |
 
 ## Scale tokens
 

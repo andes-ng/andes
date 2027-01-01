@@ -1,0 +1,1881 @@
+/* The event calendar: a toolbar and one of five views. Hooks (all read with a fallback, so a rule
+   on the element wins):
+     --andes-event-calendar-height          height of the calendar (default: its content)
+     --andes-event-calendar-hour-height     height of an hour in the week and day views (3.5rem)
+     --andes-event-calendar-scroll-height   tallest the week and day body grows before it scrolls (36rem)
+     --andes-event-calendar-event-height    height of a one-line event (1.5rem)
+     --andes-event-calendar-event-color     color of an event without one of its own
+     --andes-event-calendar-today-color     the today marker (the primary color)
+     --andes-event-calendar-gutter          width of the hour column (4rem)
+     --andes-event-calendar-column-min-width  narrowest a day column gets before the hours scroll
+                                              sideways (7.5rem with resources, 5.5rem without)
+     --andes-event-calendar-border          the grid lines
+     --andes-event-calendar-block-gap       the air of a block above and below, between its lines (2px)
+     --andes-event-calendar-weekend-background, --andes-event-calendar-holiday-background,
+     --andes-event-calendar-off-background  shading of weekend days, holidays and hours off
+   Every offset is a logical property, so right-to-left needs no rule of its own. */
+
+:host {
+  display: block;
+  font-family: var(--andes-font-family), sans-serif;
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  line-height: var(--andes-line-height-sm, 1.25rem);
+  color: var(--andes-color-foreground);
+  --_border: var(--andes-event-calendar-border, var(--andes-color-border));
+  --_today: var(--andes-event-calendar-today-color, var(--andes-color-primary));
+  /* Today's color as text: pulled towards the foreground so it reads on its own tint in both themes. */
+  --_today-text: color-mix(
+    in srgb,
+    var(--_today) 65%,
+    var(--andes-color-foreground)
+  );
+  --_weekend: var(
+    --andes-event-calendar-weekend-background,
+    color-mix(in srgb, var(--andes-color-muted) 55%, transparent)
+  );
+  --_holiday: var(
+    --andes-event-calendar-holiday-background,
+    color-mix(in srgb, var(--andes-color-warning) 10%, transparent)
+  );
+  --_off: var(
+    --andes-event-calendar-off-background,
+    color-mix(in srgb, var(--andes-color-muted) 80%, transparent)
+  );
+  --_selection: color-mix(in srgb, var(--andes-color-primary) 18%, transparent);
+  --_gutter: var(--andes-event-calendar-gutter, var(--andes-size-16, 4rem));
+  --_hour-h: var(
+    --andes-event-calendar-hour-height,
+    var(--andes-size-14, 3.5rem)
+  );
+  --_lane-h: var(
+    --andes-event-calendar-event-height,
+    var(--andes-size-6, 1.5rem)
+  );
+  /* The row of the day number: 4px of air above, the 24px chip, and 6px before the events. */
+  --_head: 2.125rem;
+  --_ease: var(--andes-motion-ease-out-quint, cubic-bezier(0.23, 1, 0.32, 1));
+  --_gutter-edge: var(--andes-px-1, 1px) 0 0 0 var(--_border);
+  /* The corners of a band of days are as round as the days' own chips, never a capsule. */
+  --_band-radius: var(--andes-radius-sm, 0.25rem);
+  --_col-min: var(
+    --andes-event-calendar-column-min-width,
+    var(--andes-size-22, 5.5rem)
+  );
+  /* In a narrow calendar (a phone) a day column keeps at least this width, so blocks stay legible. */
+  --_col-narrow: var(--andes-event-calendar-column-min-width, 5rem);
+  /* The room an event leaves to the lines of its column, across and down. */
+  --_gap-x: var(--andes-space-1, 0.25rem);
+  --_gap-y: var(--andes-event-calendar-block-gap, var(--andes-px-2, 2px));
+  /* The line at the top of a row of the hours. */
+  --_line-w: var(--andes-px-1, 1px);
+  /* Side by side, neighbors overlap by a few pixels, for the look of a stack. */
+  --_stack-overlap: var(--andes-px-6, 6px);
+  --_group-line: color-mix(
+    in srgb,
+    var(--andes-color-foreground) 22%,
+    var(--_border)
+  );
+}
+
+:host([data-resources]) {
+  --_col-min: var(
+    --andes-event-calendar-column-min-width,
+    var(--andes-size-30, 7.5rem)
+  );
+}
+
+/* The calendar answers its own width, not the window's: a narrow one (about 640px and under) keeps its
+   day columns from shrinking past --_col-narrow and scrolls sideways instead. */
+.andes-event-calendar {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-space-4, 1rem);
+  block-size: var(--andes-event-calendar-height, auto);
+  min-block-size: 0;
+}
+
+.andes-event-calendar__sr {
+  position: absolute;
+  inline-size: var(--andes-px-1, 1px);
+  block-size: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Toolbar ------------------------------------------------------------------------------ */
+
+.andes-event-calendar__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--andes-space-3, 0.75rem) var(--andes-space-4, 1rem);
+}
+
+.andes-event-calendar__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--andes-space-2, 0.5rem);
+}
+
+/* The title is the range of dates, in large type; it takes the room between the buttons and the views. */
+.andes-event-calendar__heading {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--andes-font-size-2xl, 1.5rem);
+  line-height: var(--andes-line-height-2xl, 2rem);
+  font-weight: var(--andes-font-weight-semibold, 600);
+  letter-spacing: calc(-1 * var(--andes-em-0-01, 0.01em));
+  overflow-wrap: anywhere;
+}
+
+.andes-event-calendar__views {
+  margin-inline-start: auto;
+}
+
+:host-context([dir='rtl']) .andes-event-calendar__flip {
+  transform: scaleX(-1);
+}
+
+/* --- The area under the toolbar ------------------------------------------------------------ */
+
+.andes-event-calendar__view {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:host([data-dragging]) .andes-event-calendar__view {
+  cursor: grabbing;
+}
+
+:host([data-dragging]) .andes-event-calendar__event {
+  pointer-events: none;
+}
+
+:host([data-dragging='resize-start']) .andes-event-calendar__view,
+:host([data-dragging='resize-end']) .andes-event-calendar__view {
+  cursor: ew-resize;
+}
+
+:host([data-view='week'][data-dragging^='resize']) .andes-event-calendar__view,
+:host([data-view='days'][data-dragging^='resize']) .andes-event-calendar__view,
+:host([data-view='day'][data-dragging^='resize']) .andes-event-calendar__view {
+  cursor: ns-resize;
+}
+
+/* --- Events ------------------------------------------------------------------------------- */
+
+.andes-event-calendar__event {
+  --_c: var(
+    --event-color,
+    var(--andes-event-calendar-event-color, var(--andes-color-primary))
+  );
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--andes-size-1, 0.25rem);
+  min-inline-size: 0;
+  overflow: hidden;
+  padding-inline: var(--andes-size-2, 0.5rem);
+  color: var(--andes-color-foreground);
+  background: color-mix(in srgb, var(--_c) 16%, var(--andes-color-background));
+  border: var(--andes-px-1, 1px) solid
+    color-mix(in srgb, var(--_c) 34%, var(--andes-color-background));
+  border-radius: var(--andes-radius-md, 0.375rem);
+  cursor: pointer;
+  outline: none;
+  text-align: start;
+  white-space: nowrap;
+  transition:
+    background-color var(--andes-motion-duration-fast, 120ms) var(--_ease),
+    border-color var(--andes-motion-duration-fast, 120ms) var(--_ease),
+    box-shadow var(--andes-motion-duration-fast, 120ms) var(--_ease),
+    transform var(--andes-motion-duration-fast, 120ms) var(--_ease);
+}
+
+/* An event is told apart by its soft fill and its thin outline, and the dot of the lines and the list. */
+@media (hover: hover) and (pointer: fine) {
+  .andes-event-calendar__event:hover {
+    background: color-mix(
+      in srgb,
+      var(--_c) 26%,
+      var(--andes-color-background)
+    );
+    border-color: color-mix(
+      in srgb,
+      var(--_c) 55%,
+      var(--andes-color-background)
+    );
+  }
+}
+
+.andes-event-calendar__event:active:not([data-disabled]) {
+  transform: scale(0.985);
+}
+
+.andes-event-calendar__event:focus-visible {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
+  z-index: var(--andes-z-index-raised-high, 3);
+}
+
+/* A disabled event is faded by its colors, not by opacity: a block must never show what is under it. */
+.andes-event-calendar__event[data-disabled] {
+  background: color-mix(in srgb, var(--_c) 7%, var(--andes-color-background));
+  color: var(--andes-color-muted-foreground);
+  cursor: default;
+}
+
+:host([data-editable]) .andes-event-calendar__event:not([data-disabled]) {
+  touch-action: none;
+  cursor: grab;
+}
+
+.andes-event-calendar__event[data-dragged] {
+  box-shadow: var(--andes-shadow-md);
+  z-index: var(--andes-z-index-raised-top, 4);
+}
+
+.andes-event-calendar__dot {
+  flex: none;
+  inline-size: var(--andes-size-2, 0.5rem);
+  block-size: var(--andes-size-2, 0.5rem);
+  border-radius: 50%;
+  background: var(
+    --event-color,
+    var(--andes-event-calendar-event-color, var(--andes-color-primary))
+  );
+}
+
+.andes-event-calendar__title-text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--andes-font-weight-medium, 500);
+}
+
+.andes-event-calendar__time {
+  flex: none;
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+}
+
+.andes-event-calendar__resource {
+  margin-inline-start: auto;
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+}
+
+.andes-event-calendar__repeat {
+  flex: none;
+  display: block;
+  inline-size: var(--andes-px-12, 12px);
+  block-size: var(--andes-px-12, 12px);
+  margin-inline-start: var(--andes-size-1, 0.25rem);
+  font-size: var(--andes-px-12, 12px);
+  line-height: 1;
+  vertical-align: top;
+  color: var(--andes-color-muted-foreground);
+}
+
+.andes-event-calendar__handle {
+  position: absolute;
+  z-index: var(--andes-z-index-raised, 2);
+  inset-block: 0;
+  inline-size: var(--andes-size-2, 0.5rem);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.andes-event-calendar__handle[data-handle='end'] {
+  inset-inline-end: 0;
+}
+
+.andes-event-calendar__handle[data-handle='start'] {
+  inset-inline-start: 0;
+}
+
+/* A line (a timed event in the month) has no fill: its dot carries the color. */
+.andes-event-calendar__event[data-kind='line'] {
+  background: transparent;
+  border-color: transparent;
+  padding-inline: var(--andes-size-1, 0.25rem);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .andes-event-calendar__event[data-kind='line']:hover {
+    background: var(--andes-color-muted);
+    border-color: transparent;
+  }
+}
+
+.andes-event-calendar__event[data-kind='bar'] {
+  background: color-mix(in srgb, var(--_c) 26%, var(--andes-color-background));
+}
+
+.andes-event-calendar__event[data-continues-before] {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.andes-event-calendar__event[data-continues-after] {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* --- Month -------------------------------------------------------------------------------- */
+
+.andes-event-calendar__month {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  border: var(--andes-px-1, 1px) solid var(--_border);
+  border-radius: var(--andes-radius-md, 0.375rem);
+  overflow: hidden;
+}
+
+.andes-event-calendar__weekdays {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr));
+  border-block-end: var(--andes-px-1, 1px) solid var(--_border);
+  background: var(--andes-color-muted);
+}
+
+.andes-event-calendar__weekday {
+  padding: var(--andes-size-1-5, 0.375rem) var(--andes-size-2, 0.5rem);
+  color: var(--andes-color-muted-foreground);
+  font-weight: var(--andes-font-weight-medium, 500);
+  text-align: center;
+}
+
+.andes-event-calendar__week {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr));
+  min-block-size: calc(
+    var(--_head) + var(--lanes, 1) * (var(--_lane-h) + var(--andes-px-2, 2px)) +
+      var(--andes-size-1, 0.25rem)
+  );
+}
+
+.andes-event-calendar__week + .andes-event-calendar__week {
+  border-block-start: var(--andes-px-1, 1px) solid var(--_border);
+}
+
+.andes-event-calendar__day {
+  position: relative;
+  min-inline-size: 0;
+  outline: none;
+}
+
+.andes-event-calendar__day {
+  /* Every cell has the same line, so the content starts at the same place in all of them. */
+  border-inline-start: var(--andes-px-1, 1px) solid transparent;
+}
+
+.andes-event-calendar__day + .andes-event-calendar__day {
+  border-inline-start-color: var(--_border);
+}
+
+.andes-event-calendar__day[data-outside] {
+  color: var(--andes-color-muted-foreground);
+  background: color-mix(in srgb, var(--andes-color-muted) 40%, transparent);
+}
+
+.andes-event-calendar__day[data-weekend],
+.andes-event-calendar__slot[data-weekend],
+.andes-event-calendar__allday-cell[data-weekend] {
+  background: var(--_weekend);
+}
+
+.andes-event-calendar__day[data-holiday],
+.andes-event-calendar__slot[data-holiday],
+.andes-event-calendar__allday-cell[data-holiday] {
+  background: var(--_holiday);
+}
+
+.andes-event-calendar__day[data-range],
+.andes-event-calendar__slot[data-range],
+.andes-event-calendar__allday-cell[data-range] {
+  background: var(--_selection);
+}
+
+.andes-event-calendar__day:focus-visible,
+.andes-event-calendar__mini-day:focus-visible,
+.andes-event-calendar__slot:focus-visible,
+.andes-event-calendar__allday-cell:focus-visible {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
+  z-index: var(--andes-z-index-raised, 2);
+}
+
+.andes-event-calendar__day-head {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--andes-size-1-5, 0.375rem);
+  block-size: var(--_head);
+  padding: var(--andes-space-1, 0.25rem) var(--andes-size-1-5, 0.375rem) 0;
+}
+
+/* The week-number chip: a small pill, the same in the hours' corner and beside the rows of a month. */
+.andes-event-calendar__week-chip {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--andes-size-2, 0.5rem);
+  block-size: var(--andes-size-5, 1.25rem);
+  border-radius: var(--andes-radius-full, 9999px);
+  background: color-mix(in srgb, var(--_today) 14%, transparent);
+  color: var(--_today-text);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  font-weight: var(--andes-font-weight-semibold, 600);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+button.andes-event-calendar__week-chip[data-goto] {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.andes-event-calendar__week-chip[data-goto]:hover {
+    background: color-mix(in srgb, var(--_today) 24%, transparent);
+  }
+}
+
+/* Without nav links the day numbers and headings are only text. */
+.andes-event-calendar__day-number:not([data-goto]),
+button.andes-event-calendar__head-link:not([data-goto]) {
+  cursor: default;
+  pointer-events: none;
+}
+
+.andes-event-calendar__day-head .andes-event-calendar__week-chip {
+  margin-block-start: var(--andes-size-0-5, 0.125rem);
+  order: 1;
+  margin-inline-start: auto;
+}
+
+.andes-event-calendar__day-number {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--andes-size-6, 1.5rem);
+  block-size: var(--andes-size-6, 1.5rem);
+  padding-inline: var(--andes-size-1, 0.25rem);
+  border-radius: var(--andes-radius-full, 9999px);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .andes-event-calendar__day-number:hover {
+    background: var(--andes-color-muted);
+  }
+}
+
+.andes-event-calendar__day[data-today] .andes-event-calendar__day-number {
+  background: var(--_today);
+  color: var(--andes-color-primary-foreground);
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+.andes-event-calendar__day[data-selected]:not([data-today])
+  .andes-event-calendar__day-number {
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px) var(--_today);
+}
+
+/* A bar of the month starts in the cell of its first day and runs over the cells after it. */
+.andes-event-calendar__bar[data-layer='cell'] {
+  position: absolute;
+  z-index: var(--andes-z-index-lifted, 1);
+  inset-block-start: calc(
+    var(--_head) + var(--lane) * (var(--_lane-h) + var(--andes-px-2, 2px))
+  );
+  inset-inline-start: var(--andes-px-2, 2px);
+  inline-size: calc(
+    var(--span) * 100% + (var(--span) - 1) * var(--andes-px-1, 1px) -
+      var(--andes-px-4, 4px)
+  );
+  block-size: var(--_lane-h);
+}
+
+.andes-event-calendar__more {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  z-index: var(--andes-z-index-lifted, 1);
+  inset-block-start: calc(
+    var(--_head) + var(--lane) * (var(--_lane-h) + var(--andes-px-2, 2px))
+  );
+  inset-inline-start: var(--andes-px-2, 2px);
+  padding-inline: var(--andes-size-1-5, 0.375rem);
+  block-size: var(--_lane-h);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  /* Darker than the muted text: the day under it may be tinted. */
+  color: color-mix(
+    in srgb,
+    var(--andes-color-muted-foreground) 70%,
+    var(--andes-color-foreground)
+  );
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .andes-event-calendar__more:hover {
+    background: var(--andes-color-muted);
+    color: var(--andes-color-foreground);
+  }
+}
+
+.andes-event-calendar__more:focus-visible {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+}
+
+/* --- Week and day ------------------------------------------------------------------------- */
+
+.andes-event-calendar__timegrid {
+  /* The least width the hours and the columns take together; narrower than that, the grid scrolls. */
+  --_col: var(--_col-min);
+  --_grid-min: calc(var(--_gutter) + var(--columns) * var(--_col));
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  border: var(--andes-px-1, 1px) solid var(--_border);
+  border-radius: var(--andes-radius-md, 0.375rem);
+  overflow: hidden;
+}
+
+.andes-event-calendar__header {
+  /* The heads scroll sideways with the columns and stay on top while the hours scroll. */
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--andes-z-index-pinned-head, 50);
+  min-inline-size: var(--_grid-min);
+  border-block-end: var(--andes-px-1, 1px) solid var(--_border);
+  background: var(--andes-color-background);
+}
+
+/* A day column is never narrower than --andes-event-calendar-column-min-width (more than a
+   hundred pixels with resources, 88px without): when the columns do not fit, the grid scrolls. */
+.andes-event-calendar__head-row,
+.andes-event-calendar__allday,
+.andes-event-calendar__slot-row {
+  display: grid;
+  grid-template-columns: var(--_gutter) repeat(
+      var(--columns),
+      minmax(var(--_col), 1fr)
+    );
+}
+
+.andes-event-calendar__column-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--andes-size-1-5, 0.375rem);
+  min-inline-size: 0;
+  padding: var(--andes-size-2, 0.5rem) var(--andes-size-1, 0.25rem);
+  border-inline-start: var(--andes-px-1, 1px) solid var(--_border);
+  font-weight: var(--andes-font-weight-medium, 500);
+  text-align: center;
+}
+
+.andes-event-calendar__column-head {
+  grid-column: span var(--span, 1);
+}
+
+/* A column head: the weekday over the date number, which is a filled circle on today. */
+.andes-event-calendar__head-link {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--andes-size-0-5, 0.125rem);
+  min-inline-size: 0;
+  border-radius: var(--andes-radius-md, 0.375rem);
+}
+
+button.andes-event-calendar__head-link {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.andes-event-calendar__head-link:hover
+    .andes-event-calendar__date-number {
+    background: var(--andes-color-muted);
+  }
+}
+
+.andes-event-calendar__weekday-name {
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  font-weight: var(--andes-font-weight-medium, 500);
+  letter-spacing: var(--andes-em-0-04, 0.04em);
+  text-transform: uppercase;
+}
+
+.andes-event-calendar__date-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--andes-size-9, 2.25rem);
+  block-size: var(--andes-size-9, 2.25rem);
+  border-radius: var(--andes-radius-full, 9999px);
+  font-size: var(--andes-font-size-lg, 1.125rem);
+  font-variant-numeric: tabular-nums;
+}
+
+/* prettier-ignore */
+.andes-event-calendar__column-head[data-today] .andes-event-calendar__weekday-name {
+  color: var(--_today-text);
+}
+
+/* prettier-ignore */
+.andes-event-calendar__column-head[data-today] .andes-event-calendar__date-number {
+  background: var(--_today);
+  color: var(--andes-color-primary-foreground);
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* prettier-ignore */
+  .andes-event-calendar__column-head[data-today] button.andes-event-calendar__head-link:hover .andes-event-calendar__date-number {
+  background: var(--_today);
+  color: var(--andes-color-primary-foreground);
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+}
+
+/* The name stays in view while the columns it heads scroll past: centered when the group fits,
+   held at the start edge (beside the hours) when it does not. */
+.andes-event-calendar__resource-label {
+  position: sticky;
+  inset-inline-start: calc(var(--_gutter) + var(--andes-size-3, 0.75rem));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--andes-size-2, 0.5rem);
+  min-inline-size: 0;
+  max-inline-size: calc(100% - var(--andes-size-6, 1.5rem));
+  margin-inline: auto;
+}
+
+.andes-event-calendar__resource-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The name of a resource sits over the columns of its days: one centered row, a firmer line on each side. */
+.andes-event-calendar__resource-head {
+  grid-column: span var(--span, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--andes-size-2, 0.5rem);
+  min-inline-size: 0;
+  padding: var(--andes-size-2, 0.5rem) var(--andes-size-3, 0.75rem);
+  border-inline-start: var(--andes-px-1, 1px) solid var(--_border);
+  border-block-end: var(--andes-px-1, 1px) solid var(--_border);
+  font-weight: var(--andes-font-weight-medium, 500);
+  text-align: center;
+}
+
+.andes-event-calendar__resource-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The separator between resources is ONE line from the head to the last hour, never a border of
+   each cell: the first line of each resource after the first, drawn once over the heads (the
+   header's ::after) and once under the events (the layer's ::before), 1px, the same x in both.
+   It is a tile of the width of one resource, repeated; the cell borders it covers are the normal
+   1px lines, so nothing is thicker than the rest. */
+/* prettier-ignore */
+.andes-event-calendar__timegrid[data-groups] .andes-event-calendar__header::after,
+.andes-event-calendar__timegrid[data-groups] .andes-event-calendar__layer::before {
+  content: '';
+  position: absolute;
+  inset-block: 0 calc(-1 * var(--andes-px-1, 1px));
+  inset-inline-start: calc(
+    var(--_gutter) + (100% - var(--_gutter)) / var(--groups)
+  );
+  inline-size: calc(
+    (100% - var(--_gutter)) * (var(--groups) - 1) / var(--groups)
+  );
+  background-image: linear-gradient(
+    var(--_line-dir),
+    var(--_group-line) 0 var(--andes-px-1, 1px),
+    transparent var(--andes-px-1, 1px)
+  );
+  background-repeat: repeat-x;
+  background-size: calc(100% / (var(--groups) - 1)) 100%;
+  pointer-events: none;
+}
+
+/* prettier-ignore */
+.andes-event-calendar__timegrid[data-groups] .andes-event-calendar__header::after {
+  z-index: var(--andes-z-index-lifted, 1);
+}
+
+.andes-event-calendar__timegrid {
+  --_line-dir: to right;
+}
+
+:host-context([dir='rtl']) .andes-event-calendar__timegrid {
+  --_line-dir: to left;
+  --_gutter-edge: calc(-1 * var(--andes-px-1, 1px)) 0 0 0 var(--_border);
+}
+
+.andes-event-calendar__gutter--corner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.andes-event-calendar__gutter,
+.andes-event-calendar__hour {
+  /* The hours stay at the start edge while the columns scroll under them. */
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: var(--andes-z-index-pinned-side, 40);
+  /* Opaque over its whole box, above everything that scrolls under it (today's tint, the weekend, the
+     hours off, the blocks, the line of the time now). One column of one width in every row. */
+  background: var(--andes-color-background);
+  /* Its end line is the line of the first column, drawn once and sticky with the hours. */
+  box-shadow: var(--_gutter-edge);
+  padding-inline: var(--andes-size-1-5, 0.375rem);
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  text-align: end;
+}
+
+.andes-event-calendar__allday {
+  border-block-start: var(--andes-px-1, 1px) solid var(--_border);
+  min-block-size: calc(
+    var(--lanes, 1) * (var(--_lane-h) + var(--andes-px-2, 2px)) + 2 *
+      var(--_gap-x)
+  );
+}
+
+/* The label of the all-day row is centered inside its cell, which is as tall as the row: the cell
+   keeps its opaque background over the whole height, so nothing shows through above or below the text. */
+.andes-event-calendar__allday > .andes-event-calendar__gutter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow-wrap: anywhere;
+}
+
+.andes-event-calendar__allday-cells {
+  position: relative;
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(var(--_col), 1fr));
+}
+
+.andes-event-calendar__allday-cell {
+  min-inline-size: 0;
+  padding: var(--_gap-x);
+  border-inline-start: var(--andes-px-1, 1px) solid var(--_border);
+  outline: none;
+}
+
+.andes-event-calendar__bar-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.andes-event-calendar__bar[data-layer='row'] {
+  position: absolute;
+  z-index: var(--andes-z-index-lifted, 1);
+  pointer-events: auto;
+  inset-block-start: calc(
+    var(--_gap-x) + var(--lane) * (var(--_lane-h) + var(--andes-px-2, 2px))
+  );
+  inset-inline-start: calc(var(--from) / var(--columns) * 100% + var(--_gap-x));
+  inline-size: calc(var(--span) / var(--columns) * 100% - 2 * var(--_gap-x));
+  block-size: var(--_lane-h);
+}
+
+.andes-event-calendar__bar[data-layer='stack'] {
+  margin-block-end: var(--andes-px-2, 2px);
+  block-size: var(--_lane-h);
+}
+
+.andes-event-calendar__scroll {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  max-block-size: var(
+    --andes-event-calendar-scroll-height,
+    var(--andes-size-144, 36rem)
+  );
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* A thin scrollbar that is always there: it is the hint that the columns go on. */
+.andes-event-calendar__scroll::-webkit-scrollbar,
+.andes-event-calendar__continuous::-webkit-scrollbar {
+  inline-size: var(--andes-px-10, 10px);
+  block-size: var(--andes-px-10, 10px);
+}
+
+.andes-event-calendar__scroll::-webkit-scrollbar-thumb,
+.andes-event-calendar__continuous::-webkit-scrollbar-thumb {
+  border: var(--andes-px-2, 2px) solid var(--andes-color-background);
+  border-radius: var(--andes-radius-full, 9999px);
+  background: color-mix(
+    in srgb,
+    var(--andes-color-foreground) 38%,
+    var(--andes-color-background)
+  );
+}
+
+.andes-event-calendar__scroll::-webkit-scrollbar-track,
+.andes-event-calendar__continuous::-webkit-scrollbar-track {
+  background: var(--andes-color-background);
+}
+
+@supports (-moz-appearance: none) {
+  .andes-event-calendar__scroll,
+  .andes-event-calendar__continuous {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(
+        in srgb,
+        var(--andes-color-foreground) 38%,
+        var(--andes-color-background)
+      )
+      var(--andes-color-background);
+  }
+}
+
+.andes-event-calendar__body {
+  position: relative;
+  min-inline-size: var(--_grid-min);
+}
+
+.andes-event-calendar__slot-row {
+  block-size: calc(var(--_hour-h) * var(--step, 30) / 60);
+}
+
+/* The label of an hour is centered on its line. The first line has none: it is the top edge. */
+.andes-event-calendar__hour > span:not(.andes-event-calendar__sr) {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: var(--andes-size-2, 0.5rem);
+  transform: translateY(-50%);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.andes-event-calendar__slot {
+  min-inline-size: 0;
+  border-inline-start: var(--andes-px-1, 1px) solid var(--_border);
+  border-block-start: var(--andes-px-1, 1px) dashed
+    color-mix(in srgb, var(--_border) 60%, transparent);
+  outline: none;
+}
+
+.andes-event-calendar__slot-row[data-hour] > .andes-event-calendar__slot {
+  border-block-start: var(--andes-px-1, 1px) solid var(--_border);
+}
+
+.andes-event-calendar__slot[data-off] {
+  background: var(--_off);
+}
+
+.andes-event-calendar__slot[data-today],
+.andes-event-calendar__allday-cell[data-today] {
+  background: color-mix(in srgb, var(--_today) 5%, transparent);
+}
+
+.andes-event-calendar__slot[data-today][data-range] {
+  background: var(--_selection);
+}
+
+.andes-event-calendar__layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: var(--_gutter) repeat(
+      var(--columns),
+      minmax(var(--_col), 1fr)
+    );
+  pointer-events: none;
+}
+
+.andes-event-calendar__column-events {
+  position: relative;
+  min-inline-size: 0;
+}
+
+@container (max-width: 40rem) {
+  .andes-event-calendar__timegrid {
+    --_col: max(var(--_col-min), var(--_col-narrow));
+  }
+}
+
+/* The area the blocks sit in: the column without its margins, so a cascade is measured inside it. */
+.andes-event-calendar__blocks {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: var(--_gap-x);
+}
+
+/* The "+N" tab: the events that overlap too many others, over the hours they cover, on the end edge
+   of the column. It sits over the blocks and takes no room from them. */
+
+.andes-event-calendar__more-tab {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  z-index: var(--andes-z-index-pinned-tab, 30);
+  inset-inline-end: 0;
+  inline-size: var(--andes-size-6, 1.5rem);
+  min-block-size: var(--andes-size-6, 1.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--andes-px-1, 1px) solid var(--_border);
+  border-radius: var(--andes-radius-md, 0.375rem);
+  background: var(--andes-color-muted);
+  color: var(--andes-color-foreground);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  font-weight: var(--andes-font-weight-medium, 500);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.andes-event-calendar__more-tab:focus-visible {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: var(--andes-px-1, 1px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .andes-event-calendar__more-tab:hover {
+    background: color-mix(
+      in srgb,
+      var(--andes-color-foreground) 12%,
+      var(--andes-color-muted)
+    );
+  }
+}
+
+.andes-event-calendar__block {
+  /* The block makes no stacking context of its own (no z-index, transform, containment): its fill and
+     border are at the level of the column, the line of the time now is over them (z-index 2) and the
+     text of the block, in the body (z-index 3), is over the line. */
+  position: absolute;
+  display: block;
+  padding: 0;
+  pointer-events: auto;
+  white-space: normal;
+  /* Never shorter than a line: a block sits between two lines of the grid and covers neither. */
+  min-block-size: var(--andes-size-3-5, 0.875rem);
+  /* The text of a block that has no room for the normal line: inside the 1px borders of the
+     shortest block there are 0.75rem. */
+  --_tiny-text: var(--andes-size-2-75, 0.6875rem);
+  --_tiny-line: var(--andes-size-3, 0.75rem);
+}
+
+/* Side by side, a neighbor is told apart by a sliver of the background at the sides only: a ring
+   all around would paint over the lines of the hours above and below the block. */
+.andes-event-calendar__block[data-stacked] {
+  box-shadow:
+    var(--andes-px-1, 1px) 0 0 0 var(--andes-color-background),
+    calc(-1 * var(--andes-px-1, 1px)) 0 0 0 var(--andes-color-background);
+}
+
+/* Lifted while it is dragged by a stronger outline inside itself: a shadow would tint the lines it passes over. */
+.andes-event-calendar__block[data-dragged] {
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px)
+    color-mix(in srgb, var(--_c) 75%, var(--andes-color-background));
+  background: color-mix(in srgb, var(--_c) 30%, var(--andes-color-background));
+}
+
+/* The focus ring stays inside the block, so it never covers the line above or below. */
+.andes-event-calendar__block:focus-visible {
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
+}
+
+/* Where an event stood while it is dragged. */
+.andes-event-calendar__ghost {
+  position: absolute;
+  box-sizing: border-box;
+  inset-inline: var(--_gap-x);
+  z-index: 0;
+  border: var(--andes-px-1, 1px) dashed
+    color-mix(in srgb, var(--andes-color-foreground) 35%, transparent);
+  border-radius: var(--andes-radius-md, 0.375rem);
+  background: color-mix(in srgb, var(--andes-color-foreground) 5%, transparent);
+  pointer-events: none;
+}
+
+/* The inside of a block: title over time when there is height, one line when there is not. Everything
+   stays inside the block, ending in an ellipsis rather than being cut. */
+.andes-event-calendar__block-body {
+  /* The layer of the text and the icons: over the line of the time now. It is the size container, so
+     the layout inside (the inner box) answers the height and the width of the block. */
+  position: relative;
+  z-index: var(--andes-z-index-raised-high, 3);
+  container-type: size;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+.andes-event-calendar__block-inner {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  block-size: 100%;
+  min-inline-size: 0;
+  padding: var(--andes-size-1, 0.25rem) var(--andes-size-2, 0.5rem);
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+/* The box of an eventTemplate: it never grows past the event, its content is aligned at the start
+   and what does not fit is clipped at the end (never by the top and the bottom), and it can shrink. */
+.andes-event-calendar__custom {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  align-self: flex-start;
+  flex: 1 1 auto;
+}
+
+.andes-event-calendar__block .andes-event-calendar__custom {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Words never break inside: a title wraps between words (three lines at most) and ends in an ellipsis. */
+.andes-event-calendar__block .andes-event-calendar__title-text {
+  flex: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.andes-event-calendar__block .andes-event-calendar__time {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* An event beside a neighbor that overlaps it by a few pixels leaves room for that overlap. */
+/* prettier-ignore */
+.andes-event-calendar__block[data-overlapped] .andes-event-calendar__block-inner {
+  padding-inline-end: calc(var(--andes-size-2, 0.5rem) + var(--_stack-overlap));
+}
+
+/* The repeat icon is fixed to the end of the block, whatever its width. */
+.andes-event-calendar__block .andes-event-calendar__repeat {
+  position: absolute;
+  /* Level with the first line of the title: 4px of padding, then half of what the line has over the icon. */
+  inset-block-start: var(--andes-px-7, 7px);
+  inset-inline-end: var(--andes-size-1-5, 0.375rem);
+  margin: 0;
+}
+
+.andes-event-calendar__block[data-recurring] .andes-event-calendar__title-text {
+  padding-inline-end: var(--andes-size-4-5, 1.125rem);
+}
+
+/* The title takes the lines the block has, whole ones: three where there is height for three and the
+   time, two for two, one for one. A line is never cut in half by the end of the block. */
+@container (max-height: 4.75rem) {
+  .andes-event-calendar__block .andes-event-calendar__title-text {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
+@container (max-height: 3.625rem) {
+  .andes-event-calendar__block .andes-event-calendar__title-text {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+}
+
+/* Shorter than two lines and their padding (about 44px): one line, the title first and the time after it. */
+@container (max-height: 2.75rem) {
+  .andes-event-calendar__block-inner {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--andes-size-1-5, 0.375rem);
+    padding-block: var(--andes-size-0-5, 0.125rem);
+    line-height: 1.2;
+  }
+
+  /* The template of the user has the whole height of the block, with no air above and below it,
+     so its line is not clipped by the padding of the default layout. */
+  .andes-event-calendar__block-inner:has(> .andes-event-calendar__custom) {
+    padding-block: 0;
+  }
+
+  /* The template of the user, in one line: its lines are as tall as the text, so one fits. */
+  .andes-event-calendar__block .andes-event-calendar__custom {
+    line-height: 1.1;
+  }
+
+  /* One line is a row: the icon is its last item, so it can never sit on the title. */
+  .andes-event-calendar__block .andes-event-calendar__repeat {
+    position: static;
+    transform: none;
+  }
+
+  /* prettier-ignore */
+  .andes-event-calendar__block[data-recurring] .andes-event-calendar__title-text {
+    padding-inline-end: 0;
+  }
+
+  .andes-event-calendar__block .andes-event-calendar__title-text {
+    flex: 1 1 auto;
+    display: block;
+    min-inline-size: 3ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .andes-event-calendar__block .andes-event-calendar__time {
+    flex: 0 100 auto;
+    min-inline-size: 0;
+  }
+}
+
+/* The dot of a block is for a block with no room for words. */
+.andes-event-calendar__block-dot {
+  display: none;
+}
+
+/* A narrow column: tighter padding, so the title has the room (six letters or more where there is any). */
+@container (max-width: 9rem) {
+  .andes-event-calendar__block-inner {
+    padding-inline: var(--andes-size-1, 0.25rem);
+  }
+
+  /* prettier-ignore */
+  .andes-event-calendar__block[data-overlapped] .andes-event-calendar__block-inner {
+    padding-inline-end: calc(
+      var(--andes-size-1, 0.25rem) + var(--_stack-overlap)
+    );
+  }
+}
+
+/* In a narrow block the time goes: the title matters more. */
+@container (max-width: 7rem) {
+  .andes-event-calendar__block .andes-event-calendar__time {
+    display: none;
+  }
+}
+
+/* Too narrow for the icon and a few letters of the title (under 72px): the title keeps the room. */
+@container (max-width: 4.5rem) {
+  .andes-event-calendar__block .andes-event-calendar__repeat {
+    display: none;
+  }
+
+  /* prettier-ignore */
+  .andes-event-calendar__block[data-recurring] .andes-event-calendar__title-text {
+    padding-inline-end: 0;
+  }
+}
+
+/* Too narrow for three letters: only the color dot is left, and the whole name is in the tooltip
+   and the accessible name of the block. */
+@container (max-width: 2.75rem) {
+  .andes-event-calendar__block-dot {
+    display: block;
+    margin-inline: auto;
+  }
+
+  .andes-event-calendar__block .andes-event-calendar__title-text,
+  .andes-event-calendar__block .andes-event-calendar__time {
+    display: none;
+  }
+}
+
+.andes-event-calendar__block .andes-event-calendar__handle {
+  inset-block: auto 0;
+  inset-inline: 0;
+  inline-size: auto;
+  block-size: min(var(--andes-size-2, 0.5rem), 28%);
+  cursor: ns-resize;
+}
+
+/* prettier-ignore */
+.andes-event-calendar__block .andes-event-calendar__handle[data-handle='start'] {
+  inset-block: 0 auto;
+}
+
+/* The time now: ONE line per column of today, drawn once, whole across the column. The layers of the
+   column share one stacking context: the fill and border of a block (level 0), the line (2), the
+   text and icons of a block (its body, 3); the "+N" tab is over them (30), then the hour column (40),
+   the dot (45) and the heads (50). So the line crosses the fill of a block that covers the time and
+   passes behind its letters, which are never struck through, and the dot is over the blocks, the hour
+   column and the neighbor column, but under the heads, which hide it when the hours scroll up. The
+   element is a point (no height, no transform, no z-index): it sits at `--now` (the fraction of the
+   hours) of the height of its column, rounded to a whole pixel. Its ::after is the 2px line and its
+   ::before the dot, 12px, centered on the left edge of the column (on its right edge in right-to-left)
+   and on the line: half of it over the neighbor column or the hour column, never cut by any box (no
+   box between it and the grid clips it). Sticky: when the column is scrolled under the hour column
+   the dot stays on the edge of the hour column, whole. It takes no pointer. */
+.andes-event-calendar__now {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(var(--now, 0) * 100%);
+  inset-block-start: round(calc(var(--now, 0) * 100%), var(--andes-px-1, 1px));
+  block-size: 0;
+  pointer-events: none;
+}
+
+.andes-event-calendar__now::after {
+  content: '';
+  position: absolute;
+  z-index: var(--andes-z-index-raised, 2);
+  inset-inline: 0;
+  inset-block-start: calc(-1 * var(--andes-px-1, 1px));
+  block-size: var(--andes-px-2, 2px);
+  background: var(--andes-color-danger);
+}
+
+.andes-event-calendar__now::before {
+  content: '';
+  position: sticky;
+  z-index: var(--andes-z-index-pinned-mark, 45);
+  display: block;
+  inset-inline-start: calc(var(--_gutter) - var(--andes-px-6, 6px));
+  box-sizing: border-box;
+  inline-size: var(--andes-px-12, 12px);
+  block-size: var(--andes-px-12, 12px);
+  margin-inline-start: calc(-1 * var(--andes-px-6, 6px));
+  margin-block: calc(-1 * var(--andes-px-6, 6px)) 0;
+  border: var(--andes-px-2, 2px) solid var(--andes-color-background);
+  border-radius: 50%;
+  background: var(--andes-color-danger);
+}
+
+/* --- Agenda ------------------------------------------------------------------------------- */
+
+/* The list: one row per day, the date on the left, and the events in aligned columns. */
+.andes-event-calendar__agenda {
+  display: flex;
+  flex-direction: column;
+  border: var(--andes-px-1, 1px) solid var(--_border);
+  border-radius: var(--andes-radius-md, 0.375rem);
+  overflow: hidden;
+}
+
+.andes-event-calendar__agenda-day {
+  display: grid;
+  grid-template-columns:
+    minmax(var(--andes-size-32, 8rem), var(--andes-size-48, 12rem))
+    minmax(0, 1fr);
+  align-items: start;
+  gap: var(--andes-space-3, 0.75rem);
+  padding: var(--andes-space-3, 0.75rem) var(--andes-space-4, 1rem);
+}
+
+.andes-event-calendar__agenda-day + .andes-event-calendar__agenda-day {
+  border-block-start: var(--andes-px-1, 1px) solid var(--_border);
+}
+
+.andes-event-calendar__agenda-date {
+  display: flex;
+  align-items: center;
+  gap: var(--andes-size-3, 0.75rem);
+  min-block-size: var(--andes-size-9, 2.25rem);
+}
+
+.andes-event-calendar__agenda-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--andes-size-9, 2.25rem);
+  block-size: var(--andes-size-9, 2.25rem);
+  border-radius: var(--andes-radius-full, 9999px);
+  font-size: var(--andes-font-size-lg, 1.125rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.andes-event-calendar__agenda-short {
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  letter-spacing: var(--andes-em-0-04, 0.04em);
+  text-transform: uppercase;
+}
+
+/* prettier-ignore */
+.andes-event-calendar__agenda-day[data-today] .andes-event-calendar__agenda-number {
+  background: var(--_today);
+  color: var(--andes-color-primary-foreground);
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+.andes-event-calendar__agenda-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-size-0-5, 0.125rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.andes-event-calendar__item {
+  display: grid;
+  --_agenda-time: 7rem;
+  grid-template-columns:
+    var(--andes-size-2, 0.5rem) minmax(
+      var(--_agenda-time),
+      var(--andes-size-44, 11rem)
+    )
+    minmax(0, 1fr) auto var(--andes-size-4, 1rem);
+  gap: var(--andes-size-3, 0.75rem);
+  min-block-size: var(--andes-size-9, 2.25rem);
+  padding-inline: var(--andes-size-2, 0.5rem);
+  background: transparent;
+  border-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .andes-event-calendar__item:hover,
+  .andes-event-calendar__more-item:hover {
+    background: var(--andes-color-muted);
+    border-color: transparent;
+  }
+}
+
+.andes-event-calendar__item .andes-event-calendar__time {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--andes-color-foreground);
+  font-size: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.andes-event-calendar__item .andes-event-calendar__title-text {
+  font-weight: var(
+    --andes-font-weight-normal,
+    var(--andes-font-weight-regular, 400)
+  );
+}
+
+.andes-event-calendar__item .andes-event-calendar__resource {
+  grid-column: 4;
+  margin-inline-start: 0;
+}
+
+.andes-event-calendar__item .andes-event-calendar__repeat {
+  grid-column: 5;
+  margin-inline-start: 0;
+}
+
+.andes-event-calendar__empty {
+  margin: 0;
+  padding: var(--andes-space-6, var(--andes-size-6, 1.5rem));
+  color: var(--andes-color-muted-foreground);
+  text-align: center;
+}
+
+/* --- Year --------------------------------------------------------------------------------- */
+
+.andes-event-calendar__year {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(var(--andes-size-52, 13rem), 1fr)
+  );
+  gap: var(--andes-space-4, 1rem);
+}
+
+.andes-event-calendar__mini {
+  padding: var(--andes-space-2, 0.5rem);
+  border: var(--andes-px-1, 1px) solid var(--_border);
+  border-radius: var(--andes-radius-md, 0.375rem);
+}
+
+.andes-event-calendar__mini-title {
+  margin: 0 0 var(--andes-size-1, 0.25rem);
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+.andes-event-calendar__mini-title > button {
+  all: unset;
+  cursor: pointer;
+  border-radius: var(--andes-radius-sm, 0.25rem);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .andes-event-calendar__mini-title > button:hover {
+    text-decoration: underline;
+  }
+}
+
+.andes-event-calendar__mini-weekdays,
+.andes-event-calendar__mini-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+
+.andes-event-calendar__mini-weekdays {
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+}
+
+.andes-event-calendar__mini-day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: var(--andes-size-7, 1.75rem);
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Weekend days and holidays are one band behind the numbers: contiguous days touch, and only the
+   first and last day of each row's run are rounded (logical corners, so right-to-left follows). */
+.andes-event-calendar__mini-day {
+  isolation: isolate;
+}
+
+.andes-event-calendar__mini-day[data-weekend]::before,
+.andes-event-calendar__mini-day[data-holiday]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--andes-z-index-behind, -1);
+  background: var(--_weekend);
+}
+
+.andes-event-calendar__mini-day[data-holiday]::before {
+  background: var(--_holiday);
+}
+
+.andes-event-calendar__mini-day[data-band-ts]::before {
+  border-start-start-radius: var(--_band-radius);
+}
+
+.andes-event-calendar__mini-day[data-band-te]::before {
+  border-start-end-radius: var(--_band-radius);
+}
+
+.andes-event-calendar__mini-day[data-band-bs]::before {
+  border-end-start-radius: var(--_band-radius);
+}
+
+.andes-event-calendar__mini-day[data-band-be]::before {
+  border-end-end-radius: var(--_band-radius);
+}
+
+/* THE STATES OF A DAY CHIP in the year views, in one place. Every state only sets three local
+   variables, read once by the chip: its background, its text and its mark. The text and the mark are
+   always chosen for the background they sit on: the accent fill takes the color of text on the
+   accent, a light fill (hover, the range) the normal text and the accent mark; so there is never light
+   text on a light fill. A rule with more states wins over one with fewer (hover over today is darker
+   accent, never the light hover fill); the keyboard focus is a 2px ring on any chip and changes no
+   color. The contrast of every combination is checked in the specs. */
+.andes-event-calendar__mini-day {
+  --_chip-bg: transparent;
+  --_chip-fg: var(--andes-color-foreground);
+  --_chip-mark: var(
+    --andes-event-calendar-event-color,
+    var(--andes-color-primary-text, var(--andes-color-primary))
+  );
+  background: var(--_chip-bg);
+  color: var(--_chip-fg);
+}
+
+.andes-event-calendar__mini-day[data-range] {
+  --_chip-bg: var(--_selection);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .andes-event-calendar__mini-day:hover:not([data-outside]) {
+    --_chip-bg: var(--andes-color-muted);
+  }
+}
+
+.andes-event-calendar__mini-day[data-today] {
+  --_chip-bg: var(--_today);
+  --_chip-fg: var(--andes-color-primary-foreground);
+  --_chip-mark: var(--andes-color-primary-foreground);
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .andes-event-calendar__mini-day[data-today]:hover:not([data-outside]) {
+    --_chip-bg: color-mix(
+      in srgb,
+      var(--_today) 88%,
+      var(--andes-swatch-black, #000000)
+    );
+  }
+}
+
+.andes-event-calendar__mini-day[data-selected]:not([data-today]) {
+  box-shadow: inset 0 0 0 var(--andes-px-1, 1px) var(--_today);
+}
+
+.andes-event-calendar__mini-day[data-events]::after {
+  content: '';
+  position: absolute;
+  inset-block-end: var(--andes-size-0-75, 0.1875rem);
+  inline-size: var(--andes-size-1, 0.25rem);
+  block-size: var(--andes-size-1, 0.25rem);
+  border-radius: 50%;
+  background: var(--_chip-mark);
+  box-shadow: 0 0 0 var(--_dots, 0) currentColor;
+}
+
+.andes-event-calendar__mini-day[data-events='2']::after {
+  inline-size: var(--andes-size-2, 0.5rem);
+  border-radius: var(--andes-px-2, 2px);
+}
+
+.andes-event-calendar__mini-day[data-events='3']::after {
+  inline-size: var(--andes-size-3-5, 0.875rem);
+  border-radius: var(--andes-px-2, 2px);
+}
+
+/* --- Year, stacked and continuous --------------------------------------------------------- */
+
+.andes-event-calendar__stacked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-space-6, var(--andes-size-6, 1.5rem));
+}
+
+.andes-event-calendar__stack-title {
+  margin: 0 0 var(--andes-size-2, 0.5rem);
+  font-size: var(--andes-font-size-lg, 1.125rem);
+  font-weight: var(--andes-font-weight-semibold, 600);
+  text-align: center;
+}
+
+.andes-event-calendar__month--stacked .andes-event-calendar__week,
+.andes-event-calendar__month--continuous .andes-event-calendar__week {
+  flex: none;
+  min-block-size: max(
+    var(--andes-size-22, 5.5rem),
+    calc(
+      var(--_head) + var(--lanes, 1) *
+        (var(--_lane-h) + var(--andes-px-2, 2px)) + var(--andes-size-1, 0.25rem)
+    )
+  );
+}
+
+.andes-event-calendar__day[data-blank] {
+  background: color-mix(in srgb, var(--andes-color-muted) 50%, transparent);
+}
+
+.andes-event-calendar__continuous {
+  max-block-size: var(
+    --andes-event-calendar-scroll-height,
+    var(--andes-size-144, 36rem)
+  );
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--andes-px-1, 1px) solid var(--_border);
+  border-radius: var(--andes-radius-md, 0.375rem);
+}
+
+.andes-event-calendar__month--continuous {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.andes-event-calendar__month--continuous .andes-event-calendar__weekdays {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--andes-z-index-raised-top, 4);
+}
+
+.andes-event-calendar__day[data-odd] {
+  background: var(--andes-color-muted);
+}
+
+.andes-event-calendar__day-number[data-month-start] {
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+/* --- Details ------------------------------------------------------------------------------ */
+
+.andes-event-calendar__anchor {
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.andes-event-calendar__detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-size-1-5, 0.375rem);
+  min-inline-size: var(--andes-size-56, 14rem);
+  max-inline-size: var(--andes-size-88, 22rem);
+}
+
+.andes-event-calendar__detail-head {
+  display: flex;
+  align-items: center;
+  gap: var(--andes-size-2, 0.5rem);
+}
+
+.andes-event-calendar__detail-title {
+  margin: 0;
+  font-size: var(--andes-font-size-md, 1rem);
+  font-weight: var(--andes-font-weight-semibold, 600);
+  overflow-wrap: anywhere;
+}
+
+.andes-event-calendar__detail-line {
+  margin: 0;
+  color: var(--andes-color-muted-foreground);
+}
+
+.andes-event-calendar__detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--andes-size-1-5, 0.375rem);
+  padding-block-start: var(--andes-size-1, 0.25rem);
+}
+
+.andes-event-calendar__more-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-size-2, 0.5rem);
+  min-inline-size: var(--andes-size-60, 15rem);
+  max-inline-size: var(--andes-size-88, 22rem);
+}
+
+.andes-event-calendar__more-title {
+  margin: 0;
+  font-size: var(--andes-font-size-md, 1rem);
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+.andes-event-calendar__more-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--andes-size-1, 0.25rem);
+  max-block-size: var(--andes-size-64, 16rem);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.andes-event-calendar__more-item {
+  inline-size: 100%;
+  min-block-size: var(--andes-size-9, 2.25rem);
+  margin: 0;
+  background: transparent;
+  border-color: transparent;
+  font: inherit;
+}
+
+/* --- Polish: hierarchy, type and the small states ----------------------------------------- */
+
+.andes-event-calendar__event[data-dragged] {
+  transform: none;
+}
+
+/* The weekday names of the month read as a quiet label row, like the week's column heads. */
+.andes-event-calendar__weekdays {
+  background: transparent;
+}
+
+.andes-event-calendar__weekday {
+  padding-block: var(--andes-size-2, 0.5rem);
+  font-size: var(--andes-font-size-xs, 0.75rem);
+  letter-spacing: var(--andes-em-0-04, 0.04em);
+  text-transform: uppercase;
+}
+
+/* Text on a tinted fill takes its tone from the text color, so it stays readable in both themes. */
+.andes-event-calendar__block .andes-event-calendar__time,
+.andes-event-calendar__bar .andes-event-calendar__time {
+  color: color-mix(in srgb, var(--andes-color-foreground) 72%, transparent);
+}
+
+.andes-event-calendar__block .andes-event-calendar__title-text {
+  font-weight: var(--andes-font-weight-semibold, 600);
+  line-height: 1.25;
+}
+
+/* Too short for a line of the normal text (a quarter hour): the text is drawn smaller, with no
+   air above or below, so no line is ever cut in half. The box of an eventTemplate hands the same
+   line down to what it draws. It comes after the line heights it replaces. */
+@container (max-height: 1.25rem) {
+  .andes-event-calendar__block-inner {
+    padding-block: 0;
+    font-size: var(--_tiny-text);
+    line-height: var(--_tiny-line);
+  }
+
+  .andes-event-calendar__block .andes-event-calendar__title-text,
+  .andes-event-calendar__block .andes-event-calendar__time,
+  .andes-event-calendar__block .andes-event-calendar__custom {
+    font-size: inherit;
+    line-height: inherit;
+  }
+}
+
+.andes-event-calendar__time,
+.andes-event-calendar__hour,
+.andes-event-calendar__week-chip {
+  font-variant-numeric: tabular-nums;
+}
+
+.andes-event-calendar__day-number,
+.andes-event-calendar__date-number,
+.andes-event-calendar__more,
+.andes-event-calendar__mini-day,
+.andes-event-calendar__agenda-number {
+  transition:
+    background-color var(--andes-motion-duration-fast, 120ms) var(--_ease),
+    color var(--andes-motion-duration-fast, 120ms) var(--_ease);
+}
+
+.andes-event-calendar__more:active,
+.andes-event-calendar__day-number:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host:not(#_),
+  :host *:not(#_) {
+    transition-duration: var(--andes-motion-duration-0-01ms, 0.01ms);
+    animation-duration: var(--andes-motion-duration-0-01ms, 0.01ms);
+  }
+
+  .andes-event-calendar__event:active,
+  .andes-event-calendar__more:active,
+  .andes-event-calendar__day-number:active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .andes-event-calendar__event {
+    border: var(--andes-px-1, 1px) solid CanvasText;
+    forced-color-adjust: none;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .andes-event-calendar__day[data-today] .andes-event-calendar__day-number,
+  .andes-event-calendar__mini-day[data-today] {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .andes-event-calendar__day[data-range],
+  .andes-event-calendar__slot[data-range] {
+    outline: var(--andes-px-2, 2px) solid Highlight;
+    outline-offset: calc(-1 * var(--andes-px-2, 2px));
+  }
+}
+
+/* --- The draft: an event in the making, and the preview of the range being dragged ---------------- */
+
+.andes-event-calendar__event[data-draft] {
+  --_c: var(--event-color, var(--andes-color-primary));
+  background: color-mix(in srgb, var(--_c) 28%, var(--andes-color-background));
+  box-shadow: inset 0 0 0 var(--andes-px-2, 2px) var(--_c);
+  border-color: transparent;
+  color: var(--andes-color-foreground);
+  z-index: var(--andes-z-index-raised-top, 4);
+  cursor: grab;
+}
+
+.andes-event-calendar__event[data-draft][data-preview] {
+  cursor: crosshair;
+  pointer-events: none;
+}
+
+.andes-event-calendar__event[data-draft][data-refused] {
+  --_c: var(--andes-color-danger);
+  cursor: not-allowed;
+  background: color-mix(
+    in srgb,
+    var(--andes-color-danger) 22%,
+    var(--andes-color-background)
+  );
+}
+
+:host([data-dragging='select']) {
+  cursor: crosshair;
+}
+
+.andes-event-calendar__quick {
+  display: grid;
+  gap: var(--andes-spacing-3, var(--andes-size-3, 0.75rem));
+  inline-size: 100%;
+}
+
+.andes-event-calendar__quick-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--andes-spacing-2, var(--andes-size-2, 0.5rem));
+  align-items: center;
+}
+
+.andes-event-calendar__quick-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--andes-spacing-2, var(--andes-size-2, 0.5rem));
+}
+
+.andes-event-calendar__quick-spacer {
+  flex: 1;
+}
+
+.andes-event-calendar__quick-error {
+  margin: 0;
+  color: var(--andes-color-danger);
+  font-size: var(--andes-font-size-sm, 0.875rem);
+}

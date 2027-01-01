@@ -106,7 +106,7 @@ function unwrapHover(css: string): string {
 
 /** The token families that only name a value; what a spec guards is the value. */
 const SCALE =
-  /^--andes-(?:space|radius|size|px|em|font-size|line-height|text-line-height|font-weight|motion-duration|motion-ease|swatch|shadow-popup|shadow-raised|shadow-chip|filter-shadow|z-index-(?:raised|lifted|behind|stack))(?![a-z])/;
+  /^--andes-(?:space|radius|size|px|em|font-size|line-height|text-line-height|font-weight|motion-duration|motion-ease|swatch|shadow-popup|shadow-raised|shadow-chip|filter-shadow|z-index-(?:raised|lifted|behind|stack|pinned))(?![a-z])/;
 
 /**
  * A sheet, or one value, with every read of a scale token replaced by its fallback, which is the

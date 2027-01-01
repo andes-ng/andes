@@ -651,6 +651,7 @@ class AndesCalendar
   .cellSelect
   .cellTemplate
   .containsPanelNode
+  .date
   .dateDisabled
   .daySelected
   .defaultMonth
@@ -665,8 +666,11 @@ class AndesCalendar
   .fullscreen
   .goTo
   .headerTemplate
+  .highlight
   .isSelectable
   .locale
+  .markedLabel
+  .marks
   .max
   .maxCount
   .min
@@ -674,6 +678,7 @@ class AndesCalendar
   .month
   .monthChange
   .monthSelectLabel
+  .navigator
   .nextDecadeLabel
   .nextIcon
   .nextMonthLabel
@@ -689,8 +694,10 @@ class AndesCalendar
   .setView
   .shiftMonth
   .showOutsideDays
+  .showToday
   .showWeek
   .startYear
+  .todayLabel
   .value
   .view
   .weekNumberLabel
@@ -703,11 +710,13 @@ interface AndesCalendarCell
   .date
   .dayOfMonth
   .disabled
+  .highlighted
   .inPreview
   .inRange
   .isToday
   .key
   .label
+  .marked
   .outside
   .previewEnd
   .previewStart
@@ -730,6 +739,8 @@ interface AndesCalendarHeaderContext
   .goTo
   .setView
   .view
+type AndesCalendarHighlight
+type AndesCalendarMark
 type AndesCalendarMode
 interface AndesCalendarPanelChange
   .date
@@ -738,6 +749,9 @@ type AndesCalendarRangeSide
 interface AndesCalendarSelectInfo
   .date
   .source
+interface AndesCalendarSpan
+  .end
+  .start
 type AndesCalendarValue
 type AndesCalendarView
 interface AndesCalendarWeek
@@ -5051,6 +5065,7 @@ function andesRenderPlainText
 function andesRenderTemplate
 function andesRenderTemplateDetailed
 function andesResolveBrand
+function andesResolveHighlight
 function andesResolveTemplateLocale
 class AndesResult
   .classNames
@@ -6758,6 +6773,7 @@ interface AndesStepIconContext
   .current
   .index
   .status
+function andesStepNavigatorDate
 class AndesStepPanel
   .active
   .position

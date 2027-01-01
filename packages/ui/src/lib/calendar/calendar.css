@@ -12,6 +12,10 @@
   position: relative;
   --andes-calendar-cell: var(--andes-size-9, 2.25rem);
   --andes-calendar-chip: var(--andes-size-6, 1.5rem);
+  /* One shape for every day chip, in the calendar and in the navigator (no circles), and the same
+     radius for the ends of the bands behind them: one value, so they never differ. */
+  --andes-calendar-chip-radius: var(--andes-radius-sm);
+  --andes-calendar-band-radius: var(--andes-calendar-chip-radius);
   --andes-calendar-band: color-mix(
     in srgb,
     var(--andes-color-primary) 15%,
@@ -108,7 +112,7 @@
 }
 
 .andes-calendar__select--year {
-  --_value-calendar-width: 6.5rem;
+  --_value-calendar-width: var(--andes-size-26, 6.5rem);
   width: var(--_value-calendar-width);
 }
 
@@ -332,7 +336,7 @@
   min-width: var(--andes-calendar-chip);
   height: var(--andes-calendar-chip);
   border: var(--andes-px-1, 1px) solid transparent;
-  border-radius: var(--andes-radius-sm);
+  border-radius: var(--andes-calendar-chip-radius);
   line-height: 1;
   transition:
     background-color var(--andes-motion-duration-fast, 120ms)
@@ -504,8 +508,8 @@
   inset-inline-end: calc(
     50% - var(--_andes-calendar-chip-width, var(--andes-calendar-chip)) / 2
   );
-  border-start-end-radius: var(--andes-radius-sm);
-  border-end-end-radius: var(--andes-radius-sm);
+  border-start-end-radius: var(--andes-calendar-chip-radius);
+  border-end-end-radius: var(--andes-calendar-chip-radius);
 }
 
 /* prettier-ignore */
@@ -513,8 +517,8 @@
   inset-inline-start: calc(
     50% - var(--_andes-calendar-chip-width, var(--andes-calendar-chip)) / 2
   );
-  border-start-start-radius: var(--andes-radius-sm);
-  border-end-start-radius: var(--andes-radius-sm);
+  border-start-start-radius: var(--andes-calendar-chip-radius);
+  border-end-start-radius: var(--andes-calendar-chip-radius);
 }
 
 @media (hover: hover) {
@@ -588,8 +592,8 @@
   z-index: var(--andes-z-index-behind, -1);
   height: var(--andes-calendar-chip);
   transform: translateY(-50%);
-  border-start-start-radius: var(--andes-radius-sm);
-  border-end-start-radius: var(--andes-radius-sm);
+  border-start-start-radius: var(--andes-calendar-chip-radius);
+  border-end-start-radius: var(--andes-calendar-chip-radius);
   content: '';
   transition: background-color var(--andes-motion-duration-fast, 120ms)
     var(--andes-motion-ease-out, cubic-bezier(0.2, 0, 0, 1));
@@ -619,13 +623,13 @@
 
 .andes-calendar--week-picker:not(.andes-calendar--with-week)
   .andes-calendar__day:first-of-type::before {
-  border-start-start-radius: var(--andes-radius-sm);
-  border-end-start-radius: var(--andes-radius-sm);
+  border-start-start-radius: var(--andes-calendar-chip-radius);
+  border-end-start-radius: var(--andes-calendar-chip-radius);
 }
 
 .andes-calendar--week-picker .andes-calendar__day:last-of-type::before {
-  border-start-end-radius: var(--andes-radius-sm);
-  border-end-end-radius: var(--andes-radius-sm);
+  border-start-end-radius: var(--andes-calendar-chip-radius);
+  border-end-end-radius: var(--andes-calendar-chip-radius);
 }
 
 /* `aria-disabled` rather than `:disabled`: the button stays focusable so arrow-key
@@ -692,7 +696,7 @@
   gap: var(--andes-space-1);
   width: auto;
   height: auto;
-  --_value-calendar-min-height: 5.5rem;
+  --_value-calendar-min-height: var(--andes-size-22, 5.5rem);
   min-height: var(--_value-calendar-min-height);
   padding: var(--andes-space-1) var(--andes-space-2);
   border-width: var(--andes-px-2, 2px) 0 0;
@@ -922,5 +926,227 @@
   .andes-calendar--fullscreen .andes-calendar__day--today:not(.andes-calendar__day--selected) {
     border-color: CanvasText;
     border-style: dashed;
+  }
+}
+
+/* --- Navigator: the days another view shows ------------------------------------------------
+   `highlight` marks a run of days (a week, a month, a range) with a soft band behind the day
+   chips, so a calendar beside a week view shows which week it is on. The band is the cell's own
+   background; its first and last day are rounded on the outside. */
+
+.andes-calendar__day--highlight::before {
+  background-color: var(
+    --andes-calendar-highlight,
+    color-mix(in srgb, var(--andes-color-primary) 14%, transparent)
+  );
+}
+
+/* One band, as one shape: the cells touch along the row, and a cell with a banded neighbour above
+   or below reaches that edge, so a week or a range that crosses rows is a single block. A corner
+   is rounded only where nothing banded meets it (the logical corners follow the reading direction),
+   which leaves rounded corners on the outline of the block alone. */
+.andes-calendar__day--band-up::before {
+  top: 0;
+  height: calc(50% + var(--andes-calendar-chip) / 2);
+  transform: none;
+}
+
+.andes-calendar__day--band-down::before {
+  top: calc(50% - var(--andes-calendar-chip) / 2);
+  height: calc(50% + var(--andes-calendar-chip) / 2);
+  transform: none;
+}
+
+.andes-calendar__day--band-up.andes-calendar__day--band-down::before {
+  top: 0;
+  height: 100%;
+}
+
+.andes-calendar__day--band-ts::before {
+  border-start-start-radius: var(--andes-calendar-band-radius);
+}
+
+.andes-calendar__day--band-te::before {
+  border-start-end-radius: var(--andes-calendar-band-radius);
+}
+
+.andes-calendar__day--band-bs::before {
+  border-end-start-radius: var(--andes-calendar-band-radius);
+}
+
+.andes-calendar__day--band-be::before {
+  border-end-end-radius: var(--andes-calendar-band-radius);
+}
+
+/* The true ends of a highlight: the band begins (ends) at the outer edge of its chip, which is as tall
+   and as round as the band's end, so chip and band are one shape and nothing sticks out. A row break
+   is not an end: its band reaches the edge of the cell, square. */
+.andes-calendar__day--highlight-start::before {
+  inset-inline-start: calc(
+    50% - var(--andes-calendar-chip-width, var(--andes-calendar-chip)) / 2
+  );
+}
+
+.andes-calendar__day--highlight-end::before {
+  inset-inline-end: calc(
+    50% - var(--andes-calendar-chip-width, var(--andes-calendar-chip)) / 2
+  );
+}
+
+/* A range boundary with no band beside it on its inner side (the first or last cell of a row, the
+   range going on in another row) has no stub of band: the chip alone. */
+.andes-calendar__day--no-band:not(#_)::before {
+  background: none;
+}
+
+/* prettier-ignore */
+:is(.andes-calendar__day--highlight-start, .andes-calendar__day--highlight-end) > :is(.andes-calendar__cell-text, .andes-calendar__cell-content) {
+  background-color: var(--andes-color-primary);
+  color: var(--andes-color-primary-foreground);
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+@media (forced-colors: active) {
+  .andes-calendar__day--highlight::before {
+    outline: var(--andes-px-1, 1px) solid Highlight;
+    outline-offset: calc(-1 * var(--andes-px-1, 1px));
+  }
+}
+
+/* --- Navigator: a side calendar for a bigger view ------------------------------------------
+   `navigator` turns the compact picker into the calendar that sits beside a schedule: the title
+   on the left in a larger weight, `Today` and the two arrows (the library's buttons, at their
+   default size) on the right, round day chips 36px wide, the selected day a filled circle, today
+   a ring, and a dot under each marked day. Only the sizes the cells read are overridden, so
+   ranges, week bands and the rest of the grid keep working. */
+
+.andes-calendar--navigator {
+  --andes-calendar-cell: var(--andes-size-10, 2.5rem);
+  --andes-calendar-chip: var(--andes-size-9, 2.25rem);
+  gap: var(--andes-space-1, 0.25rem);
+}
+
+.andes-calendar--navigator .andes-calendar__header {
+  height: auto;
+  gap: var(--andes-space-2, 0.5rem);
+  padding: var(--andes-space-2, 0.5rem) var(--andes-space-3, 0.75rem);
+  border-bottom: 0;
+}
+
+/* The title leads: the buttons were laid out after it in the markup, the title is first here. */
+.andes-calendar--navigator .andes-calendar__caption-wrap {
+  order: -1;
+  justify-content: flex-start;
+}
+
+.andes-calendar--navigator .andes-calendar__caption {
+  padding: 0;
+  font-size: var(--andes-font-size-lg, 1.125rem);
+  font-weight: var(--andes-font-weight-semibold, 600);
+  line-height: var(--andes-line-height-md, 1.5rem);
+}
+
+.andes-calendar--navigator .andes-calendar__nav-spacer {
+  display: none;
+}
+
+.andes-calendar--navigator .andes-calendar__nav-button ng-icon {
+  font-size: var(--andes-font-size-md, 1rem);
+}
+
+/* prettier-ignore */
+:host-context([dir='rtl']) .andes-calendar--navigator .andes-calendar__nav-button ng-icon {
+  scale: -1 1;
+}
+
+.andes-calendar--navigator .andes-calendar__grid {
+  padding: var(--andes-space-1, 0.25rem) var(--andes-space-3, 0.75rem)
+    var(--andes-space-3, 0.75rem);
+}
+
+.andes-calendar--navigator .andes-calendar__weekday {
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-font-size-sm, 0.875rem);
+  font-weight: var(--andes-font-weight-medium, 500);
+}
+
+/* The week number is a small badge, as in the larger views. */
+.andes-calendar--navigator .andes-calendar__week-number {
+  font-size: var(--andes-font-size-sm, 0.875rem);
+}
+
+/* Today: a filled soft chip (the same shape as every day) when it is not the selected day. */
+/* prettier-ignore */
+.andes-calendar--navigator .andes-calendar__day--today:not(.andes-calendar__day--selected) > :is(.andes-calendar__cell-text, .andes-calendar__cell-content) {
+  border-color: transparent;
+  background-color: color-mix(in srgb, var(--andes-color-primary) 16%, transparent);
+  color: var(--andes-color-primary-text, var(--andes-color-primary));
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+.andes-calendar--navigator .andes-calendar__day--selected > * {
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+/* Marked days: a dot inside the chip, under the number, centered, the same size and the same
+   distance from the chip's bottom edge (3px; 4px in the navigator, whose chip is taller) in every
+   mode and state. ONE color variable, --andes-calendar-mark-color: the accent on a day with no fill or
+   with the light band, and the color of text on the accent on a chip that is filled (a selected day,
+   the end of a range, the end of a highlight), never accent on accent. Dimmed with its day when the
+   day is outside the month or disabled. */
+.andes-calendar {
+  --andes-calendar-mark-color: var(--andes-color-primary);
+  --_andes-calendar-mark-gap: var(--andes-size-0-75, 0.1875rem);
+}
+
+.andes-calendar--navigator {
+  --_andes-calendar-mark-gap: var(--andes-size-1, 0.25rem);
+}
+
+.andes-calendar__day--selected,
+.andes-calendar__day--highlight-start,
+.andes-calendar__day--highlight-end {
+  --andes-calendar-mark-color: var(--andes-color-primary-foreground);
+}
+
+.andes-calendar__day--marked::after {
+  position: absolute;
+  /* The chip's bottom edge is half of what the cell has over the chip, from the bottom of the cell. */
+  inset-block-end: calc(
+    (var(--andes-calendar-cell) - var(--andes-calendar-chip)) / 2 +
+      var(--_andes-calendar-mark-gap)
+  );
+  inset-inline-start: 50%;
+  inline-size: var(--andes-size-1-25, 0.3125rem);
+  block-size: var(--andes-size-1-25, 0.3125rem);
+  border-radius: var(--andes-radius-full, 9999px);
+  background-color: var(--andes-calendar-mark-color);
+  content: '';
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+:host-context([dir='rtl']) .andes-calendar__day--marked::after {
+  translate: 50% 0;
+}
+
+.andes-calendar__day--marked-many::after {
+  inline-size: var(--andes-size-3-5, 0.875rem);
+}
+
+.andes-calendar__day--outside.andes-calendar__day--marked::after,
+.andes-calendar__day--disabled.andes-calendar__day--marked::after {
+  opacity: 0.6;
+}
+
+/* The chip of a 24px day has no room for a dot under its number: the number rises 3px. */
+/* prettier-ignore */
+.andes-calendar:not(.andes-calendar--navigator) .andes-calendar__day--marked > .andes-calendar__cell-text {
+  padding-block-end: var(--andes-size-1-5, 0.375rem);
+}
+
+@media (forced-colors: active) {
+  .andes-calendar__day--marked::after {
+    background-color: CanvasText;
   }
 }

@@ -4,6 +4,7 @@ export type {
   AndesCalendarCell,
   AndesCalendarCellContext,
   AndesCalendarHeaderContext,
+  AndesCalendarMark,
   AndesCalendarMode,
   AndesCalendarPanelChange,
   AndesCalendarRangeSide,
@@ -23,3 +24,11 @@ export type {
   AndesWeekday,
 } from '../date-utils';
 export type { AndesDateFormat, AndesDateMaskFormat } from '../date-utils';
+export {
+  andesResolveHighlight,
+  andesStepNavigatorDate,
+} from './calendar-highlight';
+export type {
+  AndesCalendarHighlight,
+  AndesCalendarSpan,
+} from './calendar-highlight';

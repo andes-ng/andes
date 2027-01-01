@@ -1,6 +1,7 @@
-@for (node of nodes(); track $index) { @switch (node.type) { @case ('text') {{{
-node.value }}} @case ('softbreak') { @if (context.hardBreaks()) {<br />} @else
-{{{ ' ' }}} } @case ('break') {<br />} @case ('em') {<andes-text
+@for (node of nodes(); track $index) { @switch (node.type) { @case ('text')
+{<ng-container>{{ node.value }}</ng-container>} @case ('softbreak') { @if
+(context.hardBreaks()) {<br />} @else {<ng-container>{{ ' ' }}</ng-container>} }
+@case ('break') {<br />} @case ('em') {<andes-text
   class="andes-markdown__em"
   italic
   ><andes-markdown-inlines [nodes]="node.children"
@@ -62,8 +63,8 @@ node.value }}} @case ('softbreak') { @if (context.hardBreaks()) {<br />} @else
   [alt]="node.alt"
   [preview]="context.imagePreview()"
   [attr.title]="node.title"
-/>} @else {{{ node.alt }}} } @case ('footnote') {<sup
-  class="andes-markdown__footnote-ref"
+/>} @else {<ng-container>{{ node.alt }}</ng-container>} } @case ('footnote')
+{<sup class="andes-markdown__footnote-ref"
   ><a
     tabindex="0"
     [attr.data-footnote-ref]="node.id"

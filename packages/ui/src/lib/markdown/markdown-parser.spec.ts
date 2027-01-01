@@ -421,6 +421,17 @@ describe('andesParseMarkdown: nothing unsafe comes out', () => {
 
     expect(performance.now() - started).toBeLessThan(4000);
   });
+
+  it('stays linear on long runs of spaces after a list marker and of newlines', () => {
+    const run = ' '.repeat(50000);
+    const started = performance.now();
+
+    andesParseMarkdown(`-${run}\u2028`);
+    andesParseMarkdown(`1.${run}\u2028`);
+    andesParseMarkdownInline(`${'\n'.repeat(50000)}x`);
+
+    expect(performance.now() - started).toBeLessThan(600);
+  });
 });
 
 describe('andesParseMarkdown: streaming and incremental parsing', () => {

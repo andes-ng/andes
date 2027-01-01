@@ -19,7 +19,7 @@
   class="andes-markdown__code-text"
   dir="ltr"
   [attr.data-language]="language() || null"
->@if (tokens(); as list) {@for (token of list; track $index) {@if (token.type === 'plain') {{{ token.text }}} @else {<span [class]="'andes-markdown__token andes-markdown__token--' + token.type">{{ token.text }}</span>}}} @else {{{ value() }}}</code></pre>
+>@if (tokens(); as list) {@for (token of list; track $index) {@if (token.type === 'plain') {<ng-container>{{ token.text }}</ng-container>} @else {<span [class]="'andes-markdown__token andes-markdown__token--' + token.type">{{ token.text }}</span>}}} @else {<ng-container>{{ value() }}</ng-container>}</code></pre>
 <span class="andes-markdown__sr" role="status" aria-live="polite"
   >{{ state() === 'idle' ? '' : buttonLabel() }}</span
 >

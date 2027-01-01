@@ -144,21 +144,17 @@ function footnoteLines(
 
 type Draft = AndesMarkdownBlock;
 
+// These two run on every line at every nesting level, so the scan is left to the engine.
+const NOT_SPACE = /[^ ]/;
+const NOT_BLANK = /[^ \t]/;
+
 function indentOf(line: string): number {
-  let n = 0;
-  while (n < line.length && line[n] === ' ') {
-    n++;
-  }
-  return n;
+  const at = line.search(NOT_SPACE);
+  return at < 0 ? line.length : at;
 }
 
 function isBlank(line: string): boolean {
-  for (let i = 0; i < line.length; i++) {
-    if (line[i] !== ' ' && line[i] !== '\t') {
-      return false;
-    }
-  }
-  return true;
+  return !NOT_BLANK.test(line);
 }
 
 /** Expands the tabs of the indentation to four-space stops. */
@@ -204,8 +200,10 @@ function isHr(line: string): boolean {
 
 const ATX = /^ {0,3}(#{1,6})(?![^ \t])(.*)$/;
 const FENCE = /^( {0,3})(`{3,}|~{3,})(.*)$/;
-const BULLET = /^( {0,3})([-+*])( +|$)(.*)$/;
-const ORDERED = /^( {0,3})(\d{1,9})([.)])( +|$)(.*)$/;
+// `s` lets the content match any character, so it never fails and sends the spaces before it
+// back to be split again: a long run of them costs one pass.
+const BULLET = /^( {0,3})([-+*])( +|$)(.*)$/s;
+const ORDERED = /^( {0,3})(\d{1,9})([.)])( +|$)(.*)$/s;
 const SETEXT = /^ {0,3}(=+|-+)[ \t]*$/;
 const TASK = /^\[([ xX])\](?:[ \t]+|$)/;
 
@@ -785,6 +783,15 @@ function parseList(
   };
 }
 
+/** A loop: an anchored expression would retry from every newline of a long run. */
+function trimTrailingNewlines(text: string): string {
+  let end = text.length;
+  while (end > 0 && text[end - 1] === '\n') {
+    end--;
+  }
+  return text.slice(0, end);
+}
+
 function normalise(source: string): string {
   let out = source;
   if (out.includes('\r')) {
@@ -993,7 +1000,7 @@ export function andesParseMarkdownInline(
   options: AndesMarkdownParseOptions = {},
 ): AndesMarkdownInline[] {
   return parseInline(
-    normalise(source).replace(/\n+$/, ''),
+    trimTrailingNewlines(normalise(source)),
     inlineOptions(options),
   );
 }

@@ -99,7 +99,7 @@ export * from './lib/popconfirm';
 
 export * from './lib/popover';
 
-// @slot progress
+export * from './lib/progress';
 
 export * from './lib/qr-code';
 

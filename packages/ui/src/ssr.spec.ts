@@ -132,6 +132,9 @@ const TEMPLATES: Record<string, string> = {
     <andes-popover><andes-popover-content></andes-popover-content></andes-popover>
     <andes-popconfirm title="t"><button type="button">x</button></andes-popconfirm>
     <andes-tooltip content="c"><button type="button">x</button></andes-tooltip>`,
+  progress: `<andes-progress [percent]="60" aria-label="bar" />
+    <andes-progress type="circle" [percent]="50" aria-label="circle" />
+    <andes-progress type="dashboard" [percent]="50" aria-label="dashboard" />`,
   qrCode: `<andes-qr-code value="andes" />`,
   radio: `<andes-radio-group><andes-radio value="a">A</andes-radio></andes-radio-group>`,
   rate: `<andes-rate />`,

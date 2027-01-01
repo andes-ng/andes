@@ -374,7 +374,7 @@
   font-size: var(--andes-font-size-sm);
   font-weight: var(--andes-font-weight-medium);
   line-height: 1;
-  --_value-org-chart-letter-spacing: 0.01em;
+  --_value-org-chart-letter-spacing: var(--andes-em-0-01, 0.01em);
   letter-spacing: var(--_value-org-chart-letter-spacing);
   user-select: none;
 }

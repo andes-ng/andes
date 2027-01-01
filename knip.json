@@ -31,21 +31,26 @@
 
         "@arethetypeswrong/cli",
         "publint",
+        // Optional peers of `ui`: each adapter imports its own, an application installs it.
+        "katex",
+        "mermaid",
         "tw-animate-css"
       ]
     },
     "packages/ui": {
       "entry": [
         "src/index.ts",
-        "src/**/*.{spec,stories}.ts",
+        "mermaid/src/index.ts",
+        "katex/src/index.ts",
+        "{src,mermaid,katex}/**/*.{spec,stories}.ts",
         "src/testing/**/*.ts"
       ],
-      "project": ["src/**/*.ts"],
+      "project": ["{src,mermaid,katex}/**/*.ts"],
       "storybook": {
         "config": [".storybook/main.ts", ".storybook-vitest/main.ts"]
       },
       "vitest": { "config": ["vitest.storybook.config.mts"] },
-      "ignoreDependencies": ["@andes-ng/tokens"]
+      "ignoreDependencies": ["@andes-ng/tokens", "katex", "mermaid"]
     },
     "packages/*": {
       "entry": [

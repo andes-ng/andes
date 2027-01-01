@@ -16,15 +16,11 @@ export default defineConfig({
         fromHere('../tokens/src/fonts.css'),
         fromHere('../tokens/src/theme.css'),
         fromHere('../../node_modules/@angular/cdk/a11y-prebuilt.css'),
+        fromHere('../../node_modules/katex/dist/katex.min.css'),
       ],
     }),
     storybookTest({ configDir: fromHere('./.storybook-vitest') }),
   ],
-  resolve: {
-    alias: {
-      '@storybook/angular': '@storybook/angular-vite',
-    },
-  },
   test: {
     name: 'ui-stories',
     browser: {

@@ -14,5 +14,6 @@
 | [0011](0011-architecture-and-conventions-are-checks-and-every-check-proves-itself.md) | Architecture and conventions are checks, and every check proves itself | Accepted                   |
 | [0012](0012-trunk-based-development-and-the-release-pipeline.md)                      | Trunk-based development and the release pipeline                       | Accepted                   |
 | [0013](0013-apm-installs-the-agent-skills-and-hooks-from-one-source.md)               | APM installs the agent skills and hooks from one source                | Accepted                   |
+| [0015](0015-optional-extras-as-secondary-entry-points.md)                             | Optional extras as secondary entry points                              | Proposed                   |
 
 ADRs are immutable after acceptance. A later decision supersedes an earlier ADR instead of rewriting its history.

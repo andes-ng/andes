@@ -954,6 +954,22 @@ describe('AndesTabs (extended features)', () => {
   });
 
   describe('overflow', () => {
+    it.each(['prev', 'next'])(
+      'keeps focus where it was when the %s scroll arrow is pressed',
+      async (side) => {
+        const { fixture, q, settle } = await createFeatureHost();
+        const scroller = q('.andes-tabs__nav-wrap') as HTMLElement;
+        stubScroll(scroller, { scrollWidth: 600, clientWidth: 200 });
+        fixture.componentInstance.size.set('lg');
+        await settle();
+
+        const press = new MouseEvent('mousedown', { cancelable: true });
+        (q(`.andes-tabs__scroll--${side}`) as HTMLElement).dispatchEvent(press);
+
+        expect(press.defaultPrevented).toBe(true);
+      },
+    );
+
     it('shows pointer-only scroll arrows once the tabs overflow, and scrolls with them', async () => {
       const { fixture, q, settle } = await createFeatureHost();
       expect(q('.andes-tabs__scroll')).toBeNull();

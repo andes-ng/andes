@@ -5,7 +5,7 @@
   --andes-image-background-fallback: var(--andes-swatch-white, #fff);
   --andes-image-wash-lilac-fallback: var(--andes-swatch-d68cf0, #d68cf0);
   --andes-image-wash-blue-fallback: var(--andes-swatch-4aa3ff, #4aa3ff);
-  --andes-image-muted-foreground-fallback: #5f6f86;
+  --andes-image-muted-foreground-fallback: var(--andes-swatch-5f6f86, #5f6f86);
   --andes-image-primary-foreground-fallback: var(--andes-swatch-white, #fff);
   --andes-image-overlay-fallback: var(
     --andes-swatch-15-23-42-45,

@@ -6,6 +6,9 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+# The component pages an agent or a person reads from node_modules travel with the package.
+[ -f dist/packages/ui/docs/index.md ] || [ ! -d dist/packages/ui ] || { echo "package-check: dist/packages/ui has no docs/index.md" >&2; exit 1; }
+
 for dir in packages/tokens dist/packages/primitives dist/packages/ui dist/packages/testing; do
   [ -d "$dir" ] || { echo "package-check: $dir is missing; run pnpm build first" >&2; exit 1; }
   echo "publint $dir"

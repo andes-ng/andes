@@ -5,7 +5,7 @@ import {
   moduleMetadata,
   type Meta,
   type StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 
 import { AndesInputNumber } from '../input-number';
 import { AndesSlider } from './slider';

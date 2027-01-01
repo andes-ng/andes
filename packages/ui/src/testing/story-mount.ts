@@ -5,7 +5,7 @@ import {
   type Type,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 /*
  * Mounts a Storybook story in a TestBed the way Storybook does: through the story's own
@@ -67,7 +67,7 @@ export function resolveStory(
     props: result.props ?? {},
     // `@storybook/angular` adds the meta's own component to the story's module itself.
     imports: [
-      meta.component as Type<unknown>,
+      ...(meta.component ? [meta.component as Type<unknown>] : []),
       ...(result.moduleMetadata?.imports ?? []),
     ],
     providers: result.moduleMetadata?.providers ?? [],

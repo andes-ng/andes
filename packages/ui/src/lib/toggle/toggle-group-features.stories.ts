@@ -1,7 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { BidiModule } from '@angular/cdk/bidi';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { AndesToggle } from './toggle';
 import { AndesToggleGroup } from './toggle-group';

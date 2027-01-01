@@ -47,6 +47,11 @@
         "{workspaceRoot}/*.md"
       ],
       "options": {
+        "include": [
+          "**/*.spec.ts",
+          "../mermaid/**/*.spec.ts",
+          "../katex/**/*.spec.ts"
+        ],
         "watch": false,
         "isolate": true
       }
@@ -65,6 +70,11 @@
         "{workspaceRoot}/*.md"
       ],
       "options": {
+        "include": [
+          "**/*.spec.ts",
+          "../mermaid/**/*.spec.ts",
+          "../katex/**/*.spec.ts"
+        ],
         "watch": false,
         "isolate": true,
         "coverage": true,
@@ -114,16 +124,16 @@
       ]
     },
     "storybook": {
-      "executor": "@storybook/angular:start-storybook",
+      "executor": "@storybook/angular-vite:start-storybook",
       "options": {
         "port": 4400,
         "configDir": "packages/ui/.storybook",
-        "browserTarget": "ui:build-storybook",
         "compodoc": false,
         "styles": [
           "packages/tokens/src/fonts.css",
           "packages/tokens/src/theme.css",
-          "node_modules/@angular/cdk/a11y-prebuilt.css"
+          "node_modules/@angular/cdk/a11y-prebuilt.css",
+          "node_modules/katex/dist/katex.min.css"
         ]
       },
       "configurations": {
@@ -133,17 +143,17 @@
       }
     },
     "build-storybook": {
-      "executor": "@storybook/angular:build-storybook",
+      "executor": "@storybook/angular-vite:build-storybook",
       "outputs": ["{options.outputDir}"],
       "options": {
         "outputDir": "dist/storybook/ui",
         "configDir": "packages/ui/.storybook",
-        "browserTarget": "ui:build-storybook",
         "compodoc": false,
         "styles": [
           "packages/tokens/src/fonts.css",
           "packages/tokens/src/theme.css",
-          "node_modules/@angular/cdk/a11y-prebuilt.css"
+          "node_modules/@angular/cdk/a11y-prebuilt.css",
+          "node_modules/katex/dist/katex.min.css"
         ]
       },
       "configurations": {

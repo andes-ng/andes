@@ -6,7 +6,11 @@ import {
   lucideSun,
   lucideX,
 } from '@ng-icons/lucide';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import {
+  moduleMetadata,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 
 import {
   AndesDatePicker,

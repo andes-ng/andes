@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { Component, type Provider, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import * as motionStories from './carousel-motion.stories';
 import * as overviewStories from './carousel-scroller-01-overview.stories';

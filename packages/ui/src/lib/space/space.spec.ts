@@ -322,10 +322,10 @@ describe('AndesSpaceCompact', () => {
 
     it('squares the inner corners of the child and of its first element', () => {
       expect(css).toContain(
-        'andes-space-compact--horizontal > :not(:first-child) > * { border-start-start-radius: 0; border-end-start-radius: 0;',
+        'andes-space-compact--horizontal > :not(:first-child) > * > * { border-start-start-radius: 0; border-end-start-radius: 0;',
       );
       expect(css).toContain(
-        'andes-space-compact--horizontal > :not(:last-child) > * { border-start-end-radius: 0; border-end-end-radius: 0;',
+        'andes-space-compact--horizontal > :not(:last-child) > * > * { border-start-end-radius: 0; border-end-end-radius: 0;',
       );
     });
 

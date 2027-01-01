@@ -14,11 +14,10 @@ export type AndesSpaceCompactDirection = 'horizontal' | 'vertical';
  * (the next control is pulled over the previous one's border by 1px). The control under the
  * pointer or with focus is raised above its neighbours so its ring is never covered.
  *
- * It works on the **direct children** of the group and on the first element inside each of them,
- * so it needs no knowledge of the control: a native `<button>`, `andes-button` (whose `<button>`
- * is that first element), a field wrapper `<div>` holding an `<input>`, or any other `andes-*`
- * control - as long as it draws its own border and radius on the child or the child's first
- * element. Put `data-grow` on a child to make it take the remaining width (`block` does so for
+ * It works on the **direct children** of the group and on the elements inside them, so it needs
+ * no knowledge of the control: a native `<button>`, `andes-button`, a field wrapper `<div>`
+ * holding an `<input>`, or an Andes field - as long as it draws its border and radius on the
+ * child or at most two elements down. Put `data-grow` on a child to make it take the remaining width (`block` does so for
  * text inputs and selects on its own).
  *
  * ```html

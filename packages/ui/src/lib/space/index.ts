@@ -6,6 +6,7 @@ export type {
   AndesSpaceSizePreset,
   AndesSpaceSizeValue,
 } from './space';
+export { AndesSpaceAddon } from './space-addon';
 export { AndesSpaceCompact } from './space-compact';
 export type { AndesSpaceCompactDirection } from './space-compact';
 export { AndesSpaceItem } from './space-item';

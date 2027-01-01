@@ -6693,6 +6693,7 @@ class AndesSpace
   .size
   .split
   .wrap
+class AndesSpaceAddon
 type AndesSpaceAlign
 class AndesSpaceCompact
   .block

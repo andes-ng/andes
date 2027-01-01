@@ -19,7 +19,8 @@ import {
 import { AndesSpaceItem } from './space-item';
 
 export type AndesSpaceDirection = 'horizontal' | 'vertical';
-export type AndesSpaceAlign = 'start' | 'end' | 'center' | 'baseline';
+export type AndesSpaceAlign =
+  'start' | 'end' | 'center' | 'baseline' | 'stretch';
 export type AndesSpaceSizePreset = 'sm' | 'md' | 'lg';
 /** A preset, a number of pixels, or any CSS length. */
 export type AndesSpaceSizeValue = AndesSpaceSizePreset | number | string;
@@ -44,7 +45,7 @@ function toLength(value: AndesSpaceSizeValue): string {
   if (typeof value === 'number') {
     return Number.isFinite(value) ? `${value}px` : PRESETS.sm;
   }
-  if (value in PRESETS) {
+  if (Object.prototype.hasOwnProperty.call(PRESETS, value)) {
     return PRESETS[value as AndesSpaceSizePreset];
   }
   return isPlainNumber(value.trim()) ? `${value.trim()}px` : value;

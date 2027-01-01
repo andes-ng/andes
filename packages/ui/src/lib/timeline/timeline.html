@@ -10,7 +10,7 @@
   <andes-timeline-item [pending]="true" [dot]="pendingDot()" color="neutral">
     @if (pendingTemplate(); as template) {
     <ng-container *ngTemplateOutlet="template" />
-    } @else if (pendingText()) {{{ pendingText() }}} @else {
+    } @else if (pendingText()) { {{ pendingText() }} } @else {
     <span class="andes-timeline__ellipsis" aria-hidden="true"
       ><i></i><i></i><i></i
     ></span>

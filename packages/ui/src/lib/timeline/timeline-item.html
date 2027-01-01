@@ -4,11 +4,11 @@
   <time [attr.datetime]="isoTime()">
     @if (labelTemplate(); as template) {
     <ng-container *ngTemplateOutlet="template" />
-    } @else {{{ labelText() || time() }}}
+    } @else { {{ labelText() || time() }} }
   </time>
   } @else if (labelTemplate(); as template) {
   <ng-container *ngTemplateOutlet="template" />
-  } @else {{{ labelText() }}}
+  } @else { {{ labelText() }} }
 </div>
 }
 <div class="andes-timeline-item__axis" aria-hidden="true">

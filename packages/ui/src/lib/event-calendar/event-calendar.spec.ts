@@ -3543,8 +3543,9 @@ describe('AndesEventCalendar very short blocks', () => {
     const at = bare.indexOf('@container (max-height: 1.25rem)');
     return at < 0 ? '' : bare.slice(at).split('\n}\n')[0];
   };
+  // The first declaration of `property` written in rem.
   const rem = (source: string, property: string) =>
-    Number(new RegExp(`${property}: ([\\d.]+)rem`).exec(source)?.[1]);
+    Number(source.split(`${property}: `)[1]?.split('rem')[0]);
 
   it('writes a line that fits inside the border of the shortest block', () => {
     const block = bare.slice(bare.indexOf('.andes-event-calendar__block {'));

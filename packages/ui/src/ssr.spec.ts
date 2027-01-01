@@ -178,6 +178,9 @@ const TEMPLATES: Record<string, string> = {
   tag: `<andes-tag [closable]="true">t</andes-tag>`,
   toast: `<andes-toast-viewport />`,
   tree: `<andes-tree [nodes]="[{ key: 'a', title: 'A' }]" /><andes-tree-select [nodes]="[{ key: 'a', title: 'A' }]" />`,
+  typography: `<andes-title copyable editable [ellipsis]="true">T</andes-title>
+    <andes-paragraph [ellipsis]="{ rows: 2, expandable: true, tooltip: true }">P</andes-paragraph>
+    <andes-text copyable>t</andes-text><andes-link href="/a" external>L</andes-link>`,
   upload: `<andes-upload><andes-button>u</andes-button></andes-upload><andes-upload-dragger />`,
   watermark: `<andes-watermark content="c" [print]="true"><p>x</p></andes-watermark><div andesWatermarkInherit></div>`,
 };

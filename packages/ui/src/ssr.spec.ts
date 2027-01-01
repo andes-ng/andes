@@ -140,6 +140,7 @@ const TEMPLATES: Record<string, string> = {
     <andes-textarea [autoSize]="true" /><andes-mentions [options]="[]" />`,
   kbd: `<andes-kbd shortcut="Mod+K" listen /><button type="button" andesShortcut="Mod+K">S</button><andes-kbd-group listen [keys]="['K']" /><andes-kbd-group><andes-kbd>K</andes-kbd></andes-kbd-group>`,
   markdown: `<andes-markdown source="**Bold** text" />`,
+  masonry: `<andes-masonry><andes-masonry-item>a</andes-masonry-item></andes-masonry>`,
   orgChart: `<andes-org-chart [data]="[{ key: '1', label: 'A' }]" />`,
   pagination: `<andes-pagination [total]="100" />`,
   popover: `<andes-popover content="c"><button type="button">x</button></andes-popover>
@@ -174,6 +175,8 @@ const TEMPLATES: Record<string, string> = {
     <andes-spin fullscreen [delay]="100" />`,
   splitter: `<andes-splitter><andes-splitter-panel>A</andes-splitter-panel>
     <andes-splitter-panel>B</andes-splitter-panel></andes-splitter>`,
+  space: `<andes-space split="|"><span andesSpaceItem>a</span><span>b</span></andes-space>
+    <andes-space-compact><andes-space-addon>S/</andes-space-addon><andes-button>A</andes-button></andes-space-compact>`,
   steps: `<andes-steps><andes-step title="A" /><andes-step title="B" />
     <andes-step-panel /></andes-steps>`,
   switchToggle: `<andes-switch aria-label="s" /><andes-toggle aria-label="t">t</andes-toggle>

@@ -81,7 +81,7 @@ export * from './lib/kbd';
 
 // @slot list
 
-// @slot masonry
+export * from './lib/masonry';
 
 export * from './lib/markdown';
 
@@ -129,7 +129,7 @@ export * from './lib/skeleton';
 
 export * from './lib/slider';
 
-// @slot space
+export * from './lib/space';
 
 export * from './lib/spinner';
 

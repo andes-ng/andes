@@ -4165,6 +4165,39 @@ interface AndesMarkupSyntax
   .codeBlock
   .marks
   .quote
+class AndesMasonry
+  .columns
+  .fresh
+  .gutter
+  .itemTemplate
+  .items
+  .layoutChanged
+  .layoutMode
+  .minColumnWidth
+  .relayout
+  .requestLayout
+  .sequential
+type AndesMasonryBreakpoint
+type AndesMasonryGutter
+class AndesMasonryItem
+  .column
+  .element
+  .height
+  .itemKey
+  .span
+interface AndesMasonryItemConfig
+  .column
+  .data
+  .height
+  .key
+  .span
+interface AndesMasonryItemContext
+  .$implicit
+  .index
+interface AndesMasonryLayoutItem
+  .column
+  .key
+type AndesMasonryResponsive
 function andesMatchShortcut
 interface AndesMentionContext
   .end
@@ -7339,6 +7372,25 @@ interface AndesSortState
   .columnId
   .direction
 type AndesSortValue
+class AndesSpace
+  .align
+  .direction
+  .separatorAfter
+  .size
+  .split
+  .wrap
+class AndesSpaceAddon
+type AndesSpaceAlign
+class AndesSpaceCompact
+  .block
+  .direction
+type AndesSpaceCompactDirection
+type AndesSpaceDirection
+function andesSpaceGaps
+class AndesSpaceItem
+type AndesSpaceSize
+type AndesSpaceSizePreset
+type AndesSpaceSizeValue
 class AndesSpin
   .delay
   .fullscreen

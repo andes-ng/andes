@@ -133,6 +133,7 @@ describe('the rich text editor draws no native control', () => {
       'rich-text-channel-preview.html',
       'rich-text-document-tool.html',
       'rich-text-editor.html',
+      'rich-text-find-bar.html',
       'rich-text-link-form.html',
       'rich-text-object-bar.html',
       'rich-text-task-box.ts',

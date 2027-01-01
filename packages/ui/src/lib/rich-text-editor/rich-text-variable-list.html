@@ -1,9 +1,9 @@
 <!--
   The list is the popup of a combobox: the search field (in the toolbar) or the writing area
   (after typing a brace pair) keeps the focus and points at the active option with
-  aria-activedescendant, so the options are not tab stops and need no key handler of their own.
+  aria-activedescendant, so the options are out of the tab order. Enter on one that a screen
+  reader has focused picks it.
 -->
-<!-- eslint-disable @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
 <div class="andes-rte-vars" [class.andes-rte-vars--suggest]="!searchable()">
   @if (searchable()) {
   <andes-input
@@ -40,8 +40,10 @@
           [id]="optionId(item.index)"
           [attr.aria-selected]="active() === item.index"
           [attr.data-active]="active() === item.index ? '' : null"
+          tabindex="-1"
           (pointerdown)="onOptionPointer($event)"
           (click)="pick(item.index)"
+          (keydown.enter)="pick(item.index)"
           (pointerenter)="active.set(item.index)"
         >
           <ng-icon
@@ -66,8 +68,10 @@
         [id]="optionId(matches().length)"
         [attr.aria-selected]="active() === matches().length"
         [attr.data-active]="active() === matches().length ? '' : null"
+        tabindex="-1"
         (pointerdown)="onOptionPointer($event)"
         (click)="pick(matches().length)"
+        (keydown.enter)="pick(matches().length)"
         (pointerenter)="active.set(matches().length)"
       >
         <ng-icon

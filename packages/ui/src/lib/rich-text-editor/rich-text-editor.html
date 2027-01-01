@@ -466,8 +466,13 @@
   (focusin)="onFocusIn($event)"
   (focusout)="onFocusOut($event)"
 >
-  @if (toolbarItems().length > 0) {
-  <div class="andes-rte__toolbar" (mousedown)="onToolbarPointerDown($event)">
+  @if (toolbarItems().length > 0 || findSession.open()) {
+  <div
+    class="andes-rte__toolbar"
+    [class.andes-rte__toolbar--find]="findSession.open()"
+    (mousedown)="onToolbarPointerDown($event)"
+  >
+    @if (toolbarItems().length > 0) {
     <andes-rich-text-toolbar
       #formattingBar
       variant="bar"
@@ -480,6 +485,9 @@
     <div class="andes-rte__toolbar-end">
       <ng-content select="[slot=toolbar-end]" />
     </div>
+    } @if (findSession.open()) {
+    <andes-rich-text-find-bar />
+    }
   </div>
   } @if (uploads().length > 0) {
   <div class="andes-rte__uploads" role="status" aria-live="polite">
@@ -834,7 +842,11 @@
       />
     </andes-scroll-area>
     }
-    <div class="andes-rte__body">
+    <div
+      class="andes-rte__body"
+      [style.max-height]="bodyStyle().maxHeight"
+      [style.height]="bodyStyle().height"
+    >
       @if (shownMode() === 'document' && pageHeader()) {
       <div class="andes-rte__page-header" aria-hidden="true">
         {{ pageHeader() }}

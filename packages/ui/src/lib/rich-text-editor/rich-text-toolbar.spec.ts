@@ -390,12 +390,18 @@ describe('AndesRichTextEditor toolbar', () => {
     expect(root.querySelector('andes-select')).not.toBeNull();
   });
 
-  it('is off while the editor is read-only', async () => {
-    const { tools, host, flush } = await setup();
+  it('is off while the editor is read-only, except for searching', async () => {
+    const { tools, named, host, flush } = await setup();
     host.readonly.set(true);
     await flush();
 
-    expect(tools().every((button) => button.disabled)).toBe(true);
+    const search = named('Find and replace');
+    expect(search?.disabled).toBe(false);
+    expect(
+      tools()
+        .filter((button) => button !== search)
+        .every((button) => button.disabled),
+    ).toBe(true);
   });
 });
 

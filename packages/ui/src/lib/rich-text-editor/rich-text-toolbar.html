@@ -44,7 +44,7 @@
           [ripple]="false"
           [aria-label]="labelOf(entry)"
           [disabled]="isDisabled(entry)"
-          (click)="editor.run(entry.action)"
+          (click)="press(entry)"
         >
           <ng-icon [name]="entry.icon" />
         </andes-button>

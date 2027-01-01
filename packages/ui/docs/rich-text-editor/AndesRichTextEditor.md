@@ -280,6 +280,22 @@ interface AndesRichTextLabels {
   toolbar: string;
   bubbleToolbar: string;
   toolbarMore: string;
+  /** The toolbar control and the name of the search bar. */
+  find: string;
+  findQuery: string;
+  findReplacement: string;
+  findPrevious: string;
+  findNext: string;
+  findMatchCase: string;
+  findWholeWord: string;
+  findReplace: string;
+  findReplaceAll: string;
+  findClose: string;
+  /** "{current} of {total}", the place among the matches. */
+  findCount: string;
+  findNoResults: string;
+  /** "{count} replaced", announced after "Replace all". */
+  findReplaced: string;
   undo: string;
   redo: string;
   blockType: string;
@@ -649,6 +665,8 @@ type AndesRichTextToolbarItem =
   | 'columns'
   | 'signature'
   | 'paragraph'
+  /** Opens search and replace (also Ctrl/Cmd+F with the focus in the editor). */
+  | 'find'
   | 'separator';
 
 type AndesRichTextToolbarLayout = 'collapse' | 'wrap' | 'scroll';

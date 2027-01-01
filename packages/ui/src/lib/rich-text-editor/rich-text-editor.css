@@ -197,6 +197,45 @@
   flex: 1 1 auto;
 }
 
+/* The search bar takes a row of its own under the tools. */
+.andes-rte__toolbar--find {
+  flex-wrap: wrap;
+}
+
+.andes-rte__toolbar--find andes-rich-text-toolbar {
+  flex-basis: 0;
+}
+
+.andes-rte__toolbar andes-rich-text-find-bar {
+  flex: 1 0 100%;
+}
+
+/* Search matches: painted over the text, never written into it. */
+.andes-rte__surface ::highlight(andes-rte-find) {
+  background-color: color-mix(
+    in srgb,
+    var(--andes-color-warning) 35%,
+    transparent
+  );
+}
+
+.andes-rte__surface ::highlight(andes-rte-find-current) {
+  background-color: var(--andes-color-warning);
+  color: var(--andes-color-warning-foreground);
+}
+
+@media (forced-colors: active) {
+  .andes-rte__surface ::highlight(andes-rte-find) {
+    background-color: Mark;
+    color: MarkText;
+  }
+
+  .andes-rte__surface ::highlight(andes-rte-find-current) {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
 .andes-rte--toolbar-bottom .andes-rte__toolbar {
   order: 3;
   border-block-end: 0;
@@ -438,7 +477,7 @@
 }
 
 .andes-rte__run[data-marks~='code'] {
-  --_code-pad-y: 0.1em;
+  --_code-pad-y: var(--andes-em-0-1);
   --_code-pad-x: 0.3em;
 
   padding: var(--_code-pad-y) var(--_code-pad-x);
@@ -452,7 +491,7 @@
 }
 
 .andes-rte__link {
-  --_underline-offset: 0.15em;
+  --_underline-offset: var(--andes-em-0-15);
 
   color: var(--andes-rich-text-link-color, var(--andes-color-primary-text));
   text-decoration: underline;
@@ -582,7 +621,7 @@
 
 .andes-rte__var-brace,
 .andes-rte__var-filter {
-  --_brace-size: 0.85em;
+  --_brace-size: var(--andes-em-0-85);
 
   color: var(--_muted);
   font-family: var(--andes-font-family-mono, ui-monospace, monospace);

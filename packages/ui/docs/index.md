@@ -12,13 +12,14 @@ Pick a component here, then read its page before writing a template, starting wi
 | [breadcrumb](breadcrumb.md) | Showing where the current page sits in a hierarchy, with links back to each ancestor. Long trails can collapse into a menu. |
 | [button](button.md) | An action the person triggers: save, delete, open a dialog. With `href` it is a link that looks like a button. |
 | [calendar](calendar.md) | A date grid that is always visible on the page, to pick a day, a range or several dates, or to show content inside each day with a full-size layout. |
-| [card](card.md) | A bounded surface that groups the content and actions of one subject, with an optional header, tabs and loading state. - The whole card as one destination or action: `href`, or `clickable` with `(cardClick)`. Its own buttons and links keep working on their own. - Choosing a plan or an option: `selectable` with `selected`. - A group of settings the reader can close: `collapsible` with `collapsed`. The toggle lives in `andes-card-header`, so a collapsible card needs one. The height animates where the browser supports `interpolate-size`, and snaps elsewhere. Give an actionable card an `andes-card-title` or an `actionLabel` so its link or button has a name. Text under it can't be selected with the pointer, and `selectable` is ignored when `href` is set. |
+| [card](card.md) | A bounded surface that groups the content and actions of one subject, with an optional header, tabs and loading state. The whole card can be a link (`href`), a button (`clickable`), a toggle (`selectable`) or `collapsible`. Name an actionable card with `andes-card-title` or `actionLabel`. |
 | [carousel](carousel.md) | Showing slides one view at a time with arrows, dots, swipe or autoplay. `andes-carousel-scroller` is a horizontal row of cards the person scrolls through. |
 | [cascader](cascader.md) | Picking one or several paths through a hierarchy, one column per level, from a field that opens on demand: country, region and city. |
 | [checkbox](checkbox.md) | Ticking or unticking an independent option, or choosing any number of options from a short visible list with `andes-checkbox-group`. |
 | [collapsible](collapsible.md) | One region that the person shows or hides with its own trigger, such as advanced filters, the lines of an order or a long text with Show more. |
 | [color-picker](color-picker.md) | Choosing a color or a gradient, from a swatch that opens a panel with presets and format inputs. `andes-color-picker-panel` shows the same panel inline. |
 | [combobox](combobox.md) | A text field that filters a list of suggestions while the person types and keeps the picked value, single or multiple. It can also accept free text or create new options. |
+| [command](command.md) | A searchable list of actions or destinations driven from the keyboard. `andes-command-dialog` opens it as a palette with a hotkey. |
 | [context-menu](context-menu.md) | Actions on a specific area or row, opened by right click, long press or the keyboard. |
 | [date-picker](date-picker.md) | Entering a date, a date range, several dates or a time from a form field, by typing or from a panel that opens on demand. `picker` selects weeks, months, quarters or years. |
 | [dialog](dialog.md) | A modal window over the page for a short task or detail that keeps the person in context. `andes-alert-dialog` is for confirming a consequential action, such as a deletion. |
@@ -48,6 +49,7 @@ Pick a component here, then read its page before writing a template, starting wi
 | [sheet](sheet.md) | A panel that slides in from an edge of the screen to complement the current page: a record detail, filters or a secondary form. |
 | [skeleton](skeleton.md) | Holding the shape of content while it loads, so the layout does not jump when it arrives. |
 | [slider](slider.md) | Picking a number, or a range between two numbers, by dragging along a bounded scale where the approximate position matters. |
+| [spinner](spinner.md) | Showing that something is loading: `andes-spinner` is the indicator alone, `andes-spin` covers its content while `spinning`, or the page with `fullscreen`. It stops the pointer, not the keyboard, so disable the controls that must wait. |
 | [splitter](splitter.md) | Areas side by side or stacked that the person resizes by dragging the line between them, such as a list and its detail. |
 | [steps](steps.md) | Showing progress through an ordered flow such as a wizard, onboarding or order tracking. |
 | [switch](switch.md) | Turning a single setting on or off, where the change takes effect right away. |
@@ -62,5 +64,6 @@ Pick a component here, then read its page before writing a template, starting wi
 | [tooltip](tooltip.md) | A short description of a control, shown on hover or focus. |
 | [tree](tree.md) | Browsing, selecting or checking items in a hierarchy that stays visible on the screen. |
 | [tree-select](tree-select.md) | Picking one or several values from a hierarchy shown in a panel that opens on demand, inside a form or a filter bar. |
+| [typography](typography.md) | Headings, body copy, inline text and links with the library styles, with truncation, copying and in-place editing. |
 | [upload](upload.md) | Letting a person pick or drop files and send them, with the file list, progress and preview. |
-| [watermark](watermark.md) | Repeating a faint text or image over content, or stamping it once (`layout="single"`), to mark it as a draft or confidential, or to show who is viewing it. It deters copying and does not protect the data. `content` may hold `{name}` placeholders filled from `vars`; pass dates already formatted. The mark is printed and exported to PDF; `[print]="false"` prints the content without it. Under a dark theme set `font.color`, or the default mark is too pale for paper. `tampered` fires after the mark was removed, hidden or restyled and has been put back. |
+| [watermark](watermark.md) | A faint text or image over content that marks a page as draft or confidential, or shows who is viewing it. |

@@ -24,6 +24,7 @@ import {
   lucideQuote,
   lucideRedo2,
   lucideRemoveFormatting,
+  lucideSearch,
   lucideSquareCode,
   lucideStrikethrough,
   lucideUnderline,
@@ -211,6 +212,13 @@ const TOOLS: Readonly<
     label: 'indent',
     action: { type: 'indent' },
   },
+  find: {
+    kind: 'button',
+    key: 'find',
+    icon: 'lucideSearch',
+    label: 'find',
+    action: { type: 'find' },
+  },
   clearFormatting: {
     kind: 'button',
     key: 'clearFormatting',
@@ -234,6 +242,7 @@ const SHORTCUT_NAMES: Partial<Record<AndesRichTextToolbarItem, string>> = {
   taskList: 'taskList',
   quote: 'quote',
   codeBlock: 'codeBlock',
+  find: 'find',
 };
 
 /**
@@ -278,6 +287,7 @@ const SHORTCUT_NAMES: Partial<Record<AndesRichTextToolbarItem, string>> = {
       lucideQuote,
       lucideRedo2,
       lucideRemoveFormatting,
+      lucideSearch,
       lucideSquareCode,
       lucideStrikethrough,
       lucideUnderline,
@@ -470,7 +480,17 @@ export class AndesRichTextToolbar {
     return this.editor.link() !== null;
   }
 
+  protected press(entry: ButtonEntry): void {
+    // The search bar opens in the editor, which an open "More" panel would cover.
+    if (entry.action.type === 'find') this.toolbar().moreOpen.set(false);
+    this.editor.run(entry.action);
+  }
+
   protected isDisabled(entry: ToggleEntry | ButtonEntry): boolean {
+    // Searching changes nothing, so it stays on in a read-only editor.
+    if (entry.key === 'find') {
+      return this.editor.isDisabled();
+    }
     if (!this.editor.editable()) {
       return true;
     }

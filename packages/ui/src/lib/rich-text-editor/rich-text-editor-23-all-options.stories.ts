@@ -60,6 +60,8 @@ const EVERY_TOOL: readonly AndesRichTextToolbarItem[] = [
   'templates',
   'snippets',
   'preview',
+  'separator',
+  'find',
 ];
 
 /** The switches of the playground: each one turns a feature on or off. */

@@ -65,6 +65,25 @@ export const DocumentContract: Story = {
   }),
 };
 
+/** A page in a limited height. */
+export const DocumentScrolling: Story = {
+  name: 'Contract in a limited height',
+  parameters: about(
+    'With maxHeight the sheet keeps growing with its text and the backdrop around it scrolls, so the text never runs over the footer.',
+  ),
+  render: () => ({
+    props: {
+      ...shared,
+      catalogue: SAMPLE_VARIABLES,
+      doc: signal(CONTRACT_HTML),
+    },
+    template: `
+      <div [style]="wide">
+        <andes-rich-text-editor aria-label="Long contract" mode="document" maxHeight="24rem" footer="<p>Confidential</p>" [variables]="catalogue" [(value)]="doc" />
+      </div>`,
+  }),
+};
+
 /** A certificate on a landscape page. */
 export const DocumentCertificate: Story = {
   name: 'Certificate on a landscape page',

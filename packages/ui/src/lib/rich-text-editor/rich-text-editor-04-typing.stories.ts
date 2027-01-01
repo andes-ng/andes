@@ -167,3 +167,23 @@ export const TabEscape: Story = {
       </div>`,
   }),
 };
+
+/** Find and replace. */
+export const FindAndReplace: Story = {
+  name: 'Find and replace',
+  parameters: about(
+    'Ctrl or Cmd+F with the focus in the editor, or the search button of the toolbar, marks every match, walks them with Enter and replaces one or all of them, keeping the formatting.',
+  ),
+  render: () => ({
+    props: {
+      ...shared,
+      html: signal(
+        '<p>The <strong>report</strong> is due on Friday. Send the report to the team.</p><ul><li>Report draft</li><li>Reporting calendar</li></ul>',
+      ),
+    },
+    template: `
+      <div [style]="wide">
+        <andes-rich-text-editor aria-label="Minutes" [(value)]="html" />
+      </div>`,
+  }),
+};

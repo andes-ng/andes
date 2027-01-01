@@ -148,6 +148,7 @@ import {
 import { ANDES_RICH_TEXT_HOST } from './rich-text-editor-types';
 import type {
   AndesRichTextDocumentHost,
+  AndesRichTextFindHost,
   AndesRichTextMode,
   AndesRichTextSnippet,
   AndesRichTextTemplate,
@@ -175,6 +176,7 @@ import {
 } from './rich-text-editor-types';
 import {
   domPointToModel,
+  modelPointToDom,
   readDomSelection,
   readRunsFromDom,
   textElementOf,
@@ -260,6 +262,14 @@ import {
   AndesRichTextFloatingPlace,
   andesRichTextPlaceFloating,
 } from './rich-text-floating';
+import {
+  andesRichTextReplaceAll,
+  andesRichTextReplaceOne,
+  AndesRichTextFindSession,
+  type AndesRichTextMatch,
+} from './rich-text-find';
+import { AndesRichTextFindBar } from './rich-text-find-bar';
+import { AndesRichTextHighlighter } from './rich-text-highlight';
 import {
   autoLinkWord,
   blockShortcutOnEnter,
@@ -439,6 +449,8 @@ export const ANDES_RICH_TEXT_DOCUMENT_TOOLBAR: readonly AndesRichTextToolbarItem
     'snippets',
     'variableDisplay',
     'preview',
+    'separator',
+    'find',
   ];
 
 /** The toolbar of the email mode. */
@@ -472,6 +484,8 @@ export const ANDES_RICH_TEXT_EMAIL_TOOLBAR: readonly AndesRichTextToolbarItem[] 
     'snippets',
     'variableDisplay',
     'preview',
+    'separator',
+    'find',
   ];
 
 const BULLETS = ['•', '◦', '▪'];
@@ -555,6 +569,7 @@ const SHORTCUTS: Readonly<Record<string, string>> = {
   taskList: 'Shift+9',
   quote: 'Alt+Q',
   codeBlock: 'Alt+C',
+  find: 'F',
 };
 
 function formatBytes(bytes: number): string {
@@ -636,6 +651,7 @@ function shown<T extends string>(
     AndesPopconfirm,
     AndesPopconfirmTrigger,
     AndesRichTextChannelPreview,
+    AndesRichTextFindBar,
     AndesRichTextFloatingLayer,
     AndesButton,
     AndesDialog,
@@ -717,13 +733,16 @@ function shown<T extends string>(
     '[attr.data-empty]': "isEmpty() ? '' : null",
     '[attr.data-sticky]': "toolbarSticky() ? '' : null",
     '[attr.data-mode]': 'shownMode()',
+    // Heard on the host, so Ctrl/Cmd+F is taken only while the focus is somewhere in the editor.
+    '(keydown)': 'onHostKeydown($event)',
   },
 })
 export class AndesRichTextEditor
   implements
     ControlValueAccessor,
     AndesRichTextToolbarHost,
-    AndesRichTextDocumentHost
+    AndesRichTextDocumentHost,
+    AndesRichTextFindHost
 {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly pending = new Set<ReturnType<typeof setTimeout>>();
@@ -1391,6 +1410,18 @@ export class AndesRichTextEditor
     ),
   );
 
+  // Search and replace.
+  readonly findSession = new AndesRichTextFindSession(
+    computed(() => this.documentBlocks()),
+  );
+  readonly canReplace = computed(
+    () => this.editable() && !this.previewLocked(),
+  );
+  private readonly findBar = viewChild(AndesRichTextFindBar);
+  private readonly highlighter = new AndesRichTextHighlighter();
+  /** The current match last scrolled to, so typing elsewhere does not pull the page back. */
+  private revealed = '';
+
   // Toolbar.
   protected readonly toolbarItems = computed<
     readonly AndesRichTextToolbarItem[]
@@ -1448,11 +1479,29 @@ export class AndesRichTextEditor
       (this.hasFocus() || this.bubbleHot()),
   );
 
-  protected readonly surfaceStyle = computed(() => ({
-    minHeight: numberOrString(this.height() ?? this.minHeight()),
-    maxHeight: numberOrString(this.height() ?? this.maxHeight()),
-    height: numberOrString(this.height()),
-  }));
+  /**
+   * The height goes on whatever scrolls. A sheet of the document mode grows with its text, so
+   * there the limit is on the backdrop around it: written on the sheet, the text would run out
+   * of it and over the footer.
+   */
+  private readonly paged = computed(() => this.shownMode() === 'document');
+  protected readonly surfaceStyle = computed(() => {
+    const height = this.paged() ? undefined : this.height();
+    return {
+      minHeight: numberOrString(height ?? this.minHeight()),
+      maxHeight: numberOrString(
+        this.paged() ? undefined : (height ?? this.maxHeight()),
+      ),
+      height: numberOrString(height),
+    };
+  });
+  protected readonly bodyStyle = computed(() => {
+    if (!this.paged()) return { maxHeight: null, height: null };
+    return {
+      maxHeight: numberOrString(this.height() ?? this.maxHeight()),
+      height: numberOrString(this.height()),
+    };
+  });
 
   // ---------------------------------------------------------------- template, images, layout
 
@@ -1922,6 +1971,17 @@ export class AndesRichTextEditor
       });
     });
 
+    // Marks the search matches once the DOM shows the text they were found in.
+    this.destroyRef.onDestroy(() => this.highlighter.clear());
+    afterRenderEffect(() => {
+      const matches = this.findSession.matches();
+      const current = this.findSession.current();
+      // Either of these builds the writing area again, with new text nodes.
+      this.revisions();
+      this.splitPreview();
+      untracked(() => this.paintMatches(matches, current));
+    });
+
     // Put the browser's selection where the model says, after the DOM shows the new text.
     afterRenderEffect(() => {
       this.selectionRequest();
@@ -2230,7 +2290,127 @@ export class AndesRichTextEditor
     return key ? `Mod+${key}` : '';
   }
 
+  /** Opens search and replace, or goes back to its field when it is open. */
+  openFind(): void {
+    if (this.isDisabled()) {
+      return;
+    }
+    if (this.findSession.open()) {
+      this.findBar()?.focus();
+      return;
+    }
+    this.revealed = '';
+    this.findSession.start(orderedSelection(this.state().selection).start);
+  }
+
+  /** Closes the search and hands the focus and the selection back to the text. */
+  closeFind(): void {
+    this.findSession.close();
+    this.focusEditor();
+  }
+
+  replaceCurrent(): void {
+    const match = this.findSession.current();
+    if (!match || !this.canReplace()) {
+      return;
+    }
+    const state = this.state();
+    const next = this.limit(
+      state,
+      andesRichTextReplaceOne(state, match, this.findSession.replacement()),
+    );
+    if (next === state) {
+      return;
+    }
+    this.commit(next, 'structure');
+    this.findSession.seek(next.selection.focus);
+  }
+
+  replaceAll(): void {
+    const matches = this.findSession.matches();
+    if (matches.length === 0 || !this.canReplace()) {
+      return;
+    }
+    const state = this.state();
+    const next = this.limit(
+      state,
+      andesRichTextReplaceAll(state, matches, this.findSession.replacement()),
+    );
+    if (next === state) {
+      return;
+    }
+    this.commit(next, 'structure');
+    this.announce(
+      this.resolvedLabels().findReplaced.replace(
+        '{count}',
+        String(matches.length),
+      ),
+    );
+  }
+
+  private paintMatches(
+    matches: readonly AndesRichTextMatch[],
+    current: AndesRichTextMatch | null,
+  ): void {
+    const root = this.surfaceRef().nativeElement;
+    const blocks = this.documentBlocks();
+    const rangeOf = (match: AndesRichTextMatch): Range | null => {
+      const from = modelPointToDom(root, blocks, {
+        index: match.index,
+        offset: match.from,
+      });
+      const to = modelPointToDom(root, blocks, {
+        index: match.index,
+        offset: match.to,
+      });
+      if (!from || !to) return null;
+      const range = root.ownerDocument.createRange();
+      range.setStart(from.node, from.offset);
+      range.setEnd(to.node, to.offset);
+      return range;
+    };
+    const others: Range[] = [];
+    let active: Range | null = null;
+    for (const match of matches) {
+      const range = rangeOf(match);
+      if (match === current) active = range;
+      else if (range) others.push(range);
+    }
+    this.highlighter.paint(root.ownerDocument.defaultView, others, active);
+    const key = current
+      ? `${current.index}:${current.from}:${this.findSession.query()}`
+      : '';
+    if (active && key !== this.revealed) {
+      // Centred, so a bar stuck to the top of the editor never covers it.
+      active.startContainer.parentElement?.scrollIntoView?.({
+        block: 'center',
+        inline: 'nearest',
+      });
+    }
+    this.revealed = key;
+  }
+
+  protected onHostKeydown(event: KeyboardEvent): void {
+    if (
+      event.defaultPrevented ||
+      !(event.ctrlKey || event.metaKey) ||
+      event.altKey ||
+      event.shiftKey ||
+      event.key.toLowerCase() !== 'f' ||
+      this.isDisabled()
+    ) {
+      return;
+    }
+    event.preventDefault();
+    this.openFind();
+  }
+
   run(action: AndesRichTextAction): void {
+    // Searching changes nothing, so a read-only editor searches too.
+    if (action.type === 'find') {
+      this.openFind();
+      return;
+    }
     if (!this.editable()) {
       return;
     }
@@ -2784,6 +2964,11 @@ export class AndesRichTextEditor
       !event.shiftKey &&
       this.moveAroundObject(event)
     ) {
+      return;
+    }
+    if (key === 'Escape' && this.findSession.open()) {
+      event.preventDefault();
+      this.closeFind();
       return;
     }
     if (key === 'Escape') {

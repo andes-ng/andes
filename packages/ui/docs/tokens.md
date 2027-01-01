@@ -215,9 +215,12 @@ Values of the light theme. Use the custom property, never the value.
 | `--andes-px-9999` | `9999px` |
 | `--andes-em-0-01` | `0.01em` |
 | `--andes-em-0-04` | `0.04em` |
+| `--andes-em-0-1` | `0.1em` |
 | `--andes-em-0-12` | `0.12em` |
 | `--andes-em-0-125` | `0.125em` |
+| `--andes-em-0-15` | `0.15em` |
 | `--andes-em-0-75` | `0.75em` |
+| `--andes-em-0-85` | `0.85em` |
 | `--andes-em-0-875` | `0.875em` |
 | `--andes-em-0-9` | `0.9em` |
 | `--andes-em-1` | `1em` |

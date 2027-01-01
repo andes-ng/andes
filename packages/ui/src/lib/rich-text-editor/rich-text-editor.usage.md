@@ -36,6 +36,14 @@ document without it.
 The preview of a channel or of an email sits beside the text, which stays editable, on a line the reader can move; on a
 narrow editor they stack.
 
+## Find and replace
+
+Ctrl or Cmd+F with the focus in the editor, or `'find'` in the toolbar, opens a bar that marks every match and walks
+them with Enter and Shift+Enter. It matches case and whole words when asked, replaces one or all (all of them is one
+undo step) and closes with Escape. A read-only editor searches but does not replace. The marks are drawn over the text:
+they are not part of the value. Each header and footer region is searched on its own. Its texts are the `find...`
+entries of `labels`.
+
 ## Objects and shortcuts
 
 Images, tables, variables and other objects offer their actions in a floating bar and in a context menu (right click or

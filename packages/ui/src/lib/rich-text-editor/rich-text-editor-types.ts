@@ -1,3 +1,4 @@
+import type { AndesRichTextFindSession } from './rich-text-find';
 import { InjectionToken, Signal, WritableSignal } from '@angular/core';
 
 import type { AndesRichTextBlockKey } from './rich-text-commands';
@@ -140,6 +141,8 @@ export type AndesRichTextToolbarItem =
   | 'columns'
   | 'signature'
   | 'paragraph'
+  /** Opens search and replace (also Ctrl/Cmd+F with the focus in the editor). */
+  | 'find'
   | 'separator';
 
 export const ANDES_RICH_TEXT_DEFAULT_TOOLBAR: readonly AndesRichTextToolbarItem[] =
@@ -163,6 +166,8 @@ export const ANDES_RICH_TEXT_DEFAULT_TOOLBAR: readonly AndesRichTextToolbarItem[
     'quote',
     'codeBlock',
     'divider',
+    'separator',
+    'find',
   ];
 
 /** A shorter bar for narrow editors. */
@@ -189,6 +194,22 @@ export interface AndesRichTextLabels {
   toolbar: string;
   bubbleToolbar: string;
   toolbarMore: string;
+  /** The toolbar control and the name of the search bar. */
+  find: string;
+  findQuery: string;
+  findReplacement: string;
+  findPrevious: string;
+  findNext: string;
+  findMatchCase: string;
+  findWholeWord: string;
+  findReplace: string;
+  findReplaceAll: string;
+  findClose: string;
+  /** "{current} of {total}", the place among the matches. */
+  findCount: string;
+  findNoResults: string;
+  /** "{count} replaced", announced after "Replace all". */
+  findReplaced: string;
   undo: string;
   redo: string;
   blockType: string;
@@ -458,6 +479,19 @@ export const ANDES_RICH_TEXT_LABELS: AndesRichTextLabels = {
   toolbar: 'Text formatting',
   bubbleToolbar: 'Selection formatting',
   toolbarMore: 'More tools',
+  find: 'Find and replace',
+  findQuery: 'Find',
+  findReplacement: 'Replace with',
+  findPrevious: 'Previous match',
+  findNext: 'Next match',
+  findMatchCase: 'Match case',
+  findWholeWord: 'Whole words',
+  findReplace: 'Replace',
+  findReplaceAll: 'Replace all',
+  findClose: 'Close search',
+  findCount: '{current} of {total}',
+  findNoResults: 'No results',
+  findReplaced: '{count} replaced',
   undo: 'Undo',
   redo: 'Redo',
   blockType: 'Text style',
@@ -724,7 +758,8 @@ export type AndesRichTextAction =
   | { readonly type: 'outdent' }
   | { readonly type: 'clearFormatting' }
   | { readonly type: 'align'; readonly align: AndesRichTextAlign }
-  | { readonly type: 'pageBreak' };
+  | { readonly type: 'pageBreak' }
+  | { readonly type: 'find' };
 
 /** What the toolbar reads from, and asks of, the editor it sits in. */
 export interface AndesRichTextToolbarHost {
@@ -741,6 +776,7 @@ export interface AndesRichTextToolbarHost {
   readonly canIndent: Signal<boolean>;
   readonly link: Signal<{ href: string; text: string } | null>;
   readonly editable: Signal<boolean>;
+  readonly isDisabled: Signal<boolean>;
   readonly linkOpen: WritableSignal<boolean>;
   /** The shortcut of a command for its key caps ("Mod+B"), or ''. */
   shortcutHint(name: string): string;
@@ -806,6 +842,16 @@ export interface AndesRichTextDocumentHost extends AndesRichTextToolbarHost {
   saveTemplate(name: string): void;
   updateObject(id: string, patch: AndesRichTextBlockExtra): void;
   removeObject(id: string): void;
+}
+
+/** What the search bar uses of the editor. */
+export interface AndesRichTextFindHost extends AndesRichTextToolbarHost {
+  readonly findSession: AndesRichTextFindSession;
+  /** The text can be changed: neither read only, disabled nor showing a preview. */
+  readonly canReplace: Signal<boolean>;
+  closeFind(): void;
+  replaceCurrent(): void;
+  replaceAll(): void;
 }
 
 export const ANDES_RICH_TEXT_HOST =

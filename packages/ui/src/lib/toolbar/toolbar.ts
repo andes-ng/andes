@@ -83,6 +83,10 @@ let nextId = 0;
     '[attr.data-side]': 'panelSide()',
     '[attr.aria-label]': 'null',
     '[attr.aria-labelledby]': 'null',
+    // The bar is not a tab stop (its controls are, one at a time), so the delegated Escape of the
+    // roving tabindex is heard here rather than on an element that would have to be focusable.
+    '(keydown)': 'onKeydown($event)',
+    '(focusin)': 'onFocusIn($event)',
   },
 })
 export class AndesToolbar {

@@ -1,0 +1,117 @@
+<div class="andes-rte-find">
+  <andes-input
+    #queryField
+    class="andes-rte-find__field"
+    size="sm"
+    [value]="find.query()"
+    [placeholder]="editor.labelStrings().findQuery"
+    [aria-label]="editor.labelStrings().findQuery"
+    (valueChange)="find.query.set($event)"
+    (keydown)="onQueryKey($event)"
+  />
+  <span
+    class="andes-rte-find__count"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    >{{ count() }}</span
+  >
+  <div class="andes-rte-find__group">
+    <andes-tooltip [content]="editor.labelStrings().findPrevious" side="bottom">
+      <andes-button
+        andesTooltipTrigger
+        variant="ghost"
+        size="icon-sm"
+        [ripple]="false"
+        [aria-label]="editor.labelStrings().findPrevious"
+        [disabled]="find.position().total === 0"
+        (click)="find.previous()"
+      >
+        <ng-icon name="lucideChevronUp" />
+      </andes-button>
+    </andes-tooltip>
+    <andes-tooltip [content]="editor.labelStrings().findNext" side="bottom">
+      <andes-button
+        andesTooltipTrigger
+        variant="ghost"
+        size="icon-sm"
+        [ripple]="false"
+        [aria-label]="editor.labelStrings().findNext"
+        [disabled]="find.position().total === 0"
+        (click)="find.next()"
+      >
+        <ng-icon name="lucideChevronDown" />
+      </andes-button>
+    </andes-tooltip>
+    <andes-tooltip
+      [content]="editor.labelStrings().findMatchCase"
+      side="bottom"
+    >
+      <andes-toggle
+        andesTooltipTrigger
+        size="sm"
+        [aria-label]="editor.labelStrings().findMatchCase"
+        [(pressed)]="find.matchCase"
+      >
+        <ng-icon name="lucideCaseSensitive" />
+      </andes-toggle>
+    </andes-tooltip>
+    <andes-tooltip
+      [content]="editor.labelStrings().findWholeWord"
+      side="bottom"
+    >
+      <andes-toggle
+        andesTooltipTrigger
+        size="sm"
+        [aria-label]="editor.labelStrings().findWholeWord"
+        [(pressed)]="find.wholeWord"
+      >
+        <ng-icon name="lucideWholeWord" />
+      </andes-toggle>
+    </andes-tooltip>
+    <andes-tooltip [content]="editor.labelStrings().findClose" side="bottom">
+      <andes-button
+        andesTooltipTrigger
+        variant="ghost"
+        size="icon-sm"
+        [ripple]="false"
+        [aria-label]="editor.labelStrings().findClose"
+        (click)="editor.closeFind()"
+      >
+        <ng-icon name="lucideX" />
+      </andes-button>
+    </andes-tooltip>
+  </div>
+</div>
+<div class="andes-rte-find">
+  <andes-input
+    class="andes-rte-find__field"
+    size="sm"
+    [value]="find.replacement()"
+    [placeholder]="editor.labelStrings().findReplacement"
+    [aria-label]="editor.labelStrings().findReplacement"
+    [disabled]="!editor.canReplace()"
+    (valueChange)="find.replacement.set($event)"
+    (keydown)="onReplacementKey($event)"
+  />
+  <div class="andes-rte-find__group">
+    <andes-button
+      variant="outline"
+      size="sm"
+      [ripple]="false"
+      [aria-label]="editor.labelStrings().findReplace"
+      [disabled]="!editor.canReplace() || find.position().total === 0"
+      (click)="editor.replaceCurrent()"
+      >{{ editor.labelStrings().findReplace }}</andes-button
+    >
+    <andes-button
+      variant="outline"
+      size="sm"
+      [ripple]="false"
+      [aria-label]="editor.labelStrings().findReplaceAll"
+      [disabled]="!editor.canReplace() || find.position().total === 0"
+      (click)="editor.replaceAll()"
+      >{{ editor.labelStrings().findReplaceAll }}</andes-button
+    >
+  </div>
+</div>

@@ -6,7 +6,7 @@
   >
     @if (titleTemplate(); as template) {
     <ng-container *ngTemplateOutlet="template" />
-    } @else if (titleText()) {{{ titleText() }}} @else {{{ ariaLabel() }}}
+    } @else if (titleText()) { {{ titleText() }} } @else { {{ ariaLabel() }} }
   </dt>
   <dd class="andes-statistic__value">
     @if (loading()) {
@@ -24,7 +24,7 @@
     <span class="andes-statistic__prefix">
       @if (prefixTemplate(); as template) {
       <ng-container *ngTemplateOutlet="template" />
-      } @else {{{ prefixText() }}}
+      } @else { {{ prefixText() }} }
     </span>
     <span class="andes-statistic__figure"
       ><span class="andes-statistic__integer">{{ parts().integer }}</span
@@ -34,7 +34,7 @@
     <span class="andes-statistic__suffix">
       @if (suffixTemplate(); as template) {
       <ng-container *ngTemplateOutlet="template" />
-      } @else {{{ suffixText() }}}
+      } @else { {{ suffixText() }} }
     </span>
     }
   </dd>

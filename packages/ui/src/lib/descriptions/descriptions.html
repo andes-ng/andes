@@ -2,13 +2,13 @@
   <div class="andes-descriptions__title" [id]="titleId">
     @if (titleTemplate(); as template) {
     <ng-container *ngTemplateOutlet="template" />
-    } @else {{{ titleText() }}}
+    } @else { {{ titleText() }} }
     <ng-content select="[andesDescriptionsTitle]" />
   </div>
   <div class="andes-descriptions__extra">
     @if (extraTemplate(); as template) {
     <ng-container *ngTemplateOutlet="template" />
-    } @else {{{ extraText() }}}
+    } @else { {{ extraText() }} }
     <ng-content select="[andesDescriptionsExtra]" />
   </div>
 </div>

@@ -15,7 +15,7 @@
     [attr.data-list]="list.direction"
     [attr.aria-labelledby]="titleId(list.direction)"
   >
-    <header class="andes-transfer__header">
+    <div class="andes-transfer__header">
       @if (showSelectAll() && !isRemovable(list)) {
       <andes-checkbox
         class="andes-transfer__check"
@@ -36,7 +36,7 @@
         [attr.title]="list.title()"
         >{{ list.title() }}</span
       >
-    </header>
+    </div>
 
     @if (showSearch()) {
     <div class="andes-transfer__search">

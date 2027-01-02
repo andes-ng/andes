@@ -45,7 +45,7 @@ export * from './lib/context-menu';
 
 export * from './lib/date-picker';
 
-// @slot descriptions
+export * from './lib/descriptions';
 
 export * from './lib/dialog';
 
@@ -79,7 +79,7 @@ export * from './lib/kbd';
 
 // @slot layout
 
-// @slot list
+export * from './lib/list';
 
 export * from './lib/masonry';
 
@@ -135,7 +135,7 @@ export * from './lib/spinner';
 
 export * from './lib/splitter';
 
-// @slot statistic
+export * from './lib/statistic';
 
 export * from './lib/steps';
 
@@ -163,7 +163,7 @@ export * from './lib/tooltip';
 
 // @slot tour
 
-// @slot transfer
+export * from './lib/transfer';
 
 export * from './lib/tree';
 

@@ -1,0 +1,382 @@
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.andes-transfer {
+  position: relative;
+  /* Styling hooks: `--andes-transfer-list-width` and `--andes-transfer-list-height` size each list. */
+  --_list-width: var(--andes-transfer-list-width, var(--andes-size-60, 15rem));
+  --_list-height: var(
+    --andes-transfer-list-height,
+    var(--andes-size-72, 18rem)
+  );
+  --_border: var(--andes-color-border, #d1d5db);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--andes-space-2, 0.5rem);
+  font-family: var(--andes-font-family), sans-serif;
+  font-size: var(--andes-text-font-size, 0.875rem);
+  line-height: var(--andes-text-line-height, 1.375rem);
+  color: var(--andes-color-foreground);
+}
+
+.andes-transfer__list {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 1 var(--_list-width);
+  flex-direction: column;
+  width: var(--_list-width);
+  min-width: 0;
+  max-width: 100%;
+  height: var(--_list-height);
+  overflow: hidden;
+  border: var(--andes-px-1, 1px) solid var(--_border);
+  border-radius: var(--andes-radius-md, 0.375rem);
+  background-color: var(--andes-color-background);
+  transition:
+    border-color var(--andes-motion-duration-mid, 150ms) ease,
+    background-color var(--andes-motion-duration-mid, 150ms) ease;
+}
+
+.andes-transfer--error .andes-transfer__list {
+  border-color: var(--andes-color-danger);
+}
+
+.andes-transfer--warning .andes-transfer__list {
+  border-color: var(--andes-color-warning-hover);
+}
+
+.andes-transfer--disabled .andes-transfer__list {
+  background-color: var(--andes-color-muted);
+  color: var(--andes-color-muted-foreground);
+}
+
+.andes-transfer__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--andes-space-2, 0.5rem);
+  min-height: var(--andes-size-10, 2.5rem);
+  box-sizing: border-box;
+  padding: var(--andes-size-2, 0.5rem) var(--andes-size-3, 0.75rem);
+  border-bottom: var(--andes-px-1, 1px) solid var(--_border);
+}
+
+.andes-transfer__count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-size-3, 0.75rem);
+  line-height: var(--andes-size-5, 1.25rem);
+}
+
+.andes-transfer__title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--andes-font-weight-semibold, 600);
+}
+
+.andes-transfer__check {
+  flex: none;
+}
+
+/* The decorative box of an option; the header's box is an `andes-checkbox`. */
+.andes-transfer__box {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--andes-size-4, 1rem);
+  height: var(--andes-size-4, 1rem);
+  margin-block: calc(
+    (var(--andes-size-5-5, 1.375rem) - var(--andes-size-4, 1rem)) / 2
+  );
+  border: var(--andes-px-1, 1px) solid
+    color-mix(
+      in srgb,
+      var(--andes-color-input),
+      var(--andes-color-foreground) 35%
+    );
+  border-radius: var(--andes-radius-sm, 0.25rem);
+  background-color: var(--andes-color-background);
+  transition:
+    background-color var(--andes-motion-duration-fast, 120ms) ease,
+    border-color var(--andes-motion-duration-fast, 120ms) ease;
+}
+
+/* The tick is lucide's check in an `ng-icon`, centred in the 16px box and 3 wide, which at
+   12px is a 1.5px stroke. */
+.andes-transfer__mark {
+  position: absolute;
+  display: flex;
+  width: var(--andes-size-3, 0.75rem);
+  height: var(--andes-size-3, 0.75rem);
+  color: var(--andes-color-primary-foreground);
+  opacity: 0;
+  transition: opacity var(--andes-motion-duration-fast, 120ms) ease;
+  --ng-icon__stroke-width: 3;
+}
+
+.andes-transfer__item--selected .andes-transfer__box {
+  border-color: var(--andes-color-primary);
+  background-color: var(--andes-color-primary);
+}
+
+/* prettier-ignore */
+.andes-transfer__item--selected .andes-transfer__box .andes-transfer__mark--check { opacity: 1; }
+
+.andes-transfer__search {
+  flex: none;
+  padding: var(--andes-size-2, 0.5rem) var(--andes-size-3, 0.75rem) 0;
+}
+
+.andes-transfer__field {
+  display: block;
+}
+
+.andes-transfer__search-icon {
+  display: flex;
+  width: var(--andes-em-1, 1em);
+  height: var(--andes-em-1, 1em);
+  color: var(--andes-color-muted-foreground);
+}
+
+.andes-transfer__loading {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.andes-transfer__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: var(--andes-size-1, 0.25rem);
+}
+
+.andes-transfer__items {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  outline: none;
+}
+
+.andes-transfer__item {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--andes-space-2, 0.5rem);
+  min-height: var(--andes-size-8, 2rem);
+  padding: var(--andes-size-1-25, 0.3125rem) var(--andes-size-3, 0.75rem);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--andes-motion-duration-fast, 120ms) ease;
+}
+
+@media (hover: hover) {
+  .andes-transfer__item:hover {
+    background-color: var(--andes-color-accent);
+  }
+}
+
+.andes-transfer__item--selected {
+  background-color: var(
+    --andes-color-primary-subtle,
+    color-mix(in srgb, var(--andes-color-primary) 10%, transparent)
+  );
+}
+
+@media (hover: hover) {
+  .andes-transfer__item--selected:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--andes-color-primary) 14%,
+      transparent
+    );
+  }
+}
+
+.andes-transfer__item--disabled {
+  color: var(--andes-color-muted-foreground);
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .andes-transfer__item--disabled:hover {
+    background-color: transparent;
+  }
+}
+
+.andes-transfer--disabled .andes-transfer__item {
+  cursor: not-allowed;
+}
+
+.andes-transfer__item--disabled .andes-transfer__box {
+  opacity: 0.5;
+}
+
+/* The one keyboard indicator: an inset ring on the active row while the list has focus. */
+.andes-transfer__items:focus-visible .andes-transfer__item--active {
+  outline: var(--andes-px-2, 2px) solid var(--andes-color-focus-ring);
+  outline-offset: calc(-1 * var(--andes-px-2, 2px));
+}
+
+.andes-transfer__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.andes-transfer__item-title {
+  overflow-wrap: anywhere;
+}
+
+.andes-transfer__item-description {
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-size-3, 0.75rem);
+  line-height: var(--andes-size-5, 1.25rem);
+  overflow-wrap: anywhere;
+}
+
+.andes-transfer__remove {
+  flex: none;
+}
+
+/* Lucide's "x" in an `ng-icon`, a flex box so its svg never sits on a text baseline. */
+.andes-transfer__remove-icon {
+  display: flex;
+  width: var(--andes-size-3-5, 0.875rem);
+  height: var(--andes-size-3-5, 0.875rem);
+}
+
+/* The empty list is an `andes-empty` (35px picture and 8px margin), centred in the body. */
+.andes-transfer__empty {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  padding-inline: var(--andes-space-3, 0.75rem);
+  text-align: center;
+}
+
+.andes-transfer__pagination {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--andes-space-1, 0.25rem);
+  padding: var(--andes-size-1, 0.25rem) var(--andes-size-2, 0.5rem);
+  border-top: var(--andes-px-1, 1px) solid var(--_border);
+  font-size: var(--andes-size-3, 0.75rem);
+  line-height: var(--andes-size-5, 1.25rem);
+  color: var(--andes-color-muted-foreground);
+}
+
+.andes-transfer__page-text {
+  /* "1 / 2" reads the same way in every writing direction. */
+  direction: ltr;
+  min-width: var(--andes-size-12, 3rem);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lucide's chevrons in an `ng-icon`, a flex box so the svg never sits on a text baseline. */
+.andes-transfer__page-icon {
+  display: flex;
+  width: var(--andes-size-3-5, 0.875rem);
+  height: var(--andes-size-3-5, 0.875rem);
+}
+
+.andes-transfer__footer {
+  flex: none;
+  padding: var(--andes-size-2, 0.5rem) var(--andes-size-3, 0.75rem);
+  border-top: var(--andes-px-1, 1px) solid var(--_border);
+}
+
+/* Move buttons: a column between the lists, each as wide as the widest. */
+.andes-transfer__operations {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--andes-space-2, 0.5rem);
+}
+
+.andes-transfer__move {
+  display: flex;
+  flex-direction: column;
+}
+
+.andes-transfer__move-icon {
+  display: flex;
+  width: var(--andes-size-3-5, 0.875rem);
+  height: var(--andes-size-3-5, 0.875rem);
+}
+
+/* The arrows point along the reading direction. */
+/* One rule each: two of these selectors in one list are compiled into one that never matches. */
+:host-context([dir='rtl']) .andes-transfer__move-icon {
+  transform: scaleX(-1);
+}
+
+:host-context([dir='rtl']) .andes-transfer__page-icon {
+  transform: scaleX(-1);
+}
+
+/* Lists that do not fit side by side stack, and the move buttons point up and down. */
+.andes-transfer--stacked {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.andes-transfer--stacked .andes-transfer__list {
+  flex: none;
+}
+
+.andes-transfer--stacked .andes-transfer__operations {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: min(var(--_list-width), 100%);
+}
+
+/* prettier-ignore */
+.andes-transfer--stacked .andes-transfer__move-icon, :host-context([dir='rtl']) .andes-transfer--stacked .andes-transfer__move-icon { transform: rotate(90deg); }
+
+.andes-transfer__live {
+  position: absolute;
+  width: var(--andes-px-1, 1px);
+  height: var(--andes-px-1, 1px);
+  margin: calc(-1 * var(--andes-px-1, 1px));
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .andes-transfer__list,
+  .andes-transfer__box,
+  .andes-transfer__mark,
+  .andes-transfer__item {
+    transition: none;
+  }
+}

@@ -1,0 +1,161 @@
+/* Look is driven by custom properties (see the component docs): set any of them on the element
+   or an ancestor. The private --_* values are resolved here and never part of the contract. */
+:host {
+  --_title-size: var(--andes-statistic-title-size, var(--andes-font-size-sm));
+  --_value-size: var(--andes-statistic-value-size, var(--andes-font-size-2xl));
+  --_value-line: var(--andes-statistic-value-line-height, var(--andes-size-8));
+  --_good: var(--andes-color-success-text);
+  --_bad: var(--andes-color-danger-text);
+  --_skeleton-width: 7.5rem;
+
+  position: relative;
+  display: block;
+  font-family: var(--andes-font-family), sans-serif;
+  font-size: var(--andes-text-font-size);
+  line-height: var(--andes-text-line-height);
+  color: var(--andes-color-foreground);
+}
+
+:host([data-size='small']) {
+  --_value-size: var(--andes-statistic-value-size, var(--andes-font-size-xl));
+  --_value-line: var(--andes-statistic-value-line-height, var(--andes-size-7));
+}
+
+:host([data-size='large']) {
+  --_value-size: var(--andes-statistic-value-size, var(--andes-size-8));
+  --_value-line: var(--andes-statistic-value-line-height, var(--andes-size-10));
+}
+
+.andes-statistic {
+  margin: 0;
+}
+
+.andes-statistic__title {
+  margin: 0 0 var(--andes-space-1);
+  color: var(
+    --andes-statistic-title-color,
+    var(--andes-color-muted-foreground)
+  );
+  font-size: var(--_title-size);
+  line-height: var(--andes-text-line-height);
+  overflow-wrap: anywhere;
+}
+
+.andes-statistic__title[hidden] {
+  display: none;
+}
+
+.andes-statistic__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--andes-space-1);
+  margin: 0;
+  color: var(--andes-statistic-value-color, var(--andes-color-foreground));
+  font-family: var(--andes-statistic-value-font-family, inherit);
+  font-size: var(--_value-size);
+  font-weight: var(
+    --andes-statistic-value-weight,
+    var(--andes-font-weight-semibold)
+  );
+  line-height: var(--_value-line);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A figure takes its direction from its own text, not from the page, and keeps its own spaces. One
+   longer than its place breaks instead of spilling out of it. */
+.andes-statistic__figure {
+  min-width: 0;
+  unicode-bidi: plaintext;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.andes-statistic__decimal {
+  font-size: var(--andes-statistic-decimal-size, inherit);
+}
+
+.andes-statistic__prefix,
+.andes-statistic__suffix {
+  font-size: var(--andes-statistic-affix-size, var(--andes-font-size-sm));
+  font-weight: var(--andes-font-weight-regular);
+}
+
+.andes-statistic__prefix:empty,
+.andes-statistic__suffix:empty {
+  display: none;
+}
+
+.andes-statistic__extra {
+  margin: var(--andes-space-1) 0 0;
+  color: var(--andes-color-muted-foreground);
+  font-size: var(--andes-font-size-xs);
+  line-height: var(--andes-size-5);
+}
+
+.andes-statistic__extra:empty {
+  display: none;
+}
+
+/* Trend */
+
+/* The arrow is lucide's, in an `ng-icon` 1rem square. Its strokes keep the 1.75px weight the
+   arrow was drawn with at 16px, which is 2.625 units of lucide's 24-unit grid. */
+.andes-statistic__trend-icon {
+  --ng-icon__size: var(--andes-size-4);
+  --ng-icon__stroke-width: 2.625;
+
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+}
+
+:host([data-tone='good']) .andes-statistic__value {
+  color: var(--andes-statistic-value-color, var(--_good));
+}
+
+:host([data-tone='bad']) .andes-statistic__value {
+  color: var(--andes-statistic-value-color, var(--_bad));
+}
+
+/* Loading */
+
+.andes-statistic__skeleton {
+  display: block;
+  inline-size: var(--_skeleton-width);
+  max-inline-size: 100%;
+  block-size: calc(var(--_value-line) - var(--andes-space-2));
+  margin-block: var(--andes-space-1);
+  border-radius: var(--andes-radius-md);
+  background-color: var(--andes-color-secondary);
+  animation: andes-statistic-pulse var(--andes-motion-duration-2000ms, 2s)
+    ease-in-out infinite;
+}
+
+@keyframes andes-statistic-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.andes-statistic__sr {
+  position: absolute;
+  inline-size: var(--andes-px-1);
+  block-size: var(--andes-px-1);
+  margin: calc(var(--andes-px-1) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .andes-statistic__skeleton {
+    animation: none;
+  }
+}

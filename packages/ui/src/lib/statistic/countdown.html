@@ -1,0 +1,39 @@
+<dl class="andes-statistic" [attr.aria-busy]="loading() ? 'true' : null">
+  <dt
+    class="andes-statistic__title"
+    [class.andes-statistic__sr]="!hasTitle()"
+    [hidden]="!hasName()"
+  >
+    @if (titleTemplate(); as template) {
+    <ng-container *ngTemplateOutlet="template" />
+    } @else if (titleText()) {{{ titleText() }}} @else {{{ ariaLabel() }}}
+  </dt>
+  <dd class="andes-statistic__value">
+    @if (loading()) {
+    <span class="andes-statistic__skeleton" aria-hidden="true"></span>
+    <span class="andes-statistic__sr">{{ resolvedLabels().loading }}</span>
+    } @else {
+    <span class="andes-statistic__prefix">
+      @if (prefixTemplate(); as template) {
+      <ng-container *ngTemplateOutlet="template" />
+      } @else {{{ prefixText() }}}
+    </span>
+    @if (hasTarget()) {
+    <time class="andes-statistic__figure" role="timer" [attr.datetime]="iso()"
+      >{{ text() }}</time
+    >
+    } @else {
+    <span class="andes-statistic__figure">{{ placeholder() }}</span>
+    }
+    <span class="andes-statistic__suffix">
+      @if (suffixTemplate(); as template) {
+      <ng-container *ngTemplateOutlet="template" />
+      } @else {{{ suffixText() }}}
+    </span>
+    }
+  </dd>
+  <dd class="andes-statistic__extra"><ng-content /></dd>
+</dl>
+<span class="andes-statistic__sr" role="status" aria-live="polite"
+  >{{ announcement() }}</span
+>

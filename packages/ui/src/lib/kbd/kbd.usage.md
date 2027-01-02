@@ -55,3 +55,7 @@ newest last. It keeps no state: the caller records the keys and drops stale ones
 andesMatchShortcut('Mod+K', event); // 'match'
 andesMatchShortcut('G then I', [first]); // 'pending'
 ```
+
+## Leave text fields alone
+
+A listener of your own can ask `andesIsTextEntry(event)` and let the key write instead of running a command.

@@ -1,3 +1,7 @@
+## 0.6.1 (2027-01-02)
+
+This was a version bump only for tokens to align it with other projects, there were no code changes.
+
 ## 0.6.0 (2027-01-01)
 
 This was a version bump only for tokens to align it with other projects, there were no code changes.

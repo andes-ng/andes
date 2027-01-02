@@ -187,6 +187,7 @@ import {
   modelPointToDom,
   readDomSelection,
   readRunsFromDom,
+  revealCaret,
   textElementOf,
   writeDomSelection,
   BLOCK_ATTRIBUTE,
@@ -2124,7 +2125,10 @@ export class AndesRichTextEditor
     // Put the browser's selection where the model says, after the DOM shows the new text.
     afterRenderEffect(() => {
       this.selectionRequest();
-      untracked(() => this.writeSelection());
+      untracked(() => {
+        this.writeSelection();
+        this.revealSelection();
+      });
     });
 
     // Tell listeners when the caret lands in other formatting.
@@ -2892,6 +2896,21 @@ export class AndesRichTextEditor
       return;
     }
     writeDomSelection(root, this.state().blocks, this.state().selection);
+  }
+
+  /** Follows the caret while writing, as a text field does. */
+  private revealSelection(): void {
+    const root = this.surfaceRef().nativeElement;
+    if (root.ownerDocument.activeElement === root && !this.composing()) {
+      // A header or footer is an editor inside the editor, whose backdrop is what scrolls.
+      let limit = this.host.nativeElement;
+      let outer = limit.parentElement?.closest<HTMLElement>(limit.localName);
+      while (outer) {
+        limit = outer;
+        outer = limit.parentElement?.closest<HTMLElement>(limit.localName);
+      }
+      revealCaret(root, limit);
+    }
   }
 
   private onDocumentSelectionChange(): void {

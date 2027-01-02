@@ -3,6 +3,7 @@ import {
   modelPointToDom,
   readDomSelection,
   readRunsFromDom,
+  revealCaret,
   writeDomSelection,
 } from './rich-text-dom';
 import { makeBlock, makeRun, paragraph } from './rich-text-model';
@@ -182,5 +183,54 @@ describe('DOM <-> model positions', () => {
       makeRun('ll', ['bold']),
       makeRun('o!'),
     ]);
+  });
+});
+
+/* jsdom does no layout, so the boxes are given by hand. */
+describe('following the caret', () => {
+  const box = (top: number, bottom: number) => () =>
+    ({ top, bottom, height: bottom - top }) as DOMRect;
+
+  function scroller(caretTop: number) {
+    const host = document.createElement('div');
+    host.innerHTML =
+      '<div style="overflow: auto; padding: 10px 0"><p><br></p></div>';
+    document.body.appendChild(host);
+    const area = present(host.querySelector('div'));
+    const line = present(host.querySelector('p'));
+    Object.defineProperty(area, 'scrollHeight', { value: 500 });
+    Object.defineProperty(area, 'clientHeight', { value: 100 });
+    area.getBoundingClientRect = box(0, 100);
+    present(line.querySelector('br')).getBoundingClientRect = box(
+      caretTop,
+      caretTop + 20,
+    );
+    area.scrollTop = 50;
+    document.getSelection()?.setBaseAndExtent(line, 0, line, 0);
+    return { host, area };
+  }
+
+  it('scrolls down to a caret on a new line under the visible area', () => {
+    const { host, area } = scroller(110);
+
+    revealCaret(host, host);
+
+    expect(area.scrollTop).toBe(90);
+  });
+
+  it('scrolls up to a caret above the visible area', () => {
+    const { host, area } = scroller(-15);
+
+    revealCaret(host, host);
+
+    expect(area.scrollTop).toBe(25);
+  });
+
+  it('stays put while the caret is in view', () => {
+    const { host, area } = scroller(40);
+
+    revealCaret(host, host);
+
+    expect(area.scrollTop).toBe(50);
   });
 });

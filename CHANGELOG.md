@@ -1,3 +1,13 @@
+## 0.6.1 (2027-01-02)
+
+### 🩹 Fixes
+
+- **ui:** The rich text editor scrolls to follow the caret when writing past its maximum or fixed height. ([#239](https://github.com/andes-ng/andes/pull/239))
+
+### ❤️ Thank You
+
+- Gutierrez Soto Jhosepmyr Orlando @jhosepmyr
+
 ## 0.6.0 (2027-01-01)
 
 ### 🚀 Features

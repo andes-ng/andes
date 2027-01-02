@@ -341,6 +341,57 @@ export function writeDomSelection(
   return true;
 }
 
+/** Where the caret is drawn. An empty line has no box of its own, so its content gives it. */
+function caretRect(node: Node, offset: number): DOMRect | undefined {
+  const range = node.ownerDocument?.createRange();
+  range?.setStart(node, offset);
+  // Not every DOM measures a range.
+  const rect = range?.getBoundingClientRect?.();
+  if (rect?.height) {
+    return rect;
+  }
+  const near = node.childNodes[offset] ?? node;
+  const element = near.nodeType === 1 ? (near as Element) : near.parentElement;
+  return element?.getBoundingClientRect();
+}
+
+/**
+ * Scrolls the boxes around the caret, up to `limit`, until it shows. The browser does this by
+ * itself only for what it types: a selection written from the model moves nothing.
+ */
+export function revealCaret(root: HTMLElement, limit: HTMLElement): void {
+  const selection = root.ownerDocument.getSelection();
+  const node = selection?.focusNode;
+  const view = root.ownerDocument.defaultView;
+  if (!selection || !node || !view || !root.contains(node)) {
+    return;
+  }
+  const caret = caretRect(node, selection.focusOffset);
+  if (!caret) {
+    return;
+  }
+  for (
+    let box = node.parentElement;
+    box && box !== limit;
+    box = box.parentElement
+  ) {
+    const style = view.getComputedStyle(box);
+    const scrolls = /auto|scroll/.test(`${style.overflow} ${style.overflowY}`);
+    if (!scrolls || box.scrollHeight <= box.clientHeight) {
+      continue;
+    }
+    const frame = box.getBoundingClientRect();
+    const below =
+      caret.bottom + (parseFloat(style.paddingBottom) || 0) - frame.bottom;
+    const above = frame.top + (parseFloat(style.paddingTop) || 0) - caret.top;
+    if (below > 0) {
+      box.scrollTop += below;
+    } else if (above > 0) {
+      box.scrollTop -= above;
+    }
+  }
+}
+
 /**
  * The runs a block's text element shows right now, read from the DOM. Used after an input method
  * (IME) composition, which the browser edits in place.

@@ -153,20 +153,20 @@ These are settings, not code. `scripts/setup-github.sh` applies them.
 
 | Environment    | Used by                                 | Deployment branches | Protection                                           | Secrets     |
 | -------------- | --------------------------------------- | ------------------- | ---------------------------------------------------- | ----------- |
-| `npm-rc`       | `cd` job `candidate`                    | `main`, `hotfix/**` | none (automatic)                                     | `NPM_TOKEN` |
+| `npm-rc`       | `cd` job `candidate`                    | `main`, `hotfix/**` | none (automatic)                                     | none        |
 | `npm`          | `release` job `promote`, and `rollback` | `main`              | required reviewer: `jhosepmyr` (self-review allowed) | `NPM_TOKEN` |
 | `github-pages` | `storybook`                             | `main`              | none                                                 |             |
 
 ### Variables and secrets (repository)
 
-| Name                      | Kind                         | What to put                                                                                                            |
-| ------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `ENABLE_ANDES_PUBLISH`    | variable                     | `true` when the setup below is done. While not `true`, `ci` and `cd`'s `verify` run and nothing is published or tagged |
-| `BASE_VERSION`            | variable                     | The line being built, `X.Y.Z`. Defaults to `0.1.0`; once released, candidates move to the next patch by themselves     |
-| `RELEASE_APP_ID`          | variable                     | App ID of the release GitHub App                                                                                       |
-| `RELEASE_APP_PRIVATE_KEY` | secret                       | The App's private key (PEM)                                                                                            |
-| `NPM_TOKEN`               | secret, in both environments | A granular npm access token with publish rights on the `@andes-ng` scope                                               |
-| `CODEQL_ENABLED`          | variable                     | `true` to run CodeQL                                                                                                   |
+| Name                      | Kind            | What to put                                                                                                            |
+| ------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `ENABLE_ANDES_PUBLISH`    | variable        | `true` when the setup below is done. While not `true`, `ci` and `cd`'s `verify` run and nothing is published or tagged |
+| `BASE_VERSION`            | variable        | The line being built, `X.Y.Z`. Defaults to `0.1.0`; once released, candidates move to the next patch by themselves     |
+| `RELEASE_APP_ID`          | variable        | App ID of the release GitHub App                                                                                       |
+| `RELEASE_APP_PRIVATE_KEY` | secret          | The App's private key (PEM)                                                                                            |
+| `NPM_TOKEN`               | secret in `npm` | Used only by `rollback` to move a dist-tag; `cd` and `release` publish without it                                      |
+| `CODEQL_ENABLED`          | variable        | `true` to run CodeQL                                                                                                   |
 
 ### Repository and rulesets
 
@@ -186,7 +186,7 @@ These are settings, not code. `scripts/setup-github.sh` applies them.
 2. **Release GitHub App.** Create a GitHub App owned by the `andes-ng` organization with repository permissions _Contents: read & write_ and _Pull requests: read & write_; install it on this repository. Put its App ID in `RELEASE_APP_ID` and a generated private key in `RELEASE_APP_PRIVATE_KEY`.
 3. **npm token.** Create a granular access token that can publish `@andes-ng/*` and set `NPM_TOKEN` in **both** environments.
 4. **First publish.** Set `ENABLE_ANDES_PUBLISH` to `true` and let a merge to `main` publish a candidate. The first publish of each package has to use the token because a package must exist before a trusted publisher can be attached.
-5. **Tokenless publishing (after the first publish).** For each of the four packages on npmjs.com, add two trusted publishers: GitHub Actions, organization `andes-ng`, repository `andes`, workflow `cd.yml`, and the same with workflow `release.yml`. Then delete `NPM_TOKEN` from both environments. Check that npm accepts two publishers per package; if it accepts one, keep `NPM_TOKEN` for the final release.
+5. **Tokenless publishing (after the first publish).** For each of the four packages on npmjs.com, add two trusted publishers with direct publishing allowed: GitHub Actions, organization `andes-ng`, repository `andes`, workflow `cd.yml` with environment `npm-rc`, and workflow `release.yml` with environment `npm`. `npm trust github` does the same from a terminal. `cd` and `release` never read a token, so every package needs both.
 6. **Move the repository to trunk-based development.** `main` must first contain what `develop` has (`git push origin develop:main` is a fast-forward while `main` has nothing `develop` lacks). Then set `main` as the default branch, apply the rulesets above, retarget the open pull requests from `develop` to `main`, and delete `develop` once nothing points to it.
 
 ## When something fails
@@ -196,7 +196,7 @@ These are settings, not code. `scripts/setup-github.sh` applies them.
 | `candidate` is skipped                                                                    | `ENABLE_ANDES_PUBLISH` is not `true`                        | Set it                                                                                                       |
 | `version.sh: a hotfix must be created from the last release tag`                          | The hotfix branch does not contain the last release         | Create it from the tag                                                                                       |
 | `Release bot not configured`                                                              | `RELEASE_APP_ID` or `RELEASE_APP_PRIVATE_KEY` is empty      | Fill them in                                                                                                 |
-| Publish fails with `E401` / `ENEEDAUTH`                                                   | `NPM_TOKEN` is the placeholder or expired                   | Replace it in the environment, re-run the failed job                                                         |
+| Publish fails with `E401` / `ENEEDAUTH`                                                   | The package has no trusted publisher for that workflow      | Add it on npmjs.com (step 5), re-run the failed job                                                          |
 | Publish fails with `E403` and `You cannot publish over the previously published versions` | The version already exists on npm                           | A re-run after a partial publish skips what is already published; for a final version publish the next patch |
 | `release` fails with `is 'pending', not 'verified'`                                       | The install check of the candidate did not finish or failed | Open the `cd` run of that candidate, fix, and promote a newer candidate                                      |
 | `release` fails with `v… is already released`                                             | The version is out                                          | Promote a newer candidate, or a hotfix                                                                       |

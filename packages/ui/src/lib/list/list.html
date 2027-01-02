@@ -1,0 +1,99 @@
+<div data-slot="list" [class]="classes()">
+  <div class="andes-list__header" data-slot="list-header">
+    <ng-content select="[slot=header]" />
+  </div>
+
+  <div class="andes-list__body" [attr.aria-busy]="loading() || null">
+    @if (loading()) {
+    <div class="andes-list__skeleton" role="status">
+      <span class="andes-list__sr">{{ loadingLabel() }}</span>
+      @for (row of skeletonRows(); track row) {
+      <div class="andes-list__skeleton-row" aria-hidden="true">
+        <andes-skeleton-avatar [size]="40" active />
+        <andes-skeleton-text
+          class="andes-list__skeleton-lines"
+          [lines]="2"
+          [width]="['40%', '80%']"
+          active
+        />
+      </div>
+      }
+    </div>
+    }
+
+    <ng-template #rows>
+      @if (pageData(); as data) { @for (item of data; track trackBy()($index,
+      item); let i = $index) {
+      <ng-container
+        [ngTemplateOutlet]="itemTemplate() ?? null"
+        [ngTemplateOutletInjector]="rowInjector"
+        [ngTemplateOutletContext]="{ $implicit: item, index: pageOffset() + i }"
+      />
+      } } @else {
+      <ng-content />
+      }
+    </ng-template>
+
+    @if (isVirtual()) {
+    <cdk-virtual-scroll-viewport
+      [attr.tabindex]="interactive() ? null : 0"
+      class="andes-list__items andes-list__viewport"
+      data-slot="list-items"
+      [itemSize]="itemSize()"
+      [style.block-size.px]="viewportHeight()"
+      [hidden]="loading() || isEmpty()"
+      (scroll)="onViewportScroll($event)"
+      [attr.role]="listRole()"
+      [attr.aria-label]="label() ?? null"
+      [attr.aria-labelledby]="labelledby() ?? null"
+      [attr.aria-multiselectable]="selectable() === 'multiple' ? 'true' : null"
+    >
+      <ng-container
+        *cdkVirtualFor="let item of pageData(); trackBy: trackBy(); let i = index"
+      >
+        <ng-container
+          [ngTemplateOutlet]="itemTemplate() ?? null"
+          [ngTemplateOutletInjector]="rowInjector"
+          [ngTemplateOutletContext]="{ $implicit: item, index: i }"
+        />
+      </ng-container>
+    </cdk-virtual-scroll-viewport>
+    } @else {
+    <div
+      class="andes-list__items"
+      data-slot="list-items"
+      [class.andes-list__items--grid]="isGrid()"
+      [style]="gridStyle()"
+      [hidden]="loading() || isEmpty()"
+      [attr.role]="listRole()"
+      [attr.aria-label]="label() ?? null"
+      [attr.aria-labelledby]="labelledby() ?? null"
+      [attr.aria-multiselectable]="selectable() === 'multiple' ? 'true' : null"
+    >
+      <ng-container *ngTemplateOutlet="rows" />
+    </div>
+    } @if (isEmpty() && notFoundContent() !== null) {
+    <div
+      class="andes-list__empty"
+      data-slot="list-empty"
+      [class.andes-list__empty--state]="showsDefaultEmpty()"
+    >
+      @if (notFoundTemplate(); as template) {
+      <ng-container [ngTemplateOutlet]="template" />
+      } @else if (notFoundText() !== null) { {{ notFoundText() }} } @else {
+      <andes-empty preset="list" size="default" />
+      }
+    </div>
+    }
+  </div>
+
+  <div class="andes-list__load-more" data-slot="list-load-more">
+    <ng-content select="[slot=load-more]" />
+  </div>
+  <div class="andes-list__footer" data-slot="list-footer">
+    <ng-content select="[slot=footer]" />
+  </div>
+  <div class="andes-list__pagination" data-slot="list-pagination">
+    <ng-content select="[slot=pagination]" />
+  </div>
+</div>

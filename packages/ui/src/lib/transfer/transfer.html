@@ -1,0 +1,238 @@
+<div
+  [class]="rootClasses()"
+  data-slot="transfer"
+  role="group"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-labelledby]="ariaLabelledby()"
+  [attr.aria-describedby]="ariaDescribedby()"
+  [attr.aria-invalid]="invalid() || null"
+>
+  @for (list of lists; track list.direction) {
+  <div
+    role="group"
+    class="andes-transfer__list"
+    data-slot="transfer-list"
+    [attr.data-list]="list.direction"
+    [attr.aria-labelledby]="titleId(list.direction)"
+  >
+    <div class="andes-transfer__header">
+      @if (showSelectAll() && !isRemovable(list)) {
+      <andes-checkbox
+        class="andes-transfer__check"
+        data-slot="transfer-select-all"
+        [aria-label]="selectAllLabel() + ' ' + list.title()"
+        [checked]="list.allChecked()"
+        [indeterminate]="list.someChecked()"
+        [disabled]="list.selectable().length === 0"
+        (changed)="toggleAll(list)"
+      />
+      }
+      <span class="andes-transfer__count" data-slot="transfer-count"
+        >{{ list.countText() }}</span
+      >
+      <span
+        class="andes-transfer__title"
+        [id]="titleId(list.direction)"
+        [attr.title]="list.title()"
+        >{{ list.title() }}</span
+      >
+    </div>
+
+    @if (showSearch()) {
+    <div class="andes-transfer__search">
+      <andes-input
+        class="andes-transfer__field"
+        data-slot="transfer-search"
+        clearable
+        [clearLabel]="clearSearchLabel()"
+        [aria-label]="searchPlaceholder() + ' ' + list.title()"
+        [placeholder]="searchPlaceholder()"
+        [disabled]="isDisabled()"
+        [value]="list.search()"
+        (valueChange)="onSearchInput(list, $event)"
+        (keydown)="onSearchKeydown($event, list)"
+      >
+        <ng-icon
+          slot="prefix"
+          class="andes-transfer__search-icon"
+          name="lucideSearch"
+        />
+      </andes-input>
+    </div>
+    }
+
+    <div class="andes-transfer__body" [attr.aria-busy]="loading() || null">
+      @if (loading()) {
+      <div class="andes-transfer__loading">
+        <andes-spinner [label]="loadingLabel()" />
+      </div>
+      } @else if (list.pageItems().length > 0) {
+      <ul
+        class="andes-transfer__items"
+        data-slot="transfer-items"
+        [attr.role]="isRemovable(list) ? 'list' : 'listbox'"
+        [attr.tabindex]="isRemovable(list) ? null : 0"
+        [attr.aria-multiselectable]="isRemovable(list) ? null : true"
+        [attr.aria-label]="list.title()"
+        [attr.aria-disabled]="isDisabled() || null"
+        [attr.aria-activedescendant]="isRemovable(list) ? null : activeDescendant(list)"
+        (focus)="onListFocus(list)"
+        (keydown)="onListKeydown($event, list)"
+        (click)="onListClick($event, list)"
+        (scroll)="onScroll($event, list)"
+      >
+        @for (item of list.pageItems(); track item.key; let index = $index) {
+        <li
+          [attr.data-index]="index"
+          class="andes-transfer__item"
+          data-slot="transfer-item"
+          [id]="optionId(item, list.direction)"
+          [attr.role]="isRemovable(list) ? 'listitem' : 'option'"
+          [attr.aria-selected]="isRemovable(list) ? null : isSelected(item.key)"
+          [attr.aria-disabled]="isItemDisabled(item) || null"
+          [attr.data-state]="isSelected(item.key) && !isRemovable(list) ? 'selected' : null"
+          [attr.data-active]="list.active() === item.key || null"
+          [attr.data-disabled]="isItemDisabled(item) || null"
+          [class.andes-transfer__item--selected]="isSelected(item.key) && !isRemovable(list)"
+          [class.andes-transfer__item--active]="list.active() === item.key"
+          [class.andes-transfer__item--disabled]="isItemDisabled(item)"
+        >
+          @if (!isRemovable(list)) {
+          <span class="andes-transfer__box" aria-hidden="true">
+            <ng-icon
+              class="andes-transfer__mark andes-transfer__mark--check"
+              name="lucideCheck"
+            />
+          </span>
+          }
+          <span class="andes-transfer__content">
+            @if (render(); as renderTemplate) {
+            <ng-container
+              *ngTemplateOutlet="renderTemplate; context: itemContext(item, list)"
+            />
+            } @else {
+            <span class="andes-transfer__item-title">{{ item.title }}</span>
+            @if (item.description) {
+            <span class="andes-transfer__item-description"
+              >{{ item.description }}</span
+            >
+            } }
+          </span>
+          @if (isRemovable(list)) {
+          <andes-button
+            class="andes-transfer__remove"
+            variant="ghost"
+            size="icon-xs"
+            [aria-label]="removeLabel() + ' ' + item.title"
+            [disabled]="isItemDisabled(item)"
+            (click)="onRemove($event, item)"
+          >
+            <ng-icon class="andes-transfer__remove-icon" name="lucideX" />
+          </andes-button>
+          }
+        </li>
+        }
+      </ul>
+      } @else {
+      <div class="andes-transfer__empty" data-slot="transfer-empty">
+        @if (empty(); as emptyTemplate) {
+        <ng-container
+          *ngTemplateOutlet="emptyTemplate; context: emptyContext(list)"
+        />
+        } @else { @if (list.search() !== '') {
+        <andes-empty preset="select" [description]="noMatchText()" />
+        } @else if (emptyTextTemplate(); as emptyTemplate) {
+        <ng-template #emptyDescription>
+          <ng-container
+            *ngTemplateOutlet="emptyTemplate; context: emptyContext(list)"
+          />
+        </ng-template>
+        <andes-empty preset="select" [description]="emptyDescription" />
+        } @else {
+        <andes-empty preset="select" [description]="emptyTextValue()" />
+        } }
+      </div>
+      }
+    </div>
+
+    @if (paged() && list.pageCount() > 1) {
+    <div class="andes-transfer__pagination" data-slot="transfer-pagination">
+      <andes-button
+        class="andes-transfer__page-button"
+        variant="ghost"
+        size="icon-xs"
+        focusableWhenDisabled
+        [aria-label]="previousPageLabel()"
+        [disabled]="list.currentPage() <= 1"
+        (click)="goToPage(list, list.currentPage() - 1)"
+      >
+        <ng-icon class="andes-transfer__page-icon" name="lucideChevronLeft" />
+      </andes-button>
+      <span class="andes-transfer__page-text"
+        >{{ list.currentPage() }} / {{ list.pageCount() }}</span
+      >
+      <andes-button
+        class="andes-transfer__page-button"
+        variant="ghost"
+        size="icon-xs"
+        focusableWhenDisabled
+        [aria-label]="nextPageLabel()"
+        [disabled]="list.currentPage() >= list.pageCount()"
+        (click)="goToPage(list, list.currentPage() + 1)"
+      >
+        <ng-icon class="andes-transfer__page-icon" name="lucideChevronRight" />
+      </andes-button>
+    </div>
+    } @if (footer(); as footerTemplate) {
+    <div class="andes-transfer__footer" data-slot="transfer-footer">
+      <ng-container
+        *ngTemplateOutlet="footerTemplate; context: footerContext(list)"
+      />
+    </div>
+    }
+  </div>
+  @if ($first) {
+  <div class="andes-transfer__operations" data-slot="transfer-operations">
+    <andes-button
+      class="andes-transfer__move"
+      data-slot="transfer-move-forward"
+      variant="outline"
+      focusableWhenDisabled
+      [size]="operations() ? 'md' : 'icon'"
+      [aria-label]="moveLabel('target')"
+      [disabled]="!canMoveForward()"
+      (click)="moveSelectedToTarget()"
+    >
+      @if (operations(); as texts) {
+      <span>{{ texts[0] }}</span>
+      }
+      <ng-icon class="andes-transfer__move-icon" name="lucideChevronRight" />
+    </andes-button>
+    @if (!oneWay()) {
+    <andes-button
+      class="andes-transfer__move"
+      data-slot="transfer-move-back"
+      variant="outline"
+      focusableWhenDisabled
+      [size]="operations() ? 'md' : 'icon'"
+      [aria-label]="moveLabel('source')"
+      [disabled]="!canMoveBack()"
+      (click)="moveSelectedToSource()"
+    >
+      <ng-icon class="andes-transfer__move-icon" name="lucideChevronLeft" />
+      @if (operations(); as texts) {
+      <span>{{ texts[1] }}</span>
+      }
+    </andes-button>
+    }
+  </div>
+  } }
+  <div
+    class="andes-transfer__live"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    {{ liveText() }}
+  </div>
+</div>

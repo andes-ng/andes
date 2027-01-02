@@ -1,0 +1,218 @@
+/* Look is driven by custom properties (see the component docs). The private --_* values resolve
+   them once per size so the layout rules never repeat tokens. */
+:host {
+  --_cols: var(--_andes-descriptions-columns, 3);
+  --_pad-y: var(--andes-space-3);
+  --_pad-x: var(--andes-space-4);
+  --_gap-y: var(--andes-space-3);
+  --_gap-x: var(--andes-size-6);
+  /* The width under which the title asks for a line of its own instead of squeezing. */
+  --_title-basis: 12rem;
+  --_skeleton-inset: 0.1875rem;
+  --_border: var(--andes-descriptions-border-color, var(--andes-color-border));
+
+  position: relative;
+  display: block;
+  font-family: var(--andes-font-family), sans-serif;
+  font-size: var(--andes-text-font-size);
+  line-height: var(--andes-text-line-height);
+  color: var(--andes-descriptions-content-color, var(--andes-color-foreground));
+}
+
+:host([data-size='middle']) {
+  --_pad-y: var(--andes-space-2);
+  --_gap-y: var(--andes-space-2);
+  --_gap-x: var(--andes-space-5);
+}
+
+:host([data-size='small']) {
+  --_pad-y: var(--andes-space-1);
+  --_pad-x: var(--andes-space-3);
+  --_gap-y: var(--andes-space-1);
+  --_gap-x: var(--andes-space-4);
+}
+
+/* ---------------------------------------------------------------- Header */
+
+.andes-descriptions__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--andes-space-4);
+}
+
+.andes-descriptions__title,
+.andes-descriptions__extra {
+  min-width: 0;
+  margin-block-end: var(--andes-space-4);
+}
+
+.andes-descriptions__title {
+  flex: 1 1 var(--_title-basis);
+  overflow-wrap: anywhere;
+  color: var(--andes-descriptions-title-color, var(--andes-color-foreground));
+  font-size: var(--andes-font-size-md);
+  font-weight: var(--andes-font-weight-semibold);
+  line-height: var(--andes-size-6);
+}
+
+.andes-descriptions__extra {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: var(--andes-space-2);
+}
+
+.andes-descriptions__title:empty,
+.andes-descriptions__extra:empty {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- Loading */
+
+.andes-descriptions__sr {
+  position: absolute;
+  inline-size: var(--andes-px-1);
+  block-size: var(--andes-px-1);
+  margin: calc(var(--andes-px-1) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.andes-descriptions__content andes-skeleton-text {
+  display: block;
+  padding-block: var(--_skeleton-inset);
+}
+
+/* ---------------------------------------------------------------- Values */
+
+/* The wrapper only exists to be observed: the value lays out as if it were not there. */
+.andes-descriptions__value {
+  display: contents;
+}
+
+.andes-descriptions__placeholder {
+  color: var(--andes-color-muted-foreground);
+}
+
+/* ---------------------------------------------------------------- Plain list */
+
+.andes-descriptions__list {
+  display: grid;
+  grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
+  column-gap: var(--_gap-x);
+  row-gap: var(--_gap-y);
+  margin: 0;
+  padding: 0;
+}
+
+.andes-descriptions__item {
+  display: flex;
+  gap: var(--andes-space-2);
+  min-width: 0;
+}
+
+:host([data-layout='vertical']) .andes-descriptions__item {
+  flex-direction: column;
+  gap: var(--andes-size-0-5);
+}
+
+.andes-descriptions__label {
+  margin: 0;
+  color: var(
+    --andes-descriptions-label-color,
+    var(--andes-color-muted-foreground)
+  );
+  font-weight: var(
+    --andes-descriptions-label-weight,
+    var(--andes-font-weight-regular)
+  );
+  overflow-wrap: break-word;
+}
+
+.andes-descriptions__list .andes-descriptions__label {
+  flex: none;
+  inline-size: var(--andes-descriptions-label-width, auto);
+}
+
+.andes-descriptions__content {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.andes-descriptions__list .andes-descriptions__content {
+  flex: 1 1 auto;
+}
+
+.andes-descriptions__content--ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A long label beside its value takes half the row at most, so the value keeps a column. */
+/* prettier-ignore */
+:host([data-layout='horizontal']) .andes-descriptions__list .andes-descriptions__label {
+  max-inline-size: 50%;
+  overflow-wrap: anywhere;
+}
+
+/* The colon is decoration: the alternative text after the slash keeps it out of the
+   accessible name where that syntax is supported. */
+/* prettier-ignore */
+:host([data-colon]) .andes-descriptions__list .andes-descriptions__label::after {
+  content: ':';
+  content: ':' / '';
+}
+
+/* ---------------------------------------------------------------- Bordered table */
+
+.andes-descriptions__table {
+  inline-size: 100%;
+  table-layout: fixed;
+  border: var(--andes-px-1) solid var(--_border);
+  border-radius: var(--andes-radius-md);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+.andes-descriptions__table th,
+.andes-descriptions__table td {
+  padding: var(--_pad-y) var(--_pad-x);
+  border-block-end: var(--andes-px-1) solid var(--_border);
+  border-inline-end: var(--andes-px-1) solid var(--_border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.andes-descriptions__table th:last-child,
+.andes-descriptions__table td:last-child {
+  border-inline-end: 0;
+}
+
+.andes-descriptions__table tr:last-child > th,
+.andes-descriptions__table tr:last-child > td {
+  border-block-end: 0;
+}
+
+.andes-descriptions__table th {
+  background-color: var(
+    --andes-descriptions-label-background,
+    var(--andes-color-muted)
+  );
+}
+
+.andes-descriptions__col-label {
+  /* `width`, not `inline-size`: column widths only honour the physical property, and `max()` is ignored there. */
+  width: var(--andes-descriptions-label-width, calc(40% / var(--_cols)));
+}
+
+.andes-descriptions__table .andes-descriptions__content--ellipsis {
+  max-inline-size: 0;
+}

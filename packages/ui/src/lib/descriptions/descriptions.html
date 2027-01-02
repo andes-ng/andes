@@ -1,0 +1,113 @@
+<div class="andes-descriptions__header">
+  <div class="andes-descriptions__title" [id]="titleId">
+    @if (titleTemplate(); as template) {
+    <ng-container *ngTemplateOutlet="template" />
+    } @else { {{ titleText() }} }
+    <ng-content select="[andesDescriptionsTitle]" />
+  </div>
+  <div class="andes-descriptions__extra">
+    @if (extraTemplate(); as template) {
+    <ng-container *ngTemplateOutlet="template" />
+    } @else { {{ extraText() }} }
+    <ng-content select="[andesDescriptionsExtra]" />
+  </div>
+</div>
+
+<span class="andes-descriptions__sr" role="status"
+  >{{ loading() ? resolvedLabels().loading : '' }}</span
+>
+
+@if (cells().length) { @if (bordered()) {
+<table
+  class="andes-descriptions__table"
+  [attr.aria-labelledby]="hasTitle() && !ariaLabel() ? titleId : null"
+  [attr.aria-label]="ariaLabel() ?? null"
+  [attr.aria-busy]="loading() ? 'true' : null"
+>
+  <colgroup>
+    @for (column of columnIndexes(); track column) { @if (layout() ===
+    'horizontal') {
+    <col class="andes-descriptions__col-label" />
+    }
+    <col />
+    }
+  </colgroup>
+  <tbody>
+    @for (row of rows(); track $index) { @if (layout() === 'horizontal') {
+    <tr>
+      @for (cell of row; track cell.index) {
+      <th scope="row" class="andes-descriptions__label">
+        <ng-container *ngTemplateOutlet="cell.item.labelTemplateRef()" />
+      </th>
+      <td
+        class="andes-descriptions__content"
+        [class.andes-descriptions__content--ellipsis]="isEllipsis(cell.item)"
+        [attr.colspan]="cell.span * 2 - 1"
+      >
+        <ng-container *ngTemplateOutlet="value; context: { $implicit: cell }" />
+      </td>
+      }
+    </tr>
+    } @else {
+    <tr>
+      @for (cell of row; track cell.index) {
+      <th
+        scope="col"
+        class="andes-descriptions__label"
+        [attr.colspan]="cell.span"
+      >
+        <ng-container *ngTemplateOutlet="cell.item.labelTemplateRef()" />
+      </th>
+      }
+    </tr>
+    <tr>
+      @for (cell of row; track cell.index) {
+      <td
+        class="andes-descriptions__content"
+        [class.andes-descriptions__content--ellipsis]="isEllipsis(cell.item)"
+        [attr.colspan]="cell.span"
+      >
+        <ng-container *ngTemplateOutlet="value; context: { $implicit: cell }" />
+      </td>
+      }
+    </tr>
+    } }
+  </tbody>
+</table>
+} @else {
+<dl
+  class="andes-descriptions__list"
+  [attr.aria-labelledby]="hasTitle() && !ariaLabel() ? titleId : null"
+  [attr.aria-label]="ariaLabel() ?? null"
+  [attr.aria-busy]="loading() ? 'true' : null"
+>
+  @for (cell of cells(); track cell.index) {
+  <div
+    class="andes-descriptions__item"
+    [style.grid-column]="'span ' + cell.span"
+  >
+    <dt class="andes-descriptions__label">
+      <ng-container *ngTemplateOutlet="cell.item.labelTemplateRef()" />
+    </dt>
+    <dd
+      class="andes-descriptions__content"
+      [class.andes-descriptions__content--ellipsis]="isEllipsis(cell.item)"
+    >
+      <ng-container *ngTemplateOutlet="value; context: { $implicit: cell }" />
+    </dd>
+  </div>
+  }
+</dl>
+} }
+
+<ng-template #value let-cell>
+  @if (loading()) {
+  <andes-skeleton-text active />
+  } @else {
+  <span class="andes-descriptions__value" andesDescriptionsBlank #state="blank"
+    ><ng-container *ngTemplateOutlet="cell.item.contentTemplateRef()"
+  /></span>
+  @if (state.blank()) {
+  <span class="andes-descriptions__placeholder">{{ placeholder() }}</span>
+  } }
+</ng-template>

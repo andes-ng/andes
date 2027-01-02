@@ -87,6 +87,10 @@ const TEMPLATES: Record<string, string> = {
   breadcrumb: `<andes-breadcrumb><andes-breadcrumb-ellipsis /></andes-breadcrumb>`,
   button: `<andes-button-group><andes-button [loading]="true">A</andes-button></andes-button-group>`,
   calendar: `<andes-calendar />`,
+  statistic: `<andes-statistic title="T" [value]="5" trend="up" /><andes-statistic loading />
+    <andes-countdown title="T" [value]="4102444800000" /><andes-countdown /><andes-countdown loading />`,
+  descriptions: `<andes-descriptions title="T"><andes-description-item label="A">B</andes-description-item></andes-descriptions>
+    <andes-descriptions bordered loading><andes-description-item label="A">B</andes-description-item></andes-descriptions>`,
   'event-calendar': `<andes-event-calendar aria-label="E" /><andes-event-calendar-editor [draft]="draft" />`,
   'recurrence-picker': `<andes-recurrence-picker aria-label="R" />`,
   card: `<andes-card [loading]="true" /><andes-card [tabList]="[{ key: 'a', label: 'A' }]">
@@ -139,6 +143,11 @@ const TEMPLATES: Record<string, string> = {
     <andes-input-otp /><andes-input-password /><andes-input-search />
     <andes-textarea [autoSize]="true" /><andes-mentions [options]="[]" />`,
   kbd: `<andes-kbd shortcut="Mod+K" listen /><button type="button" andesShortcut="Mod+K">S</button><andes-kbd-group listen [keys]="['K']" /><andes-kbd-group><andes-kbd>K</andes-kbd></andes-kbd-group>`,
+  transfer: `<andes-transfer [dataSource]="[{ key: 'a', title: 'A' }]" showSearch pagination />
+    <andes-transfer [loading]="true" oneWay />`,
+  list: `<andes-list selectable="multiple" label="L"><andes-list-item value="a">
+    <andes-list-item-meta title="T" description="D" /><andes-list-item-actions>x</andes-list-item-actions>
+    </andes-list-item></andes-list><andes-list [loading]="true" /><andes-list [dataSource]="[]" />`,
   markdown: `<andes-markdown source="**Bold** text" />`,
   masonry: `<andes-masonry><andes-masonry-item>a</andes-masonry-item></andes-masonry>`,
   orgChart: `<andes-org-chart [data]="[{ key: '1', label: 'A' }]" />`,

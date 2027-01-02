@@ -108,15 +108,7 @@ jobs:
           fi
           ./node_modules/.bin/nx release version "$VERSION" --git-commit=false --git-tag=false --git-push=false
 
-      - name: Configure npm authentication
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -n "$NODE_AUTH_TOKEN" ]; then
-            printf '//registry.npmjs.org/:_authToken=%s\n' "$NODE_AUTH_TOKEN" > "$RUNNER_TEMP/.npmrc"
-            echo "NPM_CONFIG_USERCONFIG=$RUNNER_TEMP/.npmrc" >> "$GITHUB_ENV"
-          fi
-
+      # No token: npm trusts this workflow file through OIDC (`id-token: write`).
       - name: Publish under latest
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
